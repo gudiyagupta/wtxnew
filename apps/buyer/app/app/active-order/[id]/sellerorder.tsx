@@ -185,6 +185,7 @@ function SubOrderTradeDocuments({
         AttachmentViewer={AttachmentViewer}
         orderType="gox"
         embedded={true}
+        isInternational={isInternational}
       />
     </>
   );

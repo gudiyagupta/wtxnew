@@ -254,6 +254,7 @@ function SubOrderTradeDocuments({
         AttachmentViewer={AttachmentViewer}
         orderType={orderType}
         embedded={true}
+        isInternational={isInternational}
       />
     </>
   );
@@ -971,6 +972,7 @@ export default function GoxOrder({
                       AttachmentViewer={AttachmentViewer}
                       orderType={resolvedOrderType}
                       embedded={true}
+                      isInternational={!!orderData?.isInternational}
                     />
                   </>
                 )

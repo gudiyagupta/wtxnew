@@ -419,11 +419,26 @@ export const GetAiHistory = async (dispatch?: any) => {
             source: matchedResponse?.source ?? null,
             SessionId: sessionId,
             intent: matchedResponse?.intent,
-            matched_suppliers: matchedResponse?.matched_suppliers || parsedMessage?.matched_suppliers || null,
+            matched_suppliers: (() => {
+              const raw = matchedResponse?.matchedSuppliers || matchedResponse?.matched_suppliers || parsedMessage?.matchedSuppliers || parsedMessage?.matched_suppliers;
+              if (!raw) return null;
+              if (Array.isArray(raw)) return raw;
+              try { return JSON.parse(raw); } catch { return null; }
+            })(),
             current_step: matchedResponse?.current_step || parsedMessage?.current_step || null,
-            suggestions: matchedResponse?.suggestions || parsedMessage?.suggestions || null,
+            suggestions: (() => {
+              const raw = matchedResponse?.suggestions || parsedMessage?.suggestions;
+              if (!raw) return null;
+              if (Array.isArray(raw)) return raw;
+              try { return JSON.parse(raw); } catch { return null; }
+            })(),
             extract_text: matchedResponse?.extract_text || parsedMessage?.extract_text || null,
-            prompts: matchedResponse?.prompts || parsedMessage?.prompts || null,
+            prompts: (() => {
+              const raw = matchedResponse?.prompts || parsedMessage?.prompts;
+              if (!raw) return null;
+              if (Array.isArray(raw)) return raw;
+              try { return JSON.parse(raw); } catch { return null; }
+            })(),
             navigation: matchedResponse?.navigation || parsedMessage?.navigation || null,
           };
         });
@@ -440,7 +455,7 @@ export const GetAiHistory = async (dispatch?: any) => {
   }
 };
 
-export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: string) => {
+export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: string, productSearch?: boolean) => {
   const authToken: any = Cookies.get('accessToken');
   const SessionId: any = localStorage.getItem('SessionId');
   const body: Record<string, any> = {
@@ -448,10 +463,14 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: st
     query: searchQuery.trim(),
   };
   if (page) body.page = page;
-  
+
+  const url = productSearch
+    ? `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products?productSearch=true`
+    : `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`;
+
   try {
     const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
+      url,
       body,
       {
         headers: {
