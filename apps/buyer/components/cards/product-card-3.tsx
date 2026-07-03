@@ -9,6 +9,7 @@ import { Galleria } from 'primereact/galleria';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatUnit } from '@wtx/helper';
 import verifiedFarmBadge from '../../assets/verified_farm_badge.svg';
 import verifiedSellerBadge from '../../assets/verified_seller_badge.svg';
 import WTXLogo from '../../assets/blackLogo.png';
@@ -194,12 +195,12 @@ const ProductCard3 = (props: any) => {
                 </span>
               )}
               {props?.items?.unit && (
-                <span className="product-card3__unit no-translate">Per-{props?.items?.unit}</span>
+                <span className="product-card3__unit no-translate">Per-{formatUnit(props?.items?.unit)}</span>
               )}
             </p>
             <p className="product-card3__min-order" style={{margin:"0px"}}>
               Min order- {props?.items?.quantity ? props?.items?.quantity : '0'}{' '}
-              {props?.items?.unit ? props?.items?.unit : ''}
+              {props?.items?.unit ? formatUnit(props?.items?.unit) : ''}
             </p>
           </div>
 

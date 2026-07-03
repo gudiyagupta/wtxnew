@@ -14,6 +14,7 @@ import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/ppd/components/n
 import { removeEmptyKeys } from 'apps/ppd/utils/functions';
 import MessageDropdown from 'apps/ppd/components/message/message-dropdown';
 import styles from './active-order.module.css';
+import { formatUnit } from '@wtx/helper';
 
 type StatusFilter = 'all' | string;
 
@@ -132,7 +133,7 @@ const formatDateTime = (dateString?: string) => {
 const buildCustomMetricColumns = (rfq: RfqItem): Array<Array<{ label: string; value: string }>> => {
   const quantityLabel =
     typeof rfq.quantity === 'number'
-      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      ? `${rfq.quantity}${rfq.unit ? ` ${formatUnit(rfq.unit)}` : ''}`
       : 'N/A';
 
   const integrityLabel =

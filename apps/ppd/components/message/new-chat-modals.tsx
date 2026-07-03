@@ -11,6 +11,7 @@ import CustomPagination from '../pagination/customPagination';
 import CommonInfoCard from '../cards/common-info-card';
 import RightSidebarModal from '../modal/RightSidebarModal';
 import { formatDate } from 'apps/ppd/utils';
+import { formatUnit } from '@wtx/helper';
 
 interface UserType {
   type: 'Buyer' | 'Seller' | 'PPD' | 'GoX';
@@ -227,7 +228,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             title_value: rfq.id,
             subtitle1: rfq.productName || rfq.title || 'N/A',
             subtitle2: 'Quantity: ',
-            subtitle2_value: `${rfq.quantity || 0} ${rfq.unit || ''}`,
+            subtitle2_value: `${rfq.quantity || 0} ${formatUnit(rfq.unit) || ''}`,
             image: rfq.productImage || null,
             items: [
               {

@@ -127,6 +127,13 @@ export const GET_ORDER_LIST = gql`
       detailRequirements
       orderAcceptance
       orderStatus
+      cancelReason
+      cancelReasonOther
+      cancelledAt
+      disputeId
+      disputeStatus
+      disputedAt
+      refundStatus
       packageDimensions {
         boxCount
         height
@@ -643,6 +650,31 @@ query GetOrderDetailsById($orderId: String!) {
       notes
       orderAcceptance
       orderStatus
+      cancelEligibility {
+        cancellable
+        disputable
+        ineligibilityReason
+        orderClassification
+      }
+      cancelReason
+      cancelReasonOther
+      cancelledAt
+      disputeId
+      disputeStatus
+      disputedAt
+      disputedBy
+      refundStatus
+      paymentFrozen
+      orderClassification
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
       packageData {
         packageType
         boxDimensions {

@@ -19,6 +19,7 @@ import cloudUploadIcon from '../../../assets/cloudUploadIcon.png';
 
 interface requestProps {
   userEmail: string;
+  initialOrderId?: string;
   handleSuccess: (ticket: any) => void;
   handleClose: () => void;
 }
@@ -95,11 +96,12 @@ const selectStyles: StylesConfig<OptionType, false> = {
   }),
 };
 
-const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId, handleSuccess, handleClose }) => {
   const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
 
   const [orders, setOrders] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [successDialogTicket, setSuccessDialogTicket] = useState<any>(null);
 
   const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API);
   const { data: orderData } = useQuery(LIST_ORDERS);
@@ -108,8 +110,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
   const initialValues = {
     email: userEmail,
-    issueType: '',
-    referenceId: '',
+    issueType: initialOrderId ? 'Order related' : '',
+    referenceId: initialOrderId || '',
     description: '',
     attachments: [],
     uploads: [],
@@ -214,8 +216,14 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
         };
         resetForm();
         handleSuccess(newTicket);
-        handleClose();
-        toast.success(data?.createTicket?.message);
+
+        // show success dialog when coming from order details dispute flow
+        if (initialOrderId) {
+          setSuccessDialogTicket(newTicket);
+        } else {
+          handleClose();
+          toast.success(data?.createTicket?.message);
+        }
       } else {
         toast.error(data?.createTicket?.message);
       }
@@ -239,6 +247,73 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
 
   const selectMenuPortalTarget = typeof document !== 'undefined' ? document.body : null;
+
+  // success dialog shown after ticket is created from the order dispute flow
+  if (successDialogTicket) {
+    return (
+      <div className={styles.backdrop} role="dialog" aria-modal="true">
+        <div className={styles.modal} style={{ maxWidth: '480px' }}>
+          {/* Header */}
+          <div style={{ padding: '20px 24px 14px', borderBottom: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#FFFBEB', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <span style={{ fontSize: '18px' }}>⚖️</span>
+            </div>
+            <h5 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#111827', fontFamily: 'DM Sans, sans-serif' }}>
+              Order Marked as Disputed
+            </h5>
+          </div>
+
+          {/* Body */}
+          <div style={{ padding: '20px 24px' }}>
+            <p style={{ fontSize: '14px', color: '#111827', marginBottom: '10px', lineHeight: 1.6 }}>
+              Your dispute has been submitted successfully.
+            </p>
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '10px', lineHeight: 1.6 }}>
+              This order has been marked as Disputed and all connected parties have been notified.
+            </p>
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '0', lineHeight: 1.6 }}>
+              WTX will review the dispute and provide updates through the Dispute Management section.
+            </p>
+          </div>
+
+          {/* Footer */}
+          <div style={{ padding: '14px 24px 20px', borderTop: '1px solid #E5E7EB', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setSuccessDialogTicket(null);
+                handleClose();
+              }}
+              style={{
+                padding: '8px 18px', borderRadius: '8px', fontSize: '13px',
+                fontWeight: 600, cursor: 'pointer', border: '1px solid #D1D5DB',
+                background: '#FFFFFF', color: '#374151', fontFamily: 'DM Sans, sans-serif',
+              }}
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSuccessDialogTicket(null);
+                handleClose();
+                window.location.href = successDialogTicket?.id
+                  ? `/app/disputes/${successDialogTicket.id}`
+                  : '/app/disputes';
+              }}
+              style={{
+                padding: '8px 18px', borderRadius: '8px', fontSize: '13px',
+                fontWeight: 600, cursor: 'pointer', border: '1px solid #D97706',
+                background: '#FFFBEB', color: '#92400E', fontFamily: 'DM Sans, sans-serif',
+              }}
+            >
+              View Dispute
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true" id="exampleModalCenter">

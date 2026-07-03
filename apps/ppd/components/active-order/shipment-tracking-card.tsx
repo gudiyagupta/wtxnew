@@ -145,6 +145,9 @@ interface ShipmentTrackingCardProps {
   assignedDriverPhone?: string | null;
   assignedVehicleNumber?: string | null;
   showBuyerTransportWaitingMessage?: boolean;
+  /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
+   *  and all operational sections/actions, keeping only the PO ID + custody header. */
+  isCancelledOrDisputed?: boolean;
 }
 const ppdSteps = [
   'Accepted',
@@ -196,6 +199,7 @@ export default function ShipmentTrackingCard({
   assignedDriverPhone,
   assignedVehicleNumber,
   showBuyerTransportWaitingMessage = false,
+  isCancelledOrDisputed = false,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -545,6 +549,8 @@ export default function ShipmentTrackingCard({
         <>
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO {poId}</h2>
+            {/* DSR Custody summary — shown alongside the PO ID even for
+                cancelled / disputed orders (PO ID + custody header) */}
             <div className={styles.dsrCustodySummary}>
               <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
               <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
@@ -561,43 +567,48 @@ export default function ShipmentTrackingCard({
             </div>
           </div>
 
-          <div className={styles.progressSection}>
-            <PpdStepper
-              currentStatus={statusToUse}
-              timeline={timeline}
-              steps={ppdSteps}
-              communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
-            />
-          </div>
-          {(() => {
-            type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
-            const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
-              (p: ARP) => p?.provider === 'Buyer'
-            );
-            const totalCount = buyerMaterials.length;
-            if (totalCount === 0) return null;
-            const deliveredCount = buyerMaterials.filter((p: ARP) =>
-              p?.orderStatus === 'DELIVERED' ||
-              p?.connectedOrder?.orderStatus === 'DELIVERED'
-            ).length;
-            if (deliveredCount === totalCount) return null;
-            return (
-              <div className={styles.paymentVerifiedSection}>
-                <p className={styles.paymentVerifiedMessage}>
-                  {deliveredCount} of {totalCount} materials have been delivered to you.
-                </p>
+          {/* Progress Timeline & operational summaries — hidden for cancelled / disputed orders (guide §5) */}
+          {!isCancelledOrDisputed && (
+            <>
+              <div className={styles.progressSection}>
+                <PpdStepper
+                  currentStatus={statusToUse}
+                  timeline={timeline}
+                  steps={ppdSteps}
+                  communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
+                />
               </div>
-            );
-          })()}
-          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
-            <DynamicThirdPartyLogisticsAccordion
-              orderData={orderDetailsData}
-              currentStatus={statusToUse}
-            />
+              {(() => {
+                type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
+                const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
+                  (p: ARP) => p?.provider === 'Buyer'
+                );
+                const totalCount = buyerMaterials.length;
+                if (totalCount === 0) return null;
+                const deliveredCount = buyerMaterials.filter((p: ARP) =>
+                  p?.orderStatus === 'DELIVERED' ||
+                  p?.connectedOrder?.orderStatus === 'DELIVERED'
+                ).length;
+                if (deliveredCount === totalCount) return null;
+                return (
+                  <div className={styles.paymentVerifiedSection}>
+                    <p className={styles.paymentVerifiedMessage}>
+                      {deliveredCount} of {totalCount} materials have been delivered to you.
+                    </p>
+                  </div>
+                );
+              })()}
+              {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+                <DynamicThirdPartyLogisticsAccordion
+                  orderData={orderDetailsData}
+                  currentStatus={statusToUse}
+                />
+              )}
+            </>
           )}
         </>
       )}
-      {showContent && (
+      {showContent && !isCancelledOrDisputed && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
 

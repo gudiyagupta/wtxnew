@@ -529,11 +529,7 @@ export default function Id(props: Props) {
                 <div className="info-column pickup-col">
                   <span className="info-label">Ready to pickups</span>
                   <span className="info-value">
-                    {product?.pickupTime
-                      ? `${product?.pickupTime} ${
-                          product?.pickupTime > 1 ? 'days' : 'day'
-                        }`
-                      : '20 Days'}
+                    {product?.pickupWindow ? `${product.pickupWindow} Days` : '-'}
                   </span>
                 </div>
 

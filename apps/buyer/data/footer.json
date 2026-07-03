@@ -9,19 +9,19 @@
     "title": "Buyer Protection",
     "links": [
       { "text": "Safe and Easy Payments", "url": "/safe-and-easy-payments" },
-      { "text": "On-Time Shipping", "url": "https://gox.worldtradex.com" }
+      { "text": "On-Time Shipping", "base": "gox", "path": "" }
     ]
   },
   {
     "links": [
-    { "text": "Privacy Policy", "url": "/privacy-policy" },
+      { "text": "Privacy Policy", "url": "/privacy-policy" },
       { "text": "Terms and Conditions", "url": "/terms" }
     ]
   },
   {
     "title": "Source on World TradeX",
     "links": [
-      { "text": "World TradeX Logistics", "url": "https://gox.worldtradex.com" }
+      { "text": "World TradeX Logistics", "base": "gox", "path": "" }
     ]
   },
   {
@@ -35,7 +35,6 @@
     "title": "Get to Know Us",
     "links": [
       { "text": "About World TradeX", "url": "/get-to-know-us" }
- 
     ]
   }
 ]

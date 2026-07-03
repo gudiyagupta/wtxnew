@@ -37,6 +37,9 @@ import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import CancelOrderModal from 'apps/buyer/components/modal/CancelOrderModal';
+import DisputeOrderModal from 'apps/buyer/components/modal/DisputeOrderModal';
+import OrderCancelledBanner from 'apps/buyer/components/modal/OrderCancelledBanner';
 import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 
 interface PaymentInfo {
@@ -106,6 +109,7 @@ interface SellerOrderProps {
   onViewFullActivityLog: () => void;
   orderUpdatesAnimationKey: string;
   orderUpdatesCountdownDurationMs: number;
+  hideWorkflowSection?: boolean;
 }
 
 function normalizeDocType(apiType: string): string {
@@ -236,6 +240,7 @@ export default function PpdOrder({
   onViewFullActivityLog,
   orderUpdatesAnimationKey,
   orderUpdatesCountdownDurationMs,
+  hideWorkflowSection,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
   const deliveryPackageData = safeOrderData?.packageData || [];
@@ -356,6 +361,8 @@ export default function PpdOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDisputeModal, setShowDisputeModal] = useState(false);
   const [showBlockchainModal, setShowBlockchainModal] = useState(false);
   const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
@@ -363,6 +370,16 @@ export default function PpdOrder({
     GET_BLOCKCHAIN_LOGS,
     { fetchPolicy: 'network-only' }
   );
+
+  // Visibility driven entirely by API response — cancelEligibility from getOrder
+  const isCancellable = safeOrderData?.cancelEligibility?.cancellable === true;
+  const isDisputable = safeOrderData?.cancelEligibility?.disputable === true;
+
+  const handleDisputeProceed = () => {
+    setShowDisputeModal(false);
+    const orderId = safeOrderData?.id;
+    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
+  };
 
   // Handlers
   const handlePrint = () => {
@@ -484,6 +501,34 @@ export default function PpdOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
+            {isCancellable && (
+              <button
+                onClick={() => setShowCancelModal(true)}
+                style={{
+                  padding: '8px 15px', borderRadius: '10px',
+                  border: '1px solid #FECACA', background: '#FEF2F2',
+                  color: '#DC2626', fontSize: '14px', fontWeight: 500,
+                  cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Cancel Order
+              </button>
+            )}
+            {isDisputable && (
+              <button
+                onClick={() => setShowDisputeModal(true)}
+                style={{
+                  padding: '8px 15px', borderRadius: '10px',
+                  border: '1px solid #FCD34D', background: '#FFFBEB',
+                  color: '#92400E', fontSize: '14px', fontWeight: 500,
+                  cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Raise Dispute
+              </button>
+            )}
             <button
               className={styles.viewDsrButton}
               onClick={() => {
@@ -518,8 +563,35 @@ export default function PpdOrder({
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
+      {/* PO ID + DSR Custody (shown when workflow section is hidden, e.g. cancel/dispute view) */}
+      {hideWorkflowSection && (
+        <div className={styles.workflowSection}>
+          <div className={styles.workflowHeader} style={{ borderBottom: 'none', marginBottom: 0 }}>
+            <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={handleOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={18} />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cancelled / Disputed banner */}
+      <OrderCancelledBanner order={safeOrderData} />
+
       {/* Choose Next Step Section */}
-      <div className={styles.workflowSection}>
+      {!hideWorkflowSection && <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
@@ -580,7 +652,7 @@ export default function PpdOrder({
             />
           )}
         />
-      </div>
+      </div>}
 
       {/* Order Overview Section */}
       {!isFedexThirdPartyTransport && (
@@ -663,6 +735,20 @@ export default function PpdOrder({
         orderStatus={effectiveDsrOrderStatus}
       />
 
+      <CancelOrderModal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onSuccess={refetchOrderDetails}
+        orderId={safeOrderData?.id}
+        poId={poId}
+      />
+
+      <DisputeOrderModal
+        isOpen={showDisputeModal}
+        onClose={() => setShowDisputeModal(false)}
+        onProceed={handleDisputeProceed}
+        poId={poId}
+      />
       {/* Blockchain Details Modal */}
       {showBlockchainModal && (
         <BlockchainDetailsModal
