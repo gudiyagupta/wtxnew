@@ -165,7 +165,6 @@ const Message = () => {
   
   // Check if selected chat is a group chat
   const isGroupChat = selectedUser && (
-    (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)) ||
     selectedUser.groupChatId ||
     selectedUser.isGroupChat
   );
@@ -909,7 +908,7 @@ const Message = () => {
 
   const selectChat = async (user: any, index: number) => {
     // Check if this is a group chat
-    const isGroupmain = user.groupChatId || (user.transxId && (user.sellerId || user.ppdId));
+    const isGroupmain = user.groupChatId || user.isGroupChat;
     
     // Only reset online count for non-group chats
     // For group chats, the socket will update the count after joining
@@ -922,7 +921,7 @@ const Message = () => {
     setmesssageLoading(true);
     
     // Check if this is a group chat
-    const isGroup = user.groupChatId || (user.transxId && (user.sellerId || user.ppdId));
+    const isGroup = user.groupChatId || user.isGroupChat;
     
     if (isGroup) {
       // Fetch real messages for group chat
@@ -1271,8 +1270,7 @@ const Message = () => {
       // Do not overwrite selected group chat from direct chat list sync.
       const selectedIsGroup =
         !!selectedUser.groupChatId ||
-        !!selectedUser.isGroupChat ||
-        (!!selectedUser.transxId && (!!selectedUser.sellerId || !!selectedUser.ppdId));
+        !!selectedUser.isGroupChat;
       if (selectedIsGroup) {
         return;
       }
@@ -1315,7 +1313,7 @@ const Message = () => {
     if (selectedUserIdRef.current === selectedUser.id) return;
     selectedUserIdRef.current = selectedUser.id;
 
-    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId));
+    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat;
     const groupId = selectedUser.groupChatId || selectedUser.id;
 
     if (isGroup) {
@@ -1362,8 +1360,7 @@ const Message = () => {
   const handleBackToList = () => {
     const isGroupSelection = !!selectedUser && (
       selectedUser.groupChatId ||
-      selectedUser.isGroupChat ||
-      (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId))
+      selectedUser.isGroupChat
     );
     // Per GROUP_CHAT_API: emit groupChat:leave when leaving group chat
     if (Messagesocket && isGroupSelection) {
