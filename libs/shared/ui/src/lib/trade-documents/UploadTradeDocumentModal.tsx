@@ -55,6 +55,8 @@ export function UploadTradeDocumentModal({ onClose, onUpload }: Props) {
     try {
       await onUpload({ documentType, file, notes });
       onClose();
+    } catch {
+      // error toast already shown by upload handler; keep modal open
     } finally {
       setIsSubmitting(false);
     }
