@@ -6,6 +6,7 @@ import styles from 'apps/seller/app/app/new-rfq/active-rfq.module.css';
 import detailStyles from './SummaryInfoCard.module.css';
 import { CANCEL_QUOTE } from 'apps/seller/graphql/mutation/direct-bank';
 import toast from 'react-hot-toast';
+import { formatUnit } from '@wtx/helper';
 
 const formatDateTime = (dateString?: string) => {
   if (!dateString) return 'N/A';
@@ -157,7 +158,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
 
   const quantityLabel =
     typeof rfq.quantity === 'number'
-      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      ? `${rfq.quantity}${rfq.unit ? ` ${formatUnit(rfq.unit)}` : ''}`
       : 'N/A';
 
   const integrityLabel =

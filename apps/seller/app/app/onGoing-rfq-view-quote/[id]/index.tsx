@@ -34,6 +34,7 @@ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
+import { formatUnit } from '@wtx/helper';
 
 interface RfqProps {
   id: string;
@@ -1053,7 +1054,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       }
                       quantityText={
                         matchedItem?.quantity
-                          ? `${matchedItem.quantity} ${matchedItem.unit || ''}`
+                          ? `${matchedItem.quantity} ${formatUnit(matchedItem.unit)}`
                           : 'N/A'
                       }
                       integrityTrackerText={

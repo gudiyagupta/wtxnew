@@ -135,7 +135,7 @@ export default function PPDTransactionDetailPage({ params }: Props) {
   };
 
   const handleRaiseDispute = () => {
-    // TODO: Implement dispute flow
+    router.push('/app/disputes?openModal=true');
   };
 
   const handleMessageVendor = () => {

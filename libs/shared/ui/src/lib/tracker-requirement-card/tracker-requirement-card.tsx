@@ -42,6 +42,16 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
   // Track the last value that was used for API call to prevent duplicate calls
   const lastCalledValueRef = useRef<number | null>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Keep the latest onGetTotalCost in a ref so the debounce effect does not
+  // depend on its identity. Consumers usually pass an inline (non-memoized)
+  // callback whose reference changes on every render; if it were an effect
+  // dependency, each parent re-render would clear the pending debounce timer
+  // and start a new one, so the API call would never fire and Cost would stay
+  // at $0.00.
+  const onGetTotalCostRef = useRef(onGetTotalCost);
+  useEffect(() => {
+    onGetTotalCostRef.current = onGetTotalCost;
+  }, [onGetTotalCost]);
 
   useEffect(() => {
     // Clear any existing timer
@@ -50,15 +60,16 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
     }
 
     // Only call API if we have a valid value and it's different from the last called value
-    if (onGetTotalCost && totalTrackersRequired && parseFloat(totalTrackersRequired) > 0) {
+    if (onGetTotalCostRef.current && totalTrackersRequired && parseFloat(totalTrackersRequired) > 0) {
       const trackerRequired = parseFloat(totalTrackersRequired);
       if (!isNaN(trackerRequired) && trackerRequired !== lastCalledValueRef.current) {
         // Debounce the API call by 500ms
         debounceTimerRef.current = setTimeout(() => {
+          const getTotalCost = onGetTotalCostRef.current;
           // Only call if value hasn't changed during debounce period
-          if (trackerRequired === parseFloat(totalTrackersRequired || '0')) {
+          if (getTotalCost && trackerRequired === parseFloat(totalTrackersRequired || '0')) {
             lastCalledValueRef.current = trackerRequired;
-            onGetTotalCost(trackerRequired).catch((error) => {
+            getTotalCost(trackerRequired).catch((error) => {
               console.error('Error fetching tracker cost:', error);
               // Reset last called value on error so it can be retried
               lastCalledValueRef.current = null;
@@ -77,7 +88,7 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [totalTrackersRequired, onGetTotalCost]);
+  }, [totalTrackersRequired]);
 
   return (
     <ContentCard
@@ -106,7 +117,7 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
             value={requiredTrackersOn}
             onChange={(e) => onRequiredTrackersOnChange?.(e.target.value as 'per_box' | 'per_pallet')}
           >
-            <option value="per_box">Per Box</option>
+            <option value="per_box">Per Unit</option>
           </select>
         </div>
 

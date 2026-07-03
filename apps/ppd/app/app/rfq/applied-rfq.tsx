@@ -5,6 +5,7 @@ import { formatDate } from 'apps/ppd/utils';
 import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_RFQ_ACCEPTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_constant';
+import { formatUnit } from '@wtx/helper';
 
 const AppliedRFQ = (props: any) => {
   const apiData = props?.data?.hits?.hits;
@@ -47,7 +48,7 @@ const AppliedRFQ = (props: any) => {
       title_value: item?._source?.ppdPoId,
       subtitle1: `${item?._source?.productName}`,
       subtitle2: 'Sourcing Quantity: ',
-      subtitle2_value: `${item?._source?.quantity} ${item?._source?.unit}`,
+      subtitle2_value: `${item?._source?.quantity} ${formatUnit(item?._source?.unit)}`,
       subtitle3: 'Posted On: ',
       subtitle3_value: `${formatDate(item?._source?.createdAt)}`,
       subtitle4: 'Accepted On: ',

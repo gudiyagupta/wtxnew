@@ -1,4 +1,5 @@
 import styles from './additional-product.module.css';
+import { formatUnit } from '@wtx/helper';
 export const AdditionalProductTable = ({
   additionalRequiredProduct,
 }: {
@@ -21,7 +22,7 @@ export const AdditionalProductTable = ({
             {additionalRequiredProduct.map((material: any, index: number) => (
               <tr key={material.productId || index}>
                 <td>{material.name || '-'}</td>
-                <td>{material.unit || '-'}</td>
+                <td>{formatUnit(material.unit) || '-'}</td>
                 <td>{material.quantity || '-'}</td>
                 <td>
                   {material.provider === 'PPD' || material.provider === 'ppd'

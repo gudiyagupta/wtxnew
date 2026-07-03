@@ -1311,6 +1311,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px; /* Space between the number and "Ton" */
+  min-width: 0; /* allow shrinking within the grid cell so long units don't overflow */
+  overflow: hidden;
 }
 
 .counter-input {
@@ -1323,6 +1325,7 @@
   text-align: right; /* Aligns toward the label */
   padding: 0;
   margin: 0;
+  flex: 0 0 auto; /* keep the quantity fully visible */
   /* Hide standard browser arrows */
   appearance: textfield;
   -moz-appearance: textfield;
@@ -1339,6 +1342,10 @@
   font-weight: 600;
   color: #000;
   user-select: none;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* long units (e.g. "Long Tons UK Commonwealth") truncate instead of overlapping the quantity */
 }
 
 .disabled {
@@ -2773,6 +2780,13 @@ input:disabled {
 .message-dropdown-menu.show {
   display: block !important;
   /* margin: 20px 10px 0px 0px !important; */
+}
+
+/* Chat header (three-dots) menu: anchor to the right edge of its trigger so it
+   opens inward and stays within the viewport instead of overflowing off-screen. */
+.message-dropdown-menu.more-button {
+  right: 0 !important;
+  left: auto !important;
 }
 
 .chat-header {

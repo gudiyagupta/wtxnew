@@ -4,6 +4,7 @@ import { GET_ORDER_LIST_WITH_PAGINATION } from 'apps/seller/graphql/queries/orde
 import Cookies from 'js-cookie';
 import './new-chat-modals.css';
 import { formatDate } from 'apps/seller/utils';
+import { formatUnit } from '@wtx/helper';
 import { rfqProfileQuery } from 'apps/seller/utils/rfqProfileQuery';
 import CustomPaginationSeller from '../pagination/CustomPaginationSeller';
 import CommonInfoCard from '../cards/common-info-card';
@@ -169,7 +170,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
           title_value: order.id,
           subtitle1: order.productName || order.item?.name || 'N/A',
           subtitle2: 'Quantity: ',
-          subtitle2_value: `${order.item?.quantity || 0} ${order.item?.unit || ''}`,
+          subtitle2_value: `${order.item?.quantity || 0} ${formatUnit(order.item?.unit) || ''}`,
           image: order.item?.image || null,
           items: [
             {
@@ -232,7 +233,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             title_value: rfq.id,
             subtitle1: rfq.productName || rfq.title || 'N/A',
             subtitle2: 'Quantity: ',
-            subtitle2_value: `${rfq.quantity || 0} ${rfq.unit || ''}`,
+            subtitle2_value: `${rfq.quantity || 0} ${formatUnit(rfq.unit) || ''}`,
             image: rfq.productImage || null,
             items: [
               {
