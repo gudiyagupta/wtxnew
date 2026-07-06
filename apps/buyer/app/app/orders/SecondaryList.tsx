@@ -672,6 +672,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             actualCost={order?.poDetails?.total || order?.totalAmount}
                             createdAt={order?.createdAt}
                             expiresIn={order?.expiresIn !== undefined ? order?.expiresIn : getExpiryDate(order)}
+                            showExpiresIn={false}
                             preparationTime={
                               order?.estimatedPreparationTime
                                 ? parseInt(order.estimatedPreparationTime)
