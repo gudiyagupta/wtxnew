@@ -1,3 +1,21 @@
+/* Stage 1: chat panel enter — fires when user opens a conversation
+   Key-driven remount triggers this on every chat switch too */
+.chat-conversation-enter {
+  animation: chatPanelEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes chatPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .btn-contained {
   height: 40px;
   padding: 8px 15px !important;

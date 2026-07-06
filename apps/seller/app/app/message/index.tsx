@@ -1373,7 +1373,11 @@ const Message = () => {
 
                       {/* Chat Conversation - Full Screen when chat selected */}
                       {selectedUser && (
-                        <div className="col-12 chat chat-fixed-height">
+                        <div className={`col-12 chat chat-fixed-height${isGroupChat ? ' has-order-banner' : ''}`}>
+                          <div
+                            key={selectedUser?.groupChatId || selectedUser?.id || 'chat'}
+                            className="chat-conversation-enter"
+                          >
                           <ChatHeader
                             selectedUser={selectedUser}
                             userName={userName}
@@ -1444,6 +1448,7 @@ const Message = () => {
                                 groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
                               />
                             )}
+                          </div>
                           </div>
                         </div>
                       )}
