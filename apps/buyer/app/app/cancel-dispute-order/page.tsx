@@ -7,7 +7,7 @@ import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
-import { DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
+import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from '../active-order/active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
@@ -34,9 +34,14 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_OPTIONS: FilterOption[] = [
-  { label: 'Sort By', value: 'Sort By' },
-  { label: 'Latest to Oldest', value: 'desc' },
-  { label: 'Oldest to Latest', value: 'asc' },
+  { label: 'Latest To Oldest', value: 'desc' },
+  { label: 'Oldest To Latest', value: 'asc' },
+];
+
+const CANCEL_DISPUTE_STATUS_OPTIONS = [
+  { label: 'All', value: 'all' },
+  { label: 'Cancelled', value: 'CANCELLED' },
+  { label: 'Disputed', value: 'DISPUTED' },
 ];
 
 const AMOUNT_OPTIONS: FilterOption[] = [
@@ -145,7 +150,7 @@ const CancelDisputeOrderPage = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('Sort By');
+  const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
 
@@ -186,12 +191,12 @@ const CancelDisputeOrderPage = () => {
       dateFilter: dateFilter,
       skip: null,
       limit: 100,
-      asc: false,
+      asc: sortBy === 'asc',
       search: debouncedSearch.trim() || null,
       poType: null,
       includeCancelledDisputed: true,
     };
-  }, [userId, statusFilter, debouncedSearch, datePreset, customDateRange]);
+  }, [userId, statusFilter, sortBy, debouncedSearch, datePreset, customDateRange]);
 
   const { data, loading, refetch } = useQuery(GET_ORDER_LIST, {
     variables: {
@@ -258,7 +263,7 @@ const CancelDisputeOrderPage = () => {
           subOrder.transxPo?.createdAt ||
           new Date().toISOString(),
         orderStatus:
-          subOrder.orderStatus || subOrder.transxPo?.orderStatus || 'IN_TRANSIT',
+          subOrder.orderStatus || subOrder.transxPo?.orderStatus || '',
         total: subOrder.total ?? subOrder.transxPo?.total ?? 0,
       };
     });
@@ -349,20 +354,28 @@ const CancelDisputeOrderPage = () => {
       <div className={styles.inner}>
         <TopHeader title="Cancel / Dispute Orders" count={totalCount} backoption={false} />
 
-        <div style={{ marginBottom: '16px' }}>
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search orders..."
-            style={{
-              width: '100%', maxWidth: '400px', padding: '9px 14px',
-              border: '1px solid #D1D5DB', borderRadius: '8px',
-              fontSize: '14px', fontFamily: 'DM Sans, sans-serif',
-              outline: 'none', color: '#111827', background: '#fff',
-            }}
-          />
-        </div>
+        <FilterToolbar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          sortValue={sortBy}
+          onSortChange={setSortBy}
+          sortOptions={SORT_OPTIONS}
+          statusValue={statusFilter}
+          onStatusChange={setStatusFilter}
+          statusOptions={CANCEL_DISPUTE_STATUS_OPTIONS}
+          amountValue={amountSort}
+          onAmountChange={setAmountSort}
+          amountOptions={AMOUNT_OPTIONS}
+          ratingValue={ratingFilter}
+          onRatingChange={setRatingFilter}
+          ratingOptions={RATING_OPTIONS}
+          postedOnValue={datePreset}
+          onPostedOnChange={handlePostedOnChange}
+          updateTimeValue={updateDatePreset}
+          onUpdateTimeChange={handleUpdateTimeChange}
+          customPostedOnRange={customDateRange}
+          customUpdateTimeRange={customUpdateDateRange}
+        />
 
         {!loading && orders.length === 0 && (
           <div className={styles.emptyResult}>

@@ -2,6 +2,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
@@ -136,7 +137,7 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
         title_value: `${item.id}`,
         subtitle1: `${item.productName}`,
         subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item.quantity} ${item.unit}`,
+        subtitle2_value: `${item.quantity} ${formatUnit(item.unit)}`,
         subtitle3: 'Amount:',
         subtitle3_value:
           ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',

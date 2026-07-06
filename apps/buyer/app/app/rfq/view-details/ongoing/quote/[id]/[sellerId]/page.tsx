@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import moment from 'moment';
 import { Formik } from 'formik';
 import { usePathname, useRouter } from 'next/navigation';
@@ -664,7 +665,7 @@ export default function Id({ params }: Props) {
                         <div className="col-8">
                           <p className="tit-7">
                             {Rfq_Quote_Detail?.quantity}&nbsp;
-                            {Rfq_Quote_Detail?.unit}
+                            {formatUnit(Rfq_Quote_Detail?.unit)}
                           </p>
                         </div>
                       </div>

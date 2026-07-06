@@ -2,7 +2,8 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useEffect, useState } from 'react';
+import Cookies from 'js-cookie';
 import { Files } from 'lucide-react';
 import { PageHeader, Badge } from '@wtx/shared/ui';
 import type { RFQDetailsData, AttachmentItem, BusinessAddress } from '@wtx/shared/ui';
@@ -13,6 +14,7 @@ import {
   GET_PPDRFQ_DETAILS,
   GET_TRANSX_RFQ_DETAIL,
   GET_ALL_OPEN_QUOTE,
+  GET_ORDER_LIST,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
 import { getCalendarDayDifference } from '@wtx/helper';
@@ -76,6 +78,18 @@ function mapSellerRFQToDetails(
   const deliveryAddr =
       rfq.address || rfq.deliveryAddress ||
     rfq.deliveryaddress ;
+  const deliveryContactAddr =
+    [rfq.deliveryAddress, rfq.deliveryaddress, rfq.address, deliveryAddr].find(
+      (addr: any) =>
+        addr &&
+        (addr.contactName ||
+          addr.contactPerson ||
+          addr.phoneNumber ||
+          addr.phone ||
+          addr.contactPhone ||
+          addr.email ||
+          addr.addressLableName)
+    ) || deliveryAddr;
   const businessAddress: BusinessAddress | undefined = deliveryAddr
     ? {
         addressLine1: deliveryAddr.addressLine1 || deliveryAddr.address_line1,
@@ -84,6 +98,15 @@ function mapSellerRFQToDetails(
         state: deliveryAddr.state,
         country: deliveryAddr.country,
         zipCode: deliveryAddr.zipCode || deliveryAddr.postal_code || deliveryAddr.postalCode,
+        addressLableName: deliveryContactAddr?.addressLableName,
+        contactName: deliveryContactAddr?.contactName,
+        contactPerson: deliveryContactAddr?.contactPerson,
+        name: deliveryContactAddr?.name,
+        contactPhone: deliveryContactAddr?.contactPhone,
+        phoneNumber: deliveryContactAddr?.phoneNumber,
+        phone: deliveryContactAddr?.phone,
+        email: deliveryContactAddr?.email,
+        isDefault: deliveryContactAddr?.isDefault,
       }
     : undefined;
 
@@ -148,6 +171,15 @@ function mapPPDRFQToDetails(
         state: addr.state,
         country: addr.country,
         zipCode: addr.zipCode || addr.postal_code || addr.postalCode,
+        addressLableName: addr.addressLableName,
+        contactName: addr.contactName,
+        contactPerson: addr.contactPerson,
+        name: addr.name,
+        contactPhone: addr.contactPhone,
+        phoneNumber: addr.phoneNumber,
+        phone: addr.phone,
+        email: addr.email,
+        isDefault: addr.isDefault,
       }
     : undefined;
 
@@ -206,6 +238,15 @@ function mapTransxRFQToDetails(
         state: addr.state,
         country: addr.country,
         zipCode: addr.zipCode || addr.postal_code || addr.postalCode,
+        addressLableName: addr.addressLableName,
+        contactName: addr.contactName,
+        contactPerson: addr.contactPerson,
+        name: addr.name,
+        contactPhone: addr.contactPhone,
+        phoneNumber: addr.phoneNumber,
+        phone: addr.phone,
+        email: addr.email,
+        isDefault: addr.isDefault,
       }
     : undefined;
 
@@ -319,6 +360,32 @@ export default function RFQDetailPage() {
 
   const loading = sellerLoading || sellerQuotesLoading || ppdLoading || transxLoading;
 
+  // Pickup / delivery address for this RFQ's order is sourced from SearchOrders,
+  // which returns the address with contact details (contactName, phoneNumber,
+  // email, addressLableName, isDefault).
+  const [buyerUserId, setBuyerUserId] = useState('');
+  useEffect(() => {
+    setBuyerUserId(Cookies.get('userId') || '');
+  }, []);
+
+  const shouldFetchOrder =
+    Boolean(buyerUserId && rfqId) &&
+    (rfqStatusParam.trim().toLowerCase() === 'accepted' || Boolean(poIdParam));
+
+  const { data: ordersData } = useQuery(GET_ORDER_LIST, {
+    variables: {
+      input: {
+        buyerId: buyerUserId,
+        limit: 200,
+        isCompleted: false,
+        skip: 0,
+        asc: false,
+      },
+    },
+    skip: !shouldFetchOrder,
+    fetchPolicy: 'network-only',
+  });
+
   const { rfqDetails, attachments, businessAddress, preferredVendorLocation, preferredLocationDetails } = useMemo<DetailPageMappedData>(() => {
     if (isSeller && (sellerQuotesData || sellerData)) {
       return mapSellerRFQToDetails(sellerQuotesData || sellerData, rfqId);
@@ -388,6 +455,46 @@ export default function RFQDetailPage() {
           ''
         )
       : '');
+
+  // Find this RFQ's order from the SearchOrders list to source the
+  // pickup/delivery address (with contactName, phoneNumber, email,
+  // addressLableName, isDefault). Match by the order's poId first, then rfqId.
+  const matchedOrder = useMemo(() => {
+    const items = ordersData?.searchOrders?.items || [];
+    if (!items.length) return null;
+    const targetPoIds = [orderNavId, poIdParam]
+      .map((value) => (value ? String(value).trim() : ''))
+      .filter(Boolean);
+    const targetRfqId = rfqId ? String(rfqId).trim() : '';
+    return (
+      items.find((order: any) => {
+        const orderPoIds = [
+          order?.id,
+          order?.sellerPo?.poId,
+          order?.transxPo?.poId,
+          order?.ppdPo?.poId,
+        ]
+          .filter(Boolean)
+          .map((value: any) => String(value).trim());
+        const orderRfqIds = [
+          order?.sellerPo?.rfqId,
+          order?.transxPo?.rfqId,
+          order?.ppdPo?.rfqId,
+        ]
+          .filter(Boolean)
+          .map((value: any) => String(value).trim());
+        return (
+          orderPoIds.some((id) => targetPoIds.includes(id)) ||
+          (targetRfqId && orderRfqIds.includes(targetRfqId))
+        );
+      }) || null
+    );
+  }, [ordersData, orderNavId, poIdParam, rfqId]);
+
+  const resolveAddress = (address: any) =>
+    (Array.isArray(address) ? address[0] : address) || undefined;
+  const orderDeliveryAddress = resolveAddress(matchedOrder?.deliveryAddress);
+  const orderPickupAddress = resolveAddress(matchedOrder?.pickupAddress);
 
   const statusBadge = (() => {
     if (isAccepted) return { label: 'Active', variant: 'active' as const };
@@ -460,7 +567,11 @@ export default function RFQDetailPage() {
             ...rfqDetails,
             totalNewQuote: rfq?.totalNewQuote != null ? Number(rfq.totalNewQuote) : undefined,
             quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
-            address: businessAddress,
+            pickupAddress: orderPickupAddress || rfqDetails?.pickupAddress,
+            pickUpAddress: orderPickupAddress || rfqDetails?.pickUpAddress,
+            deliveryAddress: orderDeliveryAddress || rfqDetails?.deliveryAddress,
+            deliveryaddress: orderDeliveryAddress || rfqDetails?.deliveryaddress,
+            address: orderDeliveryAddress || businessAddress,
             preferredLocation: preferredVendorLocation,
             preferredLocationDetails,
             attachments,

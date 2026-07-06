@@ -703,17 +703,13 @@ const BuyerProfile = () => {
               <ProfileInfoGrid fields={contactFields} columns={1} layout="inline" />
             </div>
           </ProfileCard>
-          {
-            buyerData?.payxAccounts?.length > 0 && (
-              <LinkedAccounts
-                accounts={mappedPayXAccounts}
-                onAddAccount={handlePayXModal}
-                onLink={handleRequestLinkAccount}
-                onUnlink={handleUnlinkPayXAccount}
-                onRemovePayxAccount={handleRemobePayxAccount}
-              />
-            )
-          }
+          <LinkedAccounts
+            accounts={mappedPayXAccounts}
+            onAddAccount={handlePayXModal}
+            onLink={handleRequestLinkAccount}
+            onUnlink={handleUnlinkPayXAccount}
+            onRemovePayxAccount={handleRemobePayxAccount}
+          />
 
 
 

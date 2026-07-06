@@ -1,5 +1,6 @@
 'use client';
 import React, {  useState } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { useSpring, animated, config } from '@react-spring/web';
 import Image from 'next/image';
 import Logo from '../../../assets/wtx-logo.png';
@@ -73,7 +74,7 @@ const flyAnim = useSpring({
                 <div className="row">
                   <div className="col-8">
                     <p className="nft-subtitle-1">
-                      Quantity: {order?.item?.quantity} {order?.item?.unit}
+                      Quantity: {order?.item?.quantity} {formatUnit(order?.item?.unit)}
                     </p>
                     <p className="nft-subtitle">
                       Sold By: {order?.seller?.businessName}

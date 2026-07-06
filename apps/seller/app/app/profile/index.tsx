@@ -1207,15 +1207,13 @@ useEffect(() => {
             </div>
           </ProfileCard>
 
-          {SellerDetail?.payxAccounts?.length > 0 && (
-            <LinkedAccounts
-              accounts={mappedPayXAccounts}
-              onAddAccount={handlePayXModal}
-              onLink={handleRequestLinkAccount}
-              onUnlink={handleUnlinkPayXAccount}
-              onRemovePayxAccount={handleRemobePayxAccount}
-            />
-          )}
+          <LinkedAccounts
+            accounts={mappedPayXAccounts}
+            onAddAccount={handlePayXModal}
+            onLink={handleRequestLinkAccount}
+            onUnlink={handleUnlinkPayXAccount}
+            onRemovePayxAccount={handleRemobePayxAccount}
+          />
 
           <ProfileCard
             title="Business Profile"

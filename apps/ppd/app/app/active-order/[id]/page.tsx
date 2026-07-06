@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type ReactNode, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import moment from 'moment';
@@ -28,6 +28,7 @@ import {
 import TrackerInformation from 'apps/ppd/components/active-order/tracker-information';
 import ShipmentTrackingCard, { ShipmentTrackingCardGroupWrapper } from 'apps/ppd/components/active-order/shipment-tracking-card';
 import OrderStatusBanner from 'apps/ppd/components/active-order/OrderStatusBanner';
+import { PpdFedexChildTradeDocSection } from 'apps/ppd/components/active-order/PpdFedexChildTradeDocSection';
 import { isCancelledOrDisputed } from 'apps/ppd/utils/orderStatus';
 import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportModal';
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
@@ -408,14 +409,17 @@ function SubOrderTradeDocuments({
 
   if (!isInternational) return null;
 
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
+
   return (
     <>
       <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
       <TradeDocumentsSection
         orderStatus={orderStatus}
         documents={documents}
-        canUpload={true}
-        onUpload={handleUpload}
+        canUpload={canUpload}
+        onUpload={canUpload ? handleUpload : undefined}
         AttachmentViewer={AttachmentViewer}
         orderType={orderType}
       />
@@ -497,8 +501,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     url: doc.document?.url ?? '',
   }));
 
+  const canUploadTradeDoc = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderData?.orderStatus ?? '');
+
   const handleTradeDocUpload = async (payload: UploadTradeDocumentPayload) => {
     const toastId = toast.loading('Uploading document...');
+    let uploadError: Error | null = null;
     try {
       const ext = payload.file.name.split('.').pop() ?? 'bin';
       const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
@@ -565,12 +573,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         refetchTradeDocs?.();
       } else {
         toast.error(errorMsg);
+        uploadError = new Error(errorMsg);
       }
     } catch (err: any) {
       toast.error(err?.message || 'Upload failed');
+      uploadError = err instanceof Error ? err : new Error(err?.message || 'Upload failed');
     } finally {
       toast.dismiss(toastId);
     }
+    if (uploadError) throw uploadError;
   };
   const autoAssignAttemptedRef = useRef(false);
   const [fetchMatchingBoxes, { data: matchingBoxesData }] = useLazyQuery(
@@ -779,6 +790,40 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Normal orders: show trade docs for all (domestic + international)
   const showTradeDocsSection = isFedexOrder ? !!orderData?.isInternational : true;
   const resolvedOrderType = isFedexOrder ? ORDER_TYPE.THIRD_PARTY : ORDER_TYPE.GOX;
+
+  const fedexTranxOrders: any[] = Array.isArray(orderData?.fedexTranxOrder)
+    ? orderData.fedexTranxOrder
+    : [];
+
+  const isFedexChildMetaOrder =
+    fedexTranxOrders.length > 0 ||
+    (Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0);
+
+  // Mirrors DynamicThirdPartyLogisticsAccordion's `shipments` construction so
+  // tradeDocsSections[shipmentIndex] lines up with the accordion card it belongs to.
+  const fedexTradeDocSections: React.ReactNode[] | undefined = isFedexChildMetaOrder && !!orderData?.isInternational
+    ? (fedexTranxOrders.length > 0
+        ? fedexTranxOrders
+        : (orderData?.fedexChildOrderMeta ?? []).map((child: any) => ({ id: child.childOrderId }))
+      ).map((childOrder: any, index: number) => {
+        const childOrderId =
+          childOrder?.id || childOrder?.childPoId || childOrder?.poId || String(index);
+        const childTrackingNumber =
+          childOrder?.trackingNumber ??
+          childOrder?.masterTrackingNumber ??
+          childOrder?.deliveryData?.[0]?.trackingNumber ??
+          childOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+          null;
+        return (
+          <PpdFedexChildTradeDocSection
+            key={childOrderId}
+            childOrderId={childOrderId}
+            orderStatus={orderData?.orderStatus ?? ''}
+            trackingNumber={childTrackingNumber}
+          />
+        );
+      })
+    : undefined;
 
   // Get PO ID for status tracker - moved before conditional returns
   const poId =
@@ -1518,6 +1563,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 onComm={() => { }}
                 onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                 transxPo={transxDetail?.transxPo}
+                tradeDocsSections={fedexTradeDocSections}
               />
             );
           })()
@@ -1561,9 +1607,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             }}
             onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
             transxPo={orderData?.transxPo}
+            tradeDocsSections={fedexTradeDocSections}
           />
         )}
-
 
         {/* Cancelled / Disputed banner — sits between the PO ID / shipment header
             and the order details body (guide §4.1, §8) */}
@@ -1576,14 +1622,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           selectedPackages.length > 0) ? (
           <TrackerInformation trackerData={displayTrackerData()} />
         ) : null}
-        {showTradeDocsSection && transxOrderDetails.length <= 1 && (
+        {showTradeDocsSection && transxOrderDetails.length <= 1 && !fedexTradeDocSections && (
           <div>
             <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
             <TradeDocumentsSection
               orderStatus={orderData?.orderStatus ?? ''}
               documents={tradeDocuments}
-              canUpload={true}
-              onUpload={handleTradeDocUpload}
+              canUpload={canUploadTradeDoc}
+              onUpload={canUploadTradeDoc ? handleTradeDocUpload : undefined}
               AttachmentViewer={AttachmentViewer}
               orderType={resolvedOrderType}
             />

@@ -170,7 +170,6 @@ const Message = () => {
   }, [groupSearch, groupsByPO]);
 
   const isGroupChat = selectedUser && (
-    (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)) ||
     selectedUser.groupChatId ||
     selectedUser.isGroupChat
   );
@@ -669,7 +668,7 @@ const Message = () => {
     if (!selectedUser?.id || !Messagesocket) return;
     if (selectedUserIdRef.current === selectedUser.id) return;
     selectedUserIdRef.current = selectedUser.id;
-    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId));
+    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat;
     const groupId = selectedUser.groupChatId || selectedUser.id;
     if (isGroup) {
       leaveGroupRoomRef.current = groupId;
@@ -701,7 +700,7 @@ const Message = () => {
     setActiveChatIndex(index);
     setIsChatOpen(true);
     setmesssageLoading(true);
-    const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    const isGroup = user.groupChatId || user.isGroupChat;
     if (!isGroup) {
       setGroupChatOnlineCount(0);
     }
@@ -725,7 +724,7 @@ const Message = () => {
 
   const selectAndJoinChat = (user: any, index: number) => {
     if (!user) return;
-    const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    const isGroup = user.groupChatId || user.isGroupChat;
     // For direct chats, avoid opening an invalid placeholder chat with empty id.
     if (!isGroup && !user.id) return;
 
@@ -809,7 +808,7 @@ const Message = () => {
 
   // Handle back button click - return to chat list
   const handleBackToList = () => {
-    const isGroupSelection = !!selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)));
+    const isGroupSelection = !!selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat);
     if (Messagesocket && isGroupSelection) {
       const groupId = selectedUser.groupChatId || selectedUser.id;
       Messagesocket.emit('groupChat:leave', { groupId });
@@ -852,7 +851,7 @@ const Message = () => {
         .map((message: any) => ({
           ...message,
           status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-          replyMessage: message.replyMessageId || null,
+          replyMessageId: message.replyMessageId || null,
         }));
       setMessageList(updatedList || []);
       setmesssageLoading(false);
@@ -1224,34 +1223,41 @@ const Message = () => {
     };
 
     try {
+      // Server rejected the message (e.g. the chat is blocked): remove the
+      // optimistic temp message so the UI matches what was actually persisted.
+      const handleCreateMessageError = (response: any) => {
+        setMessageList((prevMessages: any) =>
+          prevMessages.filter((msg: any) => msg.id !== tempMessage.id)
+        );
+        handleMessageResponse(response);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      };
+
+      const handleCreateMessageSuccess = (serverMessage: any) => {
+        if (serverMessage?.success && serverMessage?.data) {
+          // Replace temp message with actual server message
+          setMessageList((prevMessages: any) => {
+            const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
+            return [...filteredMessages, {
+              ...serverMessage.data,
+              status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
+              replyMessage: serverMessage.data.replyMessageId || null,
+            }];
+          });
+        }
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      };
+
       Messagesocket.emit(
         SOCKET_MESSAGE_EVENTS.CREATE_MESSAGE,
         CreateMessageBody
       );
 
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        handleMessageResponse
-      );
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
 
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-        (serverMessage: any) => {
-          if (serverMessage?.success && serverMessage?.data) {
-            // Replace temp message with actual server message
-            setMessageList((prevMessages: any) => {
-              const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
-              return [...filteredMessages, {
-                ...serverMessage.data,
-                status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
-                replyMessage: serverMessage.data.replyMessageId || null,
-              }];
-            });
-          }
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
-        }
-      );
-      
       // Add temp message immediately for optimistic UI
       setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
     } catch (err: any) {

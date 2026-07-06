@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import styles from 'apps/ppd/app/app/new-rfq/active-rfq.module.css';
 import detailStyles from './summery-info-card.module.css';
+import { formatUnit } from '@wtx/helper';
 
 const formatDateTime = (dateString?: string) => {
   if (!dateString) return 'N/A';
@@ -116,7 +117,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
 
   const quantityLabel =
     typeof rfq.quantity === 'number'
-      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      ? `${rfq.quantity}${rfq.unit ? ` ${formatUnit(rfq.unit)}` : ''}`
       : 'N/A';
 
   const integrityLabel =
