@@ -669,7 +669,7 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+    <div className={`customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]${isCompactViewport && isEditorPanelOpen ? ' compact-open' : ''}`}>
 
       {storefrontEnabled ? (
         <>
@@ -1217,10 +1217,10 @@ export default function StorefrontCustomizer() {
                               product.averageRating === 0 || product.averageRating
                                 ? Number(product.averageRating).toFixed(1)
                                 : null;
-                            const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
+                            const priceUnitLabel = product.unitType ? `Per ${formatUnit(product.unitType)}` : null;
                             const minOrder =
                               product.stock !== undefined && product.stock !== null
-                                ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
+                                ? `Min order - ${product.stock}${product.unitType ? ' ' + formatUnit(product.unitType) : ''}`
                                 : null;
                             return (
                               <div key={product.id} className="product-card-preview sf-product-card sf-product-tap sf-depth-card">
@@ -1239,7 +1239,7 @@ export default function StorefrontCustomizer() {
                                 <div className="product-body">
                                   <p className="product-title">{name}</p>
                                   {product.unitType && (
-                                    <p className="product-subtitle">{product.unitType}</p>
+                                    <p className="product-subtitle">{formatUnit(product.unitType)}</p>
                                   )}
                                   <div className="product-price-row">
                                     {formatPrice(product.unitPrice) && (

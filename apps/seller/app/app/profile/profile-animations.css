@@ -1,0 +1,255 @@
+/* ============================================================
+   Profile Page — Skeleton Loading & Entrance Animations
+   ============================================================ */
+
+/* ---------- Reduced-motion guard ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .prof-shimmer,
+  .prof-section-reveal,
+  .prof-scroll-enter {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* ============================================================
+   SHIMMER SKELETON BASE
+   ============================================================ */
+
+@keyframes prof-shimmer-sweep {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.prof-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EDF0F4 25%,
+    #FAFBFC 50%,
+    #EDF0F4 75%
+  );
+  background-size: 200% 100%;
+  animation: prof-shimmer-sweep 1500ms ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   SKELETON CARD SHELL — mimics ProfileCard white card shape
+   ============================================================ */
+
+.prof-skel-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.prof-skel-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.prof-skel-card-title { height: 16px; width: 160px; }
+
+.prof-skel-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ============================================================
+   HERO / SELLER PROFILE CARD SKELETON
+   ============================================================ */
+
+.prof-skel-hero-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.prof-skel-hero-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.prof-skel-avatar      { width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0; }
+.prof-skel-summary-body { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.prof-skel-name        { height: 22px; width: 220px; border-radius: 5px; }
+.prof-skel-meta        { height: 13px; width: 160px; }
+.prof-skel-company     { height: 13px; width: 140px; }
+
+.prof-skel-tags  { display: flex; gap: 8px; flex-wrap: wrap; }
+.prof-skel-tag   { height: 26px; width: 90px; border-radius: 20px; }
+
+.prof-skel-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.prof-skel-btn         { height: 34px; width: 130px; border-radius: 8px; }
+.prof-skel-btn-sm      { height: 34px; width: 90px;  border-radius: 8px; }
+
+/* ============================================================
+   PAIRED CARD (Personal Details + Business Info) SKELETON
+   ============================================================ */
+
+.prof-skel-paired {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 768px) {
+  .prof-skel-paired { grid-template-columns: 1fr; }
+}
+
+.prof-skel-column {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.prof-skel-column + .prof-skel-column {
+  border-left: 1px solid #e5e7eb;
+}
+
+@media (max-width: 768px) {
+  .prof-skel-column + .prof-skel-column {
+    border-left: none;
+    border-top: 1px solid #e5e7eb;
+  }
+}
+
+.prof-skel-col-title   { height: 15px; width: 140px; margin-bottom: 2px; }
+.prof-skel-field       { display: flex; flex-direction: column; gap: 6px; }
+.prof-skel-field-label { height: 11px; width: 100px; }
+.prof-skel-field-value { height: 14px; width: 75%; }
+
+/* ============================================================
+   BUSINESS PROFILE CARD SKELETON
+   ============================================================ */
+
+.prof-skel-biz-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ============================================================
+   BUSINESS DOCUMENTS SKELETON
+   ============================================================ */
+
+.prof-skel-docs-body {
+  padding: 20px 24px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.prof-skel-doc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.prof-skel-doc-title { height: 13px; width: 110px; }
+
+.prof-skel-doc-files { display: flex; gap: 10px; }
+.prof-skel-doc-file  { width: 80px; height: 80px; border-radius: 8px; flex-shrink: 0; }
+
+/* ============================================================
+   FARM DETAILS SKELETON
+   ============================================================ */
+
+.prof-skel-farm-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prof-skel-farm-item {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prof-skel-farm-row   { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.prof-skel-farm-name  { height: 16px; width: 180px; }
+.prof-skel-farm-num   { height: 12px; width: 130px; }
+.prof-skel-farm-badge { height: 24px; width: 110px; border-radius: 20px; }
+
+/* ============================================================
+   SECTION ENTRANCE ANIMATIONS
+   ============================================================ */
+
+@keyframes prof-section-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.prof-section-reveal {
+  animation: prof-section-reveal 580ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.prof-section-reveal.delay-0 { animation-delay:   0ms; }
+.prof-section-reveal.delay-1 { animation-delay: 100ms; }
+.prof-section-reveal.delay-2 { animation-delay: 200ms; }
+.prof-section-reveal.delay-3 { animation-delay: 300ms; }
+.prof-section-reveal.delay-4 { animation-delay: 400ms; }
+.prof-section-reveal.delay-5 { animation-delay: 500ms; }
+
+/* Real content reveal — same animation but with 60ms base delay offset so the
+   skeleton has time to visually exit before content blooms in */
+.prof-content-reveal {
+  animation: prof-section-reveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.prof-content-reveal.delay-0 { animation-delay:  60ms; }
+.prof-content-reveal.delay-1 { animation-delay: 160ms; }
+.prof-content-reveal.delay-2 { animation-delay: 260ms; }
+.prof-content-reveal.delay-3 { animation-delay: 360ms; }
+.prof-content-reveal.delay-4 { animation-delay: 460ms; }
+.prof-content-reveal.delay-5 { animation-delay: 560ms; }
+
+/* ============================================================
+   SCROLL-ENTER REVEAL (below-fold sections)
+   ============================================================ */
+
+.prof-scroll-enter {
+  opacity: 0;
+  transform: translateY(42px) scale(0.97);
+  filter: blur(4px);
+  will-change: opacity, transform, filter;
+  transition:
+    opacity   650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter    520ms ease-out;
+}
+
+.prof-scroll-enter.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
+}
