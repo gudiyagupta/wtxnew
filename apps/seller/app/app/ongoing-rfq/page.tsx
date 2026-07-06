@@ -265,7 +265,10 @@ const OngoingRfqPage = () => {
         postedTimeRange.endDate.getFullYear(),
         postedTimeRange.endDate.getMonth(),
         postedTimeRange.endDate.getDate(),
-        23, 59, 59, 999
+        23,
+        59,
+        59,
+        999
       );
       input.createdAt = {
         gte: postedTimeRange.startDate.toISOString(),
@@ -442,7 +445,7 @@ const OngoingRfqPage = () => {
 
         <RfqToolbar
           styles={styles}
-          placeholder='Search by RFQ ID or Name'
+          placeholder="Search by RFQ ID or Name"
           searchValue={searchTerm}
           onSearchChange={handleSearchChange}
           statusValue={statusFilter}

@@ -48,7 +48,6 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
   const [portalRoot, setPortalRoot] = useState<HTMLDivElement | null>(null);
   const [data, setData] = useState<RequiredPackagesResponse['data'] | null>(null);
   // Track which packages have been selected in this session (persisted until modal closes)
-  // Also includes packages that were pre-existing in currentPackages
   const [usedPackageIds, setUsedPackageIds] = useState<Set<string>>(new Set());
   // Track which packages are checked (selected via checkbox) but not yet submitted
   const [checkedPackageIds, setCheckedPackageIds] = useState<Set<string>>(new Set());
@@ -74,7 +73,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
     }
   }, [apiData?.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // When data loads, initialize usedPackageIds by matching with currentPackages
+  // Match packages when data loads for the first time
   useEffect(() => {
     if (!data?.packagesLeftToAssign) return;
 

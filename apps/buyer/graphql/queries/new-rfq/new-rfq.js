@@ -1172,6 +1172,7 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         ppdPoId
         totalView
         exceptedAmount
+        expectedDeliveryDate
         deliveryData {
           PackageDimensions {
             allocatedBoxCount

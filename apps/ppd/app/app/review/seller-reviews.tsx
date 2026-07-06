@@ -108,6 +108,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   
   const debouncedSearch = useDebounce(search, 1000);
 
+
   const reviewQueryVariables = useMemo(
     () => {
       const normalizedSearch = debouncedSearch.trim();
@@ -129,7 +130,6 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     },
     [currentPage, itemsPerPage, reviewRating, debouncedSearch]
   );
-
   const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
     variables: reviewQueryVariables,
     fetchPolicy: 'network-only',

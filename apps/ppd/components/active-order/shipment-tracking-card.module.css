@@ -180,6 +180,13 @@
   line-height: 1.5;
 }
 
+.carrierLogoImage {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 .carrierActions {
   display: flex;
   align-items: center;
