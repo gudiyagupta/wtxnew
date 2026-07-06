@@ -2021,6 +2021,7 @@ export const GET_ORDER_DETAIL = gql`
         bstPOId
         isBST
         isBuyerToBuyerDelivery
+        isBuyerToPPDDelivery
         serviceType
         masterTrackingNumber
         trackingNumber

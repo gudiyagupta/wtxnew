@@ -61,10 +61,19 @@
 }
 
 .emptyState {
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  padding: 12px;
   text-align: center;
+}
+
+.emptyStateTitle {
+  margin: 0;
   color: #64748b;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
+  font-weight: 600;
   font-family: 'DM Sans', sans-serif;
 }
 
