@@ -93,11 +93,27 @@ export default function ShipmentTrackingCard({
     orderStatus === 'READY_FOR_PICKUP' ||
     orderStatus === 'READY_FOR_PICKUP_BUYER' ||
     orderStatus === 'DRIVER_CONFIRMED';
-  const isInTransit =
-    ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) &&
-    orderData?.isBuyerToBuyerDelivery;
-  const hasPackageDetails =
-    orderData?.packageDetails && orderData.packageDetails.length > 0;
+  const isDirectDeliveryFlow = Boolean(
+    orderData?.isBuyerToBuyerDelivery || orderData?.isBuyerToPPDDelivery
+  );
+  const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && isDirectDeliveryFlow;
+
+  // orderData.packageDetails sometimes arrives as a raw JSON string rather than an array
+  const parsePackageDetails = (packageDetails: any): any[] => {
+    if (!packageDetails) return [];
+    if (Array.isArray(packageDetails)) return packageDetails;
+    if (typeof packageDetails === 'string') {
+      try {
+        const parsed = JSON.parse(packageDetails);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  };
+  const packageDetailsList = parsePackageDetails(orderData?.packageDetails);
+  const hasPackageDetails = packageDetailsList.length > 0;
 
   // Helper function to format address
   const formatAddress = (address?: any) => {
@@ -196,7 +212,7 @@ export default function ShipmentTrackingCard({
           </div>
         </div>
         <div className={styles.carrierActions}>
-          {isReadyForPickup && orderData?.isBuyerToBuyerDelivery && (
+          {isReadyForPickup && isDirectDeliveryFlow && (
             <button
               className={styles.generateQRButton}
               onClick={onGenerateQR}
@@ -342,7 +358,7 @@ export default function ShipmentTrackingCard({
                   </tr>
                 </thead>
                 <tbody>
-                  {orderData.packageDetails.map((pkg: any, index: number) => {
+                  {packageDetailsList.map((pkg: any, index: number) => {
                     // Find matching tracker info for this package
                     const trackerInfo = trackerDataList?.find(
                       (tracker: any) => tracker.packageName === pkg.packageName

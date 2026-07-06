@@ -1,7 +1,7 @@
 'use client';
 // third party
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import {
@@ -161,9 +161,16 @@ const RfqOpenSendQuote = (props: any) => {
 
   const [addStep1Address] = useMutation(ADD_STEP1_ADDRESS);
 
-  // Package types for the new package dimensions form
+  // Package types for the new package dimensions form.
+  // Memoize so the array identity stays stable across renders — otherwise a new
+  // array every render would make the backfill effect below (which depends on
+  // `packageTypes` and calls setPackages) loop infinitely and freeze the page,
+  // blocking all interaction including sidebar navigation.
   const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
-  const packageTypes: PackageType[] = (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive);
+  const packageTypes: PackageType[] = useMemo(
+    () => (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive),
+    [packageTypesData]
+  );
 
   // Tracker inventory (for banner visibility)
 

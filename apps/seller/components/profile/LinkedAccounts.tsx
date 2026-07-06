@@ -137,7 +137,7 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
           ))
         ) : (
           <div className={styles.emptyState}>
-            <p>No linked accounts. Click "Add Another Account" to link a PayX account.</p>
+            <p className={styles.emptyStateTitle}>No Accounts Linked Yet</p>
           </div>
         )}
       </div>

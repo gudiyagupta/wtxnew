@@ -993,6 +993,9 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       }
       sellerOrderDetails
       transxOrderDetails
+      fedexChildOrderMeta
+      fedexTranxOrder
+      isInternational
       packageDetails
       remainingBoxes
       remainingBoxesToAssign
@@ -1375,7 +1378,6 @@ export const GET_TRADE_DOCUMENTS_LIST = gql`
     getTradeDocumentsList(input: $input) {
       success
       message
-      masterTrackingNumber
       data {
         id
         orderId

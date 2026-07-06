@@ -111,7 +111,7 @@ export const buildCreateProductInput = ({
     : parseInt(formData?.availableQuantity);
   const tradeUnitType = isLivestockSelected
     ? 'head'
-    : String(formData?.unitType || '').toLowerCase();
+    : String(formData?.unitType || '');
   const nonLivestockMinPickup = Number.parseInt(formData?.minDuration, 10);
   const nonLivestockMaxPickup = Number.parseInt(formData?.maxDuration, 10);
   const tradePickupTime = isLivestockSelected
