@@ -486,19 +486,32 @@ const OngoingRfqPage = () => {
             sortOptions={sortOptions}
             extraFilter={
               <>
-                <PostedTimeFilter
-                  label="Posted Time"
-                  value={postedTimePreset}
-                  customRange={postedTimeRange}
-                  onChange={handlePostedTimeChange}
-                />
-                <AmountRangeFilter
-                  label="Overall Estimated Amount"
-                  minValue={minAmount}
-                  maxValue={maxAmount}
-                  onMinChange={setMinAmount}
-                  onMaxChange={setMaxAmount}
-                />
+                <div className={styles.rfqGrid}>
+                  {rfqs.map((rfq) => (
+                    <OngoingRfqCard
+                      key={rfq.id}
+                      rfq={rfq}
+                      showMoreOptions={true}
+                      showTitleMessageButton={false}
+                      notificationCount={rfq.unreadChangeRequestCount || 0}
+                      hideIntegrityTrackerForHeadUnit
+                      onCancelOrder={(rfqId) => {
+                        const quoteId = rfq.quoteId || rfqId;
+                        setCancelQuoteId(quoteId);
+                        setOpenConfirmation(true);
+                      }}
+                      onMessageClick={handleMessageClick}
+                    />
+                  ))}
+                </div>
+                {totalItems > pageSize && (
+                  <CustomPaginationSeller
+                    totalItems={totalItems}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
+                )}
               </>
             }
           />

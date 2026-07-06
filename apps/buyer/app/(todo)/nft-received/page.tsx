@@ -18,7 +18,7 @@ const NftReceivedCard = (props: any) => {
     isflyUp,
   } = props;
 
-  const [internalVanished, setInternalVanished] = useState(false);
+const [internalVanished, setInternalVanished] = useState(false);
 
   // --- React Spring controlled by parent props ---
   const [styles, api] = useSpring(() => ({

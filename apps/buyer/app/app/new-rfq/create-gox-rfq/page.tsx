@@ -2113,7 +2113,7 @@ const CreateGoxPage = () => {
     }
   }, [isDetailMode, pickupAddresses, deliveryAddresses]);
 
-   const getReturnUrl = () => {
+  const getReturnUrl = () => {
     const returnTo = sessionStorage.getItem('returnToActiveOrder');
     return returnTo || '/app/new-rfq';
   };
