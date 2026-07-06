@@ -378,7 +378,13 @@ export default function PpdOrder({
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
     const orderId = safeOrderData?.id;
-    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
+    if (!orderId) {
+      router.push('/app/disputes');
+      return;
+    }
+    const productLabel = safeOrderData?.title || safeOrderData?.productName || safeOrderData?.item?.name;
+    const orderName = productLabel ? `${orderId} - ${productLabel}` : orderId;
+    router.push(`/app/disputes?orderId=${encodeURIComponent(orderId)}&orderName=${encodeURIComponent(orderName)}`);
   };
 
   // Handlers
