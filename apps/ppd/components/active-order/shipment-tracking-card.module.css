@@ -610,7 +610,7 @@
   }
 .datePickerWrapper {
   flex-shrink: 0;
-  width: 154px !important;
+  width: 120px !important;
   display: inline-block !important;
 }
 
@@ -624,13 +624,14 @@
 .customDateInputWrapper {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 10px 12px;
   background: #F3F5F7;
   border: 1px solid #F3F5F7;
   border-radius: 10px;
   cursor: pointer;
-  width: 154px;
+  width: 120px;
   box-sizing: border-box;
   height: 40px;
 }
@@ -665,6 +666,7 @@
   outline: none;
   padding: 0;
   width: 100%;
+  text-align: center;
 }
 
 .dateInputField::placeholder {
