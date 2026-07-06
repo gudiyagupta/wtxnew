@@ -1225,34 +1225,41 @@ const Message = () => {
     };
 
     try {
+      // Server rejected the message (e.g. the chat is blocked): remove the
+      // optimistic temp message so the UI matches what was actually persisted.
+      const handleCreateMessageError = (response: any) => {
+        setMessageList((prevMessages: any) =>
+          prevMessages.filter((msg: any) => msg.id !== tempMessage.id)
+        );
+        handleMessageResponse(response);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      };
+
+      const handleCreateMessageSuccess = (serverMessage: any) => {
+        if (serverMessage?.success && serverMessage?.data) {
+          // Replace temp message with actual server message
+          setMessageList((prevMessages: any) => {
+            const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
+            return [...filteredMessages, {
+              ...serverMessage.data,
+              status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
+              replyMessage: serverMessage.data.replyMessageId || null,
+            }];
+          });
+        }
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      };
+
       Messagesocket.emit(
         SOCKET_MESSAGE_EVENTS.CREATE_MESSAGE,
         CreateMessageBody
       );
 
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        handleMessageResponse
-      );
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
 
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-        (serverMessage: any) => {
-          if (serverMessage?.success && serverMessage?.data) {
-            // Replace temp message with actual server message
-            setMessageList((prevMessages: any) => {
-              const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
-              return [...filteredMessages, {
-                ...serverMessage.data,
-                status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
-                replyMessage: serverMessage.data.replyMessageId || null,
-              }];
-            });
-          }
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
-        }
-      );
-      
       // Add temp message immediately for optimistic UI
       setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
     } catch (err: any) {

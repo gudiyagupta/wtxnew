@@ -247,7 +247,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   showMoreOptions = true,
   showHeaderMessageButton = false,
 }) => {
-  const orderPrefix = order.poType === 'Transx' ? 'PO' : '';
+  const orderPrefix = 'PO';
   const productName = getProductName(order);
   const vendorInfo = getVendorInfo(order);
   const subOrdersCount = subOrders?.length || 0;

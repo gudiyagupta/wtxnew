@@ -93,7 +93,10 @@ export default function ShipmentTrackingCard({
     orderStatus === 'READY_FOR_PICKUP' ||
     orderStatus === 'READY_FOR_PICKUP_BUYER' ||
     orderStatus === 'DRIVER_CONFIRMED';
-  const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && orderData?.isBuyerToBuyerDelivery;
+  const isDirectDeliveryFlow = Boolean(
+    orderData?.isBuyerToBuyerDelivery || orderData?.isBuyerToPPDDelivery
+  );
+  const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && isDirectDeliveryFlow;
 
   // orderData.packageDetails sometimes arrives as a raw JSON string rather than an array
   const parsePackageDetails = (packageDetails: any): any[] => {
@@ -209,7 +212,7 @@ export default function ShipmentTrackingCard({
           </div>
         </div>
         <div className={styles.carrierActions}>
-          {isReadyForPickup && orderData?.isBuyerToBuyerDelivery && (
+          {isReadyForPickup && isDirectDeliveryFlow && (
             <button
               className={styles.generateQRButton}
               onClick={onGenerateQR}

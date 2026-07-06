@@ -298,7 +298,7 @@ const ActiveOrderPage = () => {
           subOrder.transxPo?.createdAt ||
           new Date().toISOString(),
         orderStatus:
-          subOrder.orderStatus || subOrder.transxPo?.orderStatus || 'IN_TRANSIT',
+          subOrder.orderStatus || subOrder.transxPo?.orderStatus || '',
         total: subOrder.total ?? subOrder.transxPo?.total ?? 0,
       };
     });

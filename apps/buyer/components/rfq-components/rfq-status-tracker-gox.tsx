@@ -136,6 +136,11 @@ export default function RFQStatusTrackerGox({
     orderData?.isBuyerToBuyerDelivery ??
       orderData?.transxPo?.isBuyerToBuyerDelivery
   );
+  const isB2PPDFlow = Boolean(
+    orderData?.isBuyerToPPDDelivery ??
+      orderData?.transxPo?.isBuyerToPPDDelivery
+  );
+  const isDirectDeliveryFlow = isB2BFlow || isB2PPDFlow;
   const timeline = {
     ...statusPayload?.timeline,
     TotalTransxUnits: statusPayload?.TotalTransxUnits,
@@ -278,7 +283,7 @@ export default function RFQStatusTrackerGox({
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
       {(statusToUse === 'PAYMENT_INITIATED' ||
         statusToUse === 'ON_HOLD' ||
-        (statusToUse === 'PROCESSING' && isB2BFlow)) && (
+        (statusToUse === 'PROCESSING' && isDirectDeliveryFlow)) && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
@@ -346,7 +351,7 @@ export default function RFQStatusTrackerGox({
           </div>
         </div>
       )}
-        {isB2BFlow && (statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
+        {isDirectDeliveryFlow && (statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             Your order is ready for pickup.
