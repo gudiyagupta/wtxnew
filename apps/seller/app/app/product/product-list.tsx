@@ -99,13 +99,13 @@ const ProductList = () => {
     }
   }, []);
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('openDrawer') === 'true') {
-        setShoeCreationModal(true);
-        // Clean up the URL without reloading
-        window.history.replaceState({}, '', window.location.pathname);
-      }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('openDrawer') === 'true') {
+      setShoeCreationModal(true);
+      // Clean up the URL without reloading
+      window.history.replaceState({}, '', window.location.pathname);
+    } else {
+      setShoeCreationModal(false);
     }
   }, []);
   const sortTable = (keyName: string) => {
@@ -123,9 +123,9 @@ const ProductList = () => {
   if (selectFilter !== 'all') {
     let filter: any = {};
     if (selectFilter === 'active') {
-      filter.status = true;
+      filter.status = 'active';
     } else if (selectFilter === 'inactive') {
-      filter.status = false;
+      filter.status = 'inactive';
     } else if (selectFilter === 'agricultural') {
       filter.productType = 'Agricultural';
     } else if (selectFilter === 'livestock') {

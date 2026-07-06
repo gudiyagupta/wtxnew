@@ -1,5 +1,5 @@
 import styles from './create-service.module.css';
-import { SERVICE_TITLE_MAX, SHORT_DESCRIPTION_MAX, DETAIL_DESCRIPTION_MAX } from './constants';
+import { SERVICE_TITLE_MAX, SHORT_DESCRIPTION_MAX, DETAIL_DESCRIPTION_MIN, DETAIL_DESCRIPTION_MAX } from './constants';
 
 type BasicInfoSectionProps = {
   title: string;
@@ -61,6 +61,11 @@ export const BasicInfoSection = ({
           value={detailDescription}
           onChange={(e) => onDetailDescChange(e.target.value.slice(0, DETAIL_DESCRIPTION_MAX))}
         />
+        {detailDescription.length > 0 && detailDescription.length < DETAIL_DESCRIPTION_MIN && (
+          <p className={styles.errorText}>
+            Minimum {DETAIL_DESCRIPTION_MIN} characters required ({DETAIL_DESCRIPTION_MIN - detailDescription.length} more needed)
+          </p>
+        )}
         <p className={styles.helpText}>
           {detailDescription.length}/{DETAIL_DESCRIPTION_MAX}
         </p>

@@ -1,0 +1,384 @@
+.rfqFormField {
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.packageDimensionsForm {
+  margin-bottom: 20px;
+}
+
+.sectionHeading {
+  font-family: DM Sans, sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: #404040;
+  border-bottom: 1px solid #dfdfdf;
+  padding: 10px 14px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.packageHeadingLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.packageHeadingTitle {
+  margin: 0;
+}
+
+.packageTooltipWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.packageOrderDropdownWrap {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rfqErrorMessage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ff383c;
+  font-size: 13px;
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.rfqErrorMessage i {
+  font-size: 14px;
+  color: #ff383c;
+}
+
+/* ── Per-package card ─────────────────────────────────────────── */
+.pkgCard {
+  border: 1px solid #e8ecf0;
+  border-radius: 10px;
+  background: #fafbfc;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.pkgCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e8ecf0;
+}
+
+.pkgCardHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pkgCardIndex {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #183b59;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pkgCardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  font-family: DM Sans, sans-serif;
+}
+
+.pkgRemoveBtn {
+  background: none;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  color: #9ca3af;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.pkgRemoveBtn:hover:not(:disabled) {
+  color: #ef4444;
+  border-color: #fca5a5;
+  background: #fff5f5;
+}
+
+.pkgRemoveBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pkgCardBody {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Package type field */
+.pkgTypeField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pkgFieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  margin: 0;
+  font-family: DM Sans, sans-serif;
+}
+
+.pkgSelectWrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+
+.pkgSelect {
+  width: 100%;
+  height: 42px;
+  border: 1px solid #d7d7d7;
+  border-radius: 10px;
+  padding: 0 36px 0 12px;
+  font-size: 14px;
+  color: #404040;
+  background: #fff;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  outline: none;
+  font-family: DM Sans, sans-serif;
+  transition: border-color 0.2s;
+}
+
+.pkgSelect:focus {
+  border-color: #8b95a1;
+}
+
+.pkgSelectError {
+  border-color: #ff383c !important;
+  background-color: rgba(251, 55, 72, 0.06) !important;
+}
+
+.pkgSelectIcon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.pkgFieldErrorMsg {
+  font-size: 12px;
+  color: #ff383c;
+  margin-top: 2px;
+}
+
+/* Hint when no type selected */
+.pkgTypeHint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #94a3b8;
+  font-style: italic;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+.pkgTypeHint i {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Field groups row */
+.pkgFieldsRow {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pkgFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.pkgGroupLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: DM Sans, sans-serif;
+}
+
+/* Unified group input box */
+.pkgInputGroup {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d7d7d7;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+  height: 42px;
+}
+
+.pkgInputGroupError {
+  border-color: #ff383c !important;
+  background-color: rgba(251, 55, 72, 0.06) !important;
+}
+
+/* Unit dropdown inside group */
+.pkgUnitWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex-shrink: 0;
+  border-right: 1px solid #e8ecf0;
+  min-width: 68px;
+  padding: 0 4px 0 10px;
+}
+
+.pkgUnitSelect {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #404040;
+  padding: 0 22px 0 0;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  height: 100%;
+  font-family: DM Sans, sans-serif;
+  font-weight: 500;
+}
+
+.pkgUnitIcon {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+/* Vertical divider between number fields */
+.pkgDivider {
+  width: 1px;
+  height: 22px;
+  background: #e8ecf0;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Number input inside group */
+.pkgNumInput {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+  padding: 0 12px;
+  height: 100%;
+  flex: 1 1 0%;
+  min-width: 70px;
+  font-family: DM Sans, sans-serif;
+}
+
+.pkgNumInput::placeholder {
+  color: #9ca3af;
+}
+
+.pkgNumInput:focus {
+  outline: none;
+}
+
+.pkgNumInputError::placeholder {
+  color: #ff383c;
+}
+
+/* Error messages under groups */
+.pkgErrors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -4px;
+}
+
+/* Add package button */
+.packageAddButton {
+  background: none;
+  border: none;
+  color: #007bff;
+  padding: 0;
+  margin-top: 24px;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s;
+  display: block;
+}
+
+.packageAddButton:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+  .sectionHeading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 6px;
+  }
+
+  .packageHeadingTitle {
+    width: 100%;
+    margin-bottom: 0;
+    line-height: 1.2;
+  }
+
+  .packageOrderDropdownWrap {
+    width: 100%;
+    margin-left: 0;
+    display: flex;
+    align-items: center;
+    padding-top: 2px;
+  }
+}

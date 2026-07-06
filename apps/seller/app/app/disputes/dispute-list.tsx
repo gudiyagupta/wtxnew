@@ -1,6 +1,7 @@
 'use client';
 // third party modules
 import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 // custom
@@ -94,9 +95,17 @@ const defaultFilterDraft: FilterDraft = {
 };
 
 const DisputeList = () => {
+  // routing - used to read the `openModal` query param set by "Raise Dispute"
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
     useState<boolean>(false);
+  // when navigated here with ?openModal=true, auto-open the modal once ready
+  const [autoOpenPending, setAutoOpenPending] = useState<boolean>(
+    () => searchParams?.get('openModal') === 'true'
+  );
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
@@ -189,6 +198,24 @@ const DisputeList = () => {
       setOpenCreateRequestModal(true);
     }
   };
+
+  // auto-open the create-ticket modal when arriving from "Raise Dispute"
+  // (?openModal=true). Wait until the Zendesk client is ready, then strip the
+  // query param so a refresh doesn't re-open the modal.
+  useEffect(() => {
+    if (!autoOpenPending || !clientCreated) {
+      return;
+    }
+    setOpenCreateRequestModal(true);
+    setAutoOpenPending(false);
+
+    const params = new URLSearchParams(
+      Array.from(searchParams?.entries() ?? [])
+    );
+    params.delete('openModal');
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  }, [autoOpenPending, clientCreated]);
 
   // function to handle create client of not created
   const handleCreateClient = async () => {

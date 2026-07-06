@@ -1,6 +1,7 @@
 'use client';
 // third-party imports
 import React from 'react';
+import { formatUnit } from '@wtx/helper';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';

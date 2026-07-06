@@ -1,5 +1,5 @@
-import { motion, type Variants } from 'motion/react';
-import type { ReactNode } from 'react';
+import { motion, type Variants } from "motion/react";
+import type { ReactNode } from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -19,7 +19,7 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, ease, delay }}
     >
       {children}
@@ -50,7 +50,7 @@ export function Stagger({
       variants={staggerParent}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: '-60px' }}
+      viewport={{ once: true, margin: "-60px" }}
     >
       {children}
     </motion.div>

@@ -9,6 +9,7 @@ import orderStatusData from '../../../../../data/order_status.json';
 import shipment from '../../../../../data/shipment.json';
 import { useParams } from 'next/navigation';
 import { selectColor } from 'apps/admin/components/utils/utils';
+import { formatUnit } from '@wtx/helper';
 
 export default function OrderDetails({ params }: any) {
   const { id } = useParams()
@@ -219,7 +220,7 @@ export default function OrderDetails({ params }: any) {
                                 </a>
                               </td>
                               <td><span className="text-body">${orderItem?.price?.toFixed(2)}</span></td>
-                              <td>{orderItem.quantity}<span> {orderItem.unit} </span></td>
+                              <td>{orderItem.quantity}<span> {formatUnit(orderItem.unit)} </span></td>
                               <td>${(orderItem.quantity * orderItem.price)?.toFixed(2)}</td>
                             </tr>
                           ))

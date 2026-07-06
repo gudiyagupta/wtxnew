@@ -35,6 +35,30 @@
   gap: 24px;
 }
 
+.packagesScrollContainer {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar {
+  width: 5px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar-thumb {
+  background: #D7D7D7;
+  border-radius: 4px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar-thumb:hover {
+  background: #b0b0b0;
+}
+
 .packageAccordion {
   overflow: hidden;
   background: #fff;
@@ -146,9 +170,23 @@
 
 .addressMeta {
   font-size: 14px;
-  font-weight: 500;
-  color: #4B5563;
+  font-weight: 700;
+  color: #111827;
   margin-bottom: 2px;
+}
+
+.defaultBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  line-height: 1.6;
+  white-space: nowrap;
+  margin-bottom: 6px;
 }
 
 .contactName {

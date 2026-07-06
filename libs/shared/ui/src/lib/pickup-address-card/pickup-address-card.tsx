@@ -17,6 +17,9 @@ export interface Address {
   contactName?: string;
   phone?: string;
   email?: string;
+  addressLableName?: string;
+  phoneNumber?: string;
+  isDefault?: boolean;
 }
 
 export interface PickupAddressCardProps {
@@ -40,8 +43,8 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
 }) => {
   // Sort addresses: default addresses first
   const sortedAddresses = [...addresses].sort((a, b) => {
-    const aIsDefault = a.id?.startsWith('default-');
-    const bIsDefault = b.id?.startsWith('default-');
+    const aIsDefault = a.isDefault || a.id?.startsWith('default-');
+    const bIsDefault = b.isDefault || b.id?.startsWith('default-');
     if (aIsDefault && !bIsDefault) return -1;
     if (!aIsDefault && bIsDefault) return 1;
     return 0;
@@ -87,7 +90,7 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
           onClick={onAddNewAddress}
         >
           <span style={{ fontSize: '16px', lineHeight: '1' }}>+</span>
-          Add New Addres
+          Add New Address
         </button>
       ) : null}
     </ContentCard>

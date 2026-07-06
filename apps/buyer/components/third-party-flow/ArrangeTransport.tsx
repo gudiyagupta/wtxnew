@@ -44,6 +44,7 @@ interface Package {
   remainingBoxCount?: number; // Max available boxes
   allocatedBoxCount?: number;
   boxCount?: number;
+  packageType?: string; // e.g. Box, Bag, Barrel, Container
 }
 
 interface AddressOption {
@@ -378,6 +379,7 @@ const mapDhlRate = (rate: any, index: number): ShippingService => {
   };
 };
 
+
 const ArrangeTransport: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -557,11 +559,12 @@ const ArrangeTransport: React.FC = () => {
               height: pkg.height || 0,
               weight: pkg.weight || 0,
               quantity: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
-              unit: pkg.unit || pkg.dimensionUnit || 'IN',
-              measurementUnit: pkg.measurementUnit || pkg.unit || 'KG',
-              dimensionUnit: pkg.dimensionUnit || pkg.unit || 'IN',
+              unit: pkg.measurementUnit || pkg.dimensionUnit || 'IN',
+              measurementUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
+              dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'IN',
               weightUnit: pkg.unit || 'KG',
               packageIndex: index,
+              packageType: pkg.packageType || 'Box',
               remainingBoxCount: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
               allocatedBoxCount:
                 Number(pkg.allocatedBoxCount) ||
@@ -665,6 +668,7 @@ const ArrangeTransport: React.FC = () => {
       toast.error('Failed to save shipment details');
     },
   });
+
 
   // Format address for display
   const formatAddressDisplay = useCallback((address: {
@@ -884,26 +888,11 @@ const ArrangeTransport: React.FC = () => {
     const totalNetFedExCharge = getServiceCharge(provider, service);
     const selectedPackages = packages.filter((pkg) => pkg.quantity > 0);
     const packageCount = selectedPackages.reduce((sum, pkg) => sum + (pkg.quantity || 0), 0);
-    const alreadyAllocatedBoxCount = Array.isArray(orderData?.packageDimensions)
-      ? orderData?.packageDimensions.reduce((sum: number, pkg: any) => {
-          const allocatedBoxCount = Number(pkg?.allocatedBoxCount);
-          if (Number.isFinite(allocatedBoxCount) && allocatedBoxCount > 0) {
-            return sum + allocatedBoxCount;
-          }
-
-          return (
-            sum +
-            Math.max(
-              Number(pkg?.boxCount ?? 0) - Number(pkg?.remainingBoxCount ?? 0),
-              0
-            )
-          );
-        }, 0)
-      : 0;
-    const splitBoxNos = Array.from(
-      { length: packageCount },
-      (_, index) => (alreadyAllocatedBoxCount ?? 0) + index + 1
-    );
+    const splitPackageAllocations = selectedPackages.map((pkg) => ({
+      packageIndex: pkg.packageIndex,
+      packageType: pkg.packageType || 'Box',
+      boxCount: pkg.quantity,
+    }));
     const totalWeightValue = selectedPackages.reduce(
       (sum, pkg) => sum + ((pkg.weight || 0) * (pkg.quantity || 0)),
       0
@@ -922,49 +911,54 @@ const ArrangeTransport: React.FC = () => {
     const shipmentQuantity = Number(orderData?.item?.quantity ?? totalWeightValue ?? packageCount ?? 0);
 
     try {
-      const { data: pickupData } = await createPickup({
-        variables: {
-          input: {
-            poId: finalPoId.trim(),
-            serviceType: selectedServiceType,
-            ...(splitBoxNos.length > 0 ? { splitBoxNos } : {}),
-            ...(service.fedexServiceSeparationKey
-              ? { fedexServiceSeparationKey: service.fedexServiceSeparationKey }
-              : {}),
-            fedexCreatePickupRequest: {
-              pickupDate: formattedPickupDate,
-              readyTime: formattedReadyTime,
-              closeTime: formattedCloseTime,
-              originDetail: {
-                pickupLocation: {
-                  contact: {
-                    personName: pickupContactName,
-                    phoneNumber: pickupContactPhone,
-                    emailAddress: pickupContactEmail,
-                  },
-                  address: {
-                    streetLines: getStreetLines(pickupAddressSource),
-                    city: pickupAddressSource?.city || null,
-                    stateOrProvinceCode: pickupAddressSource?.state || null,
-                    postalCode: getPostalCodeValue(pickupAddressSource),
-                    countryCode: pickupAddressSource?.country || null,
-                    residential: false,
-                  },
-                },
+      const createPickupInput = {
+        poId: finalPoId.trim(),
+        serviceType: selectedServiceType,
+        ...(splitPackageAllocations.length > 0 ? { splitPackageAllocations } : {}),
+        ...(service.fedexServiceSeparationKey
+          ? { fedexServiceSeparationKey: service.fedexServiceSeparationKey }
+          : {}),
+        fedexCreatePickupRequest: {
+          pickupDate: formattedPickupDate,
+          readyTime: formattedReadyTime,
+          closeTime: formattedCloseTime,
+          originDetail: {
+            pickupLocation: {
+              contact: {
+                personName: pickupContactName,
+                phoneNumber: pickupContactPhone,
+                emailAddress: pickupContactEmail,
               },
-              totalWeight: {
-                units: normalizeWeightUnit(selectedPackages[0]?.weightUnit || selectedPackages[0]?.unit),
-                value: totalWeightValue,
-              },
-              packageCount,
-              countryRelationships,
-              pickupType: 'ON_CALL',
-              pickupNotificationDetail: {
-                emailDetails: pickupContactEmail ? [{ emailAddress: pickupContactEmail }] : [],
-                format: 'HTML',
+              address: {
+                streetLines: getStreetLines(pickupAddressSource),
+                city: pickupAddressSource?.city || null,
+                stateOrProvinceCode: pickupAddressSource?.state || null,
+                postalCode: getPostalCodeValue(pickupAddressSource),
+                countryCode: pickupAddressSource?.country || null,
+                residential: false,
               },
             },
           },
+          totalWeight: {
+            units: normalizeWeightUnit(selectedPackages[0]?.weightUnit || selectedPackages[0]?.unit),
+            value: totalWeightValue,
+          },
+          packageCount,
+          countryRelationships,
+          pickupType: 'ON_CALL',
+          pickupNotificationDetail: {
+            emailDetails: pickupContactEmail ? [{ emailAddress: pickupContactEmail }] : [],
+            format: 'HTML',
+          },
+        },
+      };
+
+      // eslint-disable-next-line no-console
+      console.log('[TEST] createPickup payload:', JSON.stringify({ input: createPickupInput }, null, 2));
+
+      const { data: pickupData } = await createPickup({
+        variables: {
+          input: createPickupInput,
         },
       });
 
@@ -977,6 +971,7 @@ const ArrangeTransport: React.FC = () => {
       const saveShipmentInput = {
         ppdPoId: childPoId || finalPoId.trim(),
         quantity: shipmentQuantity,
+        splitPackageAllocations,
         deliveryData: selectedPackages.map((pkg) => ({
           deliveryAddress: {
             streetLines: getStreetLines(deliveryAddressSource),
@@ -1009,6 +1004,9 @@ const ArrangeTransport: React.FC = () => {
           contactPhone: pickupContactPhone,
         },
       };
+
+      // eslint-disable-next-line no-console
+      console.log('[TEST] saveShipment payload:', JSON.stringify({ input: saveShipmentInput }, null, 2));
 
       const { data: saveShipmentData } = await saveShipment({
         variables: {
@@ -1383,6 +1381,7 @@ const ArrangeTransport: React.FC = () => {
   const hasRates = fedExServices.length > 0 || upsServices.length > 0 || dhlServices.length > 0;
   const isRatesLoading = loadingRates || loadingGetRates;
   const isGetQuotesDisabled = isRatesLoading;
+ 
 
   return (
     <div className={styles.container}>
@@ -1604,9 +1603,10 @@ const ArrangeTransport: React.FC = () => {
                   <div className={styles.packageName}>Package {index + 1}</div>
                   <div className={styles.packageSpecs}>
                     Length {pkg.length}
-                    {pkg.unit}, Width {pkg.width}
-                    {pkg.unit}, Height {pkg.height}
-                    {pkg.unit}, Weight {pkg.weight} Per box
+                    {pkg.measurementUnit}, Width {pkg.width}
+                    {pkg.measurementUnit}, Height {pkg.height}
+                    {pkg.measurementUnit}, Weight {pkg.weight}
+                    {pkg.weightUnit} Per box
                   </div>
                 </div>
                 <PackageQuantityControl
@@ -1629,7 +1629,7 @@ const ArrangeTransport: React.FC = () => {
           </button>
         </section>
 
-        {/* Choose Providers and Package Section - Only show when rates are available */}
+{/* Choose Providers and Package Section - Only show when rates are available */}
         {hasRates && (
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Choose Providers and Package</h2>

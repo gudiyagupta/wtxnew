@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
+import { formatUnit } from '@wtx/helper';
 import { useQuery } from '@apollo/client';
 import Modal from 'react-bootstrap/Modal';
 import { v4 as uuidv4 } from 'uuid';
@@ -232,11 +233,12 @@ export default function Id(props: Props) {
   }, [product]);
 
   useEffect(() => {
+     if (!product) return;
     const price = product?.discountedPrice
       ? product?.discountedPrice
       : product?.unitPrice;
     setItemTotal(count * price);
-  }, [count, product]);
+  }, [count]);
 
   const reviews = fetchCount(reviewType, true) || [];
   const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 2);
@@ -402,7 +404,7 @@ export default function Id(props: Props) {
                 <div className="info-column min-order-col">
                   <span className="info-label" spellCheck={false}>Min. order</span>
                   <span className="info-value">
-                    {product?.minQuantity || '5'} {product?.unitType || 'Ton'}
+                    {product?.minQuantity || '5'} {formatUnit(product?.unitType) || 'Ton'}
                   </span>
                 </div>
 
@@ -411,9 +413,7 @@ export default function Id(props: Props) {
                 <div className="info-column pickup-col">
                   <span className="info-label">Ready to pickups</span>
                   <span className="info-value">
-                    {product?.futureHarvestDateRange?.startDate
-                      ? moment(product?.futureHarvestDateRange?.startDate).format('ll')
-                      : '20 Days'}
+                    {product?.pickupWindow ? `${product.pickupWindow} Days` : '-'}
                   </span>
                 </div>
 
@@ -424,7 +424,7 @@ export default function Id(props: Props) {
                         <span style={{ textDecoration: 'line-through' }}>
                           {convertPrice(product?.unitPrice || '400')}
                         </span>{' '}
-                        {product?.unitType || 'Ton'}
+                        {formatUnit(product?.unitType) || 'Ton'}
                       </span>
                     </span>
                   )}

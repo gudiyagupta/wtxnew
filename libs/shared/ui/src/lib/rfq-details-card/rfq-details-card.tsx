@@ -27,6 +27,15 @@ export interface BusinessAddress {
   postal_code?: string;
   postalCode?: string;
   zipCode?: string;
+  addressLableName?: string;
+  contactName?: string;
+  contactPerson?: string;
+  name?: string;
+  contactPhone?: string;
+  phoneNumber?: string;
+  phone?: string;
+  email?: string;
+  isDefault?: boolean | null;
 }
 
 export interface BusinessDetails {
@@ -100,6 +109,7 @@ export interface RFQDetailsCardProps {
   preferredVendorLocation?: string;
   preferredVendorLocationDisplay?: 'list' | 'inline'|'none';
   showpreferredVendorLocation?: boolean;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   requirementTitle?: string;
   requirementDetails?: string;
 }
@@ -205,6 +215,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   preferredVendorLocation: directPreferredVendorLocation,
   preferredVendorLocationDisplay = 'list',
   showpreferredVendorLocation = true,
+  preferredLocationDetails,
   requirementTitle: directRequirementTitle,
   requirementDetails: directRequirementDetails,
   // Buyer rating and feedback status for BSG flow
@@ -316,7 +327,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const quantity = isRawDataMode
     ? (rfqDetails?.quantity
-      ? `${rfqDetails.quantity} ${rfqDetails.unit || ''}`.trim()
+      ? `${rfqDetails.quantity} ${(rfqDetails.unit || '').replace(/_/g, ' ')}`.trim()
       : 'N/A')
     : (directQuantity || 'N/A');
 
@@ -540,10 +551,20 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
       {isExpanded && (
         <div className={styles.expandedSection}>
           {/* Preferred Vendor Location */}
-          {showpreferredVendorLocation && preferredVendorLocations.length > 0 && (
+          {showpreferredVendorLocation && (preferredLocationDetails?.length || preferredVendorLocations.length > 0) && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Preferred Vendor Location</h6>
-              <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
+              {preferredLocationDetails?.length ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {preferredLocationDetails.map((loc, i) => (
+                    <p key={i} className={styles.expandedSectionContent} style={{ margin: 0 }}>
+                      {[loc.city, loc.state, loc.country].filter(Boolean).join(', ')}
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
+              )}
             </div>
           )}
 

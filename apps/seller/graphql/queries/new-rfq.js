@@ -127,6 +127,13 @@ export const GET_ORDER_LIST = gql`
       detailRequirements
       orderAcceptance
       orderStatus
+      cancelReason
+      cancelReasonOther
+      cancelledAt
+      disputeId
+      disputeStatus
+      disputedAt
+      refundStatus
       packageDimensions {
         boxCount
         height
@@ -643,6 +650,22 @@ query GetOrderDetailsById($orderId: String!) {
       notes
       orderAcceptance
       orderStatus
+      cancelEligibility {
+        cancellable
+        disputable
+        ineligibilityReason
+        orderClassification
+      }
+      cancelReason
+      cancelReasonOther
+      cancelledAt
+      disputeId
+      disputeStatus
+      disputedAt
+      disputedBy
+      refundStatus
+      paymentFrozen
+      orderClassification
       packageDimensions {
         boxCount
         height
@@ -651,6 +674,40 @@ query GetOrderDetailsById($orderId: String!) {
         unit
         weight
         width
+      }
+      packageData {
+        packageType
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
       }
       packageDetails
       paymentId
@@ -875,6 +932,7 @@ query GetOrderDetailsById($orderId: String!) {
       quoteData
       fedexChildOrderMeta
       fedexTranxOrder
+      isInternational
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign
@@ -1014,3 +1072,64 @@ mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
     message
   }
 }`
+
+export const GET_TRADE_DOCUMENTS_LIST = gql`
+  query GetTradeDocumentsList($input: GetTradeDocumentsListInput!) {
+    getTradeDocumentsList(input: $input) {
+      success
+      message
+      data {
+        id
+        orderId
+        orderType
+        logisticsDirection
+        thirdPartyShipmentId
+        trackingNumber
+        documentType
+        uploadPhase
+        document {
+          id
+          url
+          name
+          type
+        }
+        notes
+        uploadedBy
+        uploadedByUserId
+        isVisibleToDriver
+        fedexPreDocId
+        fedexPostDocId
+        status
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const UPLOAD_TRADE_DOCUMENT = gql`
+  mutation UploadTradeDocument($input: UploadTradeDocumentInput!) {
+    uploadTradeDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+export const ATTACH_FEDEX_POST_DOCUMENT = gql`
+  mutation AttachFedexPostDocument($input: AttachFedexPostDocumentInput!) {
+    attachFedexPostDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+export const ATTACH_FEDEX_PRE_DOCUMENT = gql`
+  mutation AttachFedexPreDocument($input: AttachFedexPreDocumentInput!) {
+    attachFedexPreDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;

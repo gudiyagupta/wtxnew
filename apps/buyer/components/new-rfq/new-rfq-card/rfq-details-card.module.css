@@ -127,6 +127,38 @@
   gap: 4px;
 }
 
+.defaultBadge {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 8px;
+  font-family: DM Sans;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.addressMetaLabel {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 160%;
+  color: #393939;
+}
+
+.addressContactLine {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 160%;
+  color: #393939;
+  text-align: left;
+}
+
 .livestockSection {
   padding: 0 24px 16px 24px;
   border-top: 1px solid #DFDFDF;

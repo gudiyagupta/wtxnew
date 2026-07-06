@@ -81,6 +81,7 @@ interface RfqDetailsCardProps {
     transxName?: string;
     phoneNumber?: string;
     preferredLocation?: string;
+    preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
     productName?: string;
     detailRequirements?: string;
     productUnitPrice?: number;
@@ -123,7 +124,7 @@ export default function RfqDetailsCard({
 
   const formatQuoteQuantity = () => {
     const quantityValue = rfqDetails?.quantity ?? 0;
-    const unit = rfqDetails?.unit?.trim() || '';
+    const unit = (rfqDetails?.unit?.trim() || '').replace(/_/g, ' ');
 
     return unit ? `${quantityValue} ${unit}` : `${quantityValue}`;
   };
@@ -318,6 +319,65 @@ const price =
     return convertPrice(price);
   };
 
+  const cleanAddressValue = (value?: string | null) => {
+    const text = (value ?? '').toString().trim();
+    return text && text.toLowerCase() !== 'n/a' ? text : '';
+  };
+
+  const getAddressLabelName = (address?: any) =>
+    cleanAddressValue(address?.addressLableName);
+
+  const getAddressContactNameValue = (address?: any) =>
+    cleanAddressValue(
+      address?.contactName || address?.contactPerson || address?.name
+    );
+
+  const getAddressContactPhoneValue = (address?: any) => {
+    const phone = cleanAddressValue(
+      address?.phoneNumber || address?.phone || address?.contactPhone
+    );
+    if (!phone) return '';
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  };
+
+  const getAddressEmailValue = (address?: any) =>
+    cleanAddressValue(address?.email);
+
+  const isDefaultAddress = (address?: any) => {
+    const value = address?.isDefault;
+    return value === true || value === 'true' || value === 1;
+  };
+
+  const renderAddressHeadExtras = (address?: any) => {
+    const label = getAddressLabelName(address);
+    if (!isDefaultAddress(address) && !label) return null;
+    return (
+      <>
+        {isDefaultAddress(address) && (
+          <span className={styles.defaultBadge}>Default Address</span>
+        )}
+        {label && <div className={styles.addressMetaLabel}>{label}</div>}
+      </>
+    );
+  };
+
+  const renderAddressContactExtras = (address?: any) => {
+    const name = getAddressContactNameValue(address);
+    const phone = getAddressContactPhoneValue(address);
+    const email = getAddressEmailValue(address);
+    if (!name && !phone && !email) return null;
+    return (
+      <>
+        {(name || phone) && (
+          <div className={styles.addressContactLine}>
+            {[name, phone].filter(Boolean).join(' | ')}
+          </div>
+        )}
+        {email && <div className={styles.rfqDetailValue}>{email}</div>}
+      </>
+    );
+  };
+
   const hasPickupAddress = hasAddressValue(pickupAddress);
   const hasDeliveryAddress = hasAddressValue(deliveryAddress);
   const showSellerAddress = isSellerRFQ && hasDeliveryAddress;
@@ -425,6 +485,7 @@ const price =
               {hasPickupAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                  {renderAddressHeadExtras(pickupAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {pickupAddressLines.line1}
@@ -435,12 +496,14 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(pickupAddress)}
                 </div>
               )}
 
               {hasDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                  {renderAddressHeadExtras(deliveryAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {deliveryAddressLines.line1}
@@ -451,6 +514,7 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(deliveryAddress)}
                 </div>
               )}
             </div>
@@ -459,6 +523,7 @@ const price =
               {hasPickupAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                  {renderAddressHeadExtras(pickupAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {pickupAddressLines.line1}
@@ -469,12 +534,14 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(pickupAddress)}
                 </div>
               )}
 
               {hasDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                  {renderAddressHeadExtras(deliveryAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {deliveryAddressLines.line1}
@@ -485,12 +552,14 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(deliveryAddress)}
                 </div>
               )}
             </div>
           ) : showSellerAddress ? (
             <div className={styles.rfqDetailsRight}>
               <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+              {renderAddressHeadExtras(deliveryAddress)}
 
               <div className={styles.addressLines}>
                 <div className={styles.rfqDetailValue}>
@@ -502,6 +571,7 @@ const price =
                   </div>
                 )}
               </div>
+              {renderAddressContactExtras(deliveryAddress)}
             </div>
           ) : null}
         </div>
@@ -617,14 +687,22 @@ const price =
         {/* Expanded Details (Hidden by default) */}
         <div className={styles.expandedDetails}>
           {/* Preferred Vendor Location */}
-          {rfqDetails?.preferredLocation && (
+          {(rfqDetails?.preferredLocationDetails?.length || rfqDetails?.preferredLocation) && (
             <div className={styles.preferredLocationSection}>
               <h3 className={styles.sectionTitle}>Preferred Vendor Location</h3>
-              <p
-                className={`${styles.preferredLocationText} ${styles.procurementDescription}`}
-              >
-                {rfqDetails.preferredLocation}
-              </p>
+              {rfqDetails?.preferredLocationDetails?.length ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {rfqDetails.preferredLocationDetails.map((loc, i) => (
+                    <p key={i} className={`${styles.preferredLocationText} ${styles.procurementDescription}`}>
+                      {[loc.city, loc.state, loc.country].filter(Boolean).join(', ')}
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <p className={`${styles.preferredLocationText} ${styles.procurementDescription}`}>
+                  {rfqDetails.preferredLocation}
+                </p>
+              )}
               <hr className={styles.horizontalRule} />
             </div>
           )}

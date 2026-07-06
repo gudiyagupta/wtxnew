@@ -5,7 +5,8 @@ import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
 // custom
 import { findCommonDates, formatDate } from 'apps/seller/utils';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, ReportMessageModal } from '@wtx/shared/ui';
+import { reportUser } from 'apps/seller/utils/groupChatApi';
 import { DOC_ICON, PDF_ICON } from 'apps/seller/assets';
 import ProductCard from './product-card';
 import AttachmentViewer from './attachment-viewer';
@@ -61,6 +62,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   const [isAttachmentViewerOpen, setIsAttachmentViewerOpen] = useState(false);
   const [selectedAttachments, setSelectedAttachments] = useState<any[]>([]);
   const [selectedAttachmentIndex, setSelectedAttachmentIndex] = useState(0);
+  const [reportTarget, setReportTarget] = useState<any>(null);
 
   // Message refs for scrolling to replied messages
   const messageRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -109,6 +111,28 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   const getAvatarColor = (name: string) => {
     const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'];
     return colors[name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length];
+  };
+
+  const getReportInfo = (message: any) => {
+    if (!message || message?.sender === 'seller') return null;
+    const role = message.sender === 'transx' ? 'gox' : message.sender;
+    let reportedUserId = message.senderId || null;
+    if (!reportedUserId && selectedUser) {
+      if (Array.isArray(selectedUser.participants)) {
+        const participant = selectedUser.participants.find((p: any) => {
+          const pRole = (p?.role || '').toLowerCase();
+          return pRole === role || (pRole === 'transx' && role === 'gox');
+        });
+        reportedUserId = participant?.userId || participant?.id || null;
+      }
+      if (!reportedUserId) {
+        if (role === 'buyer') reportedUserId = selectedUser.buyerId;
+        else if (role === 'ppd') reportedUserId = selectedUser.ppdId;
+        else if (role === 'gox') reportedUserId = selectedUser.transxId;
+      }
+    }
+    if (!reportedUserId) return null;
+    return { reportedUserId, reportedUserType: role };
   };
 
   const getMessageClass = () => {
@@ -229,32 +253,15 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             messageRefs.current[message.id] = el;
                           }
                         }}
-                        className={`chat-container d-flex flex-column ${
+                        className={`message-item chat-container d-flex flex-column position-relative ${
                           message?.sender === 'seller'
                             ? 'align-items-end'
                             : 'align-items-start'
-                        } position-relative message-hover-container`}
+                        } message-hover-container`}
                       >
                         {/* Reply Message with Integrated Reply */}
                         {message?.replyMessage ? (
                           <div className={`reply-message-container mb-2 ${message?.sender === 'seller' ? 'reply-message-sender' : 'reply-message-receiver'}`}>
-                            {/* Reply button positioned above reply message */}
-                            {setReplyToMessage && (
-                              <button
-                                className="btn btn-sm btn-light reply-button position-absolute"
-                                style={{
-                                  top: '-35px',
-                                  right: message?.sender === 'seller' ? 'auto' : '-5px',
-                                  left: message?.sender === 'seller' ? '10px' : 'auto',
-                                  opacity: 0,
-                                  transition: 'opacity 0.2s',
-                                }}
-                                onClick={() => setReplyToMessage(message)}
-                                title="Reply"
-                              >
-                                <i className="bi bi-reply-fill"></i>Reply
-                              </button>
-                            )}
                             <div className="integrated-reply-bubble">
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
@@ -348,7 +355,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           </div>
                         ))}
 
-                        <p className="mb-0 text-right">
+                        <div className="mb-0 text-right">
                           {(message?.mentionedPOs?.length > 0 ||
                             message?.mentionedRFQs?.length > 0) && (
                             <div>
@@ -381,7 +388,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               ))}
                             </div>
                           )}
-                        </p>
+                        </div>
 
                         {/* Sender name/avatar for group chats (messages not from seller) */}
                         {isGroupChat && message?.sender !== 'seller' && (
@@ -420,23 +427,6 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         {/* Regular message text (only if not a reply) */}
                         {!message?.replyMessage && message?.content?.text && (
                           <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'seller' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
-                            {/* Reply button for regular messages */}
-                            {setReplyToMessage && (
-                              <button
-                                className="btn btn-sm btn-light reply-button position-absolute"
-                                style={{
-                                  top: '-35px',
-                                  right: message?.sender === 'seller' ? 'auto' : '-5px',
-                                  left: message?.sender === 'seller' ? '10px' : 'auto',
-                                  opacity: 0,
-                                  transition: 'opacity 0.2s',
-                                }}
-                                onClick={() => setReplyToMessage(message)}
-                                title="Reply"
-                              >
-                                <i className="bi bi-reply-fill"></i>Reply
-                              </button>
-                            )}
                             <p className="mb-0 ms-3">
                               {message?.content?.text}
                             </p>
@@ -467,6 +457,31 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             </span>
                           )}
                         </small>
+
+                        {(setReplyToMessage || getReportInfo(message)) && (
+                          <div className="reply-button-container d-flex gap-1">
+                            {setReplyToMessage && (
+                              <button
+                                className="btn btn-sm btn-outline-secondary reply-button"
+                                onClick={() => setReplyToMessage(message)}
+                                title="Reply to this message"
+                              >
+                                <i className="bi bi-reply me-1"></i>
+                                Reply
+                              </button>
+                            )}
+                            {getReportInfo(message) && (
+                              <button
+                                className="btn btn-sm btn-outline-secondary reply-button report-button"
+                                onClick={() => setReportTarget(message)}
+                                title="Report this message"
+                              >
+                                <i className="bi bi-flag me-1"></i>
+                                Report
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -506,6 +521,36 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
         attachments={selectedAttachments}
         initialIndex={selectedAttachmentIndex}
       />
+
+      {reportTarget && (() => {
+        const reportInfo = getReportInfo(reportTarget);
+        return reportInfo ? (
+          <ReportMessageModal
+            isOpen={!!reportTarget}
+            onClose={() => setReportTarget(null)}
+            messagePreview={reportTarget?.content?.text || 'Media message'}
+            reportedUserName={
+              getSenderDisplayName(reportTarget) ||
+              selectedUser?.receiverUser?.fullName ||
+              undefined
+            }
+            onSubmit={async ({ reason, concern }) => {
+              try {
+                const result = await reportUser({
+                  reportedUserId: reportInfo.reportedUserId,
+                  reportedUserType: reportInfo.reportedUserType,
+                  reason,
+                  concern,
+                  groupChatId: selectedUser?.groupChatId || selectedUser?.id || '',
+                });
+                return !!result;
+              } catch (error) {
+                return false;
+              }
+            }}
+          />
+        ) : null;
+      })()}
     </div>
   );
 };

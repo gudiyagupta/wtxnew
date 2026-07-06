@@ -98,12 +98,13 @@ interface OrderOverviewData {
 
 export interface OrderOverviewProps {
   orderData: OrderOverviewData;
-  poType?: 'Transx' | 'Ppd' | 'Seller';
+ poType?: 'Transx' | 'Ppd' | 'Seller' | 'GOX';
   className?: string;
   useConnectedPpdServices?: boolean;
 }
 const TypeHeader = {
   Transx: 'GoX Solution ',
+  GOX: 'GoX Solution ',
   Ppd: 'PPD Company',
   Seller: 'Seller Company',
 }
@@ -189,8 +190,8 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
         .filter(Boolean)
         .join(', ') || null);
 
- // Rating - sourced from productRating field returned by getOrderDetailsById API
- const rating = orderData?.productRating ? Number(orderData?.productRating) : 0;
+  // Rating - sourced from productRating field returned by getOrderDetailsById API
+  const rating = orderData?.productRating ? Math.round(Number(orderData?.productRating) * 10) / 10 : 0;
 
   // Order identifiers
   const rfqId =
@@ -419,7 +420,11 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
           <div className={styles.pricingSection}>
             <div className={styles.pricingRow}>
               <span className={styles.pricingLabel}>
-                {poType === "Seller" ? "Product" : "Service" }  Quote Price ($):
+                   {poType === 'Transx' || poType === 'GOX'
+                  ? 'Transport'
+                  : poType === 'Ppd'
+                  ? 'Service'
+                  : 'Product'} Quote Price ($):
               </span>
               <span className={styles.pricingValue}>
                 ${formatCurrency(productQuotePrice, currency)}

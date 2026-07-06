@@ -40,11 +40,18 @@ export const MessageSocketListener = (
   if (!socket) return;
   // Function to handle list chat event
   const handleListChat = (data: any) => {
-    const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
-      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
-      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
-      return dateB - dateA; // Sort descending (latest first)
-    });
+    const updatedList = [...(data?.items || [])]
+      .map((chat: any) => ({
+        ...chat,
+        isBlockedByMe: chat.blocked
+          ? !!(chat.blocked.buyer || chat.blocked.seller || chat.blocked.transx)
+          : (chat.isBlockedByMe ?? false),
+      }))
+      .sort((a: any, b: any) => {
+        const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
+        const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
+        return dateB - dateA; // Sort descending (latest first)
+      });
 
     if (updatedList.length > 0) {
       updatedList[0] = {

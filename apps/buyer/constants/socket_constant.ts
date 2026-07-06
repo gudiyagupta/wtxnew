@@ -35,5 +35,6 @@ export const SOCKET_MESSAGE_EVENTS = {
   CREATE_MESSAGE: 'createMessage',
   CLEAR_CHAT: 'clearChat',
   MUTE_CHAT: 'muteChat',
+  BLOCK_CHAT: 'blockChat',
   DELETE_CHAT: 'deleteChat',
 };

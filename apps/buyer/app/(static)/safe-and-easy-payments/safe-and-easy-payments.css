@@ -1,0 +1,86 @@
+/*
+ * Tailwind utilities — generated only from safe-and-easy-payments component files.
+ * The content[] paths in tailwind.safe-payments.config.js ensure no other page is scanned.
+ */
+@tailwind utilities;
+
+/*
+ * All CSS custom properties are scoped to .wtx-page, NOT :root.
+ * Values are only inherited by children of .wtx-page and cannot leak elsewhere.
+ */
+.wtx-page {
+  --radius: 0.625rem;
+
+  /* Brand colors */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.165 0.018 256);          /* #0A0D12 */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.165 0.018 256);
+  --primary: oklch(0.385 0.151 259);             /* #034189 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.965 0.005 256);           /* #F3F4F8 */
+  --secondary-foreground: oklch(0.165 0.018 256);
+  --muted: oklch(0.965 0.005 256);
+  --muted-foreground: oklch(0.45 0.02 256);
+  --accent-green: oklch(0.74 0.205 154);         /* #00C461 */
+  --accent-violet: oklch(0.55 0.27 282);         /* #643AFF */
+  --accent-orange: oklch(0.72 0.18 40);          /* #FF6E4D */
+  --accent-coral: oklch(0.68 0.22 22);           /* #FF5561 */
+  --navy: #0A0D12;
+  --border: oklch(0.91 0.01 256);
+  --input: oklch(0.91 0.01 256);
+  --ring: oklch(0.385 0.151 259);
+}
+
+/* Force headings to inherit color from section so dark sections show white text */
+.wtx-page h1,
+.wtx-page h2,
+.wtx-page h3,
+.wtx-page h4,
+.wtx-page h5,
+.wtx-page h6 {
+  color: inherit;
+}
+
+/* Counter Bootstrap !important overrides for shared class names */
+.wtx-page .bg-primary     { background-color: #034189 !important; }
+.wtx-page .bg-secondary   { background-color: #F3F4F8 !important; }
+.wtx-page .bg-card        { background-color: #ffffff !important; }
+.wtx-page .text-primary   { color: #034189 !important; }
+.wtx-page .text-secondary { color: oklch(0.165 0.018 256) !important; }
+
+/* Counter Bootstrap border !important that overrides Tailwind border-white/* utilities */
+.wtx-page .border-white\/5   { border-color: rgba(255,255,255,0.05)  !important; }
+.wtx-page .border-white\/10  { border-color: rgba(255,255,255,0.10)  !important; }
+.wtx-page .border-white\/15  { border-color: rgba(255,255,255,0.15)  !important; }
+.wtx-page .border-white\/20  { border-color: rgba(255,255,255,0.20)  !important; }
+.wtx-page .border-white\/25  { border-color: rgba(255,255,255,0.25)  !important; }
+
+/* text-gradient-brand — cannot be expressed as a Tailwind color utility */
+.wtx-page .text-gradient-brand {
+  background: linear-gradient(100deg, #034189, #00C461);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* shadow-card — defined manually to avoid Tailwind's shadow-color override machinery */
+@layer utilities {
+  .shadow-card {
+    box-shadow: 0 4px 24px -6px rgba(3, 65, 137, 0.18);
+  }
+}
+
+/* Prevent Bootstrap a:hover from overriding styled button-links inside .wtx-page */
+.wtx-page a.bg-accent-green,
+.wtx-page a.bg-accent-green:hover,
+.wtx-page a.bg-accent-green:focus {
+  color: #0A0D12 !important;
+  text-decoration: none !important;
+}
+.wtx-page a.border.border-white\/25,
+.wtx-page a.border.border-white\/25:hover,
+.wtx-page a.border.border-white\/25:focus {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}

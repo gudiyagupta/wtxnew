@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, forwardRef, type ReactNode, useEffect } from 'react';
-import { Thermometer, Droplets, ExternalLink } from 'lucide-react';
+import React, { useState, forwardRef, type ReactNode, useEffect } from 'react';
+import { Globe, Thermometer, Droplets, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import {
@@ -145,6 +145,10 @@ interface ShipmentTrackingCardProps {
   assignedDriverPhone?: string | null;
   assignedVehicleNumber?: string | null;
   showBuyerTransportWaitingMessage?: boolean;
+  /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
+   *  and all operational sections/actions, keeping only the PO ID + custody header. */
+  isCancelledOrDisputed?: boolean;
+  tradeDocsSections?: React.ReactNode[];
 }
 const ppdSteps = [
   'Accepted',
@@ -196,6 +200,8 @@ export default function ShipmentTrackingCard({
   assignedDriverPhone,
   assignedVehicleNumber,
   showBuyerTransportWaitingMessage = false,
+  isCancelledOrDisputed = false,
+  tradeDocsSections,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -349,7 +355,7 @@ export default function ShipmentTrackingCard({
   const displayVehicleNumber = (assignedVehicleNumber ?? formatVehicle()) || 'N/A';
 
   // Check if order status is READY_FOR_PICKUP_SELLER
-  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
+  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD'|| orderStatus === 'READY_FOR_PICKUP';
   const isInTransit = orderStatus === 'IN_TRANSIT';
   const flowSignal = [
     rfqType,
@@ -520,10 +526,9 @@ export default function ShipmentTrackingCard({
     : Boolean(transxOrderDetails);
   const shouldShowBuyerTransportWaitingText =
     (showBuyerTransportWaitingMessage && !isAllItemsAdded) ||
-    (variant === 'full' &&
-      statusToUse === 'READY_FOR_PICKUP_PPD' &&
-      !hasTransportDetails &&
-      !isAllItemsAdded);
+    (!isHeaderOnly &&
+      (statusToUse === 'READY_FOR_PICKUP_PPD' || statusToUse === 'READY_FOR_PICKUP') &&
+      !hasTransportDetails);
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -546,6 +551,8 @@ export default function ShipmentTrackingCard({
         <>
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO {poId}</h2>
+            {/* DSR Custody summary — shown alongside the PO ID even for
+                cancelled / disputed orders (PO ID + custody header) */}
             <div className={styles.dsrCustodySummary}>
               <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
               <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
@@ -562,42 +569,49 @@ export default function ShipmentTrackingCard({
             </div>
           </div>
 
-          <div className={styles.progressSection}>
-            <PpdStepper
-              currentStatus={statusToUse}
-              timeline={timeline}
-              steps={ppdSteps}
-              communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
-            />
-          </div>
-          {(() => {
-            type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
-            const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
-              (p: ARP) => p?.provider === 'Buyer'
-            );
-            const totalCount = buyerMaterials.length;
-            if (totalCount === 0) return null;
-            const deliveredCount = buyerMaterials.filter((p: ARP) =>
-              p?.orderStatus === 'DELIVERED' ||
-              p?.connectedOrder?.orderStatus === 'DELIVERED'
-            ).length;
-            return (
-              <div className={styles.paymentVerifiedSection}>
-                <p className={styles.paymentVerifiedMessage}>
-                  {deliveredCount} of {totalCount} materials have been delivered to you.
-                </p>
+          {/* Progress Timeline & operational summaries — hidden for cancelled / disputed orders (guide §5) */}
+          {!isCancelledOrDisputed && (
+            <>
+              <div className={styles.progressSection}>
+                <PpdStepper
+                  currentStatus={statusToUse}
+                  timeline={timeline}
+                  steps={ppdSteps}
+                  communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
+                />
               </div>
-            );
-          })()}
-          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
-            <DynamicThirdPartyLogisticsAccordion
-              orderData={orderDetailsData}
-              currentStatus={statusToUse}
-            />
+              {(() => {
+                type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
+                const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
+                  (p: ARP) => p?.provider === 'Buyer'
+                );
+                const totalCount = buyerMaterials.length;
+                if (totalCount === 0) return null;
+                const deliveredCount = buyerMaterials.filter((p: ARP) =>
+                  p?.orderStatus === 'DELIVERED' ||
+                  p?.connectedOrder?.orderStatus === 'DELIVERED'
+                ).length;
+                if (deliveredCount === totalCount) return null;
+                return (
+                  <div className={styles.paymentVerifiedSection}>
+                    <p className={styles.paymentVerifiedMessage}>
+                      {deliveredCount} of {totalCount} materials have been delivered to you.
+                    </p>
+                  </div>
+                );
+              })()}
+              {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+                <DynamicThirdPartyLogisticsAccordion
+                  orderData={orderDetailsData}
+                  currentStatus={statusToUse}
+                  tradeDocsSections={tradeDocsSections}
+                />
+              )}
+            </>
           )}
         </>
       )}
-      {showContent && (
+      {showContent && !isCancelledOrDisputed && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
 
@@ -615,7 +629,7 @@ export default function ShipmentTrackingCard({
         <div className={styles.paymentVerifiedSection}>
           <>
             <p className={styles.paymentVerifiedMessage}>
-              Order Delivered to PPD. You can now start processing this order.
+              Click Start Processing to begin processing this order.
             </p>
 
             <button
@@ -814,7 +828,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Carrier Information Section - Show when transxOrderDetails has data and status is Ready For Pickup or In Transit */}
-              {variant === 'full' && transxOrderDetails && (statusToUse === 'READY_FOR_PICKUP' ||
+            {!isHeaderOnly && hasTransportDetails && (statusToUse === 'READY_FOR_PICKUP' ||
           statusToUse === 'READY_FOR_PICKUP_PPD' ||
           statusToUse === 'IN_TRANSIT') && (
         <>
@@ -980,6 +994,13 @@ export default function ShipmentTrackingCard({
               </div>
             </div>
           </div>
+
+          {orderDetailsData?.isInternational && (
+            <div className={styles.internationalBadge}>
+              <Globe size={13} />
+              <span>International Shipment &mdash; {orderDetailsData?.pickupAddress?.country || 'N/A'} &rarr; {orderDetailsData?.deliveryAddress?.[0]?.country || 'N/A'}</span>
+            </div>
+          )}
         </>
       )}
       {statusToUse === 'DELIVERED' && showReviewSection && (
@@ -1029,7 +1050,7 @@ export default function ShipmentTrackingCard({
           />
         </>
       )}
-      {variant === 'full' && packageDetails?.length > 0 && (
+      {!isHeaderOnly && hasTransportDetails && packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
           {/* Items Table */}
           {showItems && (

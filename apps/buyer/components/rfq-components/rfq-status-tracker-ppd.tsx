@@ -81,6 +81,8 @@ interface RFQStatusTrackerProps {
   rfqloading?: any;
   handleToggleSelect?: any;
   isLivestockProduct?: boolean;
+  renderTradeDocsForOrder?: (orderId: string, orderStatus: string, orderDetails?: any) => React.ReactNode;
+  fedexTradeDocSections?: React.ReactNode[];
 }
 
 // Map API status values to display steps
@@ -141,6 +143,8 @@ export default function RFQStatusTrackerPpd({
   getBoxCount,
   rfqloading,
   isLivestockProduct = false,
+  renderTradeDocsForOrder,
+  fedexTradeDocSections,
 }: RFQStatusTrackerProps) {
   const isLivestockOrder = useMemo(() => {
     // Use the prop if provided, otherwise detect from orderData
@@ -351,6 +355,9 @@ export default function RFQStatusTrackerPpd({
     key: string;
     showReviewSection: boolean;
     content: React.ReactElement;
+    tradeDocsOrderId?: any;
+    tradeDocsOrderStatus?: any;
+    tradeDocsOrderDetails?: any;
   }> = [];
 
   if (shouldShowStandalonePpdSummaryCard) {
@@ -382,8 +389,10 @@ export default function RFQStatusTrackerPpd({
   }
 
   sellerOrdersToRender.forEach((sellerOrder: any, index: number) => {
-    const showReviewSection =
-      transxOrdersToRender.length === 0 && index === 0;
+    const allTransxDelivered =
+      transxOrdersToRender.length === 0 ||
+      transxOrdersToRender.every((t: any) => t.orderStatus === 'DELIVERED');
+    const showReviewSection = allTransxDelivered && index === 0;
 
     summaryCardsToRender.push({
       key: sellerOrder.id || sellerOrder.poId || `seller-${index}`,
@@ -411,12 +420,16 @@ export default function RFQStatusTrackerPpd({
 
   transxOrdersToRender.forEach((transxOrder: any, index: number) => {
     const orderIsInTransit = transxOrder.orderStatus === 'IN_TRANSIT';
-    const filteredPackageDetails = orderData?.packageDetails;
     const showReviewSection = index === 0;
+    const transxCardOrderId = transxOrder.id || transxOrder.transxId || '';
+    const transxCardOrderStatus = transxOrder.orderStatus || '';
 
     summaryCardsToRender.push({
-      key: transxOrder.id || transxOrder.transxId || `transx-${index}`,
+      key: transxCardOrderId || `transx-${index}`,
       showReviewSection,
+      tradeDocsOrderId: transxCardOrderId,
+      tradeDocsOrderStatus: transxCardOrderStatus,
+      tradeDocsOrderDetails: transxOrder,
       content: (
         <SellerOrderSummary
           orderData={transxOrder}
@@ -429,7 +442,7 @@ export default function RFQStatusTrackerPpd({
           refetchOrderDetails={refetchOrderDetails}
           refetchConnectedOrders={refetchConnectedOrders}
           poId={transxOrder.id}
-          packageDetails={filteredPackageDetails}
+          packageDetails={orderData?.packageDetails}
           mainOrderData={orderData}
           onStartProcessing={async () => {
             const currentPoId = transxOrder.id;
@@ -471,6 +484,7 @@ export default function RFQStatusTrackerPpd({
           }}
           isBspgFlow={isBspgFlow}
           showReviewSection={showReviewSection}
+          bottomContent={renderTradeDocsForOrder?.(transxCardOrderId, transxCardOrderStatus, transxOrder)}
         />
       ),
     });
@@ -521,8 +535,8 @@ export default function RFQStatusTrackerPpd({
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
   const hasFedexChildShipments =
-    Array.isArray(orderData?.fedexTranxOrder) &&
-    orderData.fedexTranxOrder.length > 0;
+    (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0) ||
+    (Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0);
   const hasActiveThirdPartyShipment =
     (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
     hasFedexChildShipments;
@@ -541,6 +555,15 @@ export default function RFQStatusTrackerPpd({
         steps={ppdSteps}
         communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
       />
+      {/* PPD pickup date message - show below timeline when Processing */}
+      {statusToUse === 'PROCESSING' && orderData?.pickupDate && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            PPD has set the Pickup date for{' '}
+            {new Date(orderData.pickupDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
+          </p>
+        </div>
+      )}
       {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD' || statusToUse === 'PROCESS') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
@@ -631,8 +654,8 @@ export default function RFQStatusTrackerPpd({
       {
         (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
           <ThirdPartyLogisticsAccordion orderData={orderData}
-            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
-            }
+            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus}
+            tradeDocsSections={fedexTradeDocSections}
           />
         )
       }
@@ -645,7 +668,6 @@ export default function RFQStatusTrackerPpd({
         )}
       {/* Seller Order Summary - Map available transx orders to show multiple cards */}
       {poType === 'Ppd' &&
-        !hasPendingTransxRfqConnections &&
         (shouldShowSellerOrderCards ||
           transxOrdersToRender.length > 0 ||
           shouldShowStandalonePpdSummaryCard ||
@@ -659,8 +681,10 @@ export default function RFQStatusTrackerPpd({
               marginTop: '24px',
             }}
           >
-            {visibleSummaryCards.map(({ key, content }) => (
-              <React.Fragment key={key}>{content}</React.Fragment>
+            {visibleSummaryCards.map(({ key, content }: any) => (
+              <React.Fragment key={key}>
+                {content}
+              </React.Fragment>
             ))}
           </div>
         )}

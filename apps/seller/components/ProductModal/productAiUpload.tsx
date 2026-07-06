@@ -43,6 +43,8 @@ export default function ProductAIUploadModal({
   setaitype,
   disableSlideOver = false,
 }: Props) {
+  if (!show) return null;
+
   const [step, setStep] = useState<Step>("ai-upload");
   const [file, setFile] = useState<File | null>(null);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);

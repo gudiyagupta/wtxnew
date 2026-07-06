@@ -48,6 +48,12 @@ const data = [
     iconWhite: orderWhite,
     href: '/app/active-order',
   },
+  {
+    name: 'Cancelled & Disputed Orders',
+    iconBlack: orderBlack,
+    iconWhite: orderWhite,
+    href: '/app/cancel-dispute-order',
+  },
   // {
   //   name: 'RFQ & PO',
   //   iconBlack: rfqBlack,

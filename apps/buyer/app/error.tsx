@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Error({
   error,
@@ -10,6 +12,17 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
+  function handleReset() {
+    router.refresh();
+    reset();
+  }
+
   return (
     <div className="d-flex flex-column align-items-center justify-content-center min-vh-100 text-center px-3">
       <div style={{ maxWidth: '700px', width: '100%' }}>
@@ -29,7 +42,7 @@ export default function Error({
       <div className="d-flex gap-3">
         <button
           className="btn btn-outline-secondary px-4 py-2"
-          onClick={() => reset()}
+          onClick={handleReset}
         >
           Try Again
         </button>
