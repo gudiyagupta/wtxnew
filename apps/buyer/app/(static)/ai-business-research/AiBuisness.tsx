@@ -59,6 +59,7 @@ const AiBuisness = () => {
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>('');
   const isInitialLoadRef = useRef<boolean>(true);
+  const isLoadingHistoryRef = useRef<boolean>(false);
   const buisnessSearch = chatHistory?.filter(
     (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
   );
@@ -73,22 +74,25 @@ const AiBuisness = () => {
     const initial = token ? AiData : localData;
 
     if (initial?.length > 0) {
+      isLoadingHistoryRef.current = true;
       setChatHistory(initial);
     }
 
     setInitialLoading(false);
-    // Mark initial load as complete after a short delay to ensure DOM is ready
-    setTimeout(() => {
-      isInitialLoadRef.current = false;
-    }, 100);
+    isInitialLoadRef.current = false;
   }, [AiData]);
 
   useEffect(() => {
-    // Don't scroll on initial load
+    if (isLoadingHistoryRef.current) {
+      isLoadingHistoryRef.current = false;
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
     if (isInitialLoadRef.current) {
       return;
     }
-    
+
     if (latestRef?.current) {
       latestRef?.current?.scrollIntoView({
         behavior: 'smooth',
@@ -407,6 +411,7 @@ const AiBuisness = () => {
                       ))}
                     </div>
                   )}
+
                   
                   {/* Connect with Support Button - Show when escalation is true */}
                   {it?.navigation?.escalation && (

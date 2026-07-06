@@ -135,11 +135,13 @@ function SubOrderTradeDocuments({
   orderStatus,
   pickupAddress,
   deliveryAddress,
+  isInternational,
 }: {
   orderId: string;
   orderStatus: string;
   pickupAddress?: any;
   deliveryAddress?: any;
+  isInternational?: boolean;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
 
@@ -191,7 +193,8 @@ function SubOrderTradeDocuments({
     }
   };
 
-  const canUpload = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'].includes(orderStatus);
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
 
   return (
     <>
@@ -204,6 +207,7 @@ function SubOrderTradeDocuments({
         AttachmentViewer={AttachmentViewer}
         orderType="gox"
         embedded={true}
+        isInternational={isInternational}
       />
     </>
   );
@@ -563,6 +567,30 @@ export default function PpdOrder({
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
+      {/* PO ID + DSR Custody (shown when workflow section is hidden, e.g. cancel/dispute view) */}
+      {hideWorkflowSection && (
+        <div className={styles.workflowSection}>
+          <div className={styles.workflowHeader} style={{ borderBottom: 'none', marginBottom: 0 }}>
+            <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={handleOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={18} />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Cancelled / Disputed banner */}
       <OrderCancelledBanner order={safeOrderData} />
 
@@ -625,8 +653,32 @@ export default function PpdOrder({
               orderStatus={orderStatus}
               pickupAddress={orderDetails?.pickupAddress ?? safeOrderData?.pickupAddress}
               deliveryAddress={orderDetails?.deliveryAddress ?? safeOrderData?.deliveryAddress}
+              isInternational={!!(orderDetails?.isInternational ?? safeOrderData?.isInternational)}
             />
           )}
+          fedexTradeDocSections={
+            isFedexInternational
+              ? (safeOrderData?.fedexChildOrderMeta ?? []).map((child: any) => {
+                  const matchedFedexOrder = (safeOrderData?.fedexTranxOrder ?? []).find(
+                    (fo: any) => fo?.id === child.childOrderId
+                  );
+                  const childTrackingNumber =
+                    matchedFedexOrder?.trackingNumber ??
+                    matchedFedexOrder?.masterTrackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+                    null;
+                  return (
+                    <FedexChildTradeDocSection
+                      key={child.childOrderId}
+                      childOrderId={child.childOrderId}
+                      orderStatus={safeOrderData?.orderStatus ?? ''}
+                      trackingNumber={childTrackingNumber}
+                    />
+                  );
+                })
+              : undefined
+          }
         />
       </div>}
 
@@ -690,17 +742,6 @@ export default function PpdOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
-
-      {isFedexInternational &&
-        (safeOrderData?.fedexChildOrderMeta ?? []).map((child: any) => (
-          <FedexChildTradeDocSection
-            key={child.childOrderId}
-            childOrderId={child.childOrderId}
-            orderStatus={safeOrderData?.orderStatus ?? ''}
-            trackingNumber={trackingNumber}
-          />
-        ))
-      }
 
       <BuyerDsrCustodyModal
         isOpen={showDsrCustodyModal}

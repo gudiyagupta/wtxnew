@@ -5,15 +5,20 @@ import styles from './trade-documents-section.module.css';
 import { UploadTradeDocumentModal, UploadTradeDocumentPayload } from './UploadTradeDocumentModal';
 import { DOCUMENT_TYPES } from './UploadTradeDocumentModal';
 
-/* ── Statuses that allow the section to appear ─────────── */
-export const TRADE_DOC_VISIBLE_STATUSES = [
-  'READY_FOR_PICKUP',
-  'READY_FOR_PICKUP_BUYER',
-  'READY_FOR_PICKUP_SELLER',
-  'READY_FOR_PICKUP_PPD',
-  'IN_TRANSIT',
-  'IN_TRANSIT_PPD',
+/* ── Statuses before ON_HOLD — trade docs aren't relevant yet ─── */
+export const TRADE_DOC_PRE_ON_HOLD_STATUSES = [
+  'OPEN',
+  'PAYMENT_INITIATED',
+  'PAYMENT_INITIALED',
+  'PAYMENT_VERIFIED',
+];
+
+/* ── Statuses where the section stays visible (docs list included) but uploading is locked ─── */
+export const TRADE_DOC_UPLOAD_LOCKED_STATUSES = [
   'DELIVERED',
+  'CANCELLED',
+  'CANCEL',
+  'DISPUTED',
 ];
 
 export type TradeDocument = {
@@ -52,6 +57,12 @@ type Props = {
   shipmentBadge?: string;
   /** When true, renders without the outer card wrapper (for embedding inside another card) */
   embedded?: boolean;
+  /** Show the upload button in a disabled state (e.g. FedEx order without tracking number yet) */
+  uploadDisabled?: boolean;
+  /** Tooltip text when uploadDisabled is true */
+  uploadDisabledTitle?: string;
+  /** When false, heading reads "Trade Documents" instead of "International Trade Documents" */
+  isInternational?: boolean;
 };
 
 const BADGE_MAP: Record<string, string> = {
@@ -79,8 +90,12 @@ export function TradeDocumentsSection({
   orderType,
   shipmentBadge,
   embedded = false,
+  uploadDisabled = false,
+  uploadDisabledTitle,
+  isInternational = true,
 }: Props) {
   const [showModal, setShowModal] = useState(false);
+  const [sectionOpen, setSectionOpen] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerItems, setViewerItems] = useState<ViewerItem[]>([]);
@@ -113,9 +128,10 @@ export function TradeDocumentsSection({
 
   const visibleDocs = expanded ? documents : documents.slice(0, PREVIEW_COUNT);
   const hasMore = documents.length > PREVIEW_COUNT;
+  const isUploadLockedStatus = TRADE_DOC_UPLOAD_LOCKED_STATUSES.includes(orderStatus);
 
   /* Only render when status qualifies (skip gate when forceVisible) */
-  if (!forceVisible && !TRADE_DOC_VISIBLE_STATUSES.includes(orderStatus)) return null;
+  if (!forceVisible && TRADE_DOC_PRE_ON_HOLD_STATUSES.includes(orderStatus)) return null;
 
   const handleUpload = async (payload: UploadTradeDocumentPayload) => {
     if (onUpload) await onUpload({ ...payload, orderType });
@@ -126,8 +142,17 @@ export function TradeDocumentsSection({
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.titleGroup}>
+          <button
+            className={styles.collapseBtn}
+            type="button"
+            onClick={() => setSectionOpen((prev) => !prev)}
+            aria-label={sectionOpen ? 'Collapse section' : 'Expand section'}
+            aria-expanded={sectionOpen}
+          >
+            {sectionOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
           <Globe size={16} className={styles.globeIcon} />
-          <h3 className={styles.title}>International Trade Documents</h3>
+          <h3 className={styles.title}>{isInternational ? 'International Trade Documents' : 'Trade Documents'}</h3>
           {shipmentBadge && (
             <span className={styles.shipmentBadge}>{shipmentBadge}</span>
           )}
@@ -151,13 +176,23 @@ export function TradeDocumentsSection({
           </button>
         </div>
 
-        {canUpload && (
+        {(canUpload || uploadDisabled) && (
           <button
             className={styles.uploadBtn}
             type="button"
-            onClick={() => setShowModal(true)}
-            disabled={documents.length >= 5}
-            title={documents.length >= 5 ? 'Maximum 5 documents allowed' : undefined}
+            onClick={uploadDisabled || isUploadLockedStatus ? undefined : () => setShowModal(true)}
+            disabled={uploadDisabled || documents.length >= 5 || isUploadLockedStatus}
+            title={
+              uploadDisabled
+                ? (uploadDisabledTitle ?? 'Upload is not available')
+                : orderStatus === 'DELIVERED'
+                ? 'Upload is not allowed after delivery'
+                : isUploadLockedStatus
+                ? 'Upload is not allowed for this order status'
+                : documents.length >= 5
+                ? 'Maximum 5 documents allowed'
+                : undefined
+            }
           >
             <Upload size={14} />
             Upload Document
@@ -165,77 +200,81 @@ export function TradeDocumentsSection({
         )}
       </div>
 
-      {/* Table */}
-      <div className={styles.tableWrap}>
-        {documents.length === 0 ? (
-          <p className={styles.empty}>No trade documents uploaded yet.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Document Name</th>
-                <th>Type</th>
-                <th>Uploaded By</th>
-                <th>Upload Date</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleDocs.map((doc, idx) => (
-                <tr key={doc.id}>
-                  <td>
-                    <div className={styles.docNameCell}>
-                      <FileText size={15} className={styles.docIcon} />
-                      <span className={styles.docName} title={doc.name}>{doc.name}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`${styles.badge} ${BADGE_MAP[doc.documentType] ?? styles.badgeGray}`}>
-                      {getDocLabel(doc.documentType)}
-                    </span>
-                  </td>
-                  <td>{doc.uploadedByRole ? `${doc.uploadedBy} (${doc.uploadedByRole})` : doc.uploadedBy}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{doc.uploadedAt}</td>
-                  <td>
-                    <div className={styles.actions}>
-                      <button
-                        className={styles.viewBtn}
-                        type="button"
-                        onClick={() => openViewer(doc, idx)}
-                      >
-                        <Eye size={13} /> View
-                      </button>
-                      <button
-                        className={styles.downloadBtn}
-                        type="button"
-                        onClick={() => downloadFile(doc)}
-                      >
-                        <Download size={13} /> Download
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* View Items toggle */}
-      {hasMore && (
-        <div className={styles.viewItemsRow}>
-          <button
-            className={styles.viewItemsLink}
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-          >
-            {expanded ? (
-              <><ChevronUp size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />Show Less</>
+      {sectionOpen && (
+        <>
+          {/* Table */}
+          <div className={styles.tableWrap}>
+            {documents.length === 0 ? (
+              <p className={styles.empty}>No trade documents uploaded yet.</p>
             ) : (
-              <><ChevronDown size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />View All Items ({documents.length})</>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Type</th>
+                    <th>Uploaded By</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleDocs.map((doc, idx) => (
+                    <tr key={doc.id}>
+                      <td>
+                        <div className={styles.docNameCell}>
+                          <FileText size={15} className={styles.docIcon} />
+                          <span className={styles.docName} title={doc.name}>{doc.name}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`${styles.badge} ${BADGE_MAP[doc.documentType] ?? styles.badgeGray}`}>
+                          {getDocLabel(doc.documentType)}
+                        </span>
+                      </td>
+                      <td>{doc.uploadedByRole ? `${doc.uploadedBy} (${doc.uploadedByRole})` : doc.uploadedBy}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{doc.uploadedAt}</td>
+                      <td>
+                        <div className={styles.actions}>
+                          <button
+                            className={styles.viewBtn}
+                            type="button"
+                            onClick={() => openViewer(doc, idx)}
+                          >
+                            <Eye size={13} /> View
+                          </button>
+                          <button
+                            className={styles.downloadBtn}
+                            type="button"
+                            onClick={() => downloadFile(doc)}
+                          >
+                            <Download size={13} /> Download
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
-          </button>
-        </div>
+          </div>
+
+          {/* View Items toggle */}
+          {hasMore && (
+            <div className={styles.viewItemsRow}>
+              <button
+                className={styles.viewItemsLink}
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+              >
+                {expanded ? (
+                  <><ChevronUp size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />Show Less</>
+                ) : (
+                  <><ChevronDown size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />View All Items ({documents.length})</>
+                )}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </>
   );

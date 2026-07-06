@@ -6,7 +6,7 @@ export { default as RecommendedDimensions } from './RecommendedDimensions';
 export { default as RenderMedia } from './render-media/RenderMedia';
 // wrapper
 export { default as PageStepWrapper } from './PageStepWrapper/PageStepWrapper';
-// button
+//  button
 export { default as PrimaryButton } from './buttons/PrimaryButton';
 
 // spinner

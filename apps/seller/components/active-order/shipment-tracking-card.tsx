@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
 import {
   ExternalLink,
   Globe,
@@ -160,6 +160,7 @@ interface ShipmentTrackingCardProps {
   /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
    *  and all operational sections/actions, keeping only the PO ID + custody header. */
   isCancelledOrDisputed?: boolean;
+  tradeDocsSections?: React.ReactNode[];
 }
 
 export default function ShipmentTrackingCard({
@@ -194,6 +195,7 @@ export default function ShipmentTrackingCard({
   renderMode = 'full',
   onOpenDsrCustodyModal,
   isCancelledOrDisputed = false,
+  tradeDocsSections,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -355,6 +357,19 @@ export default function ShipmentTrackingCard({
 
   // Check if current transxOrderDetail status is OPEN
   const isTransxOrderOpen = transxOrderDetails?.orderStatus === 'OPEN';
+
+  // "Under Processing" covers the pre-active payment/open states. Prefer the
+  // sub-order (transx) status, falling back to the main order status.
+  const underProcessingStatus = (
+    transxOrderDetails?.orderStatus ??
+    orderStatus ??
+    ''
+  ).toUpperCase();
+  const isUnderProcessing =
+    underProcessingStatus === 'PAYMENT_INITIATED' ||
+    underProcessingStatus === 'PAYMENT_PROCESSING' ||
+    underProcessingStatus === 'PAYMENT_INITIALED' ||
+    underProcessingStatus === 'OPEN';
   const matchesOrderRecord = (item: any) => {
     const candidateIds = getReviewCandidateIds(item);
     const currentIds = [
@@ -600,6 +615,7 @@ export default function ShipmentTrackingCard({
             <DynamicThirdPartyLogisticsAccordion
               orderData={orderDetailsData}
               currentStatus={statusToUse}
+              tradeDocsSections={tradeDocsSections}
             />
           )}
         </>
@@ -873,7 +889,7 @@ export default function ShipmentTrackingCard({
                       )}
 
                     {hasTransxOrderDetailsArray &&
-                      isTransxOrderOpen &&
+                      isUnderProcessing &&
                       !isAllItemsAdded && (
                         <div
                           style={{
