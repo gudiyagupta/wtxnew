@@ -1480,12 +1480,16 @@ const Message = () => {
                       {selectedUser && (
                         <motion.div
                           key="seller-chat-conversation"
-                          className="col-12 chat chat-fixed-height"
+                          className={`col-12 chat chat-fixed-height${isGroupChat ? ' has-order-banner' : ''}`}
                           initial={{ opacity: 0, x: 18 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 18 }}
                           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         >
+                          <div
+                            key={selectedUser?.groupChatId || selectedUser?.id || 'chat'}
+                            className="chat-conversation-enter"
+                          >
                           <ChatHeader
                             selectedUser={selectedUser}
                             userName={userName}
@@ -1556,6 +1560,7 @@ const Message = () => {
                                 groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
                               />
                             )}
+                          </div>
                           </div>
                         </motion.div>
                       )}

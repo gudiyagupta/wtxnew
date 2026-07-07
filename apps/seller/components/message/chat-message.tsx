@@ -11,6 +11,7 @@ import { reportUser } from 'apps/seller/utils/groupChatApi';
 import { DOC_ICON, PDF_ICON } from 'apps/seller/assets';
 import ProductCard from './product-card';
 import AttachmentViewer from './attachment-viewer';
+import './chat-message.css';
 
 interface ChatComponentProps {
   media: any[];

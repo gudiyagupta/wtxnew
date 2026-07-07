@@ -1,4 +1,5 @@
 ﻿'use client';
+import './message.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
@@ -2275,7 +2276,7 @@ const Message = () => {
                       {(selectedUser || isCreatingChat) && (
                         <motion.div
                           key="chat-conversation-panel"
-                          className="col-12 chat chat-fixed-height user-chat"
+                          className={`col-12 chat chat-fixed-height user-chat${isGroupChat ? ' has-order-banner' : ''}`}
                           initial={{ opacity: 0, x: 18 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 18 }}
@@ -2291,7 +2292,10 @@ const Message = () => {
                               </div>
                             </div>
                           ) : (
-                            <>
+                            <div
+                              key={selectedUser?.groupChatId || selectedUser?.id || 'chat'}
+                              className="chat-conversation-enter"
+                            >
                           {/* Main Chat Header*/}
                           <ChatHeader
                             selectedUser={selectedUserForHeader}
@@ -2382,7 +2386,7 @@ const Message = () => {
                             />
                             )}
                           </div>
-                            </>
+                            </div>
                           )}
                         </motion.div>
                       )}

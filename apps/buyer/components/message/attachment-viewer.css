@@ -3,6 +3,12 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   border-radius: 8px;
   overflow: hidden;
+  animation: thumbEnter 220ms ease-out both;
+}
+
+@keyframes thumbEnter {
+  from { opacity: 0; transform: translateY(5px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .attachment-preview:hover {

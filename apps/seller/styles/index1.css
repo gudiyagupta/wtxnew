@@ -1214,6 +1214,14 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
+
+/* Group chat variants — adds 46px for the OrderStatusBanner */
+.has-order-banner .message-fixed-height {
+  height: calc(100vh - 321px) !important;
+}
+.has-order-banner .message-fixed-height-with-content {
+  height: calc(100vh - 436px) !important;
+}
 .custom-select-dropdown {
   position: relative;
   display: inline-block;

@@ -11,6 +11,7 @@ import AttachmentViewer from './attachment-viewer';
 import MessageStatusComponent from './message-status';
 import ProductCard from './product-card';
 import './product-card.css';
+import './chat-message.css';
 import './chat-sidebar.css';
 
 interface ChatComponentProps {
