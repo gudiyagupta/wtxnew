@@ -20,6 +20,7 @@
 .preview-panel {
   flex: 1;
   min-width: 0;
+  transition: opacity 0.3s ease, filter 0.3s ease;
 }
 
 .preview-header-main {
@@ -1475,7 +1476,8 @@
     max-height: 100dvh;
     height: 100dvh;
     z-index: 120;
-    transition: transform 0.25s ease;
+    /* Spring-like open: fast start, slight overshoot, gentle settle */
+    transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 
   .left-section-wrapper.is-compact.open {
@@ -1487,8 +1489,11 @@
     transform: translateX(-105%);
     box-shadow: none;
     pointer-events: none;
+    /* Crisp, intentional close — fast start, controlled deceleration */
+    transition: transform 0.28s cubic-bezier(0.55, 0, 0.8, 0.45);
   }
 
+  /* Backdrop fades in so the depth layer materialises rather than snapping */
   .left-panel-backdrop {
     display: block;
     position: fixed;
@@ -1498,6 +1503,19 @@
     padding: 0;
     margin: 0;
     background: rgba(15, 23, 42, 0.35);
+    animation: backdropFadeIn 0.25s ease both;
+  }
+
+  @keyframes backdropFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Right panel softens when left panel is open — creates depth separation */
+  .customize-page.compact-open .preview-panel {
+    opacity: 0.78;
+    filter: brightness(0.94) blur(0.3px);
+    pointer-events: none;
   }
 
   .compact-editor-row {

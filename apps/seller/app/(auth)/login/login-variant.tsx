@@ -44,6 +44,7 @@ export default function RegisterControl() {
   });
   const [fcmCalled, setFCMCalled] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
 
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
@@ -114,8 +115,9 @@ export default function RegisterControl() {
 
     if (token && onboarded) {
       router.replace('/app/dashboard');
+    } else {
+      setAuthChecked(true);
     }
-    // else: stay on /login
   }, []);
 
   const backToSignup = () => {
@@ -229,13 +231,35 @@ export default function RegisterControl() {
     }
   };
 
+  if (!authChecked) {
+    return (
+      <AuthLayout>
+        <div className="d-flex flex-column" style={{ gap: '16px', paddingTop: '20px' }}>
+          <div className="auth-skeleton auth-skeleton-text" style={{ width: '70%', margin: '0 auto 8px' }} />
+          <div className="auth-skeleton auth-skeleton-input" />
+          <div className="auth-skeleton auth-skeleton-input" />
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+            <div className="auth-skeleton auth-skeleton-text" style={{ width: '30%' }} />
+            <div className="auth-skeleton auth-skeleton-text" style={{ width: '35%' }} />
+          </div>
+          <div className="auth-skeleton auth-skeleton-btn" />
+          <div className="auth-skeleton auth-skeleton-text" style={{ width: '50%', margin: '4px auto' }} />
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <div className="auth-skeleton auth-skeleton-social" />
+            <div className="auth-skeleton auth-skeleton-social" />
+          </div>
+        </div>
+      </AuthLayout>
+    );
+  }
+
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
       <AuthLayout>
         {!showVerification ? (
           <div
-            className="d-flex flex-column justify-content-between h-100"
+            className="d-flex flex-column justify-content-between h-100 auth-form-content-enter"
             style={{ minHeight: '100%' }}
           >
             <div>

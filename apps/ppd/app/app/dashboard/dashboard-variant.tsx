@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
+import { motion, useInView } from 'framer-motion';
 import {
   GET_DASHBOARD_STATS,
   GET_ORDER_HISTORY,
@@ -15,7 +16,6 @@ import {
   DashboardDateFilterCustomRange,
   DashboardDateFilterIsoRange,
   DashboardDateFilterPreset,
-  Spinner,
   getDashboardDatePresetRange,
 } from '@wtx/shared/ui';
 import {
@@ -32,6 +32,117 @@ import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
 
+// ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
+
+// Premium easing — fast start, controlled middle, gentle landing on the final 20%
+const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;      // custom ease-out with slow tail
+const EASE_SOFT   = [0.25, 0.46, 0.45, 0.94] as const; // subtle ease-out for secondary items
+
+// Stage 1: shell entry
+const shellVariants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: EASE_SETTLE } },
+};
+
+// Stage 2: chart card cascade — arrives after shell settles, larger inter-group gap
+const chartContainerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.32 } },
+};
+
+const chartCardVariants = {
+  hidden: { opacity: 0, y: 14, scale: 0.97 },
+  visible: {
+    opacity: 1, y: 0, scale: 1,
+    transition: { duration: 0.52, ease: EASE_SETTLE },
+  },
+};
+
+// Stage 3: KPI stat card cascade — follows the chart cascade for staged depth
+const kpiContainerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.52 } },
+};
+
+const kpiCardVariants = {
+  hidden: { opacity: 0, y: 14, scale: 0.97 },
+  visible: {
+    opacity: 1, y: 0, scale: 1,
+    transition: { duration: 0.52, ease: EASE_SETTLE }, // longer duration, gentle tail
+  },
+};
+
+// Recent orders stagger — independent timing from section header for depth
+const ordersContainerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } },
+};
+
+const orderCardVariants = {
+  hidden: { opacity: 0, y: 10, scale: 0.98 },
+  visible: {
+    opacity: 1, y: 0, scale: 1,
+    transition: { duration: 0.44, ease: EASE_SOFT }, // smooth deceleration, no abrupt stop
+  },
+};
+
+// Section fade-up (recent orders header + stock) — slow settle on final 20%
+const sectionVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE_SETTLE } },
+};
+
+// ─── Stage 3: KPI count-up hook ───────────────────────────────────────────────
+function useCountUp(target: number, duration = 1100, active = true) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!active || target === 0) { setValue(target); return; }
+    let start: number | null = null;
+    let rafId: number;
+    const step = (timestamp: number) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+      setValue(Math.round(eased * target));
+      if (progress < 1) rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, duration, active]);
+  return value;
+}
+
+// ─── Animated stat card (Stage 2 + 3) ────────────────────────────────────────
+interface StatCardProps {
+  label: string;
+  rawValue: number;
+  prefix?: string;
+  suffix?: string;
+  formatFn?: (n: number) => string;
+  onClick?: () => void;
+}
+
+const AnimatedStatCard = ({ label, rawValue, prefix = '', suffix = '', formatFn, onClick }: StatCardProps) => {
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const count = useCountUp(rawValue, 1100, inView);
+  const displayed = formatFn ? formatFn(count) : count.toString();
+  return (
+    <motion.article
+      className={`ppd-stat-card${onClick ? ' cursor-pointer' : ''}`}
+      variants={kpiCardVariants}
+      ref={ref}
+      onClick={onClick}
+    >
+      <div className="ppd-stat-card__head">
+        <p className="ppd-stat-card__label">{label}</p>
+      </div>
+      <p className="ppd-stat-card__value">{prefix}{displayed}{suffix}</p>
+    </motion.article>
+  );
+};
+
+// ─── Main component ───────────────────────────────────────────────────────────
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
@@ -40,65 +151,44 @@ const Dashboard = () => {
   const [orderReceivedPreset, setOrderReceivedPreset] =
     useState<DashboardDateFilterPreset>('month');
   const [orderReceivedCustomRange, setOrderReceivedCustomRange] =
-    useState<DashboardDateFilterCustomRange>({
-      startDate: null,
-      endDate: null,
-    });
+    useState<DashboardDateFilterCustomRange>({ startDate: null, endDate: null });
   const [orderReceivedRange, setOrderReceivedRange] =
-    useState<DashboardDateFilterIsoRange>(() =>
-      getDashboardDatePresetRange('month')
-    );
+    useState<DashboardDateFilterIsoRange>(() => getDashboardDatePresetRange('month'));
 
-  const validateAuth = () => {
-    const loggedIn = Cookies.get('accessToken');
-    return loggedIn;
-  };
+  const validateAuth = () => Cookies.get('accessToken');
+
   useEffect(() => {
-    // Fetch userid
     const userid = Cookies.get('userId') || '';
     setUserId(userid);
   }, []);
 
   // api to get dashboard stats
-  const { data: dashboardStatsData, loading: dashboardLoader } =
-    useQuery(GET_DASHBOARD_STATS, {
-      variables: {
-        startDate: orderReceivedRange.startDate,
-        endDate: orderReceivedRange.endDate,
-      },
-    });
-  const { data: userData, loading: userLoader } = useQuery(GET_USER_DATA, {
+  const { data: dashboardStatsData, loading: dashboardLoader } = useQuery(GET_DASHBOARD_STATS, {
     variables: {
-      getUserId: userId,
+      startDate: orderReceivedRange.startDate,
+      endDate: orderReceivedRange.endDate,
     },
+  });
+  const { data: userData, loading: userLoader } = useQuery(GET_USER_DATA, {
+    variables: { getUserId: userId },
     skip: !userId,
   });
-
   const { data, loading } = useQuery(GET_ORDER_HISTORY, {
-    variables: {
-      filter: {},
-      sort: 'NEW_TO_OLD',
-    },
+    variables: { filter: {}, sort: 'NEW_TO_OLD' },
     errorPolicy: 'all',
   });
+
   function truncateText(text: string, wordCount: number) {
     const words = text?.split(' ');
-    if (words?.length > wordCount) {
-      return words?.slice(0, wordCount)?.join(' ') + '...';
-    }
+    if (words?.length > wordCount) return words?.slice(0, wordCount)?.join(' ') + '...';
     return text;
   }
+
   const orderData = data?.getOrderHistory?.data;
   const PpdUserDetail = userData?.getUser?.data;
 
-  const handleAlert = () => {
-    setShowOnboardingAlert(false);
-    window.location.href = '/app/profile';
-  };
-
-  const handleClose = () => {
-    setShowOnboardingAlert(false);
-  };
+  const handleAlert = () => { setShowOnboardingAlert(false); window.location.href = '/app/profile'; };
+  const handleClose = () => setShowOnboardingAlert(false);
 
   const handleOrderReceivedFilterChange = (
     preset: DashboardDateFilterPreset,
@@ -107,12 +197,7 @@ const Dashboard = () => {
   ) => {
     setOrderReceivedPreset(preset);
     setOrderReceivedRange(range);
-    setOrderReceivedCustomRange(
-      customRange || {
-        startDate: null,
-        endDate: null,
-      }
-    );
+    setOrderReceivedCustomRange(customRange || { startDate: null, endDate: null });
   };
 
   useEffect(() => {
@@ -122,11 +207,7 @@ const Dashboard = () => {
       setShowAddressPopup(false);
       return;
     }
-    if (
-      PpdUserDetail &&
-      getKycStatus(PpdUserDetail?.kyc) &&
-      PpdUserDetail?.onboardedStatus
-    ) {
+    if (PpdUserDetail && getKycStatus(PpdUserDetail?.kyc) && PpdUserDetail?.onboardedStatus) {
       setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
@@ -134,35 +215,22 @@ const Dashboard = () => {
 
   useSocketHook();
 
-  useEffect(() => {
-    if (!validateAuth()) {
-      router.push('/login');
-    }
-  }, []);
-
-  useEffect(() => {
-    trackMixpanelEvent(PPD_DASHBOARD_VIEW);
-  }, []);
+  useEffect(() => { if (!validateAuth()) router.push('/login'); }, []);
+  useEffect(() => { trackMixpanelEvent(PPD_DASHBOARD_VIEW); }, []);
 
   const dashboardData = useMemo(() => {
     const rawData = dashboardStatsData?.getDashboardData?.data;
-    if (Array.isArray(rawData)) {
-      return rawData?.[0];
-    }
-    return rawData;
+    return Array.isArray(rawData) ? rawData?.[0] : rawData;
   }, [dashboardStatsData]);
 
   const monthlyOrders = useMemo(() => {
     const counts = Array(12).fill(0);
-    if (!orderData?.length) {
-      return counts;
-    }
+    if (!orderData?.length) return counts;
     orderData.forEach((order: any) => {
       if (!order?.createdAt) return;
       const date = moment(order.createdAt);
       if (!date.isValid()) return;
-      const monthIndex = date.month();
-      counts[monthIndex] += 1;
+      counts[date.month()] += 1;
     });
     return counts;
   }, [orderData]);
@@ -173,10 +241,7 @@ const Dashboard = () => {
       const status = order?.orderStatus || 'UNKNOWN';
       counts[status] = (counts[status] || 0) + 1;
     });
-    return {
-      labels: Object.keys(counts),
-      dataSet: Object.values(counts),
-    };
+    return { labels: Object.keys(counts), dataSet: Object.values(counts) };
   }, [orderData]);
 
   const totalOrdersCount = orderData?.length || 0;
@@ -185,28 +250,18 @@ const Dashboard = () => {
   const totalEarningsValue = dashboardData?.totalEarnings || 0;
 
   const displayName =
-    PpdUserDetail?.fullName?.split(' ')?.[0] ||
-    PpdUserDetail?.fullName ||
-    'User';
+    PpdUserDetail?.fullName?.split(' ')?.[0] || PpdUserDetail?.fullName || 'User';
 
   const formatStatusLabel = (status?: string) => {
-    const normalizedStatus = status?.toUpperCase?.();
-
-    switch (normalizedStatus) {
-      case 'READY_FOR_PICKUP':
-        return 'Ready for Pickup (PPD)';
-      case 'PROCESSING':
-        return 'Processing';
-      case 'IN_TRANSIT':
-        return 'In Transit (PPD)';
-      case 'PROCESS':
-        return 'Process';
-      case 'DELIVERED':
-        return 'Delivered (PPD)';
-      case 'OPEN':
-        return 'Active';
-      default:
-        return status || 'Status pending';
+    const n = status?.toUpperCase?.();
+    switch (n) {
+      case 'READY_FOR_PICKUP': return 'Ready for Pickup (PPD)';
+      case 'PROCESSING': return 'Processing';
+      case 'IN_TRANSIT': return 'In Transit (PPD)';
+      case 'PROCESS': return 'Process';
+      case 'DELIVERED': return 'Delivered (PPD)';
+      case 'OPEN': return 'Active';
+      default: return status || 'Status pending';
     }
   };
 
@@ -216,21 +271,13 @@ const Dashboard = () => {
         key: order?.rfqId || index,
         poId: order?.rfqId || '—',
         title: order?.title || 'Recent order request',
-        statusLabel: order?.rfqType
-          ? formatStatusLabel(order?.rfqType)
-          : 'Active',
+        statusLabel: order?.rfqType ? formatStatusLabel(order?.rfqType) : 'Active',
         buyerLabel: order?.buyerName || 'Buyer pending',
         locationLabel: order?.buyerCountry || 'Country pending',
-        amountLabel:
-          typeof order?.total === 'number'
-            ? `$${Number(order.total).toFixed(2)}`
-            : 'Amount pending',
-        link: order?.rfqId
-          ? `/app/order-history/${order?.rfqId}?ppd-poID=${order?.rfqId}`
-          : undefined,
+        amountLabel: typeof order?.total === 'number' ? `$${Number(order.total).toFixed(2)}` : 'Amount pending',
+        link: order?.rfqId ? `/app/order-history/${order?.rfqId}?ppd-poID=${order?.rfqId}` : undefined,
       }));
     }
-
     if (orderData?.length) {
       return orderData.slice(0, 5).map((order: any, index: number) => {
         const createdDate = order?.createdAt
@@ -243,194 +290,252 @@ const Dashboard = () => {
           statusLabel: formatStatusLabel(order?.orderStatus),
           buyerLabel: order?.buyer?.fullName || 'Buyer pending',
           locationLabel:
-            order?.deliveryAddress?.country ||
-            order?.deliveryAddress?.state ||
-            order?.deliveryAddress?.city ||
-            order?.buyer?.country ||
-            undefined,
+            order?.deliveryAddress?.country || order?.deliveryAddress?.state ||
+            order?.deliveryAddress?.city || order?.buyer?.country || undefined,
           amountLabel: order?.total ? `$${order.total}` : 'Amount pending',
           metaLabel: createdDate,
-          link: order?.id
-            ? `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`
-            : undefined,
+          link: order?.id ? `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}` : undefined,
         };
       });
     }
-
     return [];
   }, [dashboardData?.recentOrders, orderData]);
 
-  const isPpdEmpty = !userLoader && getKycStatus(PpdUserDetail?.kyc ?? null);
+  const isLoading = dashboardLoader || loading;
 
+  // Only flag as empty/new user once the profile has actually loaded — before that
+  // the query is skipped (no cookie yet), so default to the skeleton dashboard state
+  const isPpdEmpty =
+    !userLoader && !!PpdUserDetail && getKycStatus(PpdUserDetail?.kyc ?? null);
+
+  // ── Main render ────────────────────────────────────────────────────────────
   return (
     <>
       <div className="ppd-dashboard">
-        <Spinner show={dashboardLoader || loading}>
-          <section className="ppd-dashboard__inner">
-            <h1 className="ppd-dashboard__title">Welcome, {displayName}</h1>
+        {/* Stage 1: shell entry */}
+        <motion.section
+          className="ppd-dashboard__inner"
+          variants={shellVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.h1
+            className="ppd-dashboard__title"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, ease: EASE_SETTLE, delay: 0.06 }}
+          >
+            Welcome, {displayName}
+          </motion.h1>
 
-            {isPpdEmpty && <PpdLaunchpad />}
+          {/* THEIRS: empty-state launchpad gating */}
+          {isPpdEmpty && <PpdLaunchpad />}
 
-            {!isPpdEmpty && (
-              <>
-            <div className="ppd-dashboard__chart-grid">
-              <div className="ppd-chart-card">
-                <div className="ppd-chart-card__header">
-                  <p className="ppd-chart-card__title">Total Orders by Months</p>
-                  <DashboardDateFilter
-                    value={orderReceivedPreset}
-                    customRange={orderReceivedCustomRange}
-                    onChange={handleOrderReceivedFilterChange}
-                  />
-                </div>
-                <div className="ppd-chart-card__body ppd-chart-card__body--bar">
-                  <BarChart data={monthlyOrders} />
-                </div>
+          {!isPpdEmpty && (
+            <>
+          {/* Stage 2 + 4: chart cards cascade */}
+          <motion.div
+            className="ppd-dashboard__chart-grid"
+            variants={chartContainerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <motion.div className="ppd-chart-card" variants={chartCardVariants}>
+              <div className="ppd-chart-card__header">
+                <p className="ppd-chart-card__title">Total Orders by Months</p>
+                <DashboardDateFilter
+                  value={orderReceivedPreset}
+                  customRange={orderReceivedCustomRange}
+                  onChange={handleOrderReceivedFilterChange}
+                />
               </div>
-
-              <div className="ppd-chart-card">
-                <div className="ppd-chart-card__header">
-                  <p className="ppd-chart-card__title">Total Orders by Status</p>
-                </div>
-                <div className="ppd-chart-card__body ppd-chart-card__body--center">
-                  {statusChartData.labels.length ? (
-                    <DoughnutChart
-                      data={statusChartData}
-                      total={statusChartData?.dataSet?.length}
-                    />
-                  ) : (
-                    <div className="ppd-chart-card__empty">
-                      No orders available
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="ppd-dashboard__stat-grid">
-              <article
-                className="ppd-stat-card cursor-pointer"
-                onClick={() => {
-                  window.location.href = '/app/rfq';
-                  window.localStorage.setItem('rfqTabIndex', '0');
-                }}
-              >
-                <div className="ppd-stat-card__head">
-                  <p className="ppd-stat-card__label">RFQ Requests</p>
-                </div>
-                <p className="ppd-stat-card__value">{rfqRequestCount}</p>
-              </article>
-
-              <article
-                className="ppd-stat-card cursor-pointer"
-                onClick={() => {
-                  window.location.href = '/app/rfq';
-                  window.localStorage.setItem('rfqTabIndex', '2');
-                }}
-              >
-                <div className="ppd-stat-card__head">
-                  <p className="ppd-stat-card__label">PO Received</p>
-                </div>
-                <p className="ppd-stat-card__value">{poReceivedCount}</p>
-              </article>
-
-              <article className="ppd-stat-card">
-                <div className="ppd-stat-card__head">
-                  <p className="ppd-stat-card__label">Earnings</p>
-                </div>
-                <p className="ppd-stat-card__value">
-                  $
-                  {totalEarningsValue
-                    ? Number(totalEarningsValue).toFixed(2)
-                    : 0}
-                </p>
-              </article>
-            </div>
-
-            <div className="ppd-recent-orders">
-              <header className="ppd-recent-orders__header">
-                <h3>Recent Orders</h3>
-              </header>
-              <div className="ppd-recent-orders__list">
-                {normalizedRecentOrders?.length > 0 ? (
-                  normalizedRecentOrders.map((order: any, index: number) => (
-                    <article
-                      className="ppd-recent-order-card"
-                      key={order?.key || index}
-                    >
-                      <div className="ppd-recent-order-card__header">
-                        <div>
-                          <p className="ppd-recent-order-card__id">
-                            PO ID:{' '}
-                            {order?.link ? (
-                              <button
-                                type="button"
-                                className="ppd-link-button"
-                                onClick={() => {
-                                  window.location.href = order?.link;
-                                  if (order?.key) {
-                                    trackMixpanelEvent(
-                                      PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
-                                      { orderId: order?.key }
-                                    );
-                                  }
-                                }}
-                              >
-                                {order?.poId}
-                              </button>
-                            ) : (
-                              <span>{order?.poId}</span>
-                            )}
-                          </p>
-                          <p className="ppd-recent-order-card__title">
-                            {order?.title}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="ppd-recent-order-card__separator" />
-
-                      <div className="ppd-recent-order-card__footer">
-                        <div className="ppd-recent-order-card__tags">
-                          <span className="ppd-recent-order-card__chip ppd-recent-order-card__chip--active">
-                            {order?.statusLabel}
-                          </span>
-                          <span className="ppd-recent-order-card__chip">
-                            {order?.buyerLabel}
-                          </span>
-                          <span className="ppd-recent-order-card__chip">
-                            {order?.locationLabel || 'Country pending'}
-                          </span>
-                          {order?.amountLabel ? (
-                            <span className="ppd-recent-order-card__chip">
-                              {order?.amountLabel}
-                            </span>
-                          ) : null}
-                        </div>
-                        {order?.metaLabel ? (
-                          <div className="ppd-recent-order-card__footer-actions">
-                            <span className="ppd-recent-order-card__accepted">
-                              {order?.metaLabel}
-                            </span>
-                          </div>
-                        ) : null}
-                      </div>
-                    </article>
-                  ))
+              <div className="ppd-chart-card__body ppd-chart-card__body--bar">
+                {isLoading ? (
+                  <div className="ppd-skeleton-block" style={{ width: '100%', height: 220 }} />
                 ) : (
-                  <div className="ppd-recent-orders__empty">
-                    <h4>No orders available yet</h4>
-                    <p>New orders will display here once available.</p>
-                  </div>
+                  <BarChart data={monthlyOrders} />
                 )}
               </div>
-            </div>
+            </motion.div>
+
+            <motion.div className="ppd-chart-card" variants={chartCardVariants}>
+              <div className="ppd-chart-card__header">
+                <p className="ppd-chart-card__title">Total Orders by Status</p>
+              </div>
+              <div className="ppd-chart-card__body ppd-chart-card__body--center">
+                {isLoading ? (
+                  <div className="ppd-skeleton-block" style={{ width: 180, height: 180, borderRadius: '50%' }} />
+                ) : statusChartData.labels.length ? (
+                  <DoughnutChart
+                    data={statusChartData}
+                    total={statusChartData?.dataSet?.length}
+                  />
+                ) : (
+                  <div className="ppd-chart-card__empty">No orders available</div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Stage 2 + 3: KPI stat cards with count-up */}
+          <motion.div
+            className="ppd-dashboard__stat-grid"
+            variants={kpiContainerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {isLoading ? (
+              <>
+                {[0, 1, 2].map((i) => (
+                  <motion.article className="ppd-stat-card" variants={kpiCardVariants} key={i}>
+                    <div className="ppd-stat-card__head">
+                      <div className="ppd-skeleton-line" style={{ width: '60%', height: 14 }} />
+                    </div>
+                    <div className="ppd-skeleton-line" style={{ width: '40%', height: 32, marginTop: 8 }} />
+                  </motion.article>
+                ))}
+              </>
+            ) : (
+              <>
+                <AnimatedStatCard
+                  label="RFQ Requests"
+                  rawValue={rfqRequestCount}
+                  onClick={() => {
+                    window.location.href = '/app/rfq';
+                    window.localStorage.setItem('rfqTabIndex', '0');
+                  }}
+                />
+                <AnimatedStatCard
+                  label="PO Received"
+                  rawValue={poReceivedCount}
+                  onClick={() => {
+                    window.location.href = '/app/rfq';
+                    window.localStorage.setItem('rfqTabIndex', '2');
+                  }}
+                />
+                <AnimatedStatCard
+                  label="Earnings"
+                  rawValue={Number(totalEarningsValue) || 0}
+                  prefix="$"
+                  formatFn={(n) => n.toFixed(2)}
+                />
               </>
             )}
-          </section>
-        </Spinner>
+          </motion.div>
 
-        {/* Activities Section */}
+          {/* Recent orders with stagger */}
+          <motion.div
+            className="ppd-recent-orders"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <header className="ppd-recent-orders__header">
+              <h3>Recent Orders</h3>
+            </header>
+            <motion.div
+              className="ppd-recent-orders__list"
+              variants={ordersContainerVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              {isLoading ? (
+                <>
+                  {[0, 1, 2].map((i) => (
+                    <motion.article className="ppd-recent-order-card" key={i} variants={orderCardVariants}>
+                      <div className="ppd-recent-order-card__header">
+                        <div style={{ flex: 1 }}>
+                          <div className="ppd-skeleton-line" style={{ width: '30%', height: 12, marginBottom: 8 }} />
+                          <div className="ppd-skeleton-line" style={{ width: '60%', height: 18 }} />
+                        </div>
+                      </div>
+                      <div className="ppd-recent-order-card__separator" />
+                      <div className="ppd-recent-order-card__footer">
+                        <div className="ppd-recent-order-card__tags">
+                          <div className="ppd-skeleton-line" style={{ width: 80, height: 28, borderRadius: 5 }} />
+                          <div className="ppd-skeleton-line" style={{ width: 80, height: 28, borderRadius: 5 }} />
+                          <div className="ppd-skeleton-line" style={{ width: 80, height: 28, borderRadius: 5 }} />
+                        </div>
+                      </div>
+                    </motion.article>
+                  ))}
+                </>
+              ) : normalizedRecentOrders?.length > 0 ? (
+                normalizedRecentOrders.map((order: any, index: number) => (
+                  <motion.article
+                    className="ppd-recent-order-card"
+                    key={order?.key || index}
+                    variants={orderCardVariants}
+                  >
+                    <div className="ppd-recent-order-card__header">
+                      <div>
+                        <p className="ppd-recent-order-card__id">
+                          PO ID:{' '}
+                          {order?.link ? (
+                            <button
+                              type="button"
+                              className="ppd-link-button"
+                              onClick={() => {
+                                window.location.href = order?.link;
+                                if (order?.key) {
+                                  trackMixpanelEvent(
+                                    PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
+                                    { orderId: order?.key }
+                                  );
+                                }
+                              }}
+                            >
+                              {order?.poId}
+                            </button>
+                          ) : (
+                            <span>{order?.poId}</span>
+                          )}
+                        </p>
+                        <p className="ppd-recent-order-card__title">{order?.title}</p>
+                      </div>
+                    </div>
+
+                    <div className="ppd-recent-order-card__separator" />
+
+                    <div className="ppd-recent-order-card__footer">
+                      <div className="ppd-recent-order-card__tags">
+                        <span className="ppd-recent-order-card__chip ppd-recent-order-card__chip--active">
+                          {order?.statusLabel}
+                        </span>
+                        <span className="ppd-recent-order-card__chip">
+                          {order?.buyerLabel}
+                        </span>
+                        <span className="ppd-recent-order-card__chip">
+                          {order?.locationLabel || 'Country pending'}
+                        </span>
+                        {order?.amountLabel ? (
+                          <span className="ppd-recent-order-card__chip">
+                            {order?.amountLabel}
+                          </span>
+                        ) : null}
+                      </div>
+                      {order?.metaLabel ? (
+                        <div className="ppd-recent-order-card__footer-actions">
+                          <span className="ppd-recent-order-card__accepted">
+                            {order?.metaLabel}
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </motion.article>
+                ))
+              ) : (
+                <div className="ppd-recent-orders__empty">
+                  <h4>No orders available yet</h4>
+                  <p>New orders will display here once available.</p>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+            </>
+          )}
+        </motion.section>
+
         {showAddressPopUp && (
           <AddressModal
             title={true}
@@ -513,5 +618,3 @@ function PpdLaunchpad() {
 }
 
 export default Dashboard;
-
-

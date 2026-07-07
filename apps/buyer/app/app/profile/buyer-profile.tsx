@@ -48,7 +48,7 @@ interface updateBuyerProps {
 }
 
 const BuyerProfile = () => {
-  // const reduxState = useSelector((state: any) => state.slice)
+  //const reduxState = useSelector((state: any) => state.slice)
   const [spinner, setSpinner] = useState(true);
   const [disabled, setDisabled] = useState(true);
   const [buyerData, setBuyerData] = useState<any>();

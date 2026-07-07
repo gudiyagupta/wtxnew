@@ -130,6 +130,13 @@ const DoughnutChart = (props: DoughnutChartProps) => {
   const chartOptions = {
     maintainAspectRatio: false,
     cutout: '72%',
+    // Sweep in clockwise from nothing, subtle scale from 0.94 → 1
+    animation: {
+      animateRotate: true,
+      animateScale: true,
+      duration: 700,
+      easing: 'easeOutQuart' as const,
+    },
     plugins: {
       legend: {
         display: false,
@@ -142,13 +149,18 @@ const DoughnutChart = (props: DoughnutChartProps) => {
 
   return (
     <section className="doughnut-chart">
-      <div className="doughnut-chart__canvas">
+      {/* blur-reveal wrapper: fades+unblurs as the sweep runs */}
+      <div className="doughnut-chart__canvas doughnut-chart-reveal">
         <Doughnut data={chartData} options={chartOptions} />
       </div>
       {hasChartData && (
-        <div className="doughnut-chart__legend">
+        <div className="doughnut-chart__legend doughnut-legend-reveal">
           {sortedEntries.map((entry, index) => (
-            <div className="doughnut-chart__legend-item" key={`${entry.label}-${index}`}>
+            <div
+              className="doughnut-chart__legend-item doughnut-legend-item-reveal"
+              key={`${entry.label}-${index}`}
+              style={{ animationDelay: `${300 + index * 60}ms` }}
+            >
               <span
                 className="doughnut-chart__legend-dot"
                 style={{ backgroundColor: getColorForStatus(entry.label, index) }}

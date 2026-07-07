@@ -1,5 +1,4 @@
 'use client';
-import { Spinner } from '@wtx/shared/ui';
 import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -109,7 +108,7 @@ const ProductDetailLayout = () => {
   const { productDetailsRow } = useProduct();
   const [tab, setTab] = useState('details');
   const [product, setProduct] = useState<Product>();
-  const [currentSellerId, setCurrentSellerId] = useState<any>(null);
+  const [currentSellerId, setCurrentSellerId] = useState<any>(() => Cookies.get('userId') || null);
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
   const [seller, setSeller] = useState<Seller>();
   const [updateProductStatus] = useMutation(UPDATE_SELLER_PRODUCT_STATUS);
@@ -121,7 +120,7 @@ const ProductDetailLayout = () => {
   const [avgRatingValue, setAvgRatingValue] = useState<number>();
   const [openharvested, setopenharvested] = useState(false);
 
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isLoadingharvest, setIsLoadingharvest] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
@@ -304,8 +303,10 @@ const ProductDetailLayout = () => {
   useEffect(() => {
     if (productDetailData || productReviewsData || getSellerData) {
       fetchProduct();
+    } else if (!loading && currentSellerId && Id) {
+      setIsLoading(false);
     }
-  }, [productDetailData, productReviewsData, getSellerData]);
+  }, [productDetailData, productReviewsData, getSellerData, loading, currentSellerId, Id]);
   const fetchProduct = async () => {
     setIsLoading(true);
     try {
@@ -418,8 +419,70 @@ const ProductDetailLayout = () => {
           </div>
         </div>
       </div>
-      <Spinner show={isLoading || loading}>
+      {(isLoading || loading) ? (
         <div className="product-detail-body px-5 pb-5">
+          {/* Summary card skeleton */}
+          <div className="product-summary-card mt-4">
+            <div className="d-flex flex-column flex-lg-row align-items-center gap-4">
+              <span className="pd-skeleton pd-skeleton-img" />
+              <div className="flex-grow-1 d-flex flex-column gap-3">
+                <span className="pd-skeleton pd-skeleton-title" />
+                <span className="pd-skeleton pd-skeleton-price" />
+                <span className="pd-skeleton pd-skeleton-meta" />
+                <span className="pd-skeleton pd-skeleton-meta" style={{ width: '20%' }} />
+              </div>
+              <div className="summary-card-actions d-flex flex-column align-items-end gap-2">
+                <span className="pd-skeleton pd-skeleton-btn" />
+              </div>
+            </div>
+          </div>
+          {/* Tabs skeleton */}
+          <div className="card-details product_details mt-4">
+            <div className="details-tab-wrapper">
+              <div className="d-flex gap-4 pb-2" style={{ borderBottom: '1px solid #dee2e6' }}>
+                <span className="pd-skeleton pd-skeleton-tab" style={{ width: '110px' }} />
+                <span className="pd-skeleton pd-skeleton-tab" style={{ width: '100px' }} />
+              </div>
+            </div>
+            {/* Details content skeleton */}
+            <div className="details-content mt-3">
+              <div className="description-block mt-4">
+                <span className="pd-skeleton pd-skeleton-section-title" />
+                <span className="pd-skeleton" style={{ height: '13px', width: '90%', borderRadius: '4px', marginBottom: '8px' }} />
+                <span className="pd-skeleton" style={{ height: '13px', width: '75%', borderRadius: '4px' }} />
+              </div>
+              <div className="details-table mt-4">
+                <span className="pd-skeleton pd-skeleton-section-title" />
+                <div className="details-table-columns mt-3">
+                  <div className="details-column">
+                    <span className="pd-skeleton pd-skeleton-section-title" style={{ width: '50%' }} />
+                    <div className="spec-list">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <div className="spec-row" key={i}>
+                          <span className="pd-skeleton pd-skeleton-spec-label" />
+                          <span className="pd-skeleton pd-skeleton-spec-value" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="details-column">
+                    <span className="pd-skeleton pd-skeleton-section-title" style={{ width: '55%' }} />
+                    <div className="spec-list">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div className="spec-row" key={i}>
+                          <span className="pd-skeleton pd-skeleton-spec-label" />
+                          <span className="pd-skeleton pd-skeleton-spec-value" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="product-detail-body px-5 pb-5 product-detail-content-enter">
           <div className="product-summary-card mt-4">
             <div className="d-flex flex-column flex-lg-row align-items-center gap-4">
               <div className="product-summary-image-wrapper">
@@ -690,7 +753,7 @@ const ProductDetailLayout = () => {
             )}
           </div>
         </div>
-      </Spinner>
+      )}
     </>
   );
 };

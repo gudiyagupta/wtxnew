@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import AIFilterChips, { ParsedSearchIntent } from 'apps/buyer/components/ai-searchbar/AIFilterChips';
 import DeepSearchPanel from 'apps/buyer/components/ai-searchbar/DeepSearchPanel';
 import { getSearchOutcome, isUsableAiIntent } from 'apps/buyer/components/ai-searchbar/aiSearchState';
@@ -22,12 +23,21 @@ import '../spell-correction.css';
 import WTXLogo from '../../../assets/wtx-logo.png';
 
 import ProductCard3 from '../../../components/cards/product-card-3';
-import { Spinner } from '@wtx/shared/ui';
 import { CustomPagination } from 'apps/buyer/components';
+import { SkeletonGrid } from '../../../components/skeletons/SkeletonCard';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useDispatch } from 'react-redux';
 import FiltersSection, { FilterValues } from './FiltersSection';
+import {
+  searchBarVariants,
+  cardVariants,
+  gridContainerVariants,
+  filterDrawerVariants,
+  filterOverlayVariants,
+  zeroResultsVariants,
+  zeroResultItemVariants,
+} from 'apps/buyer/utils/motionVariants';
 
 type SearchPageProps = {
   params: { id?: string };
@@ -133,6 +143,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [productListData, setProductListData] = useState<ProductCardItem[]>([]);
   const [totalResults, setTotalResults] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState(0);
+  const [searchFocused, setSearchFocused] = useState(false);
   const pageSize = 12;
 
   const [searchValue, setSearchValue] = useState<string>(decodedId);
@@ -157,6 +168,18 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
   const latestSearchRequestRef = useRef(0);
+
+  const hasActiveFilters =
+    appliedFilters.minRating !== '' ||
+    appliedFilters.minPrice !== '' ||
+    appliedFilters.maxPrice !== '' ||
+    appliedFilters.minOrder !== '' ||
+    appliedFilters.unitType !== '' ||
+    appliedFilters.selectedCountries.length > 0 ||
+    appliedFilters.listingType !== 'all' ||
+    appliedFilters.productType !== 'all' ||
+    appliedFilters.wtxApprovedSeller ||
+    appliedFilters.wtxApprovedFarm;
 
   const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
     products.map((item) => ({
@@ -538,7 +561,14 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 Filters
               </button>
             </div>
-            <div className="position-relative mt-3 search-input-wrapper">
+
+            {/* Stage 1: Search bar with focus elevation */}
+            <motion.div
+              className="position-relative mt-3 search-input-wrapper"
+              variants={searchBarVariants}
+              animate={searchFocused ? 'focused' : 'idle'}
+              style={{ borderRadius: '8px' }}
+            >
               <span className="position-absolute top-50 translate-middle-y ps-3">
                 <Search size={18} className="text-muted" />
               </span>
@@ -554,6 +584,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   setAiSearchKeyword(null);
                   setAiIntent(null);
                 }}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && searchValue.trim()) {
                     e.preventDefault();
@@ -569,7 +601,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
               >
                 <i className="pi pi-sliders-h" />
               </button>
-            </div>
+            </motion.div>
+
             <div className="d-flex align-items-center gap-2 mt-2">
               {/* Ask AI toggle commented out — smart search runs by default on this page.
               <button
@@ -626,136 +659,192 @@ const SearchPage = ({ params }: SearchPageProps) => {
               )}
             </div>
 
-            {showSpellCorrection && spellCorrection && (
-              <div className="spell-correction-banner my-4">
-                <div className="alert alert-info d-flex align-items-center justify-content-between">
-                  <div className="d-flex align-items-center">
-                    <i className="fa fa-lightbulb-o me-2"></i>
-                    <span>
-                      Showing products for &apos;<strong>{aiSearchKeyword ?? searchValue}</strong>
-                      &apos;. Search instead for &apos;
-                      <button
-                        className="btn btn-link p-0 text-decoration-none fw-bold"
-                        onClick={() => handleSpellCorrectionSearch(spellCorrection)}
-                        style={{
-                          color: '#0066cc',
-                          textDecoration: 'underline',
-                        }}
-                      >
-                        {spellCorrection}
-                      </button>
-                      &apos;
-                    </span>
+            {/* Spell correction banner */}
+            <AnimatePresence>
+              {showSpellCorrection && spellCorrection && (
+                <motion.div
+                  className="spell-correction-banner my-4"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  <div className="alert alert-info d-flex align-items-center justify-content-between">
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-lightbulb-o me-2"></i>
+                      <span>
+                        Showing products for &apos;<strong>{aiSearchKeyword ?? searchValue}</strong>&apos;. Search instead for &apos;
+                        <button
+                          className="btn btn-link p-0 text-decoration-none fw-bold"
+                          onClick={() => handleSpellCorrectionSearch(spellCorrection)}
+                          style={{ color: '#0066cc', textDecoration: 'underline' }}
+                        >
+                          {spellCorrection}
+                        </button>
+                        &apos;
+                      </span>
+                    </div>
+                    <button
+                      className="btn btn-sm btn-outline-secondary"
+                      onClick={() => setShowSpellCorrection(false)}
+                      style={{ fontSize: '12px' }}
+                    >
+                      ✕
+                    </button>
                   </div>
-                  <button
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={() => setShowSpellCorrection(false)}
-                    style={{ fontSize: '12px' }}
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <AIFilterChips filters={aiIntent} onRemoveFilter={handleRemoveAiFilter} />
 
-            {zeroResultMode && !loading && (
-              <div
-                className="alert alert-light border my-4 py-3 px-4"
-                style={{ color: navyBlue }}
-              >
-                No products currently match all requirements for
-                &quot;{searchValue}&quot;. Remove an applied filter or change
-                the search to broaden the results.
-              </div>
-            )}
+            {/* Stage 10: Zero-results with intelligent suggestions */}
+            <AnimatePresence>
+              {zeroResultMode && !loading && !hasActiveFilters && (
+                <motion.div
+                  variants={zeroResultsVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                  className="my-4"
+                  style={{
+                    background: 'linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%)',
+                    border: '1px solid #e0e7ff',
+                    borderRadius: '12px',
+                    padding: '16px 20px',
+                    color: navyBlue,
+                  }}
+                >
+                  <motion.p
+                    className="mb-1 fw-semibold"
+                    custom={0}
+                    variants={zeroResultItemVariants}
+                    initial="hidden"
+                    animate="visible"
+                    style={{ fontSize: '15px' }}
+                  >
+                    No exact matches for &ldquo;{searchValue}&rdquo;
+                  </motion.p>
+                  <motion.p
+                    className="mb-0 text-muted"
+                    custom={1}
+                    variants={zeroResultItemVariants}
+                    initial="hidden"
+                    animate="visible"
+                    style={{ fontSize: '13px' }}
+                  >
+                    Showing {totalResults.toLocaleString()} related products available on WorldTradeX you may be interested in.
+                  </motion.p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <DeepSearchPanel parsedIntent={aiIntent} thinkingPhase={aiThinkingPhase} />
-          <Spinner show={loading}>
-            {productListData.length > 0 ? (
-              <>
-                <div className="search-results-grid">
-                  {productListData.map((item, index) => (
-                    <Fragment key={item.Id + index}>
-                      <ProductCard3
-                        items={item}
-                        unique={index}
-                        countryArray={countryArray}
-                      />
-                    </Fragment>
-                  ))}
-                </div>
-                <div className="d-flex justify-content-center mt-5 mb-5">
-                  <CustomPagination
-                    totalItems={totalResults}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={(page) => {
-                      setCurrentPage(page);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  />
-                </div>
-              </>
-            ) : !loading && !initialLoad && (
-              <div className="text-center py-5 my-5">
-                <Search size={64} className="text-muted mb-3" />
-                <h3 className="text-muted fw-bold">No Products Found</h3>
-                <button
-                  className="btn btn-primary mt-3"
-                  style={{ backgroundColor: navyBlue, border: 'none' }}
-                  onClick={handleFilterReset}
+
+          {/* Stage 7: Skeleton loading OR Stage 6: animated results grid */}
+          {loading ? (
+            <SkeletonGrid count={pageSize} />
+          ) : (
+            <AnimatePresence mode="wait">
+              {productListData.length > 0 ? (
+                <motion.div
+                  key="results"
+                  variants={gridContainerVariants}
+                  initial="hidden"
+                  animate="visible"
                 >
-                  Clear all filters
-                </button>
-              </div>
-            )}
-          </Spinner>
+                  <div className="search-results-grid">
+                    {productListData.map((item, index) => (
+                      <motion.div
+                        key={item.Id + index}
+                        custom={index}
+                        variants={cardVariants}
+                        layout
+                      >
+                        <ProductCard3 items={item} unique={index} countryArray={countryArray} />
+                      </motion.div>
+                    ))}
+                  </div>
+                  <div className="d-flex justify-content-center mt-5 mb-5">
+                    <CustomPagination
+                      totalItems={totalResults}
+                      currentPage={currentPage}
+                      pageSize={pageSize}
+                      onPageChange={(page) => {
+                        setCurrentPage(page);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  </div>
+                </motion.div>
+              ) : !initialLoad && (
+                <motion.div
+                  key="empty"
+                  className="text-center py-5 my-5"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Search size={64} className="text-muted mb-3" />
+                  <h3 className="text-muted fw-bold">No Products Found</h3>
+                  <button
+                    className="btn btn-primary mt-3"
+                    style={{ backgroundColor: navyBlue, border: 'none' }}
+                    onClick={handleFilterReset}
+                  >
+                    Clear all filters
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
         </div>
       </Fragment>
 
-      {/* --- Mobile Filters Drawer --- */}
-      {showMobileFilters && (
-        <div
-          className="mobile-filters-overlay d-md-none"
-          onClick={() => setShowMobileFilters(false)}
-        >
-          <div
-            className="mobile-filters-sheet"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="d-flex align-items-center justify-content-between mb-4">
-              <div className="d-flex align-items-center gap-2">
-                <span className="fw-bold" style={{ color: navyBlue }}>
-                  Filters
-                </span>
-              </div>
-              <button
-                className="btn btn-link text-decoration-none text-muted"
-                onClick={() => setShowMobileFilters(false)}
-              >
-                Close
-              </button>
-            </div>
-            <FiltersSection
-              initialValues={appliedFilters}
-              onApply={(values) => {
-                handleFilterApply(values);
-                setShowMobileFilters(false);
-              }}
-              onReset={() => {
-                handleFilterReset();
-                setShowMobileFilters(false);
-              }}
-              onCountryArrayFetched={handleCountryArrayFetched}
-              isMobile
-              onClose={() => setShowMobileFilters(false)}
+      {/* Stage 4: Mobile Filters Drawer with animated slide-up */}
+      <AnimatePresence>
+        {showMobileFilters && (
+          <>
+            <motion.div
+              className="mobile-filters-overlay d-md-none"
+              variants={filterOverlayVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={() => setShowMobileFilters(false)}
+              style={{ backdropFilter: 'blur(4px)' }}
             />
-          </div>
-        </div>
-      )}
+            <motion.div
+              className="mobile-filters-sheet d-md-none"
+              variants={filterDrawerVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="d-flex align-items-center justify-content-between mb-4">
+                <span className="fw-bold" style={{ color: navyBlue }}>Filters</span>
+                <button className="btn btn-link text-decoration-none text-muted" onClick={() => setShowMobileFilters(false)}>Close</button>
+              </div>
+              <FiltersSection
+                initialValues={appliedFilters}
+                onApply={(values) => {
+                  handleFilterApply(values);
+                  setShowMobileFilters(false);
+                }}
+                onReset={() => {
+                  handleFilterReset();
+                  setShowMobileFilters(false);
+                }}
+                onCountryArrayFetched={handleCountryArrayFetched}
+                isMobile
+                onClose={() => setShowMobileFilters(false)}
+              />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

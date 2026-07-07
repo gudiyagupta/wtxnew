@@ -1,0 +1,10 @@
+/* Bar chart wrapper — prevents the canvas from popping in before bars animate */
+@keyframes bar-chart-reveal {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.bar-chart-reveal {
+  animation: bar-chart-reveal 180ms ease-out both;
+  height: 300px;
+}

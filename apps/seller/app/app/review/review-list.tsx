@@ -7,7 +7,9 @@ import {
   type ReviewCardItem,
   type ReviewSideRow,
 } from '@wtx/shared/ui';
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { pageEnterVariants } from '../../../utils/motionVariants';
 import { useRouter } from 'next/navigation';
 
 import Star from '../../../components/star/star';
@@ -437,14 +439,124 @@ const ReviewList = () => {
     [stats.averageRating]
   );
 
-  const isLoading = myReviewsLoading;
+  // hasFetched: stays false until the first real query response arrives.
+  // currentSeller starts null → query is skipped → myReviewsLoading stays false.
+  // Without this guard the dashboard renders with reviews=[] while the query
+  // is still pending (skipped), which triggers the empty-state prematurely.
+  const [hasFetched, setHasFetched] = useState(false);
+  useEffect(() => {
+    if (currentSeller && !myReviewsLoading) {
+      setHasFetched(true);
+    }
+  }, [currentSeller, myReviewsLoading]);
+
+  // True only while a real (non-skipped) fetch is in flight — used to show
+  // the structural skeleton. After the first fetch completes, subsequent
+  // refetches (search/filter) use the ReviewsDashboard's own isLoading prop.
+  const isInitialLoading = !hasFetched;
+
+  const shimmer: React.CSSProperties = {
+    background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+    backgroundSize: '1200px 100%',
+    animation: 'reviewShimmer 1.4s ease-in-out infinite',
+    borderRadius: 6,
+    display: 'block',
+  };
+  const bone = (w: string, h: string, extra?: React.CSSProperties): React.CSSProperties => ({
+    ...shimmer, width: w, height: h, ...extra,
+  });
 
   return (
-    <section className={styles.page}>
+    <motion.section
+      className={styles.page}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <style>{`
+        @keyframes reviewShimmer {
+          0%   { background-position: -1200px 0; }
+          100% { background-position:  1200px 0; }
+        }
+      `}</style>
       <div className="container p-0 mt-3">
-        {isLoading ? (
-          <div className={styles.loadingState}>
-            <div className="spinner-border primary" role="status"></div>
+        {isInitialLoading ? (
+          /* Structural skeleton — mirrors ReviewsDashboard layout exactly so
+             the page chrome stays stable when real content fades in. */
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+            {/* Summary grid: 3 cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 16, marginBottom: 16 }}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} style={{ minHeight: 110, background: '#fff', border: '1px solid #e8e8e8', borderRadius: 12, overflow: 'hidden' }}>
+                  <div style={{ padding: '11px 16px 10px', borderBottom: '1px solid #f1f1f1' }}>
+                    <div style={bone('90px', '13px')} />
+                  </div>
+                  <div style={{ padding: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={bone('48px', '34px', { borderRadius: 4 })} />
+                    {i === 0 && <div style={bone('70px', '12px')} />}
+                    {i === 1 && <div style={bone('80px', '14px')} />}
+                    {i === 2 && (
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {[90, 75, 60, 45, 30].map((w, j) => (
+                          <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <div style={bone('18px', '10px')} />
+                            <div style={{ flex: 1, height: 4, background: '#f0f0f0', borderRadius: 999 }} />
+                            <div style={bone('24px', '10px')} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Toolbar skeleton */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+              <div style={bone('100%', '44px', { flex: 1, borderRadius: 10 })} />
+              <div style={bone('110px', '44px', { borderRadius: 10, flexShrink: 0 })} />
+            </div>
+
+            {/* Review card skeletons */}
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1 - i * 0.15, y: 0 }}
+                transition={{ duration: 0.32, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                style={{ background: '#fff', border: '1px solid #e8e8e8', borderRadius: 12, overflow: 'hidden', marginBottom: 16 }}
+              >
+                {/* Card header */}
+                <div style={{ padding: '14px 16px', borderBottom: '1px solid #f1f1f1', display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={bone('36px', '36px', { borderRadius: 8, flexShrink: 0 })} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+                    <div style={bone('140px', '14px')} />
+                    <div style={bone('100px', '11px')} />
+                  </div>
+                  <div style={bone('32px', '32px', { borderRadius: 8, flexShrink: 0 })} />
+                </div>
+                {/* Card body */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.08fr) minmax(280px,0.92fr)' }}>
+                  <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={bone('55%', '13px')} />
+                    <div style={bone('90%', '12px')} />
+                    <div style={bone('75%', '12px')} />
+                    <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                      <div style={bone('80px', '14px')} />
+                      <div style={bone('28px', '14px')} />
+                    </div>
+                  </div>
+                  <div style={{ padding: 16, borderLeft: '1px solid #f1f1f1', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {[0, 1, 2, 3].map((j) => (
+                      <div key={j} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: j < 3 ? '1px solid #f8f8f8' : 'none' }}>
+                        <div style={bone('100px', '12px')} />
+                        <div style={bone('60px', '12px')} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         ) : (
           <>
@@ -467,6 +579,7 @@ const ReviewList = () => {
               )}
               searchPlaceholder="Search based on business name, description"
               emptyStateText="No reviews found."
+              isLoading={myReviewsLoading}
             />
 
             {stats.totalCount > itemsPerPage && (
@@ -483,7 +596,7 @@ const ReviewList = () => {
           </>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 };
 

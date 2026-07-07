@@ -89,6 +89,7 @@ export default function SellerProfileSection({
   const displayRating = rating?.toFixed(1) || 'N/A';
   const isVerified = sellerData?.verificationStatus === 'APPROVED';
 
+
   const handleImageError = () => {
     setImageError(true);
   };
