@@ -1,0 +1,889 @@
+/* ============================================================
+   Storefront Animations — Pure CSS (no business logic changes)
+   ============================================================ */
+
+/* ---------- Reduced-motion guard ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sf-section-reveal,
+  .sf-hero-entrance,
+  .sf-header-el,
+  .sf-badge-draw-wrap,
+  .sf-product-card,
+  .sf-badge-row,
+  .sf-trusted-banner,
+  .sf-section-card,
+  .shimmer-skeleton,
+  .shimmer-bone,
+  .sf-skel-exit,
+  .sf-grid-refreshing {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .verified-check-pulse {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   SHIMMER SKELETON
+   ============================================================ */
+
+@keyframes shimmer-sweep {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-bone {
+  background: linear-gradient(
+    90deg,
+    #EDF0F4 25%,
+    #FAFBFC 50%,
+    #EDF0F4 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1500ms ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* Skeleton layout — Settings screen */
+.skeleton-settings {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skeleton-settings .skel-tab-bar {
+  height: 38px;
+  border-radius: 10px;
+}
+
+.skeleton-settings .skel-textarea {
+  height: 150px;
+  border-radius: 12px;
+}
+
+.skeleton-settings .skel-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.skeleton-settings .skel-layout-card {
+  height: 100px;
+  border-radius: 12px;
+}
+
+.skeleton-settings .skel-product-row {
+  height: 60px;
+  border-radius: 14px;
+}
+
+.skeleton-settings .skel-section-label {
+  height: 18px;
+  width: 100px;
+  border-radius: 4px;
+}
+
+/* Skeleton layout — Preview screen */
+.skeleton-preview {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skeleton-preview .skel-business-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.skeleton-preview .skel-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.skeleton-preview .skel-name-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.skeleton-preview .skel-name {
+  height: 16px;
+  width: 180px;
+  border-radius: 4px;
+}
+
+.skeleton-preview .skel-address {
+  height: 12px;
+  width: 130px;
+  border-radius: 4px;
+}
+
+.skeleton-preview .skel-share-btn {
+  width: 80px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.skeleton-preview .skel-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.skeleton-preview .skel-product-card {
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-preview .skel-product-img {
+  height: 170px;
+  border-radius: 0;
+}
+
+.skeleton-preview .skel-product-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0 0 16px 16px;
+}
+
+.skeleton-preview .skel-product-title {
+  height: 16px;
+  width: 80%;
+  border-radius: 4px;
+}
+
+.skeleton-preview .skel-product-price {
+  height: 14px;
+  width: 50%;
+  border-radius: 4px;
+}
+
+.skeleton-preview .skel-verification {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-preview .skel-badge-row {
+  height: 36px;
+  border-radius: 8px;
+}
+
+.skeleton-preview .skel-trusted-banner {
+  height: 44px;
+  border-radius: 10px;
+}
+
+.skeleton-preview .skel-info-section {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-preview .skel-info-label {
+  height: 12px;
+  width: 90px;
+  border-radius: 4px;
+}
+
+.skeleton-preview .skel-info-value {
+  height: 14px;
+  width: 60%;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   SECTION REVEAL — scroll/mount entrance
+   ============================================================ */
+
+@keyframes section-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sf-section-reveal {
+  animation: section-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Stagger delays for visible-on-mount sections */
+.sf-section-reveal.delay-0  { animation-delay: 0ms; }
+.sf-section-reveal.delay-1  { animation-delay: 120ms; }
+.sf-section-reveal.delay-2  { animation-delay: 240ms; }
+.sf-section-reveal.delay-3  { animation-delay: 360ms; }
+.sf-section-reveal.delay-4  { animation-delay: 480ms; }
+
+/* ============================================================
+   SETTINGS SCREEN — section cards stagger
+   ============================================================ */
+
+@keyframes slide-up-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sf-section-card {
+  animation: slide-up-fade 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sf-section-card.delay-0  { animation-delay: 0ms; }
+.sf-section-card.delay-1  { animation-delay: 120ms; }
+.sf-section-card.delay-2  { animation-delay: 240ms; }
+
+/* ============================================================
+   HERO BANNER — entrance
+   ============================================================ */
+
+@keyframes hero-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sf-hero-entrance {
+  animation: hero-entrance 500ms ease-out both;
+}
+
+/* Parallax — set via JS inline style: --parallax-offset */
+.sf-hero-parallax-inner {
+  will-change: transform;
+  transition: transform 0ms linear;
+}
+
+/* ============================================================
+   BUSINESS HEADER — staggered reveal
+   ============================================================ */
+
+@keyframes header-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sf-header-el {
+  animation: header-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sf-header-el.delay-0 { animation-delay: 0ms; }
+.sf-header-el.delay-1 { animation-delay: 150ms; }
+.sf-header-el.delay-2 { animation-delay: 300ms; }
+
+/* ============================================================
+   VERIFIED BADGE — clip-path draw animation
+   ============================================================ */
+
+@keyframes badge-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
+}
+
+.sf-badge-draw-wrap {
+  display: inline-flex;
+  align-items: center;
+  animation: badge-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 450ms;
+}
+
+/* ============================================================
+   VERIFICATION SECTION — badge rows slide in
+   ============================================================ */
+
+@keyframes badge-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-35%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.sf-badge-row {
+  animation: badge-slide-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sf-badge-row.delay-0 { animation-delay: 0ms; }
+.sf-badge-row.delay-1 { animation-delay: 160ms; }
+.sf-badge-row.delay-2 { animation-delay: 320ms; }
+.sf-badge-row.delay-3 { animation-delay: 480ms; }
+
+/* Green check pulse inside badge */
+@keyframes check-pulse {
+  0%, 100% { transform: scale(0.82); }
+  50%       { transform: scale(1.0); }
+}
+
+.verified-check-pulse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: check-pulse 2200ms ease-in-out infinite;
+}
+
+/* Trusted Seller banner */
+@keyframes trusted-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes trusted-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.sf-trusted-banner {
+  animation: trusted-fade-in 320ms ease-out both;
+  animation-delay: 320ms;
+  position: relative;
+  overflow: hidden;
+}
+
+.sf-trusted-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.44) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: trusted-shimmer 1800ms ease-out 640ms 1 forwards;
+  pointer-events: none;
+}
+
+/* ============================================================
+   PRODUCT CARDS — staggered entrance
+   ============================================================ */
+
+@keyframes product-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sf-product-card {
+  animation: product-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Wave reveal: 3 distinct groups separated by a visible pause between rows.
+   Intra-row stagger is tight (40ms) so each row feels cohesive.
+   Inter-row gap is 120ms so the next wave is perceivably distinct. */
+/* Wave 1 — row 1 */
+.sf-product-card:nth-child(1) { animation-delay:   0ms; }
+.sf-product-card:nth-child(2) { animation-delay:  40ms; }
+.sf-product-card:nth-child(3) { animation-delay:  80ms; }
+.sf-product-card:nth-child(4) { animation-delay: 120ms; }
+/* Wave 2 — row 2 (120ms gap after last card of wave 1) */
+.sf-product-card:nth-child(5) { animation-delay: 240ms; }
+.sf-product-card:nth-child(6) { animation-delay: 280ms; }
+.sf-product-card:nth-child(7) { animation-delay: 320ms; }
+.sf-product-card:nth-child(8) { animation-delay: 360ms; }
+/* Wave 3 — row 3 (100ms gap after last card of wave 2) */
+.sf-product-card:nth-child(9)  { animation-delay: 460ms; }
+.sf-product-card:nth-child(10) { animation-delay: 500ms; }
+
+/* Spring tap feedback */
+.sf-product-tap {
+  cursor: pointer;
+  transition: transform 80ms ease-in;
+}
+
+.sf-product-tap:active {
+  transform: scale(0.97);
+}
+
+/* Release spring — CSS approximation of elasticOut: overshoot → settle */
+@keyframes spring-release {
+  0%   { transform: scale(0.97); }
+  40%  { transform: scale(1.035); }
+  65%  { transform: scale(0.995); }
+  80%  { transform: scale(1.012); }
+  90%  { transform: scale(0.998); }
+  100% { transform: scale(1.0); }
+}
+
+/* Applied when :active ends — toggled via JS class */
+.sf-product-tap.spring-releasing {
+  animation: spring-release 500ms ease-out both;
+}
+
+/* ============================================================
+   PRODUCT IMAGE — fade in on load
+   ============================================================ */
+
+@keyframes img-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sf-product-img-fade {
+  animation: img-fade-in 280ms ease-out both;
+}
+
+/* Before image loads, show background */
+.sf-product-img-wrap {
+  background: #EDF0F4;
+}
+
+/* ============================================================
+   TAB INDICATOR — animated switch
+   ============================================================ */
+
+.sf-tab-indicator {
+  transition: background-color 180ms ease-out, color 180ms ease-out, width 180ms ease-out;
+}
+
+/* ============================================================
+   LAYOUT CARD — hover/select micro-interaction
+   ============================================================ */
+
+.layout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out, transform 120ms ease-out;
+}
+
+.layout-card:hover {
+  border-color: #9ca3af;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+.layout-card:active {
+  transform: scale(0.97);
+}
+
+.layout-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+/* ============================================================
+   INLINE SECTION SKELETONS — shown inside each grid cell while
+   that section's data is still loading. Keeps the full grid
+   layout stable so all sections appear at once.
+   ============================================================ */
+
+/* Content emerges in-place from the skeleton — pure opacity so there's
+   no positional jump; the cards bloom exactly where the skeleton was. */
+@keyframes content-reveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sf-content-ready {
+  animation: content-reveal 300ms ease-in-out both;
+}
+
+/* Skeleton fades out while content fades in (crossfade handoff) */
+@keyframes skel-exit {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+.sf-skel-exit {
+  animation: skel-exit 180ms ease-out both;
+  pointer-events: none;
+}
+
+/* Product grid dims & micro-shrinks before new cards emerge (refresh continuity) */
+@keyframes grid-exit {
+  0%   { opacity: 1;    transform: scale(1); }
+  100% { opacity: 0.35; transform: scale(0.994); }
+}
+
+.sf-grid-refreshing {
+  animation: grid-exit 150ms ease-out both;
+}
+
+/* ---------- Business Info inline skeleton ---------- */
+.sf-skel-binfo {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.sf-skel-binfo-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sf-skel-binfo-top {
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.sf-skel-binfo-fields {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 32px;
+  row-gap: 16px;
+}
+
+.sf-skel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-skel-avatar   { width: 42px; height: 42px; border-radius: 6px; flex-shrink: 0; }
+.sf-skel-name     { height: 14px; width: 160px; }
+.sf-skel-address  { height: 11px; width: 120px; }
+.sf-skel-title    { height: 14px; width: 140px; }
+.sf-skel-label    { height: 11px; width: 120px; }
+.sf-skel-value    { height: 13px; width: 80%; }
+.sf-skel-hdr      { height: 14px; width: 160px; }
+.sf-skel-line     { height: 12px; border-radius: 4px; }
+.sf-skel-line-sm  { height: 11px; border-radius: 4px; }
+
+/* ---------- Products inline skeleton ---------- */
+.sf-skel-products {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-skel-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.sf-skel-product-card {
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+}
+
+.sf-skel-product-img  { height: 170px; border-radius: 0; }
+.sf-skel-product-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+}
+.sf-skel-product-title { height: 16px; width: 80%; }
+.sf-skel-product-price { height: 14px; width: 50%; }
+.sf-skel-product-meta  { height: 11px; width: 65%; }
+
+/* ---------- Documents inline skeleton ---------- */
+.sf-skel-docs {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sf-skel-doc-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sf-skel-doc-row:last-child { border-bottom: none; }
+.sf-skel-doc-icon  { width: 36px; height: 42px; border-radius: 8px; }
+.sf-skel-doc-label { height: 13px; width: 70%; }
+
+/* ---------- Farm Details inline skeleton ---------- */
+.sf-skel-farm {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sf-skel-farm-hdr  { height: 18px; width: 140px; }
+.sf-skel-farm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.sf-skel-farm-row:last-child { border-bottom: none; }
+.sf-skel-farm-name  { height: 14px; width: 120px; }
+.sf-skel-farm-kv    { display: grid; grid-template-columns: 1fr 2fr; gap: 8px 12px; }
+.sf-skel-farm-key   { height: 12px; }
+.sf-skel-farm-val   { height: 12px; }
+
+/* ---------- About Us inline skeleton ---------- */
+.sf-skel-about {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sf-skel-about-line { height: 12px; border-radius: 4px; }
+
+/* ============================================================
+   PREMIUM MOTION SYSTEM
+   Enterprise-grade sequential reveal & depth effects
+   ============================================================ */
+
+/* ---- Topbar skeleton (preview header) ---- */
+.sf-skel-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  gap: 12px;
+}
+.sf-skel-topbar-name  { height: 16px; width: 160px; border-radius: 4px; }
+.sf-skel-topbar-btn   { height: 32px; width: 90px;  border-radius: 5px; }
+
+/* ---- Cinematic sequential section reveal ---- */
+/*  Each section enters in order: fade + translateY + subtle scale  */
+@keyframes cinematic-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    filter: blur(2px);
+  }
+  60% {
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.sf-cinematic {
+  animation: cinematic-reveal 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Sequential stagger delays for preview panel sections */
+.sf-cinematic.seq-0 { animation-delay: 0ms; }
+.sf-cinematic.seq-1 { animation-delay: 100ms; }
+.sf-cinematic.seq-2 { animation-delay: 200ms; }
+.sf-cinematic.seq-3 { animation-delay: 320ms; }
+.sf-cinematic.seq-4 { animation-delay: 440ms; }
+.sf-cinematic.seq-5 { animation-delay: 560ms; }
+
+/* ---- Depth layering — card lift on hover ---- */
+/*  Subtle elevation that gives a sense of z-depth without moving layout  */
+.sf-depth-card {
+  transition:
+    box-shadow 350ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform   350ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, box-shadow;
+}
+
+.sf-depth-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(18, 53, 86, 0.10), 0 2px 8px rgba(18, 53, 86, 0.06);
+}
+
+/* ---- Gallery image: zoom-on-focus + soft parallax ---- */
+.sf-gallery-wrap {
+  overflow: hidden;
+  border-radius: 12px;
+  position: relative;
+}
+
+.sf-gallery-img {
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sf-gallery-wrap:hover .sf-gallery-img,
+.sf-gallery-wrap:focus-within .sf-gallery-img {
+  transform: scale(1.04);
+}
+
+/* ---- Smooth opacity transition for field values ---- */
+/*  Applied to .business-value / .farm-value etc. when data arrives  */
+@keyframes value-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sf-value-ready {
+  animation: value-fade-in 300ms ease-out both;
+}
+
+/* ---- Scroll-enter: sections below the fold ---- */
+/*  Class toggled by IntersectionObserver in JS  */
+.sf-scroll-enter {
+  opacity: 0;
+  transform: translateY(42px) scale(0.97);
+  filter: blur(4px);
+  will-change: opacity, transform, filter;
+  transition:
+    opacity   650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter    520ms ease-out;
+}
+
+.sf-scroll-enter.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
+}
+
+/* ---- Business header topbar name shimmer (while loading) ---- */
+.sf-topbar-name-skel {
+  height: 20px;
+  width: 140px;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+/* ---- Staggered field-row reveal inside business-details ---- */
+.business-field {
+  animation: value-fade-in 350ms ease-out both;
+}
+
+/* n-th child stagger so fields appear one by one */
+.business-details .business-field:nth-child(1)  { animation-delay:  60ms; }
+.business-details .business-field:nth-child(2)  { animation-delay: 100ms; }
+.business-details .business-field:nth-child(3)  { animation-delay: 140ms; }
+.business-details .business-field:nth-child(4)  { animation-delay: 180ms; }
+.business-details .business-field:nth-child(5)  { animation-delay: 220ms; }
+.business-details .business-field:nth-child(6)  { animation-delay: 260ms; }
+.business-details .business-field:nth-child(7)  { animation-delay: 300ms; }
+.business-details .business-field:nth-child(8)  { animation-delay: 340ms; }
+.business-details .business-field:nth-child(9)  { animation-delay: 380ms; }
+
+/* ---- Depth shadow on storefront cards ---- */
+.business-card,
+.storefront-card,
+.farm-card {
+  transition: box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business-card:hover,
+.storefront-card:hover,
+.farm-card:hover {
+  box-shadow: 0 8px 28px rgba(18, 53, 86, 0.09), 0 1px 4px rgba(18, 53, 86, 0.05);
+}
+
+/* ---- reduceMotion guard for premium additions ---- */
+@media (prefers-reduced-motion: reduce) {
+  .sf-cinematic,
+  .sf-depth-card,
+  .sf-gallery-img,
+  .sf-scroll-enter,
+  .sf-value-ready,
+  .business-field,
+  .business-card,
+  .storefront-card,
+  .farm-card {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

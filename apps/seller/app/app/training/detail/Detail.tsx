@@ -4,7 +4,6 @@ import parse from 'html-react-parser';
 import { GET_TUTORIAL_BY_ID } from 'apps/seller/graphql/mutation/trainingModule';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
-import { Spinner } from '@wtx/shared/ui';
 import { BACK_ARROW_ICON } from 'apps/seller/assets';
 import '../training.css';
 
@@ -99,67 +98,104 @@ const Detail = () => {
 
     return null;
   };
-  return (
-    <>
-      <Spinner show={loading}>
-        <div className="training-detail-page">
-          <div className="training-detail-wrapper">
-            <div className="training-detail-header">
-              <button
-                type="button"
-                aria-label="Back to Training Resources"
-                className="training-detail-back-button"
-                onClick={() => router.push('/app/training')}
-              >
-                <img src={BACK_ARROW_ICON.src ?? BACK_ARROW_ICON} alt="Back" />
-              </button>
-              <h2 className="training-detail-heading">
-                Training Resources Detail
-              </h2>
-            </div>
+  if (loading) {
+    const bone = (w: string, h: string, extra?: React.CSSProperties): React.CSSProperties => ({
+      width: w,
+      height: h,
+      borderRadius: 6,
+      background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+      backgroundSize: '1200px 100%',
+      animation: 'shimmer 1.4s ease-in-out infinite',
+      display: 'block',
+      ...extra,
+    });
 
-            <div className="training-detail-card training-detail-card--main">
-              <div className="training-detail-card-head">
-                <div className="training-detail-card-title">
-                  {tutorialData?.title || 'N/A'}
-                </div>
-                <div className="training-detail-divider" />
-                <div
-                  className={`training-detail-info-row ${
-                    tutorialData?.description?.length > 20
-                      ? 'training-detail-info-row--rich'
-                      : ''
-                  }`}
-                >
-                  <span className="training-detail-info-label">
-                    Description
-                  </span>
-                  <span className="training-detail-info-value">
-                    {tutorialData?.description
-                      ? parse(tutorialData.description)
-                      : 'N/A'}
-                  </span>
-                </div>
+    return (
+      <div className="training-detail-page">
+        <div className="training-detail-wrapper">
+          {/* Header row skeleton — same layout as the real header */}
+          <div className="training-detail-header">
+            <div style={bone('32px', '32px', { borderRadius: '50%', flexShrink: 0 })} />
+            <div style={bone('220px', '22px')} />
+          </div>
+
+          {/* Main card skeleton */}
+          <div className="training-detail-card training-detail-card--main">
+            <div className="training-detail-card-head">
+              <div style={bone('55%', '20px', { marginBottom: 12 })} />
+              <div className="training-detail-divider" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+                <div style={bone('90px', '14px')} />
+                <div style={bone('100%', '14px')} />
+                <div style={bone('85%', '14px')} />
+                <div style={bone('70%', '14px')} />
               </div>
             </div>
-
-            {visibleAttachments.length > 0 && (
-              <div className="training-detail-card">
-                <div className="training-detail-card-header training-detail-card-header--compact">
-                  <h3 className="training-detail-section-title">Attachments</h3>
-                </div>
-                <div className="training-attachments-list">
-                  {visibleAttachments.map((item: any) => (
-                    <React.Fragment key={item?.id || item?.url}>
-                      {renderMedia(item)}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
-      </Spinner>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="training-detail-page">
+        <div className="training-detail-wrapper">
+          <div className="training-detail-header">
+            <button
+              type="button"
+              aria-label="Back to Training Resources"
+              className="training-detail-back-button"
+              onClick={() => router.push('/app/training')}
+            >
+              <img src={BACK_ARROW_ICON.src ?? BACK_ARROW_ICON} alt="Back" />
+            </button>
+            <h2 className="training-detail-heading">
+              Training Resources Detail
+            </h2>
+          </div>
+
+          <div className="training-detail-card training-detail-card--main">
+            <div className="training-detail-card-head">
+              <div className="training-detail-card-title">
+                {tutorialData?.title || 'N/A'}
+              </div>
+              <div className="training-detail-divider" />
+              <div
+                className={`training-detail-info-row ${
+                  tutorialData?.description?.length > 20
+                    ? 'training-detail-info-row--rich'
+                    : ''
+                }`}
+              >
+                <span className="training-detail-info-label">
+                  Description
+                </span>
+                <span className="training-detail-info-value">
+                  {tutorialData?.description
+                    ? parse(tutorialData.description)
+                    : 'N/A'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {visibleAttachments.length > 0 && (
+            <div className="training-detail-card">
+              <div className="training-detail-card-header training-detail-card-header--compact">
+                <h3 className="training-detail-section-title">Attachments</h3>
+              </div>
+              <div className="training-attachments-list">
+                {visibleAttachments.map((item: any) => (
+                  <React.Fragment key={item?.id || item?.url}>
+                    {renderMedia(item)}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </>
   );
 };

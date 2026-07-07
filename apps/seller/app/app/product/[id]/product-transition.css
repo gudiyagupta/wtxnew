@@ -1,0 +1,85 @@
+/* ============================================
+   Seller Product Detail Page Transition
+   Mirrors apps/buyer product-transition.css entrance treatment
+   ============================================ */
+
+.pdp-transition-container {
+  animation: pdp-container-expand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center top;
+}
+
+@keyframes pdp-container-expand {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Header title entrance */
+.pdp-title-reveal {
+  animation: pdp-title-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.05s;
+  opacity: 0;
+}
+
+@keyframes pdp-title-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Summary card entrance */
+.pdp-info-reveal {
+  animation: pdp-info-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.15s;
+  opacity: 0;
+}
+
+@keyframes pdp-info-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Details/tabs card entrance */
+.pdp-section-reveal {
+  animation: pdp-section-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+
+@keyframes pdp-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-transition-container,
+  .pdp-title-reveal,
+  .pdp-info-reveal,
+  .pdp-section-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -6,7 +6,7 @@ const guestRoutes = [
   '/user-selection',
   '/product',
   '/update-password',
-   '/privacy-policy',
+  '/privacy-policy',
   '/terms',
 ];
 const hybridRoutes = ['/'];
@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
   const onboardStatus =
     request.cookies.get('onboardedStatus')?.value === 'true';
 
-     // Routes that bypass platform password check (static pages)
+  // Routes that bypass platform password check (static pages)
   const bypassPasswordRoutes = ['/privacy-policy', '/terms'];
 
   // Allow hybrid routes unconditionally

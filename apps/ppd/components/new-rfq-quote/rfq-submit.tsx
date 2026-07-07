@@ -35,6 +35,7 @@ import ServiceMultiSelect from './components/ServiceMultiSelect';
 import SelectedServicesList from './components/SelectedServicesList';
 // Styles
 import styles from './rfq-quote.module.css';
+import { RfqSubmitSkeleton } from './RfqSubmitSkeleton';
 
 // Validation Schema
 const rfqValidationSchema = yup.object({
@@ -1089,15 +1090,7 @@ const RfqSubmit = () => {
   }, [rfqData]);
 
   if (loading) {
-    return (
-      <div className={styles.pageWrapper}>
-        <div className={styles.inner}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-            <div>Loading...</div>
-          </div>
-        </div>
-      </div>
-    );
+    return <RfqSubmitSkeleton />;
   }
 
   if (error) {

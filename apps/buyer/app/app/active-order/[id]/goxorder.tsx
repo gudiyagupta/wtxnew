@@ -692,13 +692,13 @@ export default function GoxOrder({
     setShowConfirmationModal(true);
   };
   // Handler for package selection in shipping label
-  const handlePackageSelect = async  (packageName?: string) => {
+  const handlePackageSelect = async (packageName?: string) => {
     const toastId = toast.loading('Generating shipping label...');
     try {
       const { data } = await GenerateLabel({
         variables: {
           poId: orderData?.id,
-           packageName: packageName || null,
+          packageName: packageName || null,
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {

@@ -3,9 +3,8 @@ import {
   profileStyles,
   ProfileCard,
   ProfileInfoGrid,
-  Spinner,
 } from '@wtx/shared/ui';
-import { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
@@ -58,6 +57,7 @@ import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from '../../../g
 import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 import { VERIFIED_SELLER_BADGE, VERIFIED_FARM_BADGE } from '../../../assets';
 import Image from 'next/image';
+import './profile-animations.css';
 
 const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
@@ -142,6 +142,7 @@ const UserProfile = () => {
   const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
+  const [hasFetched, setHasFetched] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -244,6 +245,7 @@ const UserProfile = () => {
   const [isAvatarUploading, setIsAvatarUploading] = useState<boolean>(false);
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
+  const profScrollObserverRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
     const getToken = Cookies.get('userId');
@@ -273,6 +275,10 @@ const UserProfile = () => {
       skip: !currentSeller,
     }
   );
+
+  // treat "query not yet started" (currentSeller not set) as loading to prevent N/A flash
+  const profileLoading = !currentSeller || loading;
+  const farmProfileLoading = !currentSeller || farmLoading;
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
@@ -1135,9 +1141,56 @@ const UserProfile = () => {
     }
   };
 
+  // Scroll-enter observer for below-fold profile sections — must run after loading vars are declared
+  useEffect(() => {
+    profScrollObserverRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            profScrollObserverRef.current?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.04 }
+    );
+    const targets = document.querySelectorAll('.prof-scroll-enter');
+    targets.forEach((el) => profScrollObserverRef.current?.observe(el));
+    return () => profScrollObserverRef.current?.disconnect();
+  }, [profileLoading, farmProfileLoading]);
+
   return (
-    <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
-      <div className={clsx('container', profileStyles.page)} style={{paddingTop:"10px"}}>
+    <div className={clsx('container', profileStyles.page)} style={{paddingTop:"10px"}}>
+
+        {/* ── Hero: Seller Profile Card ── */}
+        {profileLoading ? (
+          <div className="prof-skel-card prof-section-reveal delay-0">
+            <div className="prof-skel-card-header">
+              <div className="prof-shimmer prof-skel-card-title" />
+              <div className="prof-skel-card-actions">
+                {[130, 110, 110, 90].map((w) => (
+                  <div key={w} className="prof-shimmer prof-skel-btn" style={{ width: w }} />
+                ))}
+              </div>
+            </div>
+            <div className="prof-skel-hero-body">
+              <div className="prof-skel-hero-summary">
+                <div className="prof-shimmer prof-skel-avatar" />
+                <div className="prof-skel-summary-body">
+                  <div className="prof-shimmer prof-skel-name" />
+                  <div className="prof-shimmer prof-skel-meta" />
+                  <div className="prof-shimmer prof-skel-company" />
+                  <div className="prof-skel-tags">
+                    {[90, 100, 80].map((w) => (
+                      <div key={w} className="prof-shimmer prof-skel-tag" style={{ width: w }} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="prof-content-reveal delay-0">
         <ProfileCard
           title="Seller Profile"
           actions={
@@ -1249,9 +1302,11 @@ const UserProfile = () => {
             </div>
           </div>
         </ProfileCard>
+        </div>
+        )}
 
-        {(!onboardingComplete || onboardingPending) && (
-          <div className={profileStyles.onboardingNotice}>
+        {!profileLoading && (!onboardingComplete || onboardingPending) && (
+          <div className={`${profileStyles.onboardingNotice} prof-content-reveal delay-0`}>
             <div>
               <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
               <p className={profileStyles.noticeText}>
@@ -1275,6 +1330,26 @@ const UserProfile = () => {
         )}
 
         <div className={profileStyles.sectionGrid}>
+
+          {/* ── Personal Details + Business Info ── */}
+          {profileLoading ? (
+            <div className="prof-skel-card prof-section-reveal delay-1">
+              <div className="prof-skel-paired">
+                {['Personal Details', 'Business Information'].map((title) => (
+                  <div key={title} className="prof-skel-column">
+                    <div className="prof-shimmer prof-skel-col-title" />
+                    {[75, 60, 80, 55].map((w, i) => (
+                      <div key={i} className="prof-skel-field">
+                        <div className="prof-shimmer prof-skel-field-label" />
+                        <div className="prof-shimmer prof-skel-field-value" style={{ width: `${w}%` }} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-content-reveal delay-1">
           <ProfileCard
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
@@ -1304,6 +1379,8 @@ const UserProfile = () => {
               />
             </div>
           </ProfileCard>
+          </div>
+          )}
 
           <LinkedAccounts
             accounts={mappedPayXAccounts}
@@ -1313,6 +1390,23 @@ const UserProfile = () => {
             onRemovePayxAccount={handleRemobePayxAccount}
           />
 
+          {/* ── Business Profile ── */}
+          {profileLoading ? (
+            <div className="prof-skel-card prof-section-reveal delay-2">
+              <div className="prof-skel-card-header">
+                <div className="prof-shimmer prof-skel-card-title" style={{ width: 150 }} />
+              </div>
+              <div className="prof-skel-biz-body">
+                {[70, 55, 80, 60, 65, 75].map((w, i) => (
+                  <div key={i} className="prof-skel-field">
+                    <div className="prof-shimmer prof-skel-field-label" />
+                    <div className="prof-shimmer prof-skel-field-value" style={{ width: `${w}%` }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-content-reveal delay-2">
           <ProfileCard
             title="Business Profile"
             bodyClassName={profileStyles.singleColumnBody}
@@ -1323,7 +1417,30 @@ const UserProfile = () => {
               layout="inline"
             />
           </ProfileCard>
+          </div>
+          )}
 
+          {/* ── Business Documents ── */}
+          {profileLoading ? (
+            <div className="prof-skel-card prof-scroll-enter">
+              <div className="prof-skel-card-header">
+                <div className="prof-shimmer prof-skel-card-title" style={{ width: 170 }} />
+              </div>
+              <div className="prof-skel-docs-body">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="prof-skel-doc-tile">
+                    <div className="prof-shimmer prof-skel-doc-title" />
+                    <div className="prof-skel-doc-files">
+                      {[0, 1].map((j) => (
+                        <div key={j} className="prof-shimmer prof-skel-doc-file" />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-scroll-enter">
           <ProfileCard
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
@@ -1369,7 +1486,33 @@ const UserProfile = () => {
               </p>
             )}
           </ProfileCard>
+          </div>
+          )}
 
+          {/* ── Farm Details ── */}
+          {farmProfileLoading ? (
+            <div className="prof-skel-card prof-scroll-enter">
+              <div className="prof-skel-card-header">
+                <div className="prof-shimmer prof-skel-card-title" style={{ width: 130 }} />
+                <div className="prof-shimmer prof-skel-btn-sm" />
+              </div>
+              <div className="prof-skel-farm-body">
+                {[0, 1].map((i) => (
+                  <div key={i} className="prof-skel-farm-item">
+                    <div className="prof-skel-farm-row">
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div className="prof-shimmer prof-skel-farm-name" />
+                        <div className="prof-shimmer prof-skel-farm-num" />
+                      </div>
+                      <div className="prof-shimmer prof-skel-farm-badge" />
+                    </div>
+                    <div className="prof-shimmer prof-skel-field-value" style={{ width: '60%' }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-scroll-enter">
           <ProfileCard
             title="Farm Details"
             actions={
@@ -1540,8 +1683,10 @@ const UserProfile = () => {
               </p>
             )}
           </ProfileCard>
+          </div>
+          )}
+
         </div>
-      </div>
       {showFarmModal && (
         <AddSellerFarm
           onClose={handleCloseModal}
@@ -1663,7 +1808,7 @@ const UserProfile = () => {
       />
 
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
-    </Spinner>
+    </div>
   );
 };
 

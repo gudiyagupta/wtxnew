@@ -186,17 +186,6 @@ export class RFQProfileQuery {
       from: currentPage * pageSize,
       search: searchTerm || '',
       size: pageSize,
-      query: {
-        bool: {
-          must: [
-            { term: { quoteSenderIds: buyerId } },
-            { terms: { status: ["Accepted", "Ongoing_Discussion"] } }
-          ],
-        }
-      },
-      sort: [
-        { updatedAt: { order: 'desc' } }
-      ]
     };
 
     const gqlQuery = `

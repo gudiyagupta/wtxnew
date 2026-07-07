@@ -99,7 +99,7 @@ export function middleware(request: NextRequest) {
     request.cookies.get('onboardedStatus')?.value === 'true';
 
   // Check seller password for ALL routes except '/' (password check happens on '/' page itself)
- // Routes that bypass platform password check (static pages)
+  // Routes that bypass platform password check (static pages)
   const bypassPasswordRoutes = ['/privacy-policy', '/terms'];
 
   // Check seller password for ALL routes except '/' and static pages

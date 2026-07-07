@@ -1,17 +1,19 @@
-                                      'use client';
+'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
+import { motion, AnimatePresence } from 'framer-motion';
 import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import OngoingRfqSkeletonCard from 'apps/seller/components/spinner/OngoingRfqSkeletonCard';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
 import styles from './active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -150,9 +152,8 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
   return {
     id: order.id,
     title: productName,
-    buyerId: order?.buyerId || '',
     buyer: buyerName,
-    buyerId: order?.buyerId || '',
+    buyerId: order.buyerId,
     description: order.notes || order.additionalNotes || order.detailRequirements || '',
     status: statusMap[order.orderStatus] || 'pending',
     createdAt: quotationDate,
@@ -177,6 +178,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
 const ActiveOrderPage = () => {
   const [sellerId, setSellerId] = useState<string>('');
+  const [hasFetched, setHasFetched] = useState(false);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
@@ -259,6 +261,7 @@ const ActiveOrderPage = () => {
     fetchPolicy: 'network-only',
     skip: !sellerId,
     onCompleted: (data) => {
+      setHasFetched(true);
       if (data?.getOrderListBySellerId?.data) {
         setOrders(data.getOrderListBySellerId.data);
       }
@@ -402,27 +405,50 @@ const ActiveOrderPage = () => {
     }
   };
 
-  if (loading && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <CenteredLoader />
-        </div>
-      </section>
-    );
-  }
+  // isInitialising: sellerId not yet resolved from cookie — treat as loading
+  const isInitialising = !sellerId;
+  // Show no results only after a real fetch has completed (sellerId present = query was not skipped)
+  const noResults = !!sellerId && !loading && hasFetched && (filteredOrders?.length ?? 0) === 0;
+  const isSoftening = loading && (filteredOrders?.length ?? 0) > 0;
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        <header className={styles.header}>
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            <h3 className={styles.pageTitle}>
-              {formatCountLabel(totalCount)}
-            </h3>
+            {hasFetched ? (
+              <h3 className={styles.pageTitle}>
+                {formatCountLabel(totalCount)}
+              </h3>
+            ) : (
+              <div
+                style={{
+                  width: 220,
+                  height: 28,
+                  borderRadius: 6,
+                  background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)',
+                  backgroundSize: '200% 100%',
+                  animation: 'completedOrderTitleShimmer 1.4s ease-in-out infinite',
+                }}
+              />
+            )}
           </div>
-        </header>
+        </motion.header>
+        <style>{`
+          @keyframes completedOrderTitleShimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+          }
+        `}</style>
 
+        {/* 2. Filter toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         <FilterToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -447,49 +473,108 @@ const ActiveOrderPage = () => {
           customPostedOnRange={customDateRange}
           customUpdateTimeRange={customUpdateDateRange}
         />
+        </motion.div>
 
-        {!loading && filteredOrders?.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
-          </div>
-        )}
+        {/* 3. Primary data list — filter recomposition + skeleton hydration */}
+        <motion.div variants={pageChildVariants}>
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {(isInitialising || loading) && !hasFetched ? (
+              /* Skeleton hydration: blur-to-clear staggered reveal */
+              <motion.div
+                key="completed-order-loading"
+                variants={contentRevealVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+              >
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 12, scale: 0.995 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <OngoingRfqSkeletonCard />
+                  </motion.div>
+                ))}
+              </motion.div>
+            ) : noResults ? (
+              <motion.div
+                key="completed-order-empty"
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <div className={styles.emptyResult}>
+                  <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
+                </div>
+              </motion.div>
+            ) : (
+              /* Filter recomposition: cards reposition naturally, removed exit, new enter gracefully */
+              <motion.div key="completed-order-list">
+                <div className={styles.orderList + ' cursor-pointer'}>
+                  {filteredOrders?.map((order, index) => {
+                    const rfqItem = mapOrderToRfqItem(order);
+                    return (
+                      <motion.div
+                        key={order.id}
+                        custom={index}
+                        variants={cardExitVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        layout
+                        layoutId={order.id}
+                        style={{ willChange: 'transform, opacity' }}
+                      >
+                        <OngoingRfqCard
+                          rfq={rfqItem}
+                          prefix="PO"
+                          hideBadges={true}
+                          showMoreOptions={false}
+                          showTitleMessageButton={false}
+                          onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
+                          onMessageClick={() => handleMessageClick(order)}
+                          onMenuClick={() => {}}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </div>
 
-        {filteredOrders?.length > 0 && (
-          <>
-            <div className={styles.orderList + ' cursor-pointer'}>
-              {filteredOrders?.map((order) => {
-                const rfqItem = mapOrderToRfqItem(order);
-
-                return (
-                  <OngoingRfqCard
-                    key={order.id}
-                    rfq={rfqItem}
-                    prefix="PO"
-                    hideBadges={true}
-                    showMoreOptions={false}
-                    showTitleMessageButton={false}
-                    onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
-                    onMessageClick={() => handleMessageClick(order)}
-                    onMenuClick={() => {}}
-                  />
-                );
-              })}
-            </div>
-
-            {totalCount > pageSize && (
-              <div className={styles.paginationWrapper}>
-                <CustomPaginationSeller
-                  totalItems={totalCount}
-                  currentPage={currentPage - 1}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                />
-              </div>
+                {/* 4. Supporting content — pagination settles last */}
+                <AnimatePresence>
+                  {totalCount > pageSize && (
+                    <motion.div
+                      key="completed-order-pagination"
+                      className={styles.paginationWrapper}
+                      variants={paginationVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <CustomPaginationSeller
+                        totalItems={totalCount}
+                        currentPage={currentPage - 1}
+                        pageSize={pageSize}
+                        onPageChange={handlePageChange}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
             )}
-          </>
-        )}
+          </AnimatePresence>
+        </motion.div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

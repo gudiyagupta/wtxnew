@@ -2,7 +2,8 @@
 // third party
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
+import { AdminPageHeader } from '@wtx/shared/ui';
+import ProductListSkeleton from 'apps/seller/components/loader/product-list-skeleton';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 // custom
@@ -491,8 +492,7 @@ const ProductList = () => {
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 disputes-card card-lg py-3 table-data-card">
-            <Spinner show={isLoading || productLoading}>
-              <div className="card-body pt-2 responsive-table">
+            <div className="card-body pt-2 responsive-table">
                 <div className="table-responsive">
                   <div className="product-grid-wrapper">
                     <table className="table product-grid-table text-nowrap mb-0">
@@ -522,7 +522,15 @@ const ProductList = () => {
                           ))}
                         </tr>
                       </thead>
-                      <tbody>
+                      {isLoading || productLoading ? (
+                        <tbody>
+                          <ProductListSkeleton
+                            columns={productGridColumns}
+                            rows={itemsPerPage}
+                          />
+                        </tbody>
+                      ) : (
+                      <tbody className="product-grid-tbody-enter">
                         {currentItems.length !== 0 ? (
                           currentItems.map((product: any) => {
                             return (
@@ -648,6 +656,7 @@ const ProductList = () => {
                           </tr>
                         )}
                       </tbody>
+                      )}
                     </table>
                   </div>
                 </div>
@@ -661,7 +670,6 @@ const ProductList = () => {
                   />
                 )}
               </div>
-            </Spinner>
           </div>
         </div>
       </div>

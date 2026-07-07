@@ -2,7 +2,9 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import {
   FilterOption,
   RfqToolbar,
@@ -19,13 +21,12 @@ import {
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import { SET_SELLER_SERVICE_LOCATION } from 'apps/seller/graphql/mutation/rfq';
 import Cookies from 'js-cookie';
-import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
 import LocationSelectModal, { LocationState } from 'apps/seller/components/LocationSelectModal';
 import { fetchCountriesStates } from 'apps/seller/utils/address';
 
@@ -194,6 +195,8 @@ const formatCountLabel = (totalItems: number) => {
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
+  const [hasFetched, setHasFetched] = useState(false);
+  const [displayedRfqs, setDisplayedRfqs] = useState<RfqItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
@@ -233,6 +236,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     line2: '',
     ctaLabel: 'Start',
   })
+
+  const debouncedSearch = useDebounce(searchTerm, 800);
 
   // Get seller ID from cookies
   useEffect(() => {
@@ -289,8 +294,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
 
     // Add search key if search term exists
-    if (searchTerm && searchTerm.trim() !== '') {
-      filters.search = searchTerm.trim();
+    if (debouncedSearch && debouncedSearch.trim() !== '') {
+      filters.search = debouncedSearch.trim();
     }
 
     if (
@@ -347,7 +352,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   }, [
     currentSeller,
     sortBy,
-    searchTerm,
+    debouncedSearch,
     pageSize,
     from,
     statusFilter,
@@ -368,6 +373,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     },
     skip: !queryInput,
     fetchPolicy: 'network-only',
+    onCompleted: () => setHasFetched(true),
+    onError: () => setHasFetched(true),
   });
 
   // Poll every 30 seconds; stop on unmount to avoid memory leaks
@@ -585,6 +592,15 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
 
+  // Commit new results to display state only when data arrives — never clear during a refetch.
+  // This mirrors Active Order's onCompleted pattern and keeps stale cards visible while
+  // isSoftening dims them, preventing skeleton flash on search/filter/refresh.
+  useEffect(() => {
+    if (!loading && hasFetched) {
+      setDisplayedRfqs(error ? [] : graphqlRfqs);
+    }
+  }, [graphqlRfqs, loading, hasFetched, error]);
+
   // AI Recommended mode: separate recommended_rfqs and other_rfqs
   const recommendedRfqs = useMemo(() => {
     if (!aiRecommended) return [];
@@ -641,8 +657,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
 
-  // Use prop rfqs if explicitly provided, otherwise use GraphQL data
-  const rfqs = propRfqs !== undefined ? propRfqs : graphqlRfqs;
+  // Use prop rfqs if explicitly provided, otherwise use stable displayed data
+  const rfqs = propRfqs !== undefined ? propRfqs : displayedRfqs;
 
   // Reset to first page when filters change
   useEffect(() => {
@@ -662,8 +678,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   ]);
 
   const hasRfqData = rfqs.length > 0;
-  // Show no results if: not loading, no data, or there's an error
-  const noResults = !loading && (rfqs.length === 0 || error);
+  // queryInput is null until currentSeller resolves — treat that as still loading
+  const isInitialising = !currentSeller || !queryInput;
+  // Show no results only after a real fetch has completed
+  const noResults = !!currentSeller && !loading && hasFetched && (rfqs.length === 0 || !!error);
+  // Soften (dim) existing cards during refetch instead of replacing with skeleton
+  const isSoftening = loading && hasRfqData;
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -791,15 +811,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   }, [SellerDetail]);
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        {/* <h1 className={styles.sectionHeading}>{totalItems} Request for Quotation</h1> */}
-        <header className={styles.header}>
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
             <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
-        </header>
+        </motion.header>
 
+        {/* 2. Filter toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {sellerData && !sellerLocation && !locationLabel && (
               <div style={{ alignItems: 'center', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
@@ -1020,120 +1047,172 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           }
         />
 
-        {loading ? (
-          <div className={styles.loadingContainer}>
-            <CenteredLoader />
-          </div>
-        ) : aiRecommended ? (
-          <>
-            {/* AI Recommended RFQs section */}
-            <div>
-              <div className={styles.sectionLabel}>
-                <span>✦ AI RECOMMENDED RFQS</span>
-                {recommendedRfqs.length > 0 && (
-                  <span className={styles.sectionCount}>{recommendedRfqs.length}</span>
+        </motion.div>
+
+        {/* 3. Primary data — card grid with filter recomposition */}
+        <motion.div variants={pageChildVariants}>
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {(isInitialising || loading) && !hasFetched ? (
+              /* Skeleton hydration: staggered blur-to-clear reveal — only on true first load */
+              <motion.div
+                key="seller-rfq-skeleton"
+                className={styles.rfqGrid}
+                variants={contentRevealVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+              >
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <motion.div
+                    key={i}
+                    className={styles.rfqCard}
+                    initial={{ opacity: 0, y: 12, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ minHeight: 120 }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      <div style={{ height: 14, width: '40%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite' }} />
+                      <div style={{ height: 18, width: '65%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite 0.06s' }} />
+                      <div style={{ height: 11, width: '85%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite 0.12s' }} />
+                      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                        {[0, 1, 2].map((j) => (
+                          <div key={j} style={{ height: 26, width: 70, borderRadius: 8, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: `rfqShimmer 1.6s ease-in-out infinite ${0.06 * (j + 2)}s` }} />
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            ) : aiRecommended ? (
+              <motion.div
+                key="seller-rfq-ai"
+                variants={contentRevealVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+              >
+                {/* AI Recommended RFQs section */}
+                <div>
+                  <div className={styles.sectionLabel}>
+                    <span>✦ AI RECOMMENDED RFQS</span>
+                    {recommendedRfqs.length > 0 && (
+                      <span className={styles.sectionCount}>{recommendedRfqs.length}</span>
+                    )}
+                  </div>
+                  {recommendedRfqs.length > 0 ? (
+                    <>
+                      <div className={`${styles.rfqGrid} cursor-pointer`}>
+                        {pagedRecommendedRfqs.map((rfq) => (
+                          <RfqCard
+                            key={rfq.id}
+                            rfq={rfq}
+                            onSubmitQuotation={handleSubmitQuotation}
+                            showMoreOptions={false}
+                          />
+                        ))}
+                      </div>
+                      {recommendedRfqs.length > pageSize && (
+                        <CustomPaginationSeller
+                          totalItems={recommendedRfqs.length}
+                          currentPage={recommendedRfqPage}
+                          pageSize={pageSize}
+                          onPageChange={setRecommendedRfqPage}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <div className={styles.noRecommendedBanner}>
+                      <span>No recommended RFQs found based on your profile. Showing all available RFQs below.</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Other Available RFQs section */}
+                {otherRfqs.length > 0 && (
+                  <div>
+                    <div className={styles.sectionLabel}>
+                      <span>OTHER AVAILABLE RFQS</span>
+                      <span className={styles.sectionCount}>{otherRfqs.length}</span>
+                    </div>
+                    <div className={`${styles.rfqGrid} cursor-pointer`}>
+                      {pagedOtherRfqs.map((rfq) => (
+                        <RfqCard
+                          key={rfq.id}
+                          rfq={rfq}
+                          onSubmitQuotation={handleSubmitQuotation}
+                          showMoreOptions={false}
+                        />
+                      ))}
+                    </div>
+                    {otherRfqs.length > pageSize && (
+                      <CustomPaginationSeller
+                        totalItems={otherRfqs.length}
+                        currentPage={otherRfqPage}
+                        pageSize={pageSize}
+                        onPageChange={setOtherRfqPage}
+                      />
+                    )}
+                  </div>
                 )}
-              </div>
-              {recommendedRfqs.length > 0 ? (
-                <>
-                  <div className={`${styles.rfqGrid} cursor-pointer`}>
-                    {pagedRecommendedRfqs.map((rfq) => (
+
+                {recommendedRfqs.length === 0 && otherRfqs.length === 0 && (
+                  selectedCountries.length > 0 ? (
+                    <div style={{ textAlign: 'center', padding: '32px 16px 16px' }}>
+                      <i className="fa fa-globe" style={{ color: '#d1d5db', display: 'block', fontSize: '36px', marginBottom: '12px' }} />
+                      <h3 style={{ color: '#101828', fontWeight: 700, marginBottom: '8px' }}>
+                        No RFQs for the selected {selectedCountries.length === 1 ? 'country' : 'countries'}
+                      </h3>
+                      <p style={{ color: '#667085', fontSize: '14px', margin: 0 }}>
+                        No RFQs match your selected {selectedCountries.length === 1 ? 'country' : 'countries'}, but we have{' '}
+                        <span style={{ color: '#1570EF', fontWeight: 600 }}>{otherAvailableTotal} other RFQs</span> present.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className={styles.emptyResult}>
+                      <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
+                    </div>
+                  )
+                )}
+              </motion.div>
+            ) : rfqs?.length > 0 ? (
+              /* Filter recomposition: removed cards exit, survivors reposition, new ones enter */
+              <motion.div key="seller-rfq-list">
+                <div className={`${styles.rfqGrid} cursor-pointer`}>
+                  {rfqs.map((rfq, index) => (
+                    <motion.div
+                      key={rfq.id}
+                      custom={index}
+                      variants={cardExitVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      layout
+                      layoutId={rfq.id}
+                      style={{ willChange: 'transform, opacity' }}
+                    >
                       <RfqCard
-                        key={rfq.id}
                         rfq={rfq}
                         onSubmitQuotation={handleSubmitQuotation}
                         showMoreOptions={false}
                       />
-                    ))}
-                  </div>
-                  {recommendedRfqs.length > pageSize && (
-                    <CustomPaginationSeller
-                      totalItems={recommendedRfqs.length}
-                      currentPage={recommendedRfqPage}
-                      pageSize={pageSize}
-                      onPageChange={setRecommendedRfqPage}
-                    />
-                  )}
-                </>
-              ) : (
-                <div className={styles.noRecommendedBanner}>
-                  <span>No recommended RFQs found based on your profile. Showing all available RFQs below.</span>
-                </div>
-              )}
-            </div>
-
-            {/* Other Available RFQs section */}
-            {otherRfqs.length > 0 && (
-              <div>
-                <div className={styles.sectionLabel}>
-                  <span>OTHER AVAILABLE RFQS</span>
-                  <span className={styles.sectionCount}>{otherRfqs.length}</span>
-                </div>
-                <div className={`${styles.rfqGrid} cursor-pointer`}>
-                  {pagedOtherRfqs.map((rfq) => (
-                    <RfqCard
-                      key={rfq.id}
-                      rfq={rfq}
-                      onSubmitQuotation={handleSubmitQuotation}
-                      showMoreOptions={false}
-                    />
+                    </motion.div>
                   ))}
                 </div>
-                {otherRfqs.length > pageSize && (
-                  <CustomPaginationSeller
-                    totalItems={otherRfqs.length}
-                    currentPage={otherRfqPage}
-                    pageSize={pageSize}
-                    onPageChange={setOtherRfqPage}
-                  />
-                )}
-              </div>
-            )}
-
-            {recommendedRfqs.length === 0 && otherRfqs.length === 0 && (
-              selectedCountries.length > 0 ? (
-                <div style={{ textAlign: 'center', padding: '32px 16px 16px' }}>
-                  <i className="fa fa-globe" style={{ color: '#d1d5db', display: 'block', fontSize: '36px', marginBottom: '12px' }} />
-                  <h3 style={{ color: '#101828', fontWeight: 700, marginBottom: '8px' }}>
-                    No RFQs for the selected {selectedCountries.length === 1 ? 'country' : 'countries'}
-                  </h3>
-                  <p style={{ color: '#667085', fontSize: '14px', margin: 0 }}>
-                    No RFQs match your selected {selectedCountries.length === 1 ? 'country' : 'countries'}, but we have{' '}
-                    <span style={{ color: '#1570EF', fontWeight: 600 }}>{otherAvailableTotal} other RFQs</span> present.
-                  </p>
-                </div>
-              ) : (
-                <div className={styles.emptyResult}>
-                  <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
-                </div>
-              )
-            )}
-          </>
-        ) : (
-          <>
-            {rfqs?.length > 0 ? (
-              <>
-                <div className={`${styles.rfqGrid} cursor-pointer `}>
-                  {rfqs.map((rfq) => (
-                    <RfqCard
-                      key={rfq.id}
-                      rfq={rfq}
-                      onSubmitQuotation={handleSubmitQuotation}
-                      showMoreOptions={false}
-                    />
-                  ))}
-                </div>
-                {!propRfqs && totalItems > pageSize && (
-                  <CustomPaginationSeller
-                    totalItems={totalItems}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                  />
-                )}
-              </>
+              </motion.div>
             ) : (
-              <>
+              <motion.div
+                key="seller-rfq-empty"
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
                 {selectedCountries.length > 0 ? (
                   <>
                     <div style={{ textAlign: 'center', padding: '32px 16px 16px' }}>
@@ -1202,10 +1281,33 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                     )}
                   </>
                 )}
-              </>
+              </motion.div>
             )}
-          </>
+          </AnimatePresence>
+        </motion.div>
+
+        {/* 4. Supporting content — pagination settles last */}
+        {!isSoftening && hasRfqData && !propRfqs && !aiRecommended && (
+          <AnimatePresence>
+            {totalItems > pageSize && (
+              <motion.div
+                key="seller-rfq-pagination"
+                variants={paginationVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <CustomPaginationSeller
+                  totalItems={totalItems}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  onPageChange={handlePageChange}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
+        </motion.div>
         {showOnboardingAlert && (
           <AlertWarningModal
             variant={alertText.title === 'Add Bank Account' ? 'default' : 'kyc'}
@@ -1236,7 +1338,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           apiRecentLocations={apiRecentLocations}
         />
       </div>
-    </section>
+    </motion.section>
   );
 };
 

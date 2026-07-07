@@ -525,9 +525,7 @@ export default function SellerRatingSection({
 
   useEffect(() => {
     if (isReviewSubmitted) return;
-
     let cancelled = false;
-
     const loadQuestionsForStep = async () => {
       const target = getStepTarget(reviewStep);
       const cacheKey = `${orderFlow}:${target}`;
@@ -542,8 +540,6 @@ export default function SellerRatingSection({
       isLoadingQuestionsRef.current = true;
       if (!cancelled) setIsLoadingQuestions(true);
 
-      isLoadingQuestionsRef.current = true;
-      if (!cancelled) setIsLoadingQuestions(true);
       try {
         if (isNewReviewApiSupported) {
           try {

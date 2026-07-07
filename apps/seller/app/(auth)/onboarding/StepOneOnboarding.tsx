@@ -40,7 +40,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     setSkipStep,
   } = useOnboarding();
 
-    // Use useMemo to ensure addressFromStepData updates when stepData changes
+  // Use useMemo to ensure addressFromStepData updates when stepData changes
   // Handle both formats: API returns addresses[0], SSO consent returns flat structure
   const addressFromStepData = useMemo(() => {
     // If stepData has addresses array, use first item

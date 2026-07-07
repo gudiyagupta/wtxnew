@@ -9,6 +9,7 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
+import './chart.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -36,9 +37,35 @@ const BarChart = (props: any) => {
     ],
   };
 
-  const chartOptions = {
+  const chartOptions: any = {
     responsive: true,
     maintainAspectRatio: false,
+    // Bars grow upward sequentially — each bar delayed by 50ms × its index
+    // Chart.js v4: per-property delay lives in `animations` (plural), not `animation`
+    animation: {
+      duration: 0, // disable the global fallback so only our custom runs
+    },
+    animations: {
+      y: {
+        from: (ctx: any) => {
+          // start each bar's top from the zero baseline (bottom of chart)
+          const chart = ctx.chart;
+          const { scales } = chart;
+          return scales.y ? scales.y.getPixelForValue(0) : chart.height;
+        },
+        duration: 600,
+        easing: 'easeOutQuart',
+        delay: (ctx: any) => ctx.dataIndex * 50,
+      },
+      x: { duration: 0 },
+      // Fade each bar in alongside the grow
+      opacity: {
+        from: 0,
+        duration: 400,
+        easing: 'easeOutQuart',
+        delay: (ctx: any) => ctx.dataIndex * 50,
+      },
+    },
     scales: {
       x: {
         grid: {
@@ -66,7 +93,11 @@ const BarChart = (props: any) => {
     },
   };
 
-  return <Bar data={chartData} options={chartOptions} height={300} />;
+  return (
+    <div className="bar-chart-reveal">
+      <Bar data={chartData} options={chartOptions} height={300} />
+    </div>
+  );
 };
 
 export default BarChart;

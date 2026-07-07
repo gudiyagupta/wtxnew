@@ -76,6 +76,91 @@
   font-weight: 300;
   font-size: 12px;
 }
+/* ============================================================
+   RFQ LIST – SKELETON + CARD ENTRY ANIMATIONS
+   ============================================================ */
+
+@keyframes rfq-shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+@keyframes rfq-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Skeleton base */
+.rfq-skeleton {
+  background: linear-gradient(90deg, #f0f2f5 25%, #e8eaed 50%, #f0f2f5 75%);
+  background-size: 1200px 100%;
+  animation: rfq-shimmer 1.5s infinite linear;
+  border-radius: 6px;
+  display: block;
+}
+
+/* Skeleton card – mirrors .rfq-container layout */
+.rfq-skeleton-card {
+  height: auto;
+  border-top: 1px solid #e0e0e0;
+  padding: 20px 0px;
+  margin: 0px 20px !important;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.rfq-skeleton-card:first-child {
+  border-top: none !important;
+}
+
+.rfq-skeleton-img {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.rfq-skeleton-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rfq-skeleton-title  { height: 14px; width: 55%; border-radius: 4px; }
+.rfq-skeleton-line   { height: 12px; width: 75%; border-radius: 4px; }
+.rfq-skeleton-line-sm{ height: 12px; width: 45%; border-radius: 4px; }
+.rfq-skeleton-tag    { height: 22px; width: 90px; border-radius: 12px; }
+
+.rfq-skeleton-actions {
+  flex-shrink: 0;
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.rfq-skeleton-btn { height: 36px; width: 120px; border-radius: 8px; }
+
+/* Card entry animation – applied to .rfq-container when data arrives */
+.rfq-list-loaded .rfq-container {
+  animation: rfq-card-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rfq-list-loaded .rfq-container:nth-child(1) { animation-delay: 0.00s; }
+.rfq-list-loaded .rfq-container:nth-child(2) { animation-delay: 0.06s; }
+.rfq-list-loaded .rfq-container:nth-child(3) { animation-delay: 0.12s; }
+.rfq-list-loaded .rfq-container:nth-child(4) { animation-delay: 0.18s; }
+.rfq-list-loaded .rfq-container:nth-child(5) { animation-delay: 0.24s; }
+
+/* ============================================================ */
+
 .rfq-container1 {
   max-width: none !important;
 }
@@ -1130,6 +1215,14 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+/* Group chat variants — adds 46px for the OrderStatusBanner */
+.has-order-banner .message-fixed-height {
+  height: calc(100vh - 321px) !important;
+}
+.has-order-banner .message-fixed-height-with-content {
+  height: calc(100vh - 436px) !important;
 }
 .custom-select-dropdown {
   position: relative;

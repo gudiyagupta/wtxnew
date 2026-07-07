@@ -2,6 +2,7 @@
 // third party
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
 // custom
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
@@ -11,6 +12,33 @@ import { useEffect, useRef, useState } from 'react';
 import { Bot, X } from 'lucide-react';
 import '../../components/chatbotButton/chatbotbutton.css';
 import AppTopBanner from 'apps/seller/components/app-promo/AppTopBanner';
+
+// Nav-to-page transition: content area emerges after nav selection
+const pageTransitionVariants = {
+  hidden: {
+    opacity: 0,
+    y: 10,
+    scale: 0.997,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.32,
+      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -6,
+    scale: 0.998,
+    transition: {
+      duration: 0.16,
+      ease: [0.4, 0, 1, 1] as [number, number, number, number],
+    },
+  },
+};
 
 export default function RootLayout({
   children,
@@ -238,13 +266,20 @@ export default function RootLayout({
           </nav>
 
           <main className="w-100">
-            <section
-              className={`container-fluid seller-app-content-section ${
-                pathname.includes('/new-rfq') ? 'bg-white' : ''
-              } `}
-            >
-              {children}
-            </section>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.section
+                key={pathname}
+                className={`container-fluid seller-app-content-section ${
+                  pathname.includes('/new-rfq') ? 'bg-white' : ''
+                } `}
+                variants={pageTransitionVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                {children}
+              </motion.section>
+            </AnimatePresence>
           </main>
         </div>
       </div>

@@ -24,7 +24,9 @@ import ProductDetailLoader from 'apps/buyer/components/loader/product-detail-loa
 import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 import useProduct from '../useProduct';
 import SampleProduct from './SampleProduct';
-import LivestockDetailsCard, { isLivestockProductType } from './LivestockDetailsCard';
+import LivestockDetailsCard, {
+  isLivestockProductType,
+} from './LivestockDetailsCard';
 import parse from 'html-react-parser';
 // API
 import { GET_PRODUCT } from '../../../../graphql/queries';
@@ -40,7 +42,8 @@ import HarvestTimer from 'apps/buyer/components/timer/harvest-timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import AlbyData from 'apps/buyer/components/alby/alby';
 import { formattedAddress, slugify } from 'apps/buyer/utils/functions';
-import "../styles.css"
+import '../styles.css';
+import './product-transition.css';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import verifiedFarmBadge from '../../../../assets/verified_farm_badge.svg';
 
@@ -96,12 +99,10 @@ export default function Id(props: Props) {
   const handleRequest = (mode: 'quotation' | 'sample') => {
     if (!buyerToken) {
       const tempVisitorId = uuidv4();
-
       sessionStorage.setItem('visitorTempId', tempVisitorId);
       sessionStorage.setItem('redirectPath', window.location.pathname);
       document.cookie = `visitorTempId=${tempVisitorId}; path=/`;
       setOpenAuthModal(true);
-
       return;
     }
 
@@ -128,12 +129,10 @@ export default function Id(props: Props) {
   const handleChat = () => {
     if (!buyerToken) {
       const tempVisitorId = uuidv4();
-
       sessionStorage.setItem('visitorTempId', tempVisitorId);
       sessionStorage.setItem('redirectPath', window.location.pathname);
       document.cookie = `visitorTempId=${tempVisitorId}; path=/`;
       setOpenAuthModal(true);
-
       return;
     }
 
@@ -169,12 +168,15 @@ export default function Id(props: Props) {
 
   const attributeRows =
     attributeArray
-      ?.filter((item: any) => !['Category', 'Sub Category'].includes(item?.name))
+      ?.filter(
+        (item: any) => !['Category', 'Sub Category'].includes(item?.name)
+      )
       ?.reduce((acc: any[], curr: any, index: number) => {
-      if (index % 2 === 0) acc.push([curr]);
-      else acc[acc.length - 1].push(curr);
-      return acc;
-    }, []) || [];
+        if (index % 2 === 0) acc.push([curr]);
+        else acc[acc.length - 1].push(curr);
+        return acc;
+      }, []) || [];
+
   const isLivestockProduct = isLivestockProductType(product);
 
   const onPageChange = (event: PaginatorPageChangeEvent) => {
@@ -213,6 +215,7 @@ export default function Id(props: Props) {
         return rawData ? product?.feedbacks : 0;
     }
   };
+
   const initialValue = 0;
   const ProdcutReviewData = product?.feedbacks?.map(
     (item: any) => item?.rating
@@ -249,10 +252,12 @@ export default function Id(props: Props) {
   const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 2);
   const showMoreReviews = reviews.length > 2 && !showAllReviews;
   const showLessReviews = reviews.length > 2 && showAllReviews;
+
   const rawSellerAddress =
     product?.seller?.address ||
     product?.seller?.step1Data?.addresses ||
     product?.seller?.step1Data?.address;
+
   const sellerAddressText = (() => {
     if (!rawSellerAddress) return 'N/A';
     if (Array.isArray(rawSellerAddress)) {
@@ -283,7 +288,9 @@ export default function Id(props: Props) {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
   const storefrontUrl = product?.seller?.step1Data?.registeredBusinessName
-    ? `${baseUrl}/seller-storefront/${slugify(product.seller.step1Data.registeredBusinessName)}?userType=SELLER`
+    ? `${baseUrl}/seller-storefront/${slugify(
+        product.seller.step1Data.registeredBusinessName
+      )}?userType=SELLER`
     : '';
 
   useEffect(() => {
@@ -295,30 +302,93 @@ export default function Id(props: Props) {
 
   if (!loading && (!product || error)) {
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '60vh',
-        padding: '48px 24px',
-        textAlign: 'center',
-      }}>
-        <svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginBottom: '24px', opacity: 0.85 }}>
-          <circle cx="80" cy="80" r="78" fill="#F5F5F5" stroke="#E0E0E0" strokeWidth="2"/>
-          <rect x="42" y="50" width="76" height="68" rx="8" fill="#E8E8E8" stroke="#BDBDBD" strokeWidth="2"/>
-          <rect x="55" y="65" width="50" height="6" rx="3" fill="#BDBDBD"/>
-          <rect x="55" y="78" width="36" height="6" rx="3" fill="#BDBDBD"/>
-          <rect x="55" y="91" width="44" height="6" rx="3" fill="#BDBDBD"/>
-          <circle cx="118" cy="118" r="24" fill="#fff" stroke="#E0E0E0" strokeWidth="2"/>
-          <line x1="109" y1="109" x2="127" y2="127" stroke="#BDBDBD" strokeWidth="3" strokeLinecap="round"/>
-          <line x1="127" y1="109" x2="109" y2="127" stroke="#BDBDBD" strokeWidth="3" strokeLinecap="round"/>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '60vh',
+          padding: '48px 24px',
+          textAlign: 'center',
+        }}
+      >
+        <svg
+          width="160"
+          height="160"
+          viewBox="0 0 160 160"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{ marginBottom: '24px', opacity: 0.85 }}
+        >
+          <circle
+            cx="80"
+            cy="80"
+            r="78"
+            fill="#F5F5F5"
+            stroke="#E0E0E0"
+            strokeWidth="2"
+          />
+          <rect
+            x="42"
+            y="50"
+            width="76"
+            height="68"
+            rx="8"
+            fill="#E8E8E8"
+            stroke="#BDBDBD"
+            strokeWidth="2"
+          />
+          <rect x="55" y="65" width="50" height="6" rx="3" fill="#BDBDBD" />
+          <rect x="55" y="78" width="36" height="6" rx="3" fill="#BDBDBD" />
+          <rect x="55" y="91" width="44" height="6" rx="3" fill="#BDBDBD" />
+          <circle
+            cx="118"
+            cy="118"
+            r="24"
+            fill="#fff"
+            stroke="#E0E0E0"
+            strokeWidth="2"
+          />
+          <line
+            x1="109"
+            y1="109"
+            x2="127"
+            y2="127"
+            stroke="#BDBDBD"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <line
+            x1="127"
+            y1="109"
+            x2="109"
+            y2="127"
+            stroke="#BDBDBD"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
         </svg>
-        <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#1a1a1a', marginBottom: '12px' }}>
+        <h2
+          style={{
+            fontSize: '24px',
+            fontWeight: 700,
+            color: '#1a1a1a',
+            marginBottom: '12px',
+          }}
+        >
           Product Not Found
         </h2>
-        <p style={{ fontSize: '15px', color: '#6b7280', marginBottom: '28px', maxWidth: '380px' }}>
-          The product you&apos;re looking for is unavailable or may have been removed. Please check the link or browse other products.
+        <p
+          style={{
+            fontSize: '15px',
+            color: '#6b7280',
+            marginBottom: '28px',
+            maxWidth: '380px',
+          }}
+        >
+          The product you&apos;re looking for is unavailable or may have been
+          removed. Please check the link or browse other products.
         </p>
         <button
           onClick={() => router.back()}
@@ -340,23 +410,42 @@ export default function Id(props: Props) {
   }
 
   if (loading) {
-    return <ProductDetailLoader />;
+    return <ProductDetailLoader productId={id} />;
   }
 
   return (
     <>
-      <div className="container max-width-none mt-16 mt-md-15 px-10">
-        <div className="d-flex flex-wrap align-items-center gap-3 mb-5 pb-3" style={{ borderBottom: '1px solid #e1e3e6', marginBottom: '10px' }}>
+      <div className="pdp-transition-container container max-width-none mt-16 mt-md-15 px-10">
+        {/* Cinematic backdrop blur that fades out on entry */}
+        <div className="pdp-transition-backdrop" />
+
+        <div
+          className="d-flex flex-wrap align-items-center gap-3 mb-5 pb-3 pdp-title-reveal"
+          style={{ borderBottom: '1px solid #e1e3e6', marginBottom: '10px' }}
+        >
           <h3 className="mb-0">{product?.name || 'N/A'}</h3>
         </div>
+
         <div className="row g-4">
+          {/* ── Left column: images ── */}
           <div className="col-lg-5 col-md-6 order-lg-2">
             <div className="product-media">
-              <div className="product-media-main">
+              <div
+                className="product-media-main pdp-image-morph"
+                style={{ viewTransitionName: 'product-hero' } as React.CSSProperties}
+              >
                 {mainImage ? (
-                  <img
+                  <Image
                     src={mainImage}
                     alt="product_main"
+                    width={600}
+                    height={600}
+                    priority
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                    }}
                     onError={(e: any) => {
                       e.target.src = NO_IMAGE_AVAILABLE_ICON;
                       e.target.onerror = null;
@@ -368,7 +457,7 @@ export default function Id(props: Props) {
               </div>
 
               {product?.isFutureHarvest && (
-                <div className='mt-3'>
+                <div className="mt-3">
                   <HarvestTimer
                     productype="main"
                     futureHarvestStatus={product?.futureHarvestStatus}
@@ -379,12 +468,22 @@ export default function Id(props: Props) {
               )}
 
               {!!galleryImages?.length && (
-                <div className="product-media-grid">
+                <div className="product-media-grid pdp-gallery-morph">
                   {galleryImages.slice(0, 4).map((item: any, index: number) => (
-                    <div className="product-media-thumb" key={item?.url || index}>
-                      <img
+                    <div
+                      className="product-media-thumb"
+                      key={item?.url || index}
+                    >
+                      <Image
                         src={item?.url || NO_IMAGE_AVAILABLE_ICON}
                         alt="product_media"
+                        width={300}
+                        height={300}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                        }}
                         onError={(e: any) => {
                           e.target.src = NO_IMAGE_AVAILABLE_ICON;
                           e.target.onerror = null;
@@ -397,8 +496,23 @@ export default function Id(props: Props) {
             </div>
           </div>
 
-          <div className="col-lg-7 col-md-6 order-lg-1">
-            <div className="product-info-card">
+          {/* ── Right column: info + quotation ── */}
+          <div className="col-lg-7 col-md-6 order-lg-1 pdp-content-reveal">
+            <div className="d-flex flex-wrap gap-2 mb-3">
+              {product?.productCategory?.name && (
+                <span className="badge bg-light text-dark px-3 py-2">
+                  {product?.productCategory?.name}
+                </span>
+              )}
+              {product?.productSubCategory?.name && (
+                <span className="badge bg-light text-dark px-3 py-2">
+                  {product?.productSubCategory?.name}
+                </span>
+              )}
+            </div>
+
+            {/* Product Info Card */}
+            <div className="product-info-card pdp-info-reveal">
               {product?.discountedPrice && (
                 <div className="ribbon-wrapper">
                   <div className="ribbon-discount">Discounted</div>
@@ -407,7 +521,9 @@ export default function Id(props: Props) {
 
               <div className="info-grid">
                 <div className="info-column min-order-col">
-                  <span className="info-label" spellCheck={false}>Min. order</span>
+                  <span className="info-label" spellCheck={false}>
+                    Min. order
+                  </span>
                   <span className="info-value">
                     {product?.minQuantity || '5'} {product?.unitType || 'Ton'}
                   </span>
@@ -435,18 +551,23 @@ export default function Id(props: Props) {
                   )}
                   <div className="current-price-wrapper">
                     <span className="price-main">
-                      {convertPrice(product?.discountedPrice || product?.unitPrice || '300')}
+                      {convertPrice(
+                        product?.discountedPrice || product?.unitPrice || '300'
+                      )}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="quotation-card">
+            {/* Quotation / Sample Card */}
+            <div className="quotation-card pdp-quotation-reveal">
               <div className="quotation-tabs-row">
                 <div className="quotation-tabs">
                   <button
-                    className={`tab-btn ${requestType === 'quotation' ? 'active' : ''}`}
+                    className={`tab-btn ${
+                      requestType === 'quotation' ? 'active' : ''
+                    }`}
                     onClick={() => setRequestType('quotation')}
                   >
                     Request a Quotation
@@ -454,7 +575,9 @@ export default function Id(props: Props) {
 
                   {product?.sampleAvailability && (
                     <button
-                      className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
+                      className={`tab-btn ${
+                        requestType === 'sample' ? 'active' : ''
+                      }`}
                       onClick={() => setRequestType('sample')}
                     >
                       Request for Sample
@@ -467,7 +590,7 @@ export default function Id(props: Props) {
                 <SampleProduct productData={product} onChat={handleChat} />
               ) : (
                 <div className="quotation-body">
-                  <div className='quotation-body-inner'>
+                  <div className="quotation-body-inner">
                     <div className="quantity-block">
                       <span className="label">Quantity</span>
                       <Counter
@@ -506,10 +629,15 @@ export default function Id(props: Props) {
                         className="ask-btn"
                         onClick={() => handleRequest(requestType)}
                       >
-                        {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
+                        {requestType === 'sample'
+                          ? 'Request Sample'
+                          : 'Ask Quotation'}
                       </button>
                       <div className="quotation-chat-slot quotation-chat-parent">
-                        <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
+                        <button
+                          className="btn btn-outline-primary quotation-chat-btn"
+                          onClick={handleChat}
+                        >
                           <i className="bi bi-chat-dots me-2"></i>
                           Chat Now
                         </button>
@@ -517,21 +645,35 @@ export default function Id(props: Props) {
                     </div>
                   </div>
 
-                  <p style={{ textAlign: "right", paddingRight: "15px", paddingTop: "5px" }}>To be negotiated</p>
+                  <p
+                    style={{
+                      textAlign: 'right',
+                      paddingRight: '15px',
+                      paddingTop: '5px',
+                    }}
+                  >
+                    To be negotiated
+                  </p>
                 </div>
               )}
             </div>
 
-            <section className="mt-4">
-              <div className="card border rounded-3 p-3 w-100" style={{ maxWidth: '100%' }}>
+            {/* Product Details */}
+            <section className="mt-4 pdp-section-reveal">
+              <div
+                className="card border rounded-3 p-3 w-100"
+                style={{ maxWidth: '100%' }}
+              >
                 <h4 className="mb-3">Product Details</h4>
                 <div className="mb-3">
                   {product?.description && (
-                    <p className="mb-0">{parse(product?.description)} </p>
+                    <p className="mb-0">{parse(product?.description)}</p>
                   )}
                 </div>
                 {!isLivestockProduct && (
-                  <hr style={{ border: '0.5px solid lightgrey', margin: '0px' }} />
+                  <hr
+                    style={{ border: '0.5px solid lightgrey', margin: '0px' }}
+                  />
                 )}
                 {isLivestockProduct ? (
                   <LivestockDetailsCard product={product} />
@@ -544,7 +686,11 @@ export default function Id(props: Props) {
                             <tr key={rowIndex}>
                               {row.map((data: any, idx: any) => (
                                 <React.Fragment key={idx}>
-                                  <td className={`attr-name ${idx === 1 ? 'divider-left' : ''}`}>
+                                  <td
+                                    className={`attr-name ${
+                                      idx === 1 ? 'divider-left' : ''
+                                    }`}
+                                  >
                                     {data?.name}
                                   </td>
                                   <td className="attr-value">
@@ -568,10 +714,16 @@ export default function Id(props: Props) {
               </div>
             </section>
 
+            {/* Farm & Seller Info */}
             <div className="mt-4">
-              <div className="card border rounded-3 shadow-sm w-100 farm-seller-info-card" style={{ maxWidth: '100%' }}>
+              <div
+                className="card border rounded-3 shadow-sm w-100 farm-seller-info-card"
+                style={{ maxWidth: '100%' }}
+              >
                 <div className="card-header bg-white py-3 border-bottom-0 d-flex justify-content-between align-items-center">
-                  <h5 className="mb-0 fw-bold text-dark opacity-75">Farm & Seller Info</h5>
+                  <h5 className="mb-0 fw-bold text-dark opacity-75">
+                    Farm & Seller Info
+                  </h5>
                   {storefrontUrl && (
                     <a
                       href={storefrontUrl}
@@ -590,18 +742,23 @@ export default function Id(props: Props) {
                 <div className="card-body px-4 py-3">
                   {buyerToken ? (
                     <>
+                      {/* Farm Detail */}
                       <div className="mb-4">
                         <div className="d-flex align-items-center gap-2 mb-1">
                           <h6 className="fw-bold mb-0">Farm Detail</h6>
                           {product?.wtxApprovedFarm && (
-                            <img
-                              src={verifiedFarmBadge?.src}
+                            <Image
+                              src={verifiedFarmBadge}
                               alt="Verified Farm"
+                              width={24}
+                              height={24}
                               style={{ height: '24px', width: 'auto' }}
                             />
                           )}
                         </div>
-                        <div className="text-dark mb-1">{product?.farm?.farmName || 'N/A'}</div>
+                        <div className="text-dark mb-1">
+                          {product?.farm?.farmName || 'N/A'}
+                        </div>
                         {(product?.farm?.location?.addressLine1 ||
                           product?.farm?.location?.city ||
                           product?.farm?.location?.state ||
@@ -623,13 +780,19 @@ export default function Id(props: Props) {
                         {(product?.seller?.step2Data?.businessPhoneNumber ||
                           product?.seller?.step2Data?.businessEmailId) && (
                           <div className="text-secondary small">
-                            {[product?.seller?.step2Data?.businessPhoneNumber, product?.seller?.step2Data?.businessEmailId]
+                            {[
+                              product?.seller?.step2Data?.businessPhoneNumber,
+                              product?.seller?.step2Data?.businessEmailId,
+                            ]
                               .filter(Boolean)
                               .join(', ')}
                           </div>
                         )}
                       </div>
+
                       <hr className="my-3" />
+
+                      {/* Seller Detail */}
                       <div className="d-flex justify-content-between align-items-start mb-4">
                         <div>
                           <div className="d-flex align-items-center gap-2 mb-1">
@@ -637,230 +800,294 @@ export default function Id(props: Props) {
                             <div className="verified-badge-wrapper">
                               <div className="shield-container">
                                 <svg viewBox="0 0 24 24" className="shield-svg">
-                                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="black" />
-                                  <path d="M9 12l2 2 4-4" fill="none" stroke="#26c976" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                                  <path
+                                    d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"
+                                    fill="black"
+                                  />
+                                  <path
+                                    d="M9 12l2 2 4-4"
+                                    fill="none"
+                                    stroke="#26c976"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
                                 </svg>
                               </div>
-                              <div className="verified-pill">Verified Profile</div>
+                              <div className="verified-pill">
+                                Verified Profile
+                              </div>
                             </div>
                           </div>
-                          {(product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName) && (
+                          {(product?.seller?.step1Data
+                            ?.registeredBusinessName ||
+                            product?.seller?.fullName) && (
                             <div className="text-dark mb-1">
-                              {product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName}
+                              {product?.seller?.step1Data
+                                ?.registeredBusinessName ||
+                                product?.seller?.fullName}
                             </div>
                           )}
                           {sellerAddressText && sellerAddressText !== 'N/A' && (
-                            <div className="text-secondary small">{sellerAddressText}</div>
+                            <div className="text-secondary small">
+                              {sellerAddressText}
+                            </div>
                           )}
                           {(product?.seller?.step2Data?.businessPhoneNumber ||
                             product?.seller?.step2Data?.businessEmailId) && (
                             <div className="text-secondary small">
-                              {[product?.seller?.step2Data?.businessPhoneNumber, product?.seller?.step2Data?.businessEmailId]
+                              {[
+                                product?.seller?.step2Data?.businessPhoneNumber,
+                                product?.seller?.step2Data?.businessEmailId,
+                              ]
                                 .filter(Boolean)
                                 .join(', ')}
                             </div>
                           )}
                           {product?.seller?.step2Data?.website && (
-                            <div className="text-secondary small">{product?.seller?.step2Data?.website}</div>
+                            <div className="text-secondary small">
+                              {product?.seller?.step2Data?.website}
+                            </div>
                           )}
                         </div>
 
-                        <div className="seller-initial-box" style={{ overflow: 'hidden', padding: 0 }}>
+                        {/* Seller Image */}
+                        <div
+                          className="seller-initial-box"
+                          style={{ overflow: 'hidden', padding: 0 }}
+                        >
                           {product?.seller?.image ? (
                             <Image
                               src={product.seller.image}
                               alt="Seller"
                               width={48}
                               height={48}
-                              style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                              style={{
+                                objectFit: 'cover',
+                                width: '100%',
+                                height: '100%',
+                              }}
                             />
                           ) : (
-                            (product?.seller?.fullName?.[0] || 'P').toUpperCase()
+                            (
+                              product?.seller?.fullName?.[0] || 'P'
+                            ).toUpperCase()
                           )}
                         </div>
                       </div>
                     </>
                   ) : (
-                    <p className="text-muted mb-0">Please sign in to view seller details.</p>
+                    <p className="text-muted mb-0">
+                      Please sign in to view seller details.
+                    </p>
                   )}
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-<div className='px-10'>
-      <div className="review-section-container">
-        <div className="review-card-main">
-          <div className="review-header">
-            <h4 className="rating-title">
-              Product Rating: {FinalAverage ? FinalAverage : 'Not Rated'}/5
-            </h4>
-          </div>
 
-          <div className="review-tabs">
-            <button
-              className={`tab-item ${reviewType === 'all' ? 'active' : ''}`}
-              onClick={() => setReviewType('all')}
-            >
-              All
-            </button>
-            <button
-              className={`tab-item ${reviewType === 'media' ? 'active' : ''}`}
-              onClick={() => setReviewType('media')}
-            >
-              With photos/videos ({fetchCount('media', false)})
-            </button>
-            <button
-              className={`tab-item ${reviewType === '5' ? 'active' : ''}`}
-              onClick={() => setReviewType('5')}
-            >
-              5 stars ({fetchCount('5', false)})
-            </button>
-            <button
-              className={`tab-item ${reviewType === '4' ? 'active' : ''}`}
-              onClick={() => setReviewType('4')}
-            >
-              4 stars ({fetchCount('4', false)})
-            </button>
-          </div>
+        {/* ── Full-width sections below the two columns ── */}
+        <div className="review-section-container">
+          <div className="review-card-main">
+            {/* Header */}
+            <div className="review-header">
+              <h4 className="rating-title">
+                Product Rating: {FinalAverage ? FinalAverage : 'Not Rated'}/5
+              </h4>
+            </div>
 
-          <div className="review-content-body">
-            {reviews.length > 0 ? visibleReviews.map((item: any) => (
-              <div className="individual-review" key={item?.buyerId}>
-                <h6 className="reviewer-name">{item?.buyer?.fullName || 'Person name'}</h6>
+            {/* Filter Tabs */}
+            <div className="review-tabs">
+              <button
+                className={`tab-item ${reviewType === 'all' ? 'active' : ''}`}
+                onClick={() => setReviewType('all')}
+              >
+                All
+              </button>
+              <button
+                className={`tab-item ${reviewType === 'media' ? 'active' : ''}`}
+                onClick={() => setReviewType('media')}
+              >
+                With photos/videos ({fetchCount('media', false)})
+              </button>
+              <button
+                className={`tab-item ${reviewType === '5' ? 'active' : ''}`}
+                onClick={() => setReviewType('5')}
+              >
+                5 stars ({fetchCount('5', false)})
+              </button>
+              <button
+                className={`tab-item ${reviewType === '4' ? 'active' : ''}`}
+                onClick={() => setReviewType('4')}
+              >
+                4 stars ({fetchCount('4', false)})
+              </button>
+            </div>
 
-                <div className="rating-row">
-                  <div className="stars-wrapper">
-                    <Star rating={item?.rating} maxRating={5} />
+            {/* Review Body */}
+            <div className="review-content-body">
+              {reviews.length > 0 ? (
+                visibleReviews.map((item: any) => (
+                  <div className="individual-review" key={item?.buyerId}>
+                    <h6 className="reviewer-name">
+                      {item?.buyer?.fullName || 'Person name'}
+                    </h6>
+
+                    <div className="rating-row">
+                      <div className="stars-wrapper">
+                        <Star rating={item?.rating} maxRating={5} allowHalf />
+                      </div>
+                      <span className="rating-number">
+                        {item?.rating || '4.7'} Stars
+                      </span>
+                    </div>
+
+                    <p className="review-text">{item?.comment}</p>
+
+                    <div className="review-media-grid">
+                      {item?.media?.map((img: any) => (
+                        <Image
+                          key={img.url}
+                          src={img.url}
+                          className="review-img"
+                          width={120}
+                          height={120}
+                          style={{ objectFit: 'cover', cursor: 'pointer' }}
+                          onClick={() => handleShow(img.url)}
+                          alt="Product"
+                        />
+                      ))}
+                    </div>
                   </div>
-                  <span className="rating-number">{item?.rating || '4.7'} Stars</span>
-                </div>
-
-                <p className="review-text">{item?.comment}</p>
-
-                <div className="review-media-grid">
-                  {item?.media?.map((img: any) => (
-                    <img
-                      key={img.url}
-                      src={img.url}
-                      className="review-img"
-                      onClick={() => handleShow(img.url)}
-                      alt="Product"
-                    />
-                  ))}
-                </div>
-              </div>
-            )) : (<NoDataFound message="No reviews found." />)}
-            {showMoreReviews && (
-              <div className="text-end">
-                <button
-                  type="button"
-                  className="btn btn-link p-0"
-                  onClick={() => setShowAllReviews(true)}
-                >
-                  See more
-                </button>
-              </div>
-            )}
-            {showLessReviews && (
-              <div className="text-end">
-                <button
-                  type="button"
-                  className="btn btn-link p-0"
-                  onClick={() => setShowAllReviews(false)}
-                >
-                  See less
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mb-2 mt-2">
-        {product?.documents?.length ? <h4>Product Certificate</h4> : ''}
-        <div className="d-flex">
-          {product?.documents?.map((data: any, index: number) => (
-            <div key={index} className={index === 0 ? '' : 'ps-3'}>
-              {data?.type === 'image' ? (
-                <div className="position-relative ">
-                  <a href={data?.url} target="_blank">
-                    <img
-                      alt="docx"
-                      src={data?.url}
-                      height={100}
-                      width={100}
-                      style={{
-                        cursor: 'pointer',
-                        objectFit: 'cover',
-                        borderRadius: 7,
-                      }}
-                    />
-                  </a>
-                </div>
+                ))
               ) : (
-                <div className="position-relative ">
-                  <a href={data?.url} target="_blank">
-                    <img
-                      alt="docx"
-                      src={
-                        'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                      }
-                      height={100}
-                      width={100}
-                      style={{
-                        cursor: 'pointer',
-                        objectFit: 'contain',
-                        borderRadius: 7,
-                      }}
-                    />
-                  </a>
+                <NoDataFound message="No reviews found." />
+              )}
+
+              {showMoreReviews && (
+                <div className="text-end">
+                  <button
+                    type="button"
+                    className="btn btn-link p-0"
+                    onClick={() => setShowAllReviews(true)}
+                  >
+                    See more
+                  </button>
+                </div>
+              )}
+              {showLessReviews && (
+                <div className="text-end">
+                  <button
+                    type="button"
+                    className="btn btn-link p-0"
+                    onClick={() => setShowAllReviews(false)}
+                  >
+                    See less
+                  </button>
                 </div>
               )}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
 
-      <div className="row gx-4 gy-0 mt-1">
-        <div className="col-12">
-          <section className="mt-0">
-            {product?.aiPromptManagement && (
-              <div className="alby-card-wrap">
-                <AlbyData productDetail={product} buyerToken={buyerToken} />
+        {/* Product Certificates */}
+        <div className="mb-2 mt-2">
+          {product?.documents?.length ? <h4>Product Certificate</h4> : ''}
+          <div className="d-flex">
+            {product?.documents?.map((data: any, index: number) => (
+              <div key={index} className={index === 0 ? '' : 'ps-3'}>
+                {data?.type === 'image' ? (
+                  <div className="position-relative">
+                    <a href={data?.url} target="_blank">
+                      <Image
+                        alt="docx"
+                        src={data?.url}
+                        height={100}
+                        width={100}
+                        style={{
+                          cursor: 'pointer',
+                          objectFit: 'cover',
+                          borderRadius: 7,
+                        }}
+                      />
+                    </a>
+                  </div>
+                ) : (
+                  <div className="position-relative">
+                    <a href={data?.url} target="_blank">
+                      <Image
+                        alt="docx"
+                        src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                        height={100}
+                        width={100}
+                        style={{
+                          cursor: 'pointer',
+                          objectFit: 'contain',
+                          borderRadius: 7,
+                        }}
+                      />
+                    </a>
+                  </div>
+                )}
               </div>
-            )}
-          </section>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {buyerToken && product?.seller?.id && (
+        {/* Alby AI Section */}
+        <div className="row gx-4 gy-0 mt-1">
+          <div className="col-12">
+            <section className="mt-0">
+              {product?.aiPromptManagement && (
+                <div className="alby-card-wrap">
+                  <AlbyData productDetail={product} buyerToken={buyerToken} />
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+
+        {/* More Products — seller tab (requires auth) */}
+        {buyerToken && product?.seller?.id && (
+          <div className="mt-5">
+            <MoreProducts
+              sellerId={product.seller.id}
+              tab="seller-tab"
+              ProductDetail={product}
+              sellerName={
+                product?.seller?.step1Data?.registeredBusinessName ||
+                product?.seller?.fullName ||
+                ''
+              }
+            />
+          </div>
+        )}
+
+        {/* More Products — product tab (always visible) */}
         <div className="mt-5">
           <MoreProducts
-            sellerId={product.seller.id}
-            tab="seller-tab"
+            tab="product-tab"
+            moreProducts={product?.moreProducts}
             ProductDetail={product}
-            sellerName={product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName || ''}
           />
         </div>
-      )}
-      <div className="mt-5">
-        <MoreProducts
-          tab="product-tab"
-          moreProducts={product?.moreProducts}
-          ProductDetail={product}
-        />
       </div>
-</div>
+
       {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
+
       <Modal size="sm" centered show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Review</Modal.Title>
         </Modal.Header>
         <Modal.Body className="mb-3">
           <div className="text-center">
-            <img src={reviewImage} alt="review_img" width={300} height={290} />
+            <Image
+              src={reviewImage}
+              alt="review_img"
+              width={300}
+              height={290}
+            />
           </div>
         </Modal.Body>
       </Modal>

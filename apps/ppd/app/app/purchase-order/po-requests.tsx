@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 
 import AcceptPoRequest from '../../../components/modal/accept-po-request';
 import RFQCard from '../../../components/cards/rfq-card';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const PoRequests = () => {
   const router = useRouter();
@@ -52,17 +54,28 @@ const PoRequests = () => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {[...new Array(10)]?.map((item) => (
-          <RFQCard
-            data={data}
-            onAcceptPo={() => setAcceptPo(true)}
-            type="po_requests"
-            key={item}
-            onRequestChange={() =>
-              router.push('/app/purchase-order/change-request')
-            }
-            onView={() => router.push('/app/rfq-details/open-rfq')}
-          />
+        {[...new Array(10)]?.map((item, index) => (
+          <motion.div
+            key={index}
+            custom={index}
+            variants={cardExitVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            layout
+            layoutId={`po-request-${index}`}
+            style={{ willChange: 'transform, opacity' }}
+          >
+            <RFQCard
+              data={data}
+              onAcceptPo={() => setAcceptPo(true)}
+              type="po_requests"
+              onRequestChange={() =>
+                router.push('/app/purchase-order/change-request')
+              }
+              onView={() => router.push('/app/rfq-details/open-rfq')}
+            />
+          </motion.div>
         ))}
       </div>
       {acceptPo && <AcceptPoRequest onClose={() => setAcceptPo(false)} />}

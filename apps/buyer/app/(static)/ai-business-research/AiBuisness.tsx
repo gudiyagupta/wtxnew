@@ -6,8 +6,8 @@ import { Package, Building2, Send, Copy, Mic, MicOff, Headphones, ArrowRight, Fi
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 // custom
-import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
+import AnalyzingIndicator from 'apps/buyer/components/analyzer-loader/AnalyzingIndicator';
 import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from 'apps/buyer/components/cards/supplier-matching-card';
@@ -313,10 +313,6 @@ const AiBuisness = () => {
     }
   };
 
-  if (initialLoading) {
-    return <CenteredLoader message="Loading..." />;
-  }
-
   return (
     <div className="mt-16 mt-md-14 container py-4">
       <div className="search-tabs">
@@ -328,18 +324,34 @@ const AiBuisness = () => {
         </div>
       </div>
 
-      {buisnessSearch?.length === 0 && !isPending && (
+      {!initialLoading && buisnessSearch?.length === 0 && !isPending && (
         <h2 className="text-center">No business has been searched yet</h2>
       )}
 
       <div className="research-page">
-        {chatHistory?.map((it, idx) => {
+        {initialLoading &&
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i}>
+              <div className="ai-skeleton-title" />
+              <div className="research-content">
+                <div className="ai-skeleton-line w-100" />
+                <div className="ai-skeleton-line w-75" />
+                <div className="ai-skeleton-line w-50" />
+              </div>
+            </div>
+          ))}
+        {!initialLoading && chatHistory?.map((it, idx) => {
           const isLast = idx === chatHistory?.length - 1;
           if (it?.loading) {
             return (
               <div key={idx} ref={isLast ? latestRef : null}>
                 <h1 className="research-title">{it?.query}</h1>
-                <div className="research-content text-muted">Analyzing...</div>
+                <div className="research-content">
+                  <AnalyzingIndicator />
+                  <div className="ai-skeleton-line w-100 mt-3" />
+                  <div className="ai-skeleton-line w-75" />
+                  <div className="ai-skeleton-line w-50" />
+                </div>
               </div>
             );
           }

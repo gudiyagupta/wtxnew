@@ -137,7 +137,7 @@ export const ThirdPartySection = ({
               const returnUrl = window.location.pathname + window.location.search;
               console.log('Setting sessionStorage returnToActiveOrder:', returnUrl);
               sessionStorage.setItem('returnToActiveOrder', returnUrl);
-              router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`);
+              router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}&productType=livestock`);
             }}
           >
             Post New GoX Requirement
