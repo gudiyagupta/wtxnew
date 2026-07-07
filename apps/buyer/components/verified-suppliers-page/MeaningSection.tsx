@@ -23,7 +23,7 @@ export function MeaningSection() {
           <motion.p variants={fadeUp}>
             You&rsquo;ve seen what that&rsquo;s worth. A &ldquo;verified supplier&rdquo; tag next to a seller who
             ghosts you after a quality complaint. A &ldquo;verified producer&rdquo; page for an operation that
-            closed two years ago. A &ldquo;trade assurance&rdquo; stamp on a seller who, when challenged, turns
+            closed two years ago. A &ldquo;transaction assurance&rdquo; stamp on a seller who, when challenged, turns
             out to be a trading company three middlemen away from the actual farm.
           </motion.p>
           <motion.p variants={fadeUp} className="font-medium text-foreground">
