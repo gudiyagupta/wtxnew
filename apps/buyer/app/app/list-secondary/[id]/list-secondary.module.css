@@ -219,6 +219,13 @@
 }
 
 /* Product Info Section */
+.badgeContainer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+}
+
 .productInfoSection {
   display: grid;
   grid-template-columns: auto 1fr;

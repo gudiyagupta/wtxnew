@@ -140,7 +140,14 @@ export const ThirdPartySection = ({
               router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}&productType=livestock`);
             }}
           >
-                Post New GoX Requirement
+            Post New GoX Requirement
+          </button>
+          <button
+            className={styles.assignButton}
+            onClick={handleAssign}
+            disabled={!selectedRFQ || isassigning}
+          >
+            {isassigning ? 'Assigning...' : 'Assign'}
           </button>
         </div>
       ) : (

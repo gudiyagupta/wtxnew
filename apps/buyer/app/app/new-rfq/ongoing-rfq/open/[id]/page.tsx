@@ -57,7 +57,7 @@ import {
 import { buildPayxExtraBody, getMatchBreakdownTooltip, getUserData } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { WTX_LOGO_2 } from 'apps/buyer/assets';
+import { WTX_LOGO_2 }  from 'apps/buyer/assets';
 import VERIFY_BADGE from 'apps/buyer/assets/verify-badge.png';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
@@ -974,7 +974,7 @@ export default function QuoteDetailPage({
 
   return (
     <>
-      <div className={styles.container}>
+      <div className={styles.container} translate="no">
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
@@ -1328,7 +1328,7 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-                   <Image
+                  <Image
                     src={resolvedProfileImage}
                     className={styles.logoSection}
                     alt="Profile Logo"

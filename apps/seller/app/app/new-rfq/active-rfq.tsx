@@ -48,7 +48,21 @@ interface LocationFilterInput {
 }
 
 
-// Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
+interface LocationFilterInput {
+  type: LocationFilterType;
+  countryCode?: string;
+  countryName?: string;
+  state?: string;
+  city?: string;
+  postalCode?: string;
+  searchText?: string;
+  lat?: number;
+  lon?: number;
+  radiusKm?: number;
+}
+
+
+//Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
   id: string;
   productName: string;
@@ -490,7 +504,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (city || state || country) {
       setSellerServiceLocation({
         variables: {
-          // sellerId: currentSeller,
+          sellerId: currentSeller,
           input: {
             city,
             state,
@@ -711,6 +725,17 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return true;
   };
 
+  // Combined check for all validations
+  const validateBeforeSubmit = () => {
+    // First check onboarding
+    if (!checkOnboardingStatus()) return false;
+    // Then check KYC
+    if (!checkKycStatus()) return false;
+    // Then check bank account
+    if (!checkBankAccount()) return false;
+    return true;
+  };
+
   // Check KYC status
   const checkKycStatus = () => {
     const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
@@ -744,16 +769,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return true;
   };
 
-  // Combined check for all validations
-  const validateBeforeSubmit = () => {
-    // First check onboarding
-    if (!checkOnboardingStatus()) return false;
-    // Then check KYC
-    if (!checkKycStatus()) return false;
-    // Then check bank account
-    if (!checkBankAccount()) return false;
-    return true;
-  };
 
   const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
     console.log("type", type);
@@ -767,7 +782,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
         }
       }
-
     }
   };
 
@@ -1301,7 +1315,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             primaryCtaLabel={alertText.ctaLabel || 'Start'}
             handleAlert={() => {
               SetShowOnboardingAlert(false)
-                SetShowOnboardingAlert(false);
+              
               // If it's bank account check, open bank drawer on profile
               if (alertText.title === 'Add Bank Account') {
                 window.location.href = '/app/profile?openDrawer=bank';

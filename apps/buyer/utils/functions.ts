@@ -686,7 +686,7 @@ export const getMatchScore = (
 export const getMatchBreakdownTooltip = (quoteDetail: any) => {
   if (!quoteDetail) return "No match details available";
 
-   const format = (val: any) => {
+  const format = (val: any) => {
     if (val == null) return "0";
     const num = parseFloat(val);
     return num % 1 === 0 ? num.toString() : num.toFixed(1);

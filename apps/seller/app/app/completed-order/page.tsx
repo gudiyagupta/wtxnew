@@ -140,7 +140,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
   const productName = order.title || order.productName || order.item?.name || 'N/A';
   const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
   
-  // Calculate total number of boxes from packageDimensions
+  //Calculate total number of boxes from packageDimensions
   const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
   
   // Get required materials count from additionalRequiredProduct array length

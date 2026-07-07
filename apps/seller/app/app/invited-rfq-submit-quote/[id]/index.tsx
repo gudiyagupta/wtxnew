@@ -892,7 +892,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
         state: farm?.state,
         zipCode: farm?.zipCode,
       });
-
       // Populate addresses for PickupAddressCard (same as open-rfq-quote-form)
       const step1Addresses: any[] = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.addresses || [];
       const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';

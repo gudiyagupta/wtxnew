@@ -83,7 +83,7 @@ export default function AuthLayout({ children, imageUrl }: AuthLayoutProps) {
             </div>
 
             <div className="d-flex  justify-content-center flex-grow-1">
-              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{  maxWidth: '600px' }}>
+              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{ maxWidth: '600px' }}>
                 {children}
               </div>
             </div>

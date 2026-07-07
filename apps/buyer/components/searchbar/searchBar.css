@@ -249,6 +249,15 @@ height: 56px;
 
 .message-content {
   overflow-wrap: anywhere;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.message-content p-2 {
+  padding: 8px;
+}
+
+.message-content.max-width .suppliers-container {
   width: 100%;
   max-width: 100%;
 }

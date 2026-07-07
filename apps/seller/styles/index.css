@@ -1670,14 +1670,12 @@
   border-top: 1px solid #e9ecef;
 }
 
-
 .footer-main-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: #000;
   margin-bottom: 1rem;
 }
-
 
 .footer-description {
   color: #6c757d;
@@ -1688,17 +1686,14 @@
   margin-bottom: 10px;
 }
 
-
 span.footer-para {
   display: block;
   margin-bottom: 4px;
 }
 
-
 .footer-section {
   margin-bottom: 2rem;
 }
-
 
 .footer-section-title {
   font-size: 1rem;
@@ -1706,7 +1701,6 @@ span.footer-para {
   color: #000;
   margin-bottom: 0.75rem;
 }
-
 
 .footer-links {
   list-style: none;
@@ -1727,19 +1721,16 @@ span.footer-para {
   transition: color 0.3s ease;
 }
 
-
 .footer-bold {
   color: black !important;
   font-weight: bold !important;
   font-size: 15px !important;
 }
 
-
 .footer-link:hover {
   color: #007bff;
   text-decoration: none;
 }
-
 
 .footer-app-section {
   display: flex;
@@ -1748,11 +1739,9 @@ span.footer-para {
   gap: 0.75rem;
 }
 
-
 .app-badge {
   display: block;
 }
-
 
 .app-badge-img {
   width: 140px;
@@ -1760,22 +1749,18 @@ span.footer-para {
   transition: transform 0.3s ease;
 }
 
-
 .app-badge-img:hover {
   transform: scale(1.05);
 }
-
 
 @media (max-width: 768px) {
   .footer-main-title {
     font-size: 1.25rem;
   }
 
-
   .footer-description {
     font-size: 0.9rem;
   }
-
 
   .footer-app-section {
     align-items: center;
@@ -1783,12 +1768,10 @@ span.footer-para {
   }
 }
 
-
 @media (max-width: 576px) {
   .footer-section {
     margin-bottom: 1.5rem;
   }
-
 
   .app-badge-img {
     width: 120px;

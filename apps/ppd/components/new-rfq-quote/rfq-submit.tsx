@@ -85,6 +85,17 @@ interface Material {
   provider: string;
 }
 
+interface PackageDimension {
+  length: string;
+  width: string;
+  height: string;
+  unit: string;
+  weight: string;
+  weightUnit: string;
+  noOfBoxes: string;
+}
+
+
 interface TrackerRequirement {
   requiredTrackers: number;
   perBox: string;

@@ -116,7 +116,6 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
 
   const debouncedSearch = useDebounce(search, 1000);
 
-
   const reviewQueryVariables = useMemo(
     () => {
       const normalizedSearch = debouncedSearch.trim();

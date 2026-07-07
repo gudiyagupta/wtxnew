@@ -1020,10 +1020,11 @@ const CreateProductLayout = () => {
     setDuplicateModalMode('similar');
     setContinueModal(true);
   };
-  
+
   const handleDuplicateAction = async (productIdOverride?: string) => {
     setContinueModal(false);
     setDuplicateModalMode(null);
+
     const input = productInputRef.current;
 
     try {
@@ -1195,8 +1196,7 @@ const CreateProductLayout = () => {
       const duplicationWarning = data?.checkProductDuplication?.warning;
       const duplicationSuccess = data?.checkProductDuplication?.success;
 
-      // handle response
-       if (duplicationSuccess) {
+      if (duplicationSuccess) {
         productInputRef.current = input;
         handleDuplicateAction();
         return;

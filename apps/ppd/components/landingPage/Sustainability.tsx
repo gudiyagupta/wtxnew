@@ -24,7 +24,7 @@ const TRUST = [
     iconColor: '#643aff',
     iconBg: 'rgba(100,58,255,0.1)',
     img: qrHandoff,
-    body: 'Every order carries a Digital Sellable Receipt and a tamper-evident audit trail. Custody is tracked from handoff to handoff. Nothing about your trade is a black box — to you, the buyer, or an inspector.',
+    body: 'Every order carries a Digital Sellable Receipt and a tamper-evident audit trail. Custody is tracked from handoff to handoff. Nothing about your transactions is a black box — to you, the buyer, or an inspector.',
   },
   {
     word: 'Valued.',

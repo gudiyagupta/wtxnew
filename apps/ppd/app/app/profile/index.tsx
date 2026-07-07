@@ -73,6 +73,8 @@ const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
 
+
+
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
@@ -123,6 +125,27 @@ const ProfileControl = () => {
     errorPolicy: 'all',
     fetchPolicy: 'network-only',
   });
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
+
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
 
   useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;

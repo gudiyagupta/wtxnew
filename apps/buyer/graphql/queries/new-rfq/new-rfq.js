@@ -2404,7 +2404,7 @@ export const GET_PPDRFQ_DETAILS = gql`
           estimateTimeScore
         }
         country
-         companyLogo
+        companyLogo
         isBankAdded
         ppdPlaidAccountAdded
         ppdBankAccountAdded

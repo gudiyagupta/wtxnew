@@ -178,7 +178,9 @@ const UserProfile = () => {
       setOnboardingPending(true);
     }
   }, [onboardingProgressData]);
-useEffect(() => {
+
+  // Check URL for openDrawer param to open bank drawer
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const openDrawer = params.get('openDrawer');

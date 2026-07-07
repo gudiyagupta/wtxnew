@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import moment from 'moment';
 import Image from 'next/image';
 import styles from './quote-card.module.css';
@@ -8,7 +9,6 @@ import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import { formatUnit } from '@wtx/helper';
 import Tooltip from '../../tooltip/DynamicTooltip';
-import { useState } from 'react';
 
 export interface ServiceSnapshot {
   serviceId?: string;

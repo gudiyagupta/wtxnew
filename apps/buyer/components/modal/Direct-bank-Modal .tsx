@@ -1,6 +1,6 @@
 'use client';
-import React, { useState } from 'react';
-import CloseIcon from '../../assets/Close.png';
+import React, { useState, useRef } from 'react';
+import { X } from 'lucide-react';
 import { GET_ADMIN_BANK_DETAIL } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
 import parse from 'html-react-parser';
@@ -8,6 +8,7 @@ import { Storage } from 'aws-amplify';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
+import styles from './payment-animation.module.css';
 
 type PaymentModalProps = {
   onClose: () => void;
@@ -29,125 +30,146 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
 }) => {
   const [showReceipt, setShowReceipt] = useState(startWithReceipt);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
+  const [fileName, setFileName] = useState<string>('');
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const getUserCountry = () => {
     const profile = window.localStorage.getItem('profile') || '';
     const ProfileData = JSON.parse(profile);
-    const country = ProfileData?.country;
-    return country;
+    return ProfileData?.country;
   };
   const coountry = getUserCountry();
+
   const { loading: dataLoader, data } = useQuery(GET_ADMIN_BANK_DETAIL, {
-    variables: {
-      country: country ? country : coountry,
-    },
+    variables: { country: country ? country : coountry },
     skip: startWithReceipt,
   });
   const bankData = data?.adminBankDetails?.bankList;
+
   const handleFileUpload = async (file: File, setFieldValue: any) => {
-    const toastId = toast.loading('Uploading in progress...');
+    setIsUploading(true);
+    setUploadProgress(0);
+    const toastId = toast.loading('Uploading receipt…');
     try {
+      const ext = file.name.split('.').pop();
       const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name
-          .split('.')
-          .pop()}`,
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${ext}`,
         file,
-        { contentType: file.type }
+        {
+          contentType: file.type,
+          progressCallback: (progress: { loaded: number; total: number }) => {
+            setUploadProgress(Math.round((progress.loaded / progress.total) * 100));
+          },
+        }
       );
       const url = await Storage.get(stored.key, { level: 'public' });
-      const cleanUrl = url.split('?')[0];
+      const cleanUrl = (url as string).split('?')[0];
       setFieldValue('paymentReceipt', cleanUrl);
       setReceiptUrl(cleanUrl);
+      setFileName(file.name);
       toast.success('Receipt uploaded!');
-    } catch (err) {
+    } catch {
       toast.error('Failed to upload file');
+      setUploadProgress(0);
     } finally {
       toast.dismiss(toastId);
+      setIsUploading(false);
     }
   };
-console.log("receiptUrl",receiptUrl)
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, setFieldValue: any) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      setReceiptUrl('');
+      setFileName('');
+      setFieldValue('paymentReceipt', '');
+      handleFileUpload(file, setFieldValue);
+    }
+  };
+
+  const step = showReceipt ? 1 : 0;
+
   return (
-    <>
-      {!showReceipt && (
-        <div className="modal show d-block" style={{ background: '#00000080' }}>
-          <div className="modal-dialog modal-dialog-centered" role="document">
-            <div className="modal-content position-relative p-4 text-center">
-              <div
-                className="position-absolute"
-                style={{ right: '8px', top: '10px' }}
-              >
-                <img
-                  src={CloseIcon.src}
-                  alt="close"
-                  className="cursor-pointer"
-                  onClick={onClose}
-                />
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.6)',
+        zIndex: 1055,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '16px',
+      }}
+    >
+      <div style={{ width: '100%', maxWidth: '540px' }} role="document">
+        <div className={styles.customModal}>
+
+          {/* Coloured header with step bar */}
+          <div className={styles.modalHeader}>
+            <div className={styles.modalHeaderAccent} />
+            <div className={styles.modalHeaderAccent2} />
+
+            {/* Close button */}
+            <button className={styles.closeBtn} onClick={onClose} type="button" aria-label="Close">
+              <X size={12} />
+            </button>
+
+            {/* Step progress bar — always visible */}
+            <div className={styles.stepBar}>
+              <div className={styles.stepItem}>
+                <div className={`${styles.stepDot} ${!startWithReceipt && step === 0 ? styles.stepDotActive : styles.stepDotDone}`}>
+                  {(startWithReceipt || step > 0) ? '✓' : '1'}
+                </div>
+                <span className={`${styles.stepLabel} ${!startWithReceipt && step === 0 ? styles.stepLabelActive : ''}`}>Instructions</span>
               </div>
-
-              <div className="d-flex flex-column gap-4 mt-4">
-                <h4 className="modal-title mb-3">
-                  Direct Bank Transfer Instructions
-                </h4>
-                {dataLoader ? (
-                  <>
-                    <div
-                      className="d-flex justify-content-center align-items-center h-100"
-                      style={{ minHeight: '300px' }}
-                    >
-                      <div
-                        className="spinner-border primary"
-                        role="status"
-                      ></div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-start px-3">
-                      {bankData?.length > 0 &&
-                        parse(bankData?.[0]?.accountDetails)}
-
-                      <hr />
-                      <p className="text-muted">
-                        Please ensure you mention your RFQ or Invoice Number in
-                        the payment reference. Once payment is completed, kindly
-                        Upload the transaction id or payment receipt for
-                        confirmation.
-                      </p>
-                    </div>
-
-                    <button
-                      className="btn btn-dark mt-2 px-5 py-2"
-                      onClick={() => {
-                        setShowReceipt(true);
-                      }}
-                    >
-                      I had made the payment
-                    </button>
-                  </>
-                )}
+              <div className={`${styles.stepLine} ${styles.stepLineActive}`} />
+              <div className={styles.stepItem}>
+                <div className={`${styles.stepDot} ${styles.stepDotActive}`}>2</div>
+                <span className={`${styles.stepLabel} ${styles.stepLabelActive}`}>Upload Receipt</span>
               </div>
             </div>
           </div>
-        </div>
-      )}
-      {showReceipt && (
-        <div className="modal show d-block" style={{ background: '#00000080' }}>
-          <div className="modal-dialog modal-dialog-centered" role="document">
-            <div className="modal-content position-relative p-4 text-center">
-              <div
-                className="position-absolute"
-                style={{ right: '8px', top: '10px' }}
-              >
-                <img
-                  src={CloseIcon.src}
-                  alt="close"
-                  className="cursor-pointer"
-                  onClick={onClose}
-                />
-              </div>
 
-              <h4 className="modal-title mb-3">
-                Upload Receipt and Transaction ID
-              </h4>
+          {/* ── Step 1: Bank Instructions ── */}
+          {!showReceipt && (
+            <div className={`${styles.stepContent} ${styles.modalBody}`}>
+              <p className={styles.modalTitle}>Direct Bank Transfer Instructions</p>
+              <p className={styles.modalSubtitle}>Transfer to the account below, then upload your receipt.</p>
+              {dataLoader ? (
+                <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                  <div className="spinner-border" role="status" style={{ color: '#1FC16B' }} />
+                </div>
+              ) : (
+                <>
+                  {bankData?.length > 0 && (
+                    <div className={styles.bankBox}>{parse(bankData[0].accountDetails)}</div>
+                  )}
+                  <div className={styles.infoNote}>
+                    Please mention your RFQ or Invoice Number in the payment reference. Once done, upload your transaction ID or receipt for confirmation.
+                  </div>
+                  <button
+                    className={styles.primaryBtn}
+                    type="button"
+                    onClick={() => setShowReceipt(true)}
+                  >
+                    I have made the payment →
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* ── Step 2: Upload Receipt ── */}
+          {showReceipt && (
+            <div className={`${styles.stepContent} ${styles.modalBody}`}>
+              <p className={styles.modalTitle}>Upload Receipt</p>
+              <p className={styles.modalSubtitle}>Upload your transaction receipt to confirm payment.</p>
 
               <Formik
                 initialValues={{ transactionId: '', paymentReceipt: '' }}
@@ -166,83 +188,118 @@ console.log("receiptUrl",receiptUrl)
                     setSubmitting(false);
                     return;
                   }
-                  console.log("Submitting direct transfer with values:", {
-                    transactionId: values.transactionId,
-                    receiptUrl: receiptUrl
-                  });
                   try {
                     await onSubmit({ transactionId: values.transactionId, receiptUrl });
-                    // Don't close modal here - let parent handle it after API success
-                  } catch (error) {
-                    console.error("Error in onSubmit:", error);
+                    onClose();
+                  } catch {
                     toast.error('Failed to submit payment');
                   } finally {
                     setSubmitting(false);
                   }
                 }}
               >
-                {({ setFieldValue, values, isValid, errors, touched, handleSubmit }) => (
-                  <Form onSubmit={handleSubmit}>
-                    <div className="form-group text-start mb-3">
-                      <label>
-                        Transaction ID{' '}
-                        <span className="form-label-required">*</span>
+                {({ setFieldValue, values, isSubmitting }) => (
+                  <Form>
+                    {/* Transaction ID */}
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        Transaction ID <span className={styles.required}>*</span>
                       </label>
                       <Field
                         name="transactionId"
-                        className="form-control"
+                        className={styles.formInput}
                         placeholder="Enter transaction ID"
                       />
-                      <div className="text-danger text-sm">
+                      <div className={styles.errorText}>
                         <ErrorMessage name="transactionId" />
                       </div>
                     </div>
 
-                    <div className="form-group text-start mb-4">
-                      <label>
-                        Upload Payment Receipt
-                        <span className="form-label-required">*</span>
+                    {/* Upload zone */}
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        Payment Receipt <span className={styles.required}>*</span>
                       </label>
+
                       <input
-                        name="paymentReceipt"
+                        ref={fileInputRef}
                         type="file"
-                        className="form-control"
+                        accept="image/*,application/pdf"
+                        style={{ display: 'none' }}
                         onChange={(e) => {
-                          if (e?.currentTarget?.files?.[0]) {
+                          const file = e.currentTarget.files?.[0];
+                          if (file) {
                             setReceiptUrl('');
+                            setFileName('');
                             setFieldValue('paymentReceipt', '');
-                            handleFileUpload(
-                              e?.currentTarget?.files?.[0],
-                              setFieldValue
-                            );
+                            handleFileUpload(file, setFieldValue);
                           }
                         }}
                       />
-                      <div className="text-danger text-sm">
-                        <ErrorMessage name="paymentReceipt" />
-                      </div>
-                      {!receiptUrl && touched.paymentReceipt && errors.paymentReceipt && (
-                        <div className="text-danger text-sm">Please upload a receipt</div>
+
+                      {/* Drag-and-drop zone (hidden after upload) */}
+                      {!receiptUrl && !isUploading && (
+                        <div
+                          className={`${styles.uploadZone} ${isDragging ? styles.uploadZoneDragging : ''}`}
+                          onClick={() => fileInputRef.current?.click()}
+                          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                          onDragLeave={() => setIsDragging(false)}
+                          onDrop={(e) => handleDrop(e, setFieldValue)}
+                        >
+                          <span className={styles.uploadIcon}>📎</span>
+                          <p className={styles.uploadText}>Drag &amp; drop or click to upload</p>
+                          <p className={styles.uploadHint}>PNG, JPG, PDF — max 10 MB</p>
+                        </div>
+                      )}
+
+                      {/* Upload progress bar */}
+                      {isUploading && (
+                        <div className={styles.progressWrapper}>
+                          <div className={styles.progressHeader}>
+                            <span className={styles.progressFileName}>{fileName}</span>
+                            <span className={styles.progressPercent}>{uploadProgress}%</span>
+                          </div>
+                          <div className={styles.progressTrack}>
+                            <div
+                              className={styles.progressBar}
+                              style={{ width: `${uploadProgress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Compact row after upload done */}
+                      {receiptUrl && !isUploading && (
+                        <div className={styles.uploadedRow}>
+                          <span className={styles.uploadedRowIcon}>📎</span>
+                          <span className={styles.uploadedRowName}>{fileName}</span>
+                          <button
+                            type="button"
+                            className={styles.uploadedRowChange}
+                            onClick={() => fileInputRef.current?.click()}
+                          >
+                            Change
+                          </button>
+                        </div>
                       )}
                     </div>
 
                     <button
                       type="submit"
-                      className="btn btn-success px-5 py-2"
-                      disabled={
-                        !receiptUrl || !values?.transactionId?.trim()
-                      }
+                      className={styles.primaryBtn}
+                      disabled={!receiptUrl || !values.transactionId?.trim() || isSubmitting}
                     >
-                      Submit
+                      {isSubmitting ? 'Submitting…' : 'Submit Payment'}
                     </button>
                   </Form>
                 )}
               </Formik>
             </div>
-          </div>
+          )}
+
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 };
 

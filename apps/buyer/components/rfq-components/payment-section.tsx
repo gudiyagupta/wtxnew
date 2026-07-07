@@ -115,49 +115,44 @@ export default function PaymentSection({
       return paymentBreakdown;
     }
 
-    // baseAmount is the order amount (may include tracker if integrityTracker is true)
     const baseAmount = parseFloat(String(orderAmount));
-    // actualOrder is order amount without tracker
     const actualOrder = integrityTracker && trackerCost
       ? baseAmount - parseFloat(String(trackerCost))
       : baseAmount;
     const trackerFee = integrityTracker && trackerCost ? parseFloat(String(trackerCost)) : 0;
 
-    // Calculate platform fees on the base order amount (without tracker)
     const TotalPlatformFee = ((actualOrder * platformFeeItem?.feeValue) / 100);
     const TotalDsrFee = dsrFeeItem ? ((actualOrder * dsrFeeItem?.feeValue) / 100) : 0;
 
-    // Determine if it's secondary order (dsr) or RFQ order
     const isSecondary = rfqType === 'secondary';
     const platformCharge = isSecondary ? TotalDsrFee : TotalPlatformFee;
 
-    // Calculate totals matching PayxConfirmationModal
     const TotalDsrOrderAmount = (actualOrder + TotalDsrFee).toFixed(2);
     const TotalRfqOrderAmount = (actualOrder + TotalPlatformFee).toFixed(2);
     const totalToPay = isSecondary ? TotalDsrOrderAmount : TotalRfqOrderAmount;
 
-    // For display: item subtotal is the actual order amount
     const itemSubtotal = actualOrder;
     const subTotal = parseFloat(totalToPay) + trackerFee;
     const total = parseFloat(totalToPay) + trackerFee;
 
-    // Update parent component amounts
-    if (setsendamount && totalToPay) {
-      setsendamount(totalToPay);
-    }
-    if (setplatformamount) {
-      setplatformamount(platformCharge.toFixed(2));
-    }
-
     return {
       itemSubtotal,
       platformCharge,
+      totalToPay,
       tracker: trackerFee > 0 ? trackerFee : null,
       subTotal,
       total,
       currency: paymentBreakdown?.currency || 'USD',
     };
-  }, [orderAmount, platformFeeItem, dsrFeeItem, trackerCost, integrityTracker, rfqType, paymentBreakdown?.currency, setsendamount, setplatformamount]);
+  }, [orderAmount, platformFeeItem, dsrFeeItem, trackerCost, integrityTracker, rfqType, paymentBreakdown?.currency]);
+
+  // Notify parent of calculated amounts — must be in useEffect, not useMemo, to avoid setState-during-render
+  useEffect(() => {
+    if (!calculatedPaymentBreakdown) return;
+    const { totalToPay, platformCharge } = calculatedPaymentBreakdown as any;
+    if (setsendamount && totalToPay) setsendamount(totalToPay);
+    if (setplatformamount && platformCharge != null) setplatformamount(Number(platformCharge).toFixed(2));
+  }, [calculatedPaymentBreakdown, setsendamount, setplatformamount]);
 
   // Use calculated breakdown or fallback to prop
   const finalPaymentBreakdown = calculatedPaymentBreakdown || paymentBreakdown;

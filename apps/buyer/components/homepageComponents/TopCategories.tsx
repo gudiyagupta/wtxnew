@@ -12,7 +12,7 @@ import {
   VINEGARS,
   Supplement,
   Fronge,
-  Seasonal
+  Seasonal,
 } from 'apps/buyer/assets';
 import React from 'react';
 
@@ -109,9 +109,9 @@ const TopCategories: React.FC<TopCategoriesProps> = ({
             ))} */}
           </div>
         </div>
-          <div className="categories-row d-flex justify-content-center">
+        <div className="categories-row d-flex justify-content-center">
           <div className="categories-scroll">
-            {categories.slice(6 ,12).map((category, index) => (
+            {categories.slice(6, 12).map((category, index) => (
               <div key={`row1-${index}`} className="category-item">
                 <div className="category-icon">
                   <img

@@ -67,7 +67,7 @@ type StatusFilterValue =
   | 'open'
   | 'pending'
   | 'closed'
-  |  'solved';
+  | 'solved';
 type SortOrderValue = 'asc' | 'desc';
 type SortOrderDraftValue = SortOrderValue | '';
 
@@ -80,7 +80,7 @@ const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = 
 const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
-   { label: 'Closed', value: 'closed' },
+  { label: 'Closed', value: 'closed' },
   { label: 'Resolved', value: 'solved' },
 ];
 
@@ -110,7 +110,9 @@ const DisputeList = () => {
   const [openCreateRequestModal, setOpenCreateRequestModal] =
     useState<boolean>(false);
   const [disputeOrderId, setDisputeOrderId] = useState<string | null>(null);
+  const [disputeOrderName, setDisputeOrderName] = useState<string | null>(null);
   const [pendingDisputeOrderId, setPendingDisputeOrderId] = useState<string | null>(null);
+  const [pendingDisputeOrderName, setPendingDisputeOrderName] = useState<string | null>(null);
   // when navigated here with ?openModal=true, auto-open the modal once ready
   const [autoOpenPending, setAutoOpenPending] = useState<boolean>(
     () => searchParams?.get('openModal') === 'true'
@@ -339,6 +341,7 @@ const DisputeList = () => {
     const orderId = searchParams.get('orderId');
     if (orderId) {
       setPendingDisputeOrderId(orderId);
+      setPendingDisputeOrderName(searchParams.get('orderName'));
       // clean the URL immediately so refreshing doesn't re-trigger this
       nextRouter.replace('/app/disputes');
     }
@@ -363,7 +366,9 @@ const DisputeList = () => {
   useEffect(() => {
     if (clientCreated && pendingDisputeOrderId) {
       setDisputeOrderId(pendingDisputeOrderId);
+      setDisputeOrderName(pendingDisputeOrderName);
       setPendingDisputeOrderId(null);
+      setPendingDisputeOrderName(null);
       setOpenCreateRequestModal(true);
     }
   }, [clientCreated, pendingDisputeOrderId]);
@@ -801,6 +806,7 @@ const DisputeList = () => {
         <CreateRequestModal
           userEmail={userEmail as string}
           initialOrderId={disputeOrderId ?? undefined}
+          initialOrderName={disputeOrderName ?? undefined}
           handleSuccess={(newTicket: any) => {
             // put at top as optimistic ticket
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
@@ -810,6 +816,7 @@ const DisputeList = () => {
           handleClose={() => {
             setOpenCreateRequestModal(false);
             setDisputeOrderId(null);
+            setDisputeOrderName(null);
           }}
         />
       )}

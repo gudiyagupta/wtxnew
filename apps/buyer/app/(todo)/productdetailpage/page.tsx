@@ -46,6 +46,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
 import Cookies from 'js-cookie';
@@ -962,8 +963,16 @@ export default function ProductDetailsPage() {
                 ) : (
                   <div className="mt-4">
                     <TransportDetailsCard
-                      packages={SecondaryProductDetail?.poDetails?.packageData?.packageType
-                        ? [SecondaryProductDetail.poDetails.packageData]
+                      packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
+                        ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
+                          length: pkg.length,
+                          width: pkg.width,
+                          height: pkg.height,
+                          measurementUnit: pkg.measurementUnit,
+                          weight: pkg.weight,
+                          unit: pkg.unit,
+                          boxCount: pkg.boxCount,
+                        }))
                         : []}
                       trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
                         trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
@@ -1372,6 +1381,14 @@ export default function ProductDetailsPage() {
                 setOpen(false);
                 router.back();
               }}
+            />
+          )}
+          {showModal && modalType === 'onboarding' && (
+            <WarningModal
+              handleAlert={handleModal}
+              handleClose={handleClose}
+              textLine1="Please complete your onboarding."
+              textLine2="To complete onboarding, please click yes."
             />
           )}
           {showModal && modalType && modalType === 'kyc' && (

@@ -3,7 +3,6 @@ import blankRfqIllustration from '../../../assets/rfq/blank-rfq.png';
 import { ActionButton } from './rfq-ui';
 import styles from './empty.module.css';
 
-
 export const EmptyState = ({
   onCreate,
   onBrowse,
@@ -35,13 +34,10 @@ export const EmptyState = ({
     </div>
 
     <div className={styles.emptyActions}>
-      
-        
-      
+
       <button className={styles.emptyActionsButton} onClick={onCreate}>
         Post Requirement
       </button>
-         
 
       <ActionButton
         label="Browse Products"

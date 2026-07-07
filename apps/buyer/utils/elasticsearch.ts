@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ELASTIC_SEARCH_PRODUCT_URL, ELASTIC_SEARCH_FARM_URL } from 'apps/buyer/constants/env';
-
+ 
 // Create authorization token for Elasticsearch
 const getAuthToken = () => {
   return Buffer.from(
@@ -138,8 +138,8 @@ export const clearRecentSearches = () => {
     console.error('Error clearing recent searches:', error);
   }
 };
-
-
+ 
+ 
 // Map a US state (full name OR 2-letter abbreviation, any case) to its uppercase 2-letter
 // code, because the farm index stores `location.state` as codes (e.g. "NY"). Returns
 // undefined for anything not recognised as a US state (non-US states are left to other paths).
@@ -175,7 +175,7 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
   const geoBoostTerms: any[] = [];
-
+ 
   // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
     const strictAiSearch = filters.searchMode === 'ai-strict';
@@ -368,7 +368,7 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
   if (filters.cities && filters.cities.length > 0) {
     geoBoostTerms.push({ terms: { city: filters.cities, boost: 6 } });
   }
-
+ 
   // Add future harvest filter
   if (filters.listingType && filters.listingType !== 'all') {
     filterTerms.push({
@@ -461,7 +461,7 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
       ...(shouldClauses.length > 0 && { should: shouldClauses }),
     },
   };
-
+ 
   // Add spell correction suggestions if we have a search query
   if (searchQuery && searchQuery.trim()) {
     query.suggest = {
@@ -474,7 +474,7 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
       }
     };
   }
-
+ 
   return query;
 };
 
@@ -672,4 +672,3 @@ export const debounce = (func: (...args: any[]) => void, wait: number) => {
     timeout = setTimeout(later, wait);
   };
 };
-

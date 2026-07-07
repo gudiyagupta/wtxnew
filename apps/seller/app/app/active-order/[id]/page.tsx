@@ -703,7 +703,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       },
     });
 
-  // Get Platform Fee from API
+  //Get Platform Fee from API
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(

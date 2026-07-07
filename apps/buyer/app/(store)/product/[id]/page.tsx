@@ -95,6 +95,7 @@ export default function Id(props: Props) {
     setReviewImage(image);
   };
 
+
   const handleRequest = (mode: 'quotation' | 'sample') => {
     if (!buyerToken) {
       const tempVisitorId = uuidv4();
@@ -115,6 +116,7 @@ export default function Id(props: Props) {
       return;
     }
 
+    
     trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION, {
       product_id: id,
       request_type: mode,
@@ -235,6 +237,9 @@ export default function Id(props: Props) {
     }
   }, [product]);
 
+  // Only re-calculate when the user manually changes count — NOT when product loads.
+  // product is intentionally excluded from deps to prevent overwriting the value set above.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!product) return;
     const price = product?.discountedPrice
@@ -520,7 +525,7 @@ export default function Id(props: Props) {
                     Min. order
                   </span>
                   <span className="info-value">
-                    {product?.minQuantity || '5'} {formatUnit(product?.unitType) || 'Ton'}
+                    {product?.minQuantity || '5'} {product?.unitType || 'Ton'}
                   </span>
                 </div>
 

@@ -1,9 +1,9 @@
 'use client';
+
+import Image from "next/image";
 import { motion } from "motion/react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
-
-// External hero image — global shipping port visual (Unsplash, free to use)
-const heroPort = "https://images.unsplash.com/photo-1577416412292-747c6607f055?auto=format&fit=crop&w=1920&q=80";
+import { TRADE_HERO_SECTION } from "apps/buyer/assets";
 
 export default function HeroSection() {
   return (
@@ -12,15 +12,11 @@ export default function HeroSection() {
       {/* ── Background layers ── */}
       <div className="absolute inset-0">
         {/* Layer 1: hero image — low opacity so it acts as a subtle texture, not a distraction */}
-        <img src={heroPort} alt="Global shipping port" className="h-full w-full object-cover opacity-25" width={1920} height={1080} />
+        <Image src={TRADE_HERO_SECTION} alt="Global shipping port" className="h-full w-full object-cover opacity-25" width={1920} height={1080} priority />
 
         {/* Layer 2: solid black overlay — strengthens contrast so white text is always readable */}
         <div className="absolute inset-0 bg-black/60" />
-
         {/* Layer 3: gradient — blends bottom of hero smoothly into the ink-colored page below */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/85 to-ink" />
-
-        {/* Layer 4: grid texture — decorative pattern, defined in tailwind.config as bg-grid */}
         <div className="absolute inset-0 bg-grid opacity-30" />
       </div>
 
@@ -45,7 +41,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.1 }}
           className="mt-6 max-w-4xl text-balance text-5xl font-semibold leading-[1.05] md:text-7xl"
         >
-          Every global trade is a <span className="text-emerald">leap of faith.</span>
+          Every global sale is a <span className="text-emerald">leap of faith.</span>
           <br />
           WTX is the rail beneath the leap.
         </motion.h1>
@@ -53,11 +49,7 @@ export default function HeroSection() {
         {/* Supporting paragraph */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25 }}
-          className="mt-8 max-w-2xl text-lg text-white/70"
-        >
-          Verification, payments, custody and audit infrastructure engineered so that funds, goods,
           and accountability move in lockstep, with proof at every step.
         </motion.p>
 
