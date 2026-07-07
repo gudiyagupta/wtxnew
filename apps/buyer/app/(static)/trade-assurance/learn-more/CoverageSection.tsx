@@ -253,7 +253,7 @@ export default function ConverageSection() {
             Things We Rebuilt
           </div>
           <h2 className="mt-5 text-balance font-display text-4xl font-semibold text-white md:text-5xl">
-            Traditional Trade vs <span className="text-emerald">WTX</span>.
+            Traditional Transactions vs <span className="text-emerald">WTX</span>.
             <br className="hidden md:block" />
             <span className="text-white/60">Side-by-side, friction removed at every stage.</span>
           </h2>
@@ -305,7 +305,7 @@ export default function ConverageSection() {
             {/* LEFT — Traditional */}
             <ComparePanel
               tone="bad"
-              tag="Traditional Trade"
+              tag="Traditional Transactions"
               icon={<AlertTriangle className="h-4 w-4" />}
               headline={current.traditional.headline}
               body={current.traditional.body}

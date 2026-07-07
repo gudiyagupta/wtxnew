@@ -120,6 +120,94 @@
   overflow-y: auto;
 }
 
+/* Zendesk help-article thumbnails — whole tile is a link, no separate button */
+.zendesk-thumbnail-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e1e5e9;
+}
+
+.zendesk-thumbnail-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.zendesk-thumbnail-card {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease;
+}
+
+.zendesk-thumbnail-card:hover {
+  border-color: #27acc7;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Document+pen backdrop (inline SVG, no external asset) tinted with a
+   translucent purple overlay on top, matching the reference photo look. */
+.zendesk-thumbnail-media {
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  background-image:
+    linear-gradient(135deg, rgba(106, 90, 249, 0.72), rgba(139, 123, 250, 0.72)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'%3E%3Crect width='300' height='200' fill='%23d9d4f7'/%3E%3Cg transform='rotate(-10 150 100)'%3E%3Crect x='40' y='20' width='180' height='160' rx='6' fill='%23ffffff' opacity='0.5'/%3E%3Crect x='55' y='40' width='150' height='8' rx='4' fill='%23c9c2f2'/%3E%3Crect x='55' y='60' width='150' height='8' rx='4' fill='%23c9c2f2'/%3E%3Crect x='55' y='80' width='120' height='8' rx='4' fill='%23c9c2f2'/%3E%3Crect x='55' y='100' width='150' height='8' rx='4' fill='%23c9c2f2'/%3E%3Crect x='55' y='120' width='100' height='8' rx='4' fill='%23c9c2f2'/%3E%3C/g%3E%3Cg transform='rotate(35 235 55)'%3E%3Crect x='225' y='-10' width='9' height='130' rx='4' fill='%23555555'/%3E%3Cpolygon points='220,110 239,110 229,130' fill='%23333333'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover, cover;
+  background-position: center, center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zendesk-thumbnail-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.zendesk-thumbnail-body {
+  padding: 10px 12px 12px;
+}
+
+.zendesk-thumbnail-title {
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: #0d2942;
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+.zendesk-thumbnail-snippet {
+  font-size: 0.7rem;
+  color: #6c757d;
+  margin: 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Supplier Matching Styles */
 .suggestions-container {
   display: flex;

@@ -1834,7 +1834,7 @@ const CreateGoxPage = () => {
 
       // Prepare API input
       const input = {
-        ...(linkedPpdPoId && { ppdPOIDForRawMaterial: linkedPpdPoId }),
+        ...((linkedPpdPoId && productIdIndex) && { ppdPOIDForRawMaterial: linkedPpdPoId }),
          ...(!productIdIndex && { ppdPoId: linkedPpdPoId}),
         
         ...(productIdIndex !== null && { productIdIndex }),
