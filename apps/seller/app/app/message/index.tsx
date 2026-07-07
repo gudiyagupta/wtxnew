@@ -1075,6 +1075,19 @@ const Message = () => {
 
   // Block/Unblock chat socket emit
   const blockUnblockChatHandler = (block: boolean) => {
+    // One-shot ack listener, removed by reference so pending listeners from
+    // other flows (send message, mute, create chat) are left untouched.
+    const onBlockAck = (response: any) => {
+      if (response?.success) {
+        toast.success(response?.message);
+      } else {
+        toast.error(response?.message);
+      }
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, onBlockAck);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, onBlockAck);
+    };
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, onBlockAck);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, onBlockAck);
     Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, {
       chatId: selectedUser?.id,
       blockBuyer: selectedUser?.buyerId ? block : false,

@@ -1871,11 +1871,11 @@ const Message = () => {
         blockPPD: selectedUser?.ppdId ? block : false,
         blockTransx: selectedUser?.transxId ? block : false,
       };
-      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, payload);
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-        (response: any) => {
-          handleMessageResponse(response);
+      // One-shot ack listener, removed by reference so pending listeners from
+      // other flows (send message, mute, create chat) are left untouched.
+      const onBlockAck = (response: any) => {
+        if (response?.success) {
+          toast.success(response?.message);
           setChatList((prev: any[]) =>
             prev.map((chat) =>
               chat.id === selectedUser?.id
@@ -1886,16 +1886,15 @@ const Message = () => {
           setSelectedUser((prev: any) =>
             prev ? { ...prev, isBlockedByMe: block } : prev
           );
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
+        } else {
+          toast.error(response?.message);
         }
-      );
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        (response: any) => {
-          console.log('[blockChat] MESSAGE_ERROR response:', response);
-          handleMessageResponse(response);
-        }
-      );
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, onBlockAck);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, onBlockAck);
+      };
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, onBlockAck);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, onBlockAck);
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, payload);
     } catch (err: any) {
       console.error('[blockChat] catch error:', err.message);
     }
