@@ -1883,6 +1883,13 @@ const Message = () => {
                 : chat
             )
           );
+          setDirectChats((prev: any[]) =>
+            prev.map((chat) =>
+              chat.id === selectedUser?.id
+                ? { ...chat, isBlockedByMe: block }
+                : chat
+            )
+          );
           setSelectedUser((prev: any) =>
             prev ? { ...prev, isBlockedByMe: block } : prev
           );

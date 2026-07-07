@@ -1098,6 +1098,16 @@ const Message = () => {
     setSelectedUser((prev: any) =>
       prev ? { ...prev, isBlockedByMe: block } : prev
     );
+    setDirectChats((prev: any[]) =>
+      prev.map((chat) =>
+        chat.id === selectedUser?.id ? { ...chat, isBlockedByMe: block } : chat
+      )
+    );
+    setChatList((prev: any[]) =>
+      prev.map((chat) =>
+        chat.id === selectedUser?.id ? { ...chat, isBlockedByMe: block } : chat
+      )
+    );
   };
 
   // Mute Unmute chat socket emit
