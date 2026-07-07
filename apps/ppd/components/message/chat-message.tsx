@@ -8,6 +8,7 @@ import { reportUser } from 'apps/ppd/utils/groupChatApi';
 import { formatDate } from 'apps/ppd/utils';
 import { DOC_ICON, PDF_ICON } from 'apps/ppd/assets';
 import AttachmentViewer from './attachment-viewer';
+import './chat-message.css';
 
 interface ChatComponentProps {
   media: any[];

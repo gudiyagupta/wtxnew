@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { formatmesssageDate } from 'apps/seller/utils/functions';
 import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 import './chat-sidebar.css';
@@ -70,10 +71,58 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
     groups.reduce((total, group) => total + (group.unreadCount?.seller || 0), 0);
 
   if (loading) {
+    const shimmer: React.CSSProperties = {
+      background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+      backgroundSize: '800px 100%',
+      animation: 'groupsSidebarShimmer 1.4s ease-in-out infinite',
+      borderRadius: 6,
+      display: 'block',
+    };
     return (
-      <div className="chat-sidebar-list" style={{ padding: '20px', textAlign: 'center' }}>
-        <div className="spinner-border text-primary" role="status"><span className="visually-hidden">Loading...</span></div>
-        <p style={{ color: '#6c757d', fontSize: '14px', marginTop: '12px' }}>Loading groups...</p>
+      <div className="chat-sidebar-list">
+        <style>{`@keyframes groupsSidebarShimmer{0%{background-position:-800px 0}100%{background-position:800px 0}}`}</style>
+        {[0, 1, 2].map((poIdx) => (
+          <motion.div
+            key={poIdx}
+            className="po-accordion"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: poIdx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {/* PO accordion header skeleton */}
+            <div style={{
+              padding: '12px 16px',
+              borderBottom: '1px solid #e0e0e0',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ ...shimmer, width: 14, height: 14, borderRadius: 3 }} />
+                <span style={{ ...shimmer, width: 160, height: 13 }} />
+              </div>
+            </div>
+            {/* Group chat item skeletons under each PO */}
+            {[0, 1].map((groupIdx) => (
+              <motion.div
+                key={groupIdx}
+                style={{ paddingLeft: '32px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', display: 'flex', alignItems: 'flex-start', gap: 12 }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, delay: poIdx * 0.07 + groupIdx * 0.05 + 0.1, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* Avatar */}
+                <span style={{ ...shimmer, width: 48, height: 48, borderRadius: '50%', flexShrink: 0 }} />
+                {/* Text lines */}
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
+                  <span style={{ ...shimmer, width: '60%', height: 12 }} />
+                  <span style={{ ...shimmer, width: '40%', height: 10, borderRadius: 20 }} />
+                  <span style={{ ...shimmer, width: '80%', height: 10 }} />
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        ))}
       </div>
     );
   }

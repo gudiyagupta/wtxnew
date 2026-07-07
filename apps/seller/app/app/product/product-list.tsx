@@ -522,13 +522,16 @@ const ProductList = () => {
                           ))}
                         </tr>
                       </thead>
-                      <tbody>
-                        {isLoading || productLoading ? (
+                      {isLoading || productLoading ? (
+                        <tbody>
                           <ProductListSkeleton
                             columns={productGridColumns}
                             rows={itemsPerPage}
                           />
-                        ) : currentItems.length !== 0 ? (
+                        </tbody>
+                      ) : (
+                      <tbody className="product-grid-tbody-enter">
+                        {currentItems.length !== 0 ? (
                           currentItems.map((product: any) => {
                             return (
                               <tr
@@ -653,6 +656,7 @@ const ProductList = () => {
                           </tr>
                         )}
                       </tbody>
+                      )}
                     </table>
                   </div>
                 </div>

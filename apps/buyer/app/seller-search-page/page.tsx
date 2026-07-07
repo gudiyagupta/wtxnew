@@ -19,6 +19,13 @@ import { BECOME_SELLER, WTX_LOGO_2 } from '../../assets';
 import { useDebounce } from '../../hooks/useDebounce';
 import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
+import {
+  searchBarVariants,
+  cardVariants,
+  gridContainerVariants,
+  zeroResultsVariants,
+  zeroResultItemVariants,
+} from '../../utils/motionVariants';
 
 // Helper to build address string from location object
 const formatLocationAddress = (
@@ -168,6 +175,7 @@ const SellerSearchPage = () => {
 
   // Search state
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   // Debounce search query with 2 second delay
   const debouncedSearchQuery = useDebounce(searchQuery, 2000);
@@ -505,103 +513,127 @@ const SellerSearchPage = () => {
           >
           {/* Search Bar */}
           <h3 className="p-5">Find Growers and Suppliers</h3>
+
+          {/* Stage 1: Search bar with focus elevation */}
           <div className={styles.searchBarContainer}>
             <form onSubmit={handleSearch} className={styles.searchForm}>
-              <div className={styles.searchInputWrapper}>
+              <motion.div
+                className={styles.searchInputWrapper}
+                variants={searchBarVariants}
+                animate={searchFocused ? 'focused' : 'idle'}
+                style={{ borderRadius: '8px' }}
+              >
                 <Search size={20} className={styles.searchIcon} />
                 <input
                   type="text"
                   placeholder="Search for products..."
                   value={searchQuery}
                   onChange={handleSearchInputChange}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
                   className={styles.searchInput}
                 />
-              </div>
+              </motion.div>
             </form>
           </div>
 
-          <div className={styles.resultsHeader}>
-            <h2 className={styles.resultsCount}>{resultsCountText}</h2>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={resultsCountText}
+              className={styles.resultsHeader}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+            >
+              <h2 className={styles.resultsCount}>{resultsCountText}</h2>
+            </motion.div>
+          </AnimatePresence>
           </motion.div>
 
-          <AnimatePresence mode="wait">
-          {/* Loading state — skeleton cards */}
+          {/* Loading state — skeleton cards, matching VendorCard layout */}
           {loading ? (
-            <motion.div
-              key="seller-skeleton"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className={styles.vendorsList}
-            >
+            <div className={styles.vendorsList}>
               <VendorCardSkeletonList count={4} />
-            </motion.div>
-          ) : error ? (
-            <motion.div
-              key="seller-error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className={styles.noResults}
-            >
-              <p>Error loading vendors. Please try again.</p>
-              <button className={styles.clearFiltersBtn} onClick={() => refetch()}>Retry</button>
-            </motion.div>
-          ) : vendors.length > 0 ? (
-            <motion.div
-              key="seller-results"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              <div className={styles.vendorsList}>
-                {vendors.map((vendor: Vendor, index: number) => (
-                  <motion.div
-                    key={vendor.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.28, delay: index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  >
-                    <VendorCard
-                      vendor={vendor}
-                      onPostRequirement={handlePostRequirement}
-                      onChatNow={handleChatNow}
-                      onViewStorefront={handleViewStorefront}
-                    />
-                  </motion.div>
-                ))}
-              </div>
-              {totalItems > pageSize && (
-                <div className={styles.paginationContainer}>
-                  <CustomPagination
-                    totalItems={totalItems}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                  />
-                </div>
-              )}
-            </motion.div>
+            </div>
           ) : (
-            <motion.div
-              key="seller-empty"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className={styles.noResults}
-            >
-              <p>No vendors found matching your criteria.</p>
-              <button className={styles.clearFiltersBtn} onClick={handleReset}>
-                Clear all filters
-              </button>
-            </motion.div>
+            <AnimatePresence mode="wait">
+              {error && (
+                <motion.div
+                  key="error"
+                  className={styles.noResults}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  <p>Error loading vendors. Please try again.</p>
+                  <button className={styles.clearFiltersBtn} onClick={() => refetch()}>
+                    Retry
+                  </button>
+                </motion.div>
+              )}
+
+              {!error && vendors.length > 0 ? (
+                <motion.div
+                  key={`vendors-${currentPage}`}
+                  variants={gridContainerVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  <div className={styles.vendorsList}>
+                    {vendors.map((vendor: Vendor, index: number) => (
+                      <motion.div
+                        key={vendor.id}
+                        custom={index}
+                        variants={cardVariants}
+                        layout
+                      >
+                        <VendorCard
+                          vendor={vendor}
+                          onPostRequirement={handlePostRequirement}
+                          onChatNow={handleChatNow}
+                          onViewStorefront={handleViewStorefront}
+                        />
+                      </motion.div>
+                    ))}
+                  </div>
+                  {totalItems > pageSize && (
+                    <div className={styles.paginationContainer}>
+                      <CustomPagination
+                        totalItems={totalItems}
+                        currentPage={currentPage}
+                        pageSize={pageSize}
+                        onPageChange={handlePageChange}
+                      />
+                    </div>
+                  )}
+                </motion.div>
+              ) : !error && (
+                /* Stage 10: Zero results with intelligent message */
+                <motion.div
+                  key="no-vendors"
+                  variants={zeroResultsVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className={styles.noResults}
+                >
+                  <motion.p custom={0} variants={zeroResultItemVariants} initial="hidden" animate="visible">
+                    No vendors found matching your criteria.
+                  </motion.p>
+                  <motion.button
+                    custom={1}
+                    variants={zeroResultItemVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className={styles.clearFiltersBtn}
+                    onClick={handleReset}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    Clear all filters
+                  </motion.button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           )}
-          </AnimatePresence>
         </main>
       </div>
     </div>

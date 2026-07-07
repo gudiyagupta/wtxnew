@@ -1528,6 +1528,17 @@ html {
   /* Firefox */
 }
 
+/* Group chat variants — adds 46px for the OrderStatusBanner */
+.has-order-banner .message-fixed-height {
+  height: calc(100vh - 321px) !important;
+}
+.has-order-banner .message-fixed-height-with-content {
+  height: calc(100vh - 421px) !important;
+}
+.has-order-banner .message-fixed-height2 {
+  height: calc(100vh - 422px) !important;
+}
+
 .chat-content-height {
   height: calc(100vh - 410px);
   overflow: auto;

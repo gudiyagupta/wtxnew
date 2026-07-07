@@ -11,13 +11,20 @@
   white-space: nowrap;
   color: #393939;
   text-decoration: none;
-  transition: all 0.2s ease;
+  /* Premium curve: fast start → controlled → soft landing */
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 6px;
   margin: 2px 8px;
   position: relative;
   background-color: transparent;
   font-family: 'DM Sans', sans-serif;
   min-height: 44px;
+  /* Left indicator stripe — animates width from 0 → 3px on active */
+  border-left: 3px solid transparent;
 }
 
 .navLink:hover {
@@ -25,10 +32,14 @@
   color: #393939;
 }
 
+/* Active state — highlight applied BEFORE page transition begins */
 .navItem.active .navLink {
   background-color: #ffffff;
   color: #393939;
   font-weight: 500;
+  /* Left-border indicator: signals the selected context to the content area */
+  border-left: 3px solid #393939;
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.07);
 }
 
 .navLinkContent {
@@ -48,11 +59,15 @@
   height: 24px;
   font-size: 18px;
   color: #393939;
-  transition: color 0.2s ease;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Icon settles with a slight scale pulse when nav item becomes active */
 .navItem.active .navLinkIcon {
   color: #393939;
+  transform: scale(1.08);
 }
 
 .navLinkText {
@@ -66,12 +81,13 @@
   font-family: 'DM Sans', sans-serif;
   color: #393939;
   letter-spacing: 0%;
-  transition: color 0.2s ease;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              font-weight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .navItem.active .navLinkText {
   color: #393939;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .badge {
@@ -91,6 +107,11 @@
   line-height: 1;
   flex-shrink: 0;
   margin-left: 8px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navItem.active .badge {
+  transform: scale(1.05);
 }
 
 /* For double-digit badges, make it slightly wider */
@@ -100,4 +121,3 @@
   padding: 0 6px;
   border-radius: 12px;
 }
-

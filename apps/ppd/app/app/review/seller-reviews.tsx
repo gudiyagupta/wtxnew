@@ -4,6 +4,7 @@
 import './reviews.css';
 import { useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ReviewsDashboard,
   type ReviewBreakdownItem,
@@ -13,6 +14,12 @@ import { GET_MY_REVIEWS } from 'apps/ppd/graphql/queries';
 import Star from 'apps/ppd/components/star/star';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+  listSoftenVariants,
+  paginationVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 type ReviewRatingFilter = 'All' | '1' | '2' | '3' | '4' | '5';
 
@@ -104,9 +111,11 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   const [reviewRating, setReviewRating] =
     useState<ReviewRatingFilter>('All');
   const [currentPage, setCurrentPage] = useState(0);
+  const [hasFetched, setHasFetched] = useState(false);
   const itemsPerPage = 10;
-  
+
   const debouncedSearch = useDebounce(search, 1000);
+
 
   const reviewQueryVariables = useMemo(
     () => {
@@ -129,11 +138,13 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     },
     [currentPage, itemsPerPage, reviewRating, debouncedSearch]
   );
-
   const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
     variables: reviewQueryVariables,
     fetchPolicy: 'network-only',
     notifyOnNetworkStatusChange: true,
+    onCompleted: () => {
+      setHasFetched(true);
+    },
   });
 
   const reviews: ReviewItem[] = data?.getMyReviews?.items ?? [];
@@ -283,11 +294,18 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     [filteredReviews]
   );
 
+  const isSoftening = loading && hasFetched && reviews.length > 0;
+
   if (error) return <div className="reviews-page reviews-page--state">Error: {error.message}</div>;
 
   return (
-    <div className="reviews-page">
-      <div className="reviews-page__header">
+    <motion.section
+      className="reviews-page"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div className="reviews-page__header" variants={pageChildVariants}>
         <div className="reviews-page__title">Customer Ratings &amp; Reviews</div>
 
         {/* {onOpenFilters ? (
@@ -296,8 +314,14 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
             <span>Filters</span>
           </button>
         ) : null} */}
-      </div>
+      </motion.div>
 
+      <motion.div variants={pageChildVariants}>
+      <motion.div
+        variants={listSoftenVariants}
+        animate={isSoftening ? 'transitioning' : 'idle'}
+        style={{ willChange: 'opacity' }}
+      >
       <ReviewsDashboard
         totalReviewsValue={stats.totalReviewsValue}
         totalReviewsSubtitle={stats.totalReviewsSubtext}
@@ -320,17 +344,28 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         emptyStateText="No reviews found."
         isLoading={loading}
       />
+      </motion.div>
+      </motion.div>
 
-      {stats.totalCount > itemsPerPage && (
-        <PaginatedItems
-          itemsPerPage={itemsPerPage}
-          items={paginationItems}
-          setItemOffset={setCurrentPage}
-          currentPage={currentPage}
-          totalItemsCount={stats.totalCount}
-        />
-      )}
-    </div>
+      <AnimatePresence>
+        {stats.totalCount > itemsPerPage && (
+          <motion.div
+            variants={paginationVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <PaginatedItems
+              itemsPerPage={itemsPerPage}
+              items={paginationItems}
+              setItemOffset={setCurrentPage}
+              currentPage={currentPage}
+              totalItemsCount={stats.totalCount}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
   );
 };
 

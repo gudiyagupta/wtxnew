@@ -75,6 +75,143 @@
   }
 }
 
+/* ─── WTX Elite Motion System ───────────────────────────────────────────────
+   Premium search + filter animation enhancements.
+   All animations use transform/opacity only — no layout thrashing.
+   Target: 60fps, perceived speed, zero friction.
+─────────────────────────────────────────────────────────────────────────── */
+
+/* Stage 1: Search bar focus glow */
+.search-input-wrapper {
+  transition: box-shadow 0.22s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: rgba(24, 59, 89, 0.4) !important;
+  box-shadow: 0 0 0 3px rgba(24, 59, 89, 0.1), 0 4px 16px rgba(24, 59, 89, 0.12) !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* Stage 6: Animated results grid */
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  will-change: contents;
+}
+
+/* Stage 4: Mobile filter overlay */
+.mobile-filters-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1040;
+  /* backdrop-filter applied inline via Framer Motion */
+}
+
+.mobile-filters-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 32px;
+  z-index: 1050;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* Stage 5: Filter chip hover micro-interaction */
+.filter-chip {
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  cursor: pointer;
+  user-select: none;
+  will-change: transform;
+}
+
+.filter-chip:hover {
+  background-color: rgba(24, 59, 89, 0.06);
+}
+
+.filter-chip.selected {
+  background-color: #183B59;
+  color: white;
+  border-color: #183B59;
+}
+
+/* Stage 7: Shimmer skeleton — scoped here, animated via Framer Motion inline */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%);
+  background-size: 400% 100%;
+  border-radius: 6px;
+}
+
+/* Stage 11: Ambient pulse for trending indicators */
+@keyframes wtx-ambient-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.wtx-trending-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #183B59;
+  animation: wtx-ambient-pulse 2.4s ease-in-out infinite;
+  display: inline-block;
+}
+
+/* Verified/Live badge ambient glow */
+@keyframes wtx-glow-sweep {
+  0% { box-shadow: 0 0 0 0 rgba(24, 59, 89, 0); }
+  50% { box-shadow: 0 0 8px 2px rgba(24, 59, 89, 0.15); }
+  100% { box-shadow: 0 0 0 0 rgba(24, 59, 89, 0); }
+}
+
+.wtx-live-badge {
+  animation: wtx-glow-sweep 2s ease-in-out infinite;
+}
+
+/* Stage 2: Smooth dropdown scrollbar */
+.search_dropdown {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 transparent;
+}
+
+/* Search input transition — smooth height on focus */
+.hero-section-search-input,
+.search-input {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, height 0.22s ease !important;
+}
+
+/* Filter panel section — smooth expand */
+.filters-section-content section {
+  transition: opacity 0.15s ease;
+}
+
+/* Search filter button tap feedback */
+.search-filter-btn,
+.search-filter-inline {
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+.search-filter-btn:active,
+.search-filter-inline:active {
+  transform: scale(0.97);
+}
+
+/* Results count fade-in */
+.results-count-animate {
+  animation: fadeInUp 0.2s ease-out;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Search Results Header Styles */
 .search-results-header {
   background: #f8f9fa;

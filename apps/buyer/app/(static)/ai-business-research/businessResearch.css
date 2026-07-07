@@ -1,7 +1,4 @@
 .research-page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0;
   max-height: 70vh;
   overflow-y: auto;
   scroll-behavior: smooth;
@@ -48,8 +45,7 @@
 
 .research-input-container {
   position: relative;
-  max-width: 800px;
-  margin: 20px auto 0;
+  margin: 20px 0 0;
 }
 
 .research-input {

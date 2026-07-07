@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import orderStatusData from '../../../data/order_status.json';
 import newOrderData from '../../../data/new-order-history-data.json';
 import { Spinner, TableHeader } from '@wtx/shared/ui';
@@ -20,10 +21,18 @@ import {
   PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
   PPD_ORDER_HISTORY_VIEW_ORDER_LIST,
 } from 'apps/ppd/constants/mix_panel_constant';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+  listSoftenVariants,
+  contentRevealVariants,
+  tableRowVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 function OrderHistory(props: any) {
   const router = useRouter();
   const [isSearch, setSearch] = useState(null);
+  const [hasFetched, setHasFetched] = useState(false);
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
 
@@ -67,6 +76,9 @@ function OrderHistory(props: any) {
       search: isSearch,
     },
     errorPolicy: 'all',
+    onCompleted: () => {
+      setHasFetched(true);
+    },
   });
 
   const [totalOrders, setTotalOrders] = useState<number>(
@@ -125,10 +137,20 @@ function OrderHistory(props: any) {
   useEffect(() => {
     trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_ORDER_LIST);
   }, []);
+
+  const isSoftening = loading && (currentItems?.length ?? 0) > 0;
   return (
-    <div className="container-fluid mt-5 mb-5 bg-white">
+    <motion.div
+      className="container-fluid mt-5 mb-5 bg-white"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className="w-100">
-        <div className="d-flex justify-content-between align-items-center w-100">
+        <motion.div
+          className="d-flex justify-content-between align-items-center w-100"
+          variants={pageChildVariants}
+        >
           <div>
             <div className="tb-title">Order History</div>
           </div>
@@ -159,14 +181,34 @@ function OrderHistory(props: any) {
               setSearch={setSearch}
             />
           </div>
-        </div>
+        </motion.div>
         <hr />
 
         {/* card body */}
         {/* <Spinner
               show={data?.getOrderHistory?.data === undefined ? true : false}
             > */}
-        <Spinner show={loading}>
+        <motion.div variants={pageChildVariants}>
+          <motion.div
+            variants={listSoftenVariants}
+            animate={isSoftening ? 'transitioning' : 'idle'}
+            style={{ willChange: 'opacity' }}
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {loading && !hasFetched ? (
+                <motion.div
+                  key="order-history-loading"
+                  variants={contentRevealVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+                >
+                  <Spinner show={loading}>
+                    <div className="card-body p-0" />
+                  </Spinner>
+                </motion.div>
+              ) : (
+                <motion.div key="order-history-content">
           <div className="card-body p-0">
             <div className="table-responsive">
               <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
@@ -188,7 +230,14 @@ function OrderHistory(props: any) {
                   {currentItems?.length > 0 ? (
                     currentItems?.map((order: any, index: number) => (
                       <>
-                        <tr key={index} className="tables-font-size">
+                        <motion.tr
+                          key={index}
+                          className="tables-font-size"
+                          custom={index}
+                          variants={tableRowVariants}
+                          initial="hidden"
+                          animate="visible"
+                        >
                           <td>{order?.id}</td>
                           <td
                             className="text-truncate"
@@ -241,7 +290,7 @@ function OrderHistory(props: any) {
                               />
                             </div>
                           </td>
-                        </tr>
+                        </motion.tr>
                         {expandedRows.includes(index) && (
                           <ExpandableContent
                             content={[
@@ -273,15 +322,22 @@ function OrderHistory(props: any) {
               </table>
             </div>
           </div>
-        </Spinner>
-        <div className=" border-top d-md-flex justify-content-center align-items-center px-6 pt-3">
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
+        <motion.div
+          className=" border-top d-md-flex justify-content-center align-items-center px-6 pt-3"
+          variants={pageChildVariants}
+        >
           <PaginatedItems
             itemsPerPage={itemsPerPage}
             items={data?.getOrderHistory?.data}
             setItemOffset={setItemOffset}
             currentPage={itemOffset}
           />
-        </div>
+        </motion.div>
 
         {open && (
           <Filters
@@ -291,7 +347,7 @@ function OrderHistory(props: any) {
           />
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }
 

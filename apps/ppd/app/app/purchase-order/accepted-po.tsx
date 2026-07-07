@@ -2,6 +2,8 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const AcceptedPO = () => {
   const router = useRouter();
@@ -49,13 +51,24 @@ const AcceptedPO = () => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {[...new Array(10)]?.map((item) => (
-          <RFQCard
-            data={data}
-            key={item}
-            type="accepted-po"
-            onView={() => router.push('/app/rfq-details/invited')}
-          />
+        {[...new Array(10)]?.map((item, index) => (
+          <motion.div
+            key={index}
+            custom={index}
+            variants={cardExitVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            layout
+            layoutId={`accepted-po-${index}`}
+            style={{ willChange: 'transform, opacity' }}
+          >
+            <RFQCard
+              data={data}
+              type="accepted-po"
+              onView={() => router.push('/app/rfq-details/invited')}
+            />
+          </motion.div>
         ))}
       </div>
     </div>

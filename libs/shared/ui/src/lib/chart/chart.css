@@ -52,3 +52,99 @@
   color: #8c94a2;
   padding: 1rem;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DOUGHNUT CHART: blur-reveal on canvas entry
+   The canvas fades in and unblurs as the Chart.js sweep runs (700ms).
+   filter:blur ensures it never "pops" — it materialises.
+───────────────────────────────────────────────────────────────────────────── */
+
+@keyframes doughnut-canvas-reveal {
+  0%   { opacity: 0; filter: blur(6px); transform: scale(0.94); }
+  40%  { opacity: 0.6; filter: blur(2px); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+
+.doughnut-chart-reveal {
+  animation: doughnut-canvas-reveal 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DOUGHNUT LEGEND: stagger each item in after the canvas reveals
+───────────────────────────────────────────────────────────────────────────── */
+
+@keyframes legend-item-in {
+  0%   { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.doughnut-legend-item-reveal {
+  opacity: 0;
+  animation: legend-item-in 260ms ease-out forwards;
+  /* individual delay set inline via style.animationDelay */
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   STAGE 5: AI WIDGET ANIMATIONS
+   For sections labelled as AI recommendations / smart alerts.
+   Applied via .ai-widget class on the containing card/section.
+   No layout, color, or structure changes — only motion layered on top.
+───────────────────────────────────────────────────────────────────────────── */
+
+/* Entry: blur-reveal + opacity, 600ms */
+@keyframes ai-widget-reveal {
+  0%   { opacity: 0; filter: blur(4px); transform: translateY(6px); }
+  60%  { opacity: 0.85; filter: blur(1px); }
+  100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* Moving gradient border glow — rotates around the card edge */
+@keyframes ai-border-rotate {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Ambient soft glow pulse behind the card */
+@keyframes ai-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 172, 106, 0); }
+  50%       { box-shadow: 0 0 18px 2px rgba(15, 172, 106, 0.08); }
+}
+
+.ai-widget {
+  position: relative;
+  animation:
+    ai-widget-reveal 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
+    ai-glow-pulse 4s ease-in-out 700ms infinite;
+}
+
+/* Moving gradient border via a pseudo-element behind the card */
+.ai-widget::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(
+    270deg,
+    rgba(15, 172, 106, 0.18),
+    rgba(42, 117, 170, 0.12),
+    rgba(15, 172, 106, 0.06),
+    rgba(42, 117, 170, 0.18)
+  );
+  background-size: 300% 300%;
+  animation: ai-border-rotate 5s ease-in-out infinite;
+  opacity: 0;
+  /* fade the border in after the card reveals */
+  animation-delay: 500ms;
+  transition: opacity 400ms ease;
+}
+
+.ai-widget:hover::before {
+  opacity: 1;
+}
+
+/* Stagger variants for multiple AI widgets */
+.ai-widget:nth-child(2) { animation-delay: 80ms; }
+.ai-widget:nth-child(3) { animation-delay: 160ms; }
+.ai-widget:nth-child(4) { animation-delay: 240ms; }
