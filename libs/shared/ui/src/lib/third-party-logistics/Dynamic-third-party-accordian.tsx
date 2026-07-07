@@ -11,11 +11,13 @@ import Image from 'next/image';
 interface ThirdPartyLogisticsAccordionProps {
   orderData?: any;
   currentStatus?: string;
+  tradeDocsSections?: React.ReactNode[];
 }
 
 export const DynamicThirdPartyLogisticsAccordion=({
   orderData,
   currentStatus,
+  tradeDocsSections,
 }: ThirdPartyLogisticsAccordionProps) => {
   // State for shipment cards accordion (multiple services)
   const [expandedShipments, setExpandedShipments] = useState<Record<number, boolean>>({
@@ -580,6 +582,11 @@ export const DynamicThirdPartyLogisticsAccordion=({
                       </div>
                     </div>
                   </div>
+                  {tradeDocsSections?.[shipmentIndex] && (
+                    <div style={{ marginTop: 16 }}>
+                      {tradeDocsSections[shipmentIndex]}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

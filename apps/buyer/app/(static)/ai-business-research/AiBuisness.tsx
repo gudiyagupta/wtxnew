@@ -2,7 +2,7 @@
 // third party
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Package, Building2, Send, Copy, Mic, MicOff, Headphones, ArrowRight } from 'lucide-react';
+import { Package, Building2, Send, Copy, Mic, MicOff, Headphones, ArrowRight, FileText } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 // custom
@@ -28,6 +28,13 @@ interface NavigationData {
   matched_route?: string;
 }
 
+interface ZendeskArticle {
+  title: string;
+  score: number;
+  url: string;
+  snippet: string;
+}
+
 type ChatItem = {
   query: string;
   response: any;
@@ -41,6 +48,19 @@ type ChatItem = {
   extract_text?: any;
   prompts?: string[];
   navigation?: NavigationData;
+  zendesk?: string | ZendeskArticle[] | null;
+};
+
+// The API sends `zendesk` as a JSON-encoded string; normalize to an array either way.
+const parseZendeskArticles = (raw: ChatItem['zendesk']): ZendeskArticle[] => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 };
 
 const AiBuisness = () => {
@@ -59,6 +79,7 @@ const AiBuisness = () => {
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>('');
   const isInitialLoadRef = useRef<boolean>(true);
+  const isLoadingHistoryRef = useRef<boolean>(false);
   const buisnessSearch = chatHistory?.filter(
     (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
   );
@@ -73,22 +94,25 @@ const AiBuisness = () => {
     const initial = token ? AiData : localData;
 
     if (initial?.length > 0) {
+      isLoadingHistoryRef.current = true;
       setChatHistory(initial);
     }
 
     setInitialLoading(false);
-    // Mark initial load as complete after a short delay to ensure DOM is ready
-    setTimeout(() => {
-      isInitialLoadRef.current = false;
-    }, 100);
+    isInitialLoadRef.current = false;
   }, [AiData]);
 
   useEffect(() => {
-    // Don't scroll on initial load
+    if (isLoadingHistoryRef.current) {
+      isLoadingHistoryRef.current = false;
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
     if (isInitialLoadRef.current) {
       return;
     }
-    
+
     if (latestRef?.current) {
       latestRef?.current?.scrollIntoView({
         behavior: 'smooth',
@@ -395,7 +419,35 @@ const AiBuisness = () => {
                       ))}
                     </div>
                   )}
-                  
+
+                  {/* Zendesk help article thumbnails - only for non-escalated responses */}
+                  {!it?.navigation?.escalation && parseZendeskArticles(it?.zendesk).length > 0 && (
+                    <div className="zendesk-thumbnail-section">
+                      <div className="zendesk-thumbnail-grid">
+                        {parseZendeskArticles(it?.zendesk).map((article, articleIdx) => (
+                          <a
+                            key={articleIdx}
+                            href={article.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="zendesk-thumbnail-card"
+                          >
+                            <div className="zendesk-thumbnail-media">
+                              <div className="zendesk-thumbnail-icon">
+                                <FileText size={20} />
+                              </div>
+                            </div>
+                            <div className="zendesk-thumbnail-body">
+                              <h6 className="zendesk-thumbnail-title">{article.title}</h6>
+                              <p className="zendesk-thumbnail-snippet">{article.snippet}</p>
+                            </div>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+
                   {/* Connect with Support Button - Show when escalation is true */}
                   {it?.navigation?.escalation && (
                     <button 

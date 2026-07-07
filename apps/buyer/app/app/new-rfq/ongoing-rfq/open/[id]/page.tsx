@@ -305,7 +305,11 @@ export default function QuoteDetailPage({
     fetchPolicy: 'network-only',
   });
 
-  const { data: transxData, refetch: refetchTransxRFQDetails } = useQuery(GET_TRANSX_RFQ_DETAIL, {
+  const {
+    data: transxData,
+    loading: transxLoader,
+    refetch: refetchTransxRFQDetails,
+  } = useQuery(GET_TRANSX_RFQ_DETAIL, {
     variables: {
       input: {
         quoteId: quoteId || null,
@@ -316,7 +320,11 @@ export default function QuoteDetailPage({
     fetchPolicy: 'network-only',
   });
 
-  const { data: ppdrData, refetch: refetchPPDRFQDetails } = useQuery(GET_PPDRFQ_DETAILS, {
+  const {
+    data: ppdrData,
+    loading: ppdrLoader,
+    refetch: refetchPPDRFQDetails,
+  } = useQuery(GET_PPDRFQ_DETAILS, {
     variables: {
       input: {
         rfqId: rfqId || null,
@@ -940,7 +948,14 @@ export default function QuoteDetailPage({
   }, [rfqData, quoteData, sourcing]);
 
 
-  if (dataLoader) {
+  const isRfqDetailLoading =
+    sourcing === 'TransxRFQ'
+      ? transxLoader
+      : sourcing === 'PpdrRFQ'
+        ? ppdrLoader
+        : dataLoader;
+
+  if (isRfqDetailLoading) {
     return (
       <div className={styles.container} translate="no">
         <CenteredLoader />

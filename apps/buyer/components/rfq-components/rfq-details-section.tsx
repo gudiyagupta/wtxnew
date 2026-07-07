@@ -15,6 +15,11 @@ interface RFQDetailsSectionProps {
     quantity?: number;
     unit?: string;
     shipmentType?: string;
+    shipmentDetails?: {
+      transportType?: string;
+      shipmentType?: string;
+      inTransitTradePermission?: boolean;
+    };
     transportedBy?: string;
     species?: string;
     breed?: string;
@@ -218,6 +223,11 @@ interface RFQDetailsSectionProps {
     estimateTime?: number | number[];
     additionalNotes?: string;
     shipmentType?: string;
+    shipmentDetails?: {
+      transportType?: string;
+      shipmentType?: string;
+      inTransitTradePermission?: boolean;
+    };
     transportedBy?: string;
     livestockTransportDetails?: {
       animalType?: string | null;
@@ -492,7 +502,11 @@ export default function RFQDetailsSection({
       .trim()
       .toLowerCase();
     const shipmentType = String(
-      rfqData?.shipmentType || quoteData?.shipmentType || ''
+      rfqData?.shipmentDetails?.shipmentType ||
+        quoteData?.shipmentDetails?.shipmentType ||
+        rfqData?.shipmentType ||
+        quoteData?.shipmentType ||
+        ''
     )
       .trim()
       .toLowerCase()
@@ -506,10 +520,15 @@ export default function RFQDetailsSection({
     )
       .trim()
       .toLowerCase();
+    // shipmentDetails.shipmentType is the authoritative signal from the backend;
+    // livestockTransportDetails/productSummary are always present (nulled) on
+    // non-livestock RFQs, so they can't be used to detect livestock on their own.
+    if (shipmentType) {
+      return shipmentType === 'livestock';
+    }
     return (
       unitType === 'head' ||
       productType === 'livestock' ||
-      shipmentType === 'livestock' ||
       Boolean(livestockTransportDetails) ||
       Boolean(productSummary)
     );
@@ -520,6 +539,8 @@ export default function RFQDetailsSection({
     rfqData?.unit,
     rfqData?.shipmentType,
     quoteData?.shipmentType,
+    rfqData?.shipmentDetails?.shipmentType,
+    quoteData?.shipmentDetails?.shipmentType,
     livestockTransportDetails,
     productSummary,
   ]);

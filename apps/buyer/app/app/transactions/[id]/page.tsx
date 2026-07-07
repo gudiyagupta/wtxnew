@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
 import {
   StatusTimeline,
   OrderOverviewCard,
@@ -137,11 +138,40 @@ export default function TransactionDetailPage({ params }: Props) {
   };
 
   const handleMessageVendor = () => {
-    // TODO: Implement messaging flow
+    const vendor =
+      poType === 'Ppd'
+        ? orderDetails?.ppd
+        : poType === 'Transx'
+          ? orderDetails?.transx
+          : orderDetails?.seller;
+
+    const vendorId = vendor?.id;
+
+    if (!vendorId) {
+      toast.error('Vendor information is not available');
+      return;
+    }
+
+    const idField =
+      poType === 'Ppd'
+        ? 'ppdId'
+        : poType === 'Transx'
+          ? 'transxId'
+          : 'sellerId';
+
+    // Consumed by the buyer message page to auto-open/create the chat.
+    const mDetails: Record<string, string | null> = {
+      name: vendor?.businessName ?? 'Vendor',
+      image: vendor?.image ?? null,
+      [idField]: vendorId,
+    };
+
+    localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    window.location.href = '/app/message';
   };
 
   const handleViewProfile = () => {
-    // TODO: Implement profile view
+    toast.error('Vendor profile is not available');
   };
 
   // ============================================================================

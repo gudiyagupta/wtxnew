@@ -254,6 +254,7 @@ function SubOrderTradeDocuments({
         AttachmentViewer={AttachmentViewer}
         orderType={orderType}
         embedded={true}
+        isInternational={isInternational}
       />
     </>
   );
@@ -969,6 +970,7 @@ export default function GoxOrder({
                       AttachmentViewer={AttachmentViewer}
                       orderType={resolvedOrderType}
                       embedded={true}
+                      isInternational={!!orderData?.isInternational}
                     />
                   </>
                 )
@@ -996,14 +998,25 @@ export default function GoxOrder({
         })()}
 
         {/* Fedex international trade docs — rendered separately */}
-        {isFedexInternational && (orderData?.fedexChildOrderMeta ?? []).map((child: any) => (
-          <FedexChildTradeDocSection
-            key={child.childOrderId}
-            childOrderId={child.childOrderId}
-            orderStatus={orderData?.orderStatus ?? ''}
-            trackingNumber={trackingNumberMain}
-          />
-        ))}
+        {isFedexInternational && (orderData?.fedexChildOrderMeta ?? []).map((child: any) => {
+          const matchedFedexOrder = (orderData?.fedexTranxOrder ?? []).find(
+            (fo: any) => fo?.id === child.childOrderId
+          );
+          const childTrackingNumber =
+            matchedFedexOrder?.trackingNumber ??
+            matchedFedexOrder?.masterTrackingNumber ??
+            matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+            matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+            null;
+          return (
+            <FedexChildTradeDocSection
+              key={child.childOrderId}
+              childOrderId={child.childOrderId}
+              orderStatus={orderData?.orderStatus ?? ''}
+              trackingNumber={childTrackingNumber}
+            />
+          );
+        })}
 
         {orderData?.orderStatus === 'DELIVERED' && (
           <SellerOrderSummary

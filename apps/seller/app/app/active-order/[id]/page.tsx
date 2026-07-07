@@ -60,6 +60,7 @@ import Image from 'next/image';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 import { useOrderDocumentsSections } from 'apps/seller/components/order-documents/useOrderDocumentsSections';
+import { SellerFedexChildTradeDocSection } from 'apps/seller/components/order-documents/SellerFedexChildTradeDocSection';
 import {
   fetchOrderActionLog,
   markOrderActionLogAsRead,
@@ -346,6 +347,7 @@ function SubOrderTradeDocuments({
   orderType,
   pickupAddress,
   deliveryAddress,
+  trackingNumber,
 }: {
   orderId: string;
   orderStatus: string;
@@ -354,6 +356,7 @@ function SubOrderTradeDocuments({
   orderType: string;
   pickupAddress?: any;
   deliveryAddress?: any;
+  trackingNumber?: string | null;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
@@ -386,14 +389,10 @@ function SubOrderTradeDocuments({
       const cleanUrl = (signedUrl as string).split('?')[0];
       const docInput = { id: stored.key, url: cleanUrl, name: payload.file.name, type: payload.file.type };
 
-      const postStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
-      const trackingNumber = data?.getTradeDocumentsList?.masterTrackingNumber ?? null;
-      const isPostShipment = isFedex && !!trackingNumber && postStatuses.includes(orderStatus);
-
       let success = false;
       let errorMsg = 'Upload failed';
 
-      if (isPostShipment) {
+      if (isFedex) {
         const { data: res } = await attachPostMutation({
           variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
         });
@@ -416,7 +415,11 @@ function SubOrderTradeDocuments({
     }
   };
 
-  if (!isInternational) return null;
+  const PRE_ON_HOLD_STATUSES = ['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED'];
+
+  if (!isInternational || PRE_ON_HOLD_STATUSES.includes(orderStatus)) return null;
+
+  const canUpload = !PRE_ON_HOLD_STATUSES.includes(orderStatus);
 
   return (
     <>
@@ -424,8 +427,8 @@ function SubOrderTradeDocuments({
       <TradeDocumentsSection
         orderStatus={orderStatus}
         documents={documents}
-        canUpload={true}
-        onUpload={handleUpload}
+        canUpload={canUpload}
+        onUpload={canUpload ? handleUpload : undefined}
         AttachmentViewer={AttachmentViewer}
         orderType={orderType}
       />
@@ -481,7 +484,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [uploadTradeDocMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
 
+  const fedexChildOrderId =
+    Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0
+      ? orderData.fedexChildOrderMeta[0]?.childOrderId
+      : null;
+
   const tradeDocPoId =
+    fedexChildOrderId ||
     orderData?.sellerPo?.poId ||
     orderData?.transxPo?.poId ||
     orderData?.transxPo?.ppdPOId ||
@@ -510,8 +519,48 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     url: doc.document?.url ?? '',
   }));
 
+  const fedexTranxOrders: any[] = Array.isArray(orderData?.fedexTranxOrder)
+    ? orderData.fedexTranxOrder
+    : [];
+
+  const isFedexChildMetaOrder =
+    fedexTranxOrders.length > 0 ||
+    (Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0);
+
+  // Mirrors DynamicThirdPartyLogisticsAccordion's `shipments` construction so
+  // tradeDocsSections[shipmentIndex] lines up with the accordion card it belongs to.
+  const fedexTradeDocSections: React.ReactNode[] | undefined = isFedexChildMetaOrder && !!orderData?.isInternational
+    ? (fedexTranxOrders.length > 0
+        ? fedexTranxOrders
+        : (orderData?.fedexChildOrderMeta ?? []).map((child: any) => ({ id: child.childOrderId }))
+      ).map((childOrder: any, index: number) => {
+        const childOrderId =
+          childOrder?.id || childOrder?.childPoId || childOrder?.poId || String(index);
+        const childTrackingNumber =
+          childOrder?.trackingNumber ??
+          childOrder?.masterTrackingNumber ??
+          childOrder?.deliveryData?.[0]?.trackingNumber ??
+          childOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+          null;
+        return (
+          <SellerFedexChildTradeDocSection
+            key={childOrderId}
+            childOrderId={childOrderId}
+            orderStatus={orderData?.orderStatus ?? ''}
+            trackingNumber={childTrackingNumber}
+            pickupAddress={childOrder?.pickupAddress || orderData?.pickupAddress}
+            deliveryAddress={childOrder?.deliveryAddress || orderData?.deliveryAddress}
+          />
+        );
+      })
+    : undefined;
+
+  const canUploadTradeDoc = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderData?.orderStatus ?? '');
+
   const handleTradeDocUpload = async (payload: UploadTradeDocumentPayload) => {
     const toastId = toast.loading('Uploading document...');
+    let uploadError: Error | null = null;
     try {
       const ext = payload.file.name.split('.').pop() ?? 'bin';
       const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
@@ -526,24 +575,50 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         type: payload.file.type,
       };
 
+      const fedexChildMeta = Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0
+        ? orderData.fedexChildOrderMeta[0]
+        : null;
+      const isFedexChildOrder = !!fedexChildMeta;
+
+      const matchedFedexOrder = fedexChildMeta
+        ? (orderData?.fedexTranxOrder ?? []).find(
+            (fo: any) => fo?.id === fedexChildMeta.childOrderId
+          )
+        : null;
       const postShipmentStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
       const trackingNumber =
-        orderData?.trackingNumber ??
+        matchedFedexOrder?.trackingNumber ??
+        matchedFedexOrder?.masterTrackingNumber ??
+        matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+        matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
         orderData?.masterTrackingNumber ??
-        orderData?.deliveryData?.[0]?.trackingNumber ??
         null;
-      const isFedex = String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
+      const isFedexLegacy = String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
         .toUpperCase().includes('FEDEX') ||
         (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
       const isPostShipment =
-        isFedex &&
+        isFedexLegacy &&
         !!trackingNumber &&
         postShipmentStatuses.includes(orderData?.orderStatus ?? '');
 
       let success = false;
       let errorMsg = 'Upload failed';
 
-      if (isPostShipment) {
+      if (isFedexChildOrder) {
+        const { data: uploadData } = await attachFedexPostDocMutation({
+          variables: {
+            input: {
+              orderId: fedexChildMeta.childOrderId,
+              trackingNumber,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+            },
+          },
+        });
+        success = uploadData?.attachFedexPostDocument?.success;
+        errorMsg = uploadData?.attachFedexPostDocument?.message || 'Upload failed';
+      } else if (isPostShipment) {
         const { data: uploadData } = await attachFedexPostDocMutation({
           variables: {
             input: {
@@ -579,12 +654,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         refetchTradeDocs?.();
       } else {
         toast.error(errorMsg);
+        uploadError = new Error(errorMsg);
       }
     } catch (err: any) {
+      console.error('[TradeDocUpload] failed:', err);
       toast.error(err?.message || 'Upload failed');
+      uploadError = err instanceof Error ? err : new Error(err?.message || 'Upload failed');
     } finally {
       toast.dismiss(toastId);
     }
+    if (uploadError) throw uploadError;
   };
   const autoAssignAttemptedRef = useRef(false);
   const [fetchMatchingBoxes, { data: matchingBoxesData }] = useLazyQuery(
@@ -1538,6 +1617,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   null;
                 const detailIsFedex = String(transxDetail?.thirdPartyServiceType ?? transxDetail?.serviceType ?? orderData?.thirdPartyServiceType ?? '').toUpperCase().includes('FEDEX');
                 const detailShowTradeDocs = detailIsFedex ? !!orderData?.isInternational : true;
+                const matchedDetailFedexOrder = (orderData?.fedexTranxOrder ?? []).find(
+                  (fo: any) => fo?.id === transxDetail?.id
+                );
+                const detailTrackingNumber =
+                  transxDetail?.trackingNumber ??
+                  transxDetail?.masterTrackingNumber ??
+                  matchedDetailFedexOrder?.trackingNumber ??
+                  matchedDetailFedexOrder?.masterTrackingNumber ??
+                  matchedDetailFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+                  matchedDetailFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+                  null;
 
                 return (
                   <React.Fragment key={transxDetail?.id || index}>
@@ -1596,6 +1686,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                       orderType={detailIsFedex ? 'thirdParty' : 'gox'}
                       pickupAddress={transxDetail?.pickupAddress ?? orderData?.pickupAddress}
                       deliveryAddress={transxDetail?.deliveryAddress ?? orderData?.deliveryAddress}
+                      trackingNumber={detailTrackingNumber}
                     />
                   </React.Fragment>
                 );
@@ -1663,6 +1754,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   }
                   onComm={() => { }}
                   transxPo={transxDetail?.transxPo}
+                  tradeDocsSections={fedexTradeDocSections}
                 />
               );
             })()
@@ -1719,21 +1811,23 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               // Handle communication
             }}
             transxPo={orderData?.transxPo}
+            tradeDocsSections={fedexTradeDocSections}
           />
         )}
 
         {/* Cancelled / Disputed banner — sits between the PO ID header and the
             order details body (guide §4.1, §8) */}
         <OrderStatusBanner order={orderData} />
-        {/* Trade Documents — FedEx: international only; Normal: always */}
-        {showTradeDocsSection && transxOrderDetails.length <= 1 && (
+        {/* Trade Documents — non-FedEx orders only; FedEx docs are shown per child above */}
+        {showTradeDocsSection && transxOrderDetails.length <= 1 && !fedexTradeDocSections &&
+          !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED'].includes(orderData?.orderStatus ?? '') && (
           <>
             <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
             <TradeDocumentsSection
               orderStatus={orderData?.orderStatus ?? ''}
               documents={tradeDocuments}
-              canUpload={true}
-              onUpload={handleTradeDocUpload}
+              canUpload={canUploadTradeDoc}
+              onUpload={canUploadTradeDoc ? handleTradeDocUpload : undefined}
               AttachmentViewer={AttachmentViewer}
               orderType={resolvedOrderType}
             />
