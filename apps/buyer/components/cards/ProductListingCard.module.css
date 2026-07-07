@@ -337,14 +337,14 @@
 
 /* Metrics */
 .metrics {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
   gap: 16px;
   margin-top: auto;
   flex-shrink: 0;
 }
 
 .metricsLivestock {
+  display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
@@ -376,7 +376,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
   border-right: 1px solid #D7D7D7;
+}
+
+.metrics .metricItem:last-child {
+  border-right: none;
 }
 
 .metricLabel {
@@ -576,9 +582,13 @@
   }
 
   .metrics {
-    grid-template-columns: repeat(2, 1fr);
+    flex-wrap: wrap;
     gap: 12px;
     padding-top: 10px;
+  }
+
+  .metrics .metricItem {
+    flex: 1 1 calc(50% - 6px);
   }
 
   .metricsInTransit {
@@ -671,10 +681,14 @@
   }
 
   .metrics {
-    grid-template-columns: repeat(2, 1fr);
+    flex-wrap: wrap;
     gap: 12px;
     padding-top: 12px;
     margin-top: 8px;
+  }
+
+  .metrics .metricItem {
+    flex: 1 1 calc(50% - 6px);
   }
 
   .metricsInTransit {
