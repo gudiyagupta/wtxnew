@@ -32,6 +32,7 @@ export interface ProductListingCardProps {
   expiresIn?: string | number; // Can be string (date) or number (days)
   expiryDate?: string; // Original expiry date string for checking if expired
   preparationTime?: number;
+  showExpiresIn?: boolean;
 
   // Status
   status?: 'active' | 'inactive' | 'expired';
@@ -138,6 +139,7 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   expiresIn,
   expiryDate,
   preparationTime = 0,
+  showExpiresIn = true,
   status = 'active',
   statusLabel,
   orderType = 'FIXED_PRICE',
@@ -439,16 +441,18 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
                     {preparationTime} {preparationTime === 1 ? 'Day' : 'Days'}
                   </span>
                 </div>
-                <div className={styles.metricItem}>
-                  <span className={styles.metricLabel}>Expires In</span>
-                  <span className={styles.metricValue}>
-                    {isExpired ? (
-                      <span style={{ color: '#DC2626', fontWeight: 500 }}>Expired</span>
-                    ) : (
-                      `${daysUntilExpiry} ${daysUntilExpiry === 1 ? 'Day' : 'Days'}`
-                    )}
-                  </span>
-                </div>
+                {showExpiresIn && (
+                  <div className={styles.metricItem}>
+                    <span className={styles.metricLabel}>Expires In</span>
+                    <span className={styles.metricValue}>
+                      {isExpired ? (
+                        <span style={{ color: '#DC2626', fontWeight: 500 }}>Expired</span>
+                      ) : (
+                        `${daysUntilExpiry} ${daysUntilExpiry === 1 ? 'Day' : 'Days'}`
+                      )}
+                    </span>
+                  </div>
+                )}
                 <div className={styles.metricItem}>
                   <span className={styles.metricLabel}>Listed Price</span>
                   <span className={`${styles.metricValue} ${styles.metricPrice}`}>

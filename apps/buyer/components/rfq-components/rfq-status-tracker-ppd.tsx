@@ -668,7 +668,6 @@ export default function RFQStatusTrackerPpd({
         )}
       {/* Seller Order Summary - Map available transx orders to show multiple cards */}
       {poType === 'Ppd' &&
-        !hasPendingTransxRfqConnections &&
         (shouldShowSellerOrderCards ||
           transxOrdersToRender.length > 0 ||
           shouldShowStandalonePpdSummaryCard ||
