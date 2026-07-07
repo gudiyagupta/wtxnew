@@ -250,6 +250,13 @@ export interface DirectChatItem {
   createdAt: string;
   updatedAt: string;
   isGroup?: boolean;
+  isBlockedByMe?: boolean;
+  blocked?: {
+    buyer?: boolean;
+    seller?: boolean;
+    ppd?: boolean;
+    transx?: boolean;
+  };
 }
 
 export interface DirectChatsResponse {
@@ -270,6 +277,7 @@ export interface TransformedDirectChat {
   lastMessage: { content: { text: string }; createdAt: string; sender: string; senderRole?: string; media?: any[]; productData?: any } | null;
   unreadCount: { buyer: number; seller: number; ppd: number; transx: number };
   muted: { buyer: boolean; seller: boolean; ppd: boolean; transx: boolean };
+  isBlockedByMe: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -350,6 +358,9 @@ export const transformDirectChatData = (apiChat: DirectChatItem): TransformedDir
       ppd: apiChat.muted?.ppd || false,
       transx: apiChat.muted?.transx || false,
     },
+    isBlockedByMe: apiChat.blocked
+      ? !!(apiChat.blocked.buyer || apiChat.blocked.ppd || apiChat.blocked.transx)
+      : (apiChat.isBlockedByMe ?? false),
     createdAt: apiChat.createdAt || '',
     updatedAt: apiChat.updatedAt || '',
   };

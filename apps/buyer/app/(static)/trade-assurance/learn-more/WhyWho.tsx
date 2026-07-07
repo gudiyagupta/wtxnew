@@ -33,7 +33,7 @@ export function WhyWho() {
             </h2>
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink/70 md:text-base">
               <p>
-                Conventional global trade asks the parties to trust each other. WTX asks the system to enforce the deal.
+                Conventional global procurement asks the parties to trust each other. WTX asks the system to enforce the deal.
               </p>
               <p className="font-medium text-ink">
                 That's the difference between a marketplace and an operating system.
