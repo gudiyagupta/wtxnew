@@ -143,6 +143,18 @@ export default function ConfirmBookingPage() {
 
   const order = orderData?.getOrder?.data;
 
+  // Derive childPoId early so the trade-docs query can use the correct order ID for FedEx
+  const storedPickupData = useMemo(() => getPickupDataFromStorage(poId), [poId]);
+
+  const childPoId = useMemo(() => {
+    return (
+      order?.childPoId ||
+      storedPickupData?.childPoId ||
+      order?.fedexChildOrderMeta?.[0]?.childOrderId ||
+      null
+    );
+  }, [order?.childPoId, order?.fedexChildOrderMeta, storedPickupData]);
+
   // Get Platform Fee
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const platformFeeItem = useMemo(() => {
@@ -163,12 +175,14 @@ export default function ConfirmBookingPage() {
   const [confirmBooking] = useMutation(CONFIRM_BOOKING);
   const [attachFedexPreDocMutation] = useMutation(ATTACH_FEDEX_PRE_DOCUMENT);
 
-  // Trade documents
+  // For FedEx orders the trade docs are stored against the child order ID (fedexChildOrderMeta[0].childOrderId),
+  // not the main order ID. Use childPoId when available so GET_TRADE_DOCUMENTS_LIST returns the right docs.
+  const tradeDocsOrderId = childPoId || poId;
   const { data: preTradeDocsData, refetch: refetchPreTradeDocs } = useQuery(
     GET_TRADE_DOCUMENTS_LIST,
     {
-      variables: { input: { orderId: poId ?? '' } },
-      skip: !poId,
+      variables: { input: { orderId: tradeDocsOrderId ?? '' } },
+      skip: !tradeDocsOrderId,
       fetchPolicy: 'cache-and-network',
     }
   );
@@ -225,7 +239,6 @@ export default function ConfirmBookingPage() {
       toast.dismiss(toastId);
     }
   };
-  const storedPickupData = useMemo(() => getPickupDataFromStorage(poId), [poId]);
 
   // Get totalNetFedExCharge from localStorage (stored during arrange transport)
   const totalNetFedExCharge = useMemo(() => {
@@ -437,21 +450,25 @@ export default function ConfirmBookingPage() {
     return storedPickupData?.pickupConfirmationCode || null;
   }, [order?.pickupConfirmationCode, storedPickupData]);
 
-  const childPoId = useMemo(() => {
-    return (
-      order?.childPoId ||
-      storedPickupData?.childPoId ||
-      order?.fedexChildOrderMeta?.[0]?.childOrderId ||
-      null
-    );
-  }, [order?.childPoId, order?.fedexChildOrderMeta, storedPickupData]);
-
   const requestedBoxCount = useMemo(() => {
     const parsedPackageCount = Number(storedPickupData?.packageCount);
     return Number.isFinite(parsedPackageCount) && parsedPackageCount > 0
       ? parsedPackageCount
       : null;
   }, [storedPickupData]);
+
+  // Per-package box count actually allocated to this FedEx split shipment,
+  // keyed by packageIndex - falls back to the package's total boxCount when no split exists.
+  const splitBoxCountByPackageIndex = useMemo(() => {
+    const allocations = order?.fedexChildOrderMeta?.[0]?.splitPackageAllocations;
+    if (!Array.isArray(allocations)) return {};
+    return allocations.reduce((acc: Record<number, number>, alloc: any) => {
+      if (alloc?.packageIndex !== undefined && alloc?.packageIndex !== null) {
+        acc[alloc.packageIndex] = alloc.boxCount;
+      }
+      return acc;
+    }, {} as Record<number, number>);
+  }, [order?.fedexChildOrderMeta]);
 
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
@@ -469,6 +486,8 @@ export default function ConfirmBookingPage() {
       
       const deliveryItem: any = {
         index: packageIndex,
+        packageIndex: pkg.packageIndex ?? index,
+        packageType: pkg.packageType || 'Box',
         fedexData: { serviceType },
         requestedBoxCount: requestedBoxCount || pkg.boxCount || 0,
       };
@@ -780,6 +799,7 @@ export default function ConfirmBookingPage() {
                     const isOpen = packageOpenState[index] ?? (index === 0);
                     const dimensionUnit = pkg.dimensionUnit || pkg.measurementUnit || 'CM';
                     const weightUnit = pkg.unit || 'KG';
+                    const displayBoxCount = splitBoxCountByPackageIndex[index] ?? pkg.boxCount ?? 0;
                     return (
                       <div key={index} className={styles.packageItem}>
                         <button
@@ -823,7 +843,7 @@ export default function ConfirmBookingPage() {
                                 <div className={styles.packageRow}>
                                   <span className={styles.packageLabel}>No. of Boxes:</span>
                                   <span className={styles.packageValue}>
-                                    {String(pkg.boxCount || 0).padStart(2, '0')}
+                                    {String(displayBoxCount || 0).padStart(2, '0')}
                                   </span>
                                 </div>
                               </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, forwardRef, type ReactNode, useEffect } from 'react';
+import React, { useState, forwardRef, type ReactNode, useEffect } from 'react';
 import { Globe, Thermometer, Droplets, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
@@ -15,22 +15,12 @@ import { UPDATE_ORDER_STATUS, UPDATE_PPD_PROCESSING } from 'apps/ppd/graphql/que
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
-import DATEPICKER_ICON from 'apps/ppd/assets/datepicker.png';
 import toast from 'react-hot-toast';
 import SellerRatingSection from './SellerRatingSection';
 import PpdAdditionalProduct, { RfqTooltip } from './ppd-additional-product';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
-      <img
-        src={
-          typeof DATEPICKER_ICON === 'string'
-            ? DATEPICKER_ICON
-            : DATEPICKER_ICON?.src
-        }
-        alt="datePicker"
-        className={styles.calendarIconLeft}
-      />
       <input
         ref={ref}
         type="text"
@@ -148,6 +138,7 @@ interface ShipmentTrackingCardProps {
   /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
    *  and all operational sections/actions, keeping only the PO ID + custody header. */
   isCancelledOrDisputed?: boolean;
+  tradeDocsSections?: React.ReactNode[];
 }
 const ppdSteps = [
   'Accepted',
@@ -200,18 +191,42 @@ export default function ShipmentTrackingCard({
   assignedVehicleNumber,
   showBuyerTransportWaitingMessage = false,
   isCancelledOrDisputed = false,
+  tradeDocsSections,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmPickupDate] = useMutation(CONFIRM_PICKUP_DATE);
 
   // Date picker state
+  // selectedDate drives the message text (pre-filled from the PO when Buyer supplies
+  // materials); fieldDate is what the input itself shows, and only reflects a date the
+  // user actively picks in this session — it never starts out holding an inherited value.
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [fieldDate, setFieldDate] = useState<Date | null>(null);
   const [isDateConfirmed, setIsDateConfirmed] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(true);
   const [isConfirmingDate, setIsConfirmingDate] = useState(false);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [updateOrderStatusProcessing] = useMutation(UPDATE_PPD_PROCESSING);
+
+  // Providers supplying the additional required products for this order
+  const arpProviderSet = new Set(
+    (additionalRequiredProduct ?? [])
+      .map((p: any) => p?.provider)
+      .filter(Boolean)
+  );
+  const hasBuyerProvider = arpProviderSet.has('Buyer');
+
+  // When Buyer (or Buyer + PPD) supplies materials, the ready-for-pickup date
+  // is already set on the PO — pre-fill the message from it instead of asking again.
+  useEffect(() => {
+    if (hasBuyerProvider && pickupDate && !selectedDate) {
+      const parsedPickupDate = new Date(pickupDate);
+      if (!isNaN(parsedPickupDate.getTime())) {
+        setSelectedDate(parsedPickupDate);
+      }
+    }
+  }, [hasBuyerProvider, pickupDate, selectedDate]);
   // API: Get Current Order Status by RFQ ID
   const rfqId = transxPo?.rfqId;
   const { data: orderStatusData, refetch: refetchOrderStatus } = useQuery(
@@ -602,6 +617,7 @@ export default function ShipmentTrackingCard({
                 <DynamicThirdPartyLogisticsAccordion
                   orderData={orderDetailsData}
                   currentStatus={statusToUse}
+                  tradeDocsSections={tradeDocsSections}
                 />
               )}
             </>
@@ -679,13 +695,23 @@ export default function ShipmentTrackingCard({
           {showDatePicker && !isDateConfirmed ? (
             <>
               <p className={styles.paymentVerifiedMessage}>
-                Please specify the date when the product will be ready for
-                pickup
+                {selectedDate
+                  ? hasBuyerProvider
+                    ? `You already set a ready for pickup on ${moment(
+                        selectedDate
+                      ).format('DD MMM YYYY')}.`
+                    : `You set alert ready for pickup on ${moment(
+                        selectedDate
+                      ).format('DD MMM YYYY')}.`
+                  : 'Please specify the date when the product will be ready for pickup'}
               </p>
               <DatePicker
-                selected={selectedDate}
-                onChange={(date: Date | null) => setSelectedDate(date)}
-                placeholderText="Select Date"
+                selected={fieldDate}
+                onChange={(date: Date | null) => {
+                  setFieldDate(date);
+                  setSelectedDate(date);
+                }}
+                placeholderText="Change"
                 dateFormat="yyyy-MM-dd"
                 minDate={new Date()}
                 customInput={<CustomDateInput />}

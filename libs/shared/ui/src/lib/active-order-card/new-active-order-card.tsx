@@ -247,14 +247,33 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   showMoreOptions = true,
   showHeaderMessageButton = false,
 }) => {
-  const orderPrefix = order.poType === 'Transx' ? 'PO' : '';
+  const orderPrefix = 'PO';
   const productName = getProductName(order);
   const vendorInfo = getVendorInfo(order);
   const subOrdersCount = subOrders?.length || 0;
   const sellerOrderDetails = Array.isArray((order as any)?.sellerOrderDetails)
     ? ((order as any).sellerOrderDetails as any[]).filter(Boolean)
     : [];
-  const subOrderRows = [...(subOrders || []), ...sellerOrderDetails];
+  // transxOrderDetails and sellerOrderDetails can both list the same connected
+  // order (e.g. a Transx leg surfaced under both keys) - dedupe by identity
+  // before rendering so it doesn't show up twice.
+  const getSubOrderIdentity = (subOrder: any) =>
+    subOrder?.id ||
+    subOrder?.transxOrderId ||
+    subOrder?.transxPo?.transxOrderId ||
+    subOrder?.transxPo?.bstPOId ||
+    subOrder?.transxPo?.ppdPOId ||
+    subOrder?.transxPo?.rfqId;
+  const seenSubOrderIds = new Set<string>();
+  const subOrderRows = [...(subOrders || []), ...sellerOrderDetails].filter(
+    (subOrder) => {
+      const identity = getSubOrderIdentity(subOrder);
+      if (!identity) return true;
+      if (seenSubOrderIds.has(identity)) return false;
+      seenSubOrderIds.add(identity);
+      return true;
+    }
+  );
   const connectedOrdersCount = subOrderRows.length;
   const hasSubOrders = connectedOrdersCount > 0;
   const noImageSrc = getImageSrc(NO_IMAGE);

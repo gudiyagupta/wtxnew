@@ -1,71 +1,50 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Bot } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import './chatbotbutton.css';
+
+const ChatWindow = dynamic(() => import('../aisearchBar/ChatWindow'), { ssr: false });
 
 interface ChatbotButtonProps {
   targetId: string;
 }
 
 const ChatbotButton: React.FC<ChatbotButtonProps> = ({ targetId }) => {
-  const CHAT_OPEN_EVENT = 'seller-ai-open-chat';
-  const CHAT_HISTORY_FLAG = 'seller_ai_has_conversation';
-
-  const openChatWindow = () => {
-    window.dispatchEvent(new CustomEvent(CHAT_OPEN_EVENT));
-  };
-
-  const scrollToTarget = () => {
-    const targetElement = document.getElementById(targetId);
-    if (!targetElement) return false;
-
-    // Add smooth scroll class to html
-    document.documentElement.classList.add('smooth-scroll');
-
-    // Scroll to element
-    targetElement.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center',
-    });
-
-    // Focus the input after scrolling
-    setTimeout(() => {
-      const inputElement = targetElement.querySelector('input');
-      if (inputElement) {
-        inputElement.focus();
-      }
-
-      // Remove smooth scroll class after animation completes
-      document.documentElement.classList.remove('smooth-scroll');
-    }, 700);
-
-    return true;
-  };
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    setIsChatOpen(true);
+  };
 
-    const hasConversation =
-      typeof window !== 'undefined' &&
-      localStorage.getItem(CHAT_HISTORY_FLAG) === '1';
-
-    const hasTarget = scrollToTarget();
-    if (!hasConversation) return;
-
-    window.setTimeout(() => {
-      openChatWindow();
-    }, hasTarget ? 750 : 0);
+  const handleClose = () => {
+    setIsChatOpen(false);
+    setSearchQuery('');
   };
 
   return (
-    <button
-      type="button"
-      className="chatbot-btn chatbot-btn-pulse"
-      onClick={handleButtonClick}
-      aria-label="Chat with AI Assistant"
-    >
-      <Bot size={28} />
-    </button>
+    <>
+      <button
+        type="button"
+        className="chatbot-btn chatbot-btn-pulse"
+        onClick={handleButtonClick}
+        aria-label="Chat with AI Assistant"
+      >
+        <Bot size={28} />
+      </button>
+
+      {isChatOpen && (
+        <ChatWindow
+          initialMessage={searchQuery}
+          onClose={handleClose}
+          setsearchQuery={setSearchQuery}
+          showHistoryOnly={true}
+          forceBottomRight={true}
+        />
+      )}
+    </>
   );
 };
 
