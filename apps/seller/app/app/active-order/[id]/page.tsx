@@ -19,7 +19,8 @@ import {
   GET_BLOCKCHAIN_LOGS,
 } from 'apps/seller/graphql/queries/order';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import { motion } from 'framer-motion';
+import { ActiveOrderDetailSkeleton } from './ActiveOrderDetailSkeleton';
 import {
   ActivityLogDrawer,
   DownloadDocumentsPopover,
@@ -702,7 +703,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       },
     });
 
-  // Get Platform Fee from API
+  //Get Platform Fee from API
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -1042,11 +1043,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {
-    return (
-      <div className={styles.container}>
-        <CenteredLoader />
-      </div>
-    );
+    return <ActiveOrderDetailSkeleton />;
   }
 
   if (!orderData) {
@@ -1333,7 +1330,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   return (
-    <div className={styles.container}>
+    <motion.div
+      className={styles.container}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+    >
       <div className={styles.inner}>
         {/* Header Section */}
         <PageHeader
@@ -2098,6 +2100,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           loading={blockchainLogsLoading}
         />
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -56,6 +56,11 @@ import {
 } from 'apps/ppd/graphql/queries/gdpr';
 import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
@@ -67,6 +72,8 @@ const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
 const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
+
+
 
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
@@ -118,6 +125,27 @@ const ProfileControl = () => {
     errorPolicy: 'all',
     fetchPolicy: 'network-only',
   });
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
+
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
 
   useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
@@ -818,7 +846,14 @@ const ProfileControl = () => {
             </li>
           </ul>
         </div>
-        <div className={clsx('container', profileStyles.page)} style={{ paddingTop: "5px" }}>
+        <motion.div
+          className={clsx('container', profileStyles.page)}
+          style={{ paddingTop: '5px' }}
+          variants={pageEnterVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div variants={pageChildVariants}>
           <ProfileCard
             title="PPD Profile"
             actions={
@@ -933,9 +968,10 @@ const ProfileControl = () => {
               </div>
             </div>
           </ProfileCard>
+          </motion.div>
 
           {onboardingPending && <OnboardingWarning />}
-          <div className={profileStyles.sectionGrid}>
+          <motion.div className={profileStyles.sectionGrid} variants={pageChildVariants}>
             <ProfileCard
               className={profileStyles.pairedCard}
               bodyClassName={profileStyles.pairedCardBody}
@@ -1084,8 +1120,8 @@ const ProfileControl = () => {
                 </p>
               )}
             </ProfileCard>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </Spinner>
 
       {/* payX login */}

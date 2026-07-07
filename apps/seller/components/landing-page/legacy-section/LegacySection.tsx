@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { CheckCircle2 } from 'lucide-react';
-// import FeatureImage from 'apps/seller/assets/feature-image.webp';
+import FeatureImage from 'apps/seller/assets/feature-image.webp';
 import styles from './LegacySection.module.css';
 
 const checklistItems = [
@@ -16,7 +16,7 @@ export default function LegacySection() {
       <div className={styles.container}>
         <div className={styles.card}>
           <div className={styles.imageWrapper}>
-            {/* <Image
+            <Image
               src={FeatureImage}
               alt="Farming family walking into a field at sunset"
               fill
@@ -24,7 +24,7 @@ export default function LegacySection() {
               className={styles.image}
               loading="lazy"
               quality={85}
-            /> */}
+            />
           </div>
           <div className={styles.content}>
             <div className={styles.headingRow}>
@@ -88,8 +88,7 @@ export default function LegacySection() {
             </div>
             <div className={styles.body}>
               <p className={styles.text}>
-                The ones whose legacy their kids walk into, instead of away
-                from.
+                The ones whose legacy their kids walk into, instead of away from.
               </p>
               <p className={styles.text}>
                 And how you too can build the prices, the relationships, and

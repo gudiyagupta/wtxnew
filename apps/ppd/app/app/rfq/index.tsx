@@ -2,6 +2,11 @@
 
 import { TableHeader } from '@wtx/shared/ui';
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 // Static imports
 import Tabs from '../../../components/tabs';
@@ -227,7 +232,12 @@ const RFQ = () => {
 
   return (
     <>
-      <div className="table-tabs rounded poContainer">
+      <motion.section
+        className="table-tabs rounded poContainer"
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
         <Tabs
           options={options}
           updateState={updateOptions}
@@ -235,48 +245,52 @@ const RFQ = () => {
         />
 
         <div className="mt-5">
-          <h2 className="table-title ">List</h2>
-          <TableHeader
-            isCalendar={false}
-            customFilter
-            statusOptions={['Filter 1']}
-            onFilter={() => setOpen(!open)}
-            selctedTabIndex={selctedTabIndex}
-            searchPlaceholder="Search by name,id"
-            setOnDiscussSearch={setOnDiscussSearch}
-            setOpenSearch={setOpenSearch}
-            setAcceptedSearch={setAcceptedSearch}
-            setRejectedSearch={setRejectedSearch}
-            openTrack={() => {
-              trackMixpanelEvent(PPD_RFQ_OPEN_SEARCH);
-            }}
-            ongoingTrack={() => {
-              trackMixpanelEvent(PPD_RFQ_ONGOING_SEARCH);
-            }}
-            acceptedTrack={() => {
-              trackMixpanelEvent(PPD_RFQ_ACCEPTED_SEARCH);
-            }}
-          />
-          {(options[0]?.status || selctedTabIndex === '0') && (
-            <Spinner show={loading}>
-              <OpenRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
-            </Spinner>
-          )}
-          {(options[1]?.status || selctedTabIndex === '1') && (
-            <Spinner show={loading}>
-              <InvitedRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
-            </Spinner>
-          )}
-          {(options[2]?.status || selctedTabIndex === '2') && (
-            <Spinner show={loading}>
-              <AppliedRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
-            </Spinner>
-          )}
-          {(options[3]?.status || selctedTabIndex === '3') && (
-            <Spinner show={loading}>
-              <CancelledRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
-            </Spinner>
-          )}
+          <motion.div variants={pageChildVariants}>
+            <h2 className="table-title ">List</h2>
+            <TableHeader
+              isCalendar={false}
+              customFilter
+              statusOptions={['Filter 1']}
+              onFilter={() => setOpen(!open)}
+              selctedTabIndex={selctedTabIndex}
+              searchPlaceholder="Search by name,id"
+              setOnDiscussSearch={setOnDiscussSearch}
+              setOpenSearch={setOpenSearch}
+              setAcceptedSearch={setAcceptedSearch}
+              setRejectedSearch={setRejectedSearch}
+              openTrack={() => {
+                trackMixpanelEvent(PPD_RFQ_OPEN_SEARCH);
+              }}
+              ongoingTrack={() => {
+                trackMixpanelEvent(PPD_RFQ_ONGOING_SEARCH);
+              }}
+              acceptedTrack={() => {
+                trackMixpanelEvent(PPD_RFQ_ACCEPTED_SEARCH);
+              }}
+            />
+          </motion.div>
+          <motion.div variants={pageChildVariants}>
+            {(options[0]?.status || selctedTabIndex === '0') && (
+              <Spinner show={loading}>
+                <OpenRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
+              </Spinner>
+            )}
+            {(options[1]?.status || selctedTabIndex === '1') && (
+              <Spinner show={loading}>
+                <InvitedRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
+              </Spinner>
+            )}
+            {(options[2]?.status || selctedTabIndex === '2') && (
+              <Spinner show={loading}>
+                <AppliedRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
+              </Spinner>
+            )}
+            {(options[3]?.status || selctedTabIndex === '3') && (
+              <Spinner show={loading}>
+                <CancelledRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
+              </Spinner>
+            )}
+          </motion.div>
           {open && (
             <Filters
               onClose={() => setOpen(false)}
@@ -288,7 +302,7 @@ const RFQ = () => {
             />
           )}
         </div>
-      </div>
+      </motion.section>
       {/* Pagination */}
       {total !== 0 && (
         <CustomPagination

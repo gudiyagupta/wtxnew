@@ -735,7 +735,7 @@ export default function RFQDetailsSection({
                   : 'Package dimension/weight'}
               </div>
               <div className={styles.subSectionContent}>
-                {false ? (
+                {isLivestockProduct ? (
                   <>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Species</span>
@@ -769,7 +769,7 @@ export default function RFQDetailsSection({
                     </div>
                   </>
                 ) : packageList.length > 0 ? (
-                  (isTransxRFQ || packageList.length > 1) ? (
+                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1)) ? (
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;

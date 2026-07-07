@@ -133,12 +133,12 @@ export default function SellerProfileSection({
           </div>
           <div className={styles.location}>{location}</div>
         </div>
-       <div className={styles.rightBadges}>
+        <div className={styles.rightBadges}>
           {isVerified && (
             <span className={styles.verifiedBadge}>
               <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
             </span>
-        )}
+          )}
           {rating && rating > 0 && (
             <div className={styles.ratingBadge}>
               <span className={styles.ratingValue}>{displayRating}</span>

@@ -5,7 +5,14 @@ import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
+import { CustomPagination } from 'apps/buyer/components';
+import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  listSoftenVariants,
+  cardExitVariants,
+  zeroResultsVariants,
+} from 'apps/buyer/utils/motionVariants';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
@@ -246,17 +253,15 @@ const ActiveOrderPage = () => {
     setCurrentPage(0);
   }, [statusFilter, sortBy, searchTerm, datePreset, amountSort, ratingFilter]);
 
-  // Reset state when search/filters change to prevent removeChild crashes during transitions
+  // Keep expanded state fresh on filter change, but never clear orders early —
+  // softening animation handles the visual transition while fetch is in flight.
   useEffect(() => {
-    if (searchTerm !== debouncedSearch) {
-      setOrders([]);
-    }
     setExpandedOrders({});
     setSubOrdersData({});
-  }, [searchTerm, debouncedSearch, statusFilter, datePreset, amountSort, ratingFilter]);
+  }, [statusFilter, datePreset, amountSort, ratingFilter]);
 
   const handlePageChange = (selectedPage: number) => {
-    setOrders([]);
+    // Do NOT clear orders — let softening + exit animations handle the transition
     setExpandedOrders({});
     setSubOrdersData({});
     setCurrentPage(selectedPage);
@@ -388,22 +393,26 @@ const ActiveOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, isSearchTransitioning]);
 
+  // True initial load — nothing to show yet, show skeletons
   if (loading && orders.length === 0) {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
-          <CenteredLoader />
+          <SkeletonVendorList count={4} />
         </div>
       </section>
     );
   }
 
+  // isSoftening: user changed a filter/search but the previous results are
+  // still mounted — Step 1 (soften) + Step 2 (exits) happen here via layout.
+  const isSoftening = loading || isSearchTransitioning;
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-     <TopHeader title="Active Orders" count={totalCount} backoption={false} />
+        <TopHeader title="Active Orders" count={totalCount} backoption={false} />
 
-  
         <FilterToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -427,37 +436,53 @@ const ActiveOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && orders.length === 0 && !isSearchTransitioning && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
-          </div>
-        )}
-
-        {isSearchTransitioning && (
-          <div className={styles.emptyResult}>
-            <CenteredLoader />
-          </div>
-        )}
-
-        {orders.length > 0 && !isSearchTransitioning && (
-          <>
-            <div
-              key={`list-${debouncedSearch}-${statusFilter}`}
-              className={styles.orderList + ' cursor-pointer'}
-            >
-              {orders.map((order, index) => {
+        {/*
+          Step 1 + 2: Container softens (opacity 0.55) while data is in-flight.
+          Cards that no longer match exit concurrently — no page unmount, no flash.
+          Step 3: layout prop lets remaining cards reposition with spring physics.
+          Step 4: Incoming cards emerge progressively once data settles.
+        */}
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {orders.length === 0 && !loading && !isSearchTransitioning ? (
+              <motion.div
+                key="empty-active"
+                className={styles.emptyResult}
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              >
+                <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
+              </motion.div>
+            ) : (
+              orders.map((order, index) => {
                 const orderKey = order?.id || `order-${index}`;
                 const isExpanded = expandedOrders[orderKey];
                 const subOrders = subOrdersData[orderKey] || [];
-                const isLoadingSubs = false;
 
                 return (
-                  <div key={orderKey} className={styles.orderCardWrapper}>
+                  <motion.div
+                    key={orderKey}
+                    custom={index}
+                    variants={cardExitVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    layout
+                    layoutId={orderKey}
+                    style={{ willChange: 'transform, opacity' }}
+                    className={styles.orderCardWrapper}
+                  >
                     <NewActiveOrderCard
                       order={order}
                       isExpanded={isExpanded}
                       subOrders={subOrders}
-                      isLoadingSubs={isLoadingSubs}
+                      isLoadingSubs={false}
                       onToggleSubOrders={() => toggleSubOrders(order)}
                       onViewOrder={handleViewOrder}
                       showMoreOptions={false}
@@ -479,22 +504,34 @@ const ActiveOrderPage = () => {
                         />
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 );
-              })}
-            </div>
+              })
+            )}
+          </AnimatePresence>
+        </motion.div>
 
+        {/* Step 4 continuation: new cards entering after data settled */}
+        {!isSoftening && orders.length > 0 && (
+          <AnimatePresence>
             {totalCount > pageSize && (
-              <div className={styles.paginationWrapper}>
+              <motion.div
+                key="pagination"
+                className={styles.paginationWrapper}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, delay: 0.1 }}
+              >
                 <CustomPagination
                   totalItems={totalCount}
                   currentPage={currentPage}
                   pageSize={pageSize}
                   onPageChange={handlePageChange}
                 />
-              </div>
+              </motion.div>
             )}
-          </>
+          </AnimatePresence>
         )}
       </div>
     </section>

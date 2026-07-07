@@ -15,6 +15,11 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import { DISCONTINUE_VEHICLE_MUTATION } from 'apps/ppd/graphql/mutation/query';
 import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 const RFQ = () => {
   const router = useRouter();
@@ -124,27 +129,36 @@ const RFQ = () => {
     });
   };
   return (
-    <div className="table-tabs rounded">
+    <motion.section
+      className="table-tabs rounded"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div>
         {/* <h2 className="table-title">Vehicle List </h2> */}
-        <TableHeader
-          isCalendar={false}
-          dropdown={false}
-          customFilter
-          onFilter={() => {
-            setOpen(true);
-          }}
-          statusOptions={['Filter 1']}
-          searchPlaceholder="Search"
-          add="New Vehicle"
-          assign=""
-          onAdd={() => router.push('/app/add-new-vehicle')}
-          setSearch={setSearch}
-          driverData={driverData}
-        />
-        <Spinner show={loading}>
-          <VehiclesList setOpen={setModalState} data={data} />
-        </Spinner>
+        <motion.div variants={pageChildVariants}>
+          <TableHeader
+            isCalendar={false}
+            dropdown={false}
+            customFilter
+            onFilter={() => {
+              setOpen(true);
+            }}
+            statusOptions={['Filter 1']}
+            searchPlaceholder="Search"
+            add="New Vehicle"
+            assign=""
+            onAdd={() => router.push('/app/add-new-vehicle')}
+            setSearch={setSearch}
+            driverData={driverData}
+          />
+        </motion.div>
+        <motion.div variants={pageChildVariants}>
+          <Spinner show={loading}>
+            <VehiclesList setOpen={setModalState} data={data} />
+          </Spinner>
+        </motion.div>
 
         {open && (
           <Filters
@@ -171,7 +185,7 @@ const RFQ = () => {
           />
         )}
       </div>
-    </div>
+    </motion.section>
   );
 };
 

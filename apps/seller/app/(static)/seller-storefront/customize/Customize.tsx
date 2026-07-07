@@ -33,6 +33,7 @@ import { GET_ONBOARDING_PROGRESS, GET_SELLER_FARM_DETAIL } from 'apps/seller/gra
 import { slugify } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 import "./customize.css"
+import "../storefront-animations.css"
 import Standard from "../../../../assets/layoutstandard.png"
 import StandardActive from "../../../../assets/auth/standardActive.png"
 import CertificationFocus from "../../../../assets/layoutCertificationFocus.png"
@@ -242,6 +243,8 @@ export default function StorefrontCustomizer() {
   const [isCompactViewport, setIsCompactViewport] = useState(false);
   const [isEditorPanelOpen, setIsEditorPanelOpen] = useState(true);
   const router = useRouter();
+  const [springCardId, setSpringCardId] = useState<string | null>(null);
+  const scrollObserverRef = useRef<IntersectionObserver | null>(null);
   // Asset upload input refs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
@@ -352,6 +355,24 @@ export default function StorefrontCustomizer() {
     variables: { sellerId: currentSeller },
     skip: !currentSeller,
   });
+
+  // Scroll-enter IntersectionObserver — must be after all query declarations
+  useEffect(() => {
+    scrollObserverRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            scrollObserverRef.current?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    const targets = document.querySelectorAll('.sf-scroll-enter');
+    targets.forEach((el) => scrollObserverRef.current?.observe(el));
+    return () => scrollObserverRef.current?.disconnect();
+  }, [loading, productsLoading, farmLoading]);
 
   useEffect(() => {
     if (themeData?.getStoreFrontThemeBySellerId?.success) {
@@ -648,7 +669,7 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+    <div className={`customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]${isCompactViewport && isEditorPanelOpen ? ' compact-open' : ''}`}>
 
       {storefrontEnabled ? (
         <>
@@ -686,7 +707,7 @@ export default function StorefrontCustomizer() {
               </div>
             </div>
             <div className="left-panel-content" >
-              <section className="section-block">
+              <section className="section-block sf-section-card delay-0">
                 <div className="section-header-row">
                   <span>About Us</span>
                   <button
@@ -765,7 +786,7 @@ export default function StorefrontCustomizer() {
                 )}
               </section>
 
-              <section className="section-block">
+              <section className="section-block sf-section-card delay-1">
                 <div className="section-header-row">
                   <span>Layouts</span>
                   <button
@@ -797,7 +818,12 @@ export default function StorefrontCustomizer() {
                           onClick={() => {
                             setLayout(layoutOption.id as any)
                           }}
-                          className="layout-card"
+                          onMouseDown={() => setSpringCardId(layoutOption.id)}
+                          onMouseUp={() => {
+                            setTimeout(() => setSpringCardId(null), 500);
+                          }}
+                          onMouseLeave={() => setSpringCardId(null)}
+                          className={`layout-card sf-product-tap${springCardId === layoutOption.id ? ' spring-releasing' : ''}`}
                           type="button"
                         >
                           <img src={previewSrc} alt={`${layoutOption.name} layout`} />
@@ -809,7 +835,7 @@ export default function StorefrontCustomizer() {
                 )}
               </section>
 
-              <section className="section-block sidebar-products-container">
+              <section className="section-block sidebar-products-container sf-section-card delay-2">
                 <div className="section-header-row">
                   <span>Products</span>
                   <button
@@ -833,14 +859,14 @@ export default function StorefrontCustomizer() {
                     <div className="product-tabs">
                       <button
                         type="button"
-                        className={`tab-chip ${activeProductTab === 'all' ? 'active' : ''}`}
+                        className={`tab-chip sf-tab-indicator ${activeProductTab === 'all' ? 'active' : ''}`}
                         onClick={() => setActiveProductTab('all')}
                       >
                         All Products
                       </button>
                       <button
                         type="button"
-                        className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
+                        className={`tab-chip sf-tab-indicator ${activeProductTab === 'featured' ? 'active' : ''}`}
                         onClick={() => setActiveProductTab('featured')}
                       >
                         Featured Products
@@ -856,7 +882,13 @@ export default function StorefrontCustomizer() {
                         onChange={(e) => setSearch(e.target.value)}
                       />
                     </div>
-                    {productsLoading && <p className="muted-label">Loading products...</p>}
+                    {productsLoading && (
+                      <div className="shimmer-skeleton" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
+                        {[0,1,2,3].map(i => (
+                          <div key={i} className="shimmer-bone skel-product-row" />
+                        ))}
+                      </div>
+                    )}
                     {productsError && <p className="muted-label">Error loading products</p>}
 
                     {!productsLoading && productsData && (
@@ -943,7 +975,11 @@ export default function StorefrontCustomizer() {
             >
               <div className="preview-header-main text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
                 <Pencil size={16} />
-                <h2>{sellerData?.businessName}</h2>
+                {loading ? (
+                  <div className="shimmer-bone sf-topbar-name-skel" />
+                ) : (
+                  <h2 className="sf-value-ready">{sellerData?.businessName}</h2>
+                )}
               </div>
 
               <div className="preview-top-actions">
@@ -972,235 +1008,314 @@ export default function StorefrontCustomizer() {
             <div className={`gridWrap ${layout}`}>
 
               <>
+                {/* Business Information — skeleton while onboarding loads */}
                 <section
                   style={{ width: "100%", height: "auto", overflow: "hidden" }}
-                  className="bInfo business-card"
+                  className="bInfo sf-cinematic seq-0"
                 >
-                  {/* Header */}
-                  <div className="business-card-header">
-                    <h3>Business Information</h3>
-                  </div>
-
-                  {/* Top section */}
-                  <div className="business-top">
-                    <div className="business-top-row">
-                      {/* Avatar */}
-                      <div className="business-avatar">
-                        {sellerData?.avatar ? (
-                          <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)} />
-                        ) : (kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA").charAt(0)}
+                  {loading ? (
+                    <div className="sf-skel-binfo">
+                      <div className="sf-skel-binfo-header">
+                        <div className="shimmer-bone sf-skel-hdr" />
                       </div>
-
-                      {/* Name + address */}
-                      <div>
-                        <div className="business-name">
-                          {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA"}
-                          <VerificationBadge
-                            isVerified={isSellerVerified}
-                            className="business-verified"
-                            verifiedAlt="Verified seller"
-                            unverifiedAlt="Unverified seller"
-                          />
-                        </div>
-
-                        <div className="business-address">
-                          {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
+                      <div className="sf-skel-binfo-top">
+                        <div className="shimmer-bone sf-skel-avatar" />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                          <div className="shimmer-bone sf-skel-name" />
+                          <div className="shimmer-bone sf-skel-address" />
                         </div>
                       </div>
+                      <div className="sf-skel-binfo-fields">
+                        {[...Array(6)].map((_, i) => (
+                          <div key={i} className="sf-skel-field">
+                            <div className="shimmer-bone sf-skel-label" />
+                            <div className="shimmer-bone sf-skel-value" />
+                          </div>
+                        ))}
+                      </div>
                     </div>
+                  ) : (
+                    <div className="business-card sf-content-ready sf-depth-card">
+                      {/* Header */}
+                      <div className="business-card-header">
+                        <h3>Business Information</h3>
+                      </div>
 
-                    <div className="business-divider" />
-                  </div>
+                      {/* Top section */}
+                      <div className="business-top">
+                        <div className="business-top-row">
+                          {/* Avatar */}
+                          <div className="business-avatar sf-header-el delay-0">
+                            {sellerData?.avatar ? (
+                              <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)} />
+                            ) : (kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || '').charAt(0) || '·'}
+                          </div>
 
-                  {/* Details grid */}
-                  <div className="business-details">
-                    <div className="business-field">
-                      <span className="business-label">Registered Business Name</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.registeredBusinessName || "NA"}
-                      </span>
+                          {/* Name + address */}
+                          <div className="sf-header-el delay-1">
+                            <div className="business-name">
+                              {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || ''}
+                              <span className="sf-badge-draw-wrap">
+                                <VerificationBadge
+                                  isVerified={isSellerVerified}
+                                  className="business-verified"
+                                  verifiedAlt="Verified seller"
+                                  unverifiedAlt="Unverified seller"
+                                />
+                              </span>
+                            </div>
+                            <div className="business-address">
+                              {kycData?.businessInfo?.businessAddress || sellerData?.address || ''}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="business-divider" />
+                      </div>
+
+                      {/* Details grid */}
+                      <div className="business-details">
+                        <div className="business-field">
+                          <span className="business-label">Registered Business Name</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.registeredBusinessName || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">Business Email ID</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.businessEmailId || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">USDA (FSA) Farm Number</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.usdaNumber || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">Business Phone Number</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.businessPhoneNumber || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">Business Registration Number</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.businessRegistrationNumber || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">Company Website</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.companyWebsite || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">Type of Business</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.typeOfBusiness || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">About Company</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.aboutCompany || '—'}
+                          </span>
+                        </div>
+                        <div className="business-field">
+                          <span className="business-label">Type of Industry</span>
+                          <span className="business-value sf-value-ready">
+                            {kycData?.businessInfo?.typeOfIndustry || '—'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-
-                    <div className="business-field">
-                      <span className="business-label">Business Email ID</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.businessEmailId || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">USDA (FSA) Farm Number</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.usdaNumber || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">Business Phone Number</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.businessPhoneNumber || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">Business Registration Number</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">Company Website</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.companyWebsite || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">Type of Business</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.typeOfBusiness || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">About Company</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.aboutCompany || "NA"}
-                      </span>
-                    </div>
-
-                    <div className="business-field">
-                      <span className="business-label">Type of Industry</span>
-                      <span className="business-value">
-                        {kycData?.businessInfo?.typeOfIndustry || "NA"}
-                      </span>
-                    </div>
-                  </div>
+                  )}
                 </section>
 
-                <section className="bDoc storefront-card">
-                  <div className="section-title-row">
-                    <div>
-                      <h3>Business Documents</h3>
+                <section className="bDoc sf-cinematic seq-1 sf-scroll-enter">
+                  {loading ? (
+                    <div className="sf-skel-docs">
+                      <div className="shimmer-bone sf-skel-hdr" style={{ width: '150px' }} />
+                      {[0, 1, 2].map(i => (
+                        <div key={i} className="sf-skel-doc-row">
+                          <div className="shimmer-bone sf-skel-doc-icon" />
+                          <div className="shimmer-bone sf-skel-doc-label" />
+                        </div>
+                      ))}
                     </div>
-                  </div>
-                  {hasDocumentTiles ? (
-                    <div className="doc-list">
-                      {documentTiles.map((tile, idx) =>
-                        tile.files
-                          .filter((file: any) => Boolean(file?.url))
-                          .map((file: any, fileIdx: number) => {
-                            const key = `${tile.title}-${idx}-${fileIdx}`;
-                            const label = file?.name || file?.desc || tile.title;
+                  ) : (
+                    <div className="storefront-card sf-content-ready sf-depth-card">
+                      <div className="section-title-row">
+                        <div><h3>Business Documents</h3></div>
+                      </div>
+                      {hasDocumentTiles ? (
+                        <div className="doc-list">
+                          {documentTiles.map((tile, idx) =>
+                            tile.files
+                              .filter((file: any) => Boolean(file?.url))
+                              .map((file: any, fileIdx: number) => {
+                                const key = `${tile.title}-${idx}-${fileIdx}`;
+                                const label = file?.name || file?.desc || tile.title;
+                                return (
+                                  <div key={key} className="doc-list-row">
+                                    <div className="doc-list-icon">
+                                      <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                                    </div>
+                                    <div className="doc-preview-title">
+                                      <p>{label}</p>
+                                      <a
+                                        href={DownloadVector.src}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="doc-download-icon-only"
+                                        download={label}
+                                      >
+                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                      </a>
+                                    </div>
+                                  </div>
+                                );
+                              })
+                          )}
+                        </div>
+                      ) : (
+                        <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="products sf-cinematic seq-2 sf-scroll-enter">
+                  {productsLoading ? (
+                    <div className="sf-skel-products">
+                      <div className="shimmer-bone sf-skel-hdr" style={{ width: '80px' }} />
+                      <div className="sf-skel-product-grid">
+                        {[0, 1, 2, 3].map(i => (
+                          <div key={i} className="sf-skel-product-card">
+                            <div className="shimmer-bone sf-skel-product-img" />
+                            <div className="sf-skel-product-body">
+                              <div className="shimmer-bone sf-skel-product-title" />
+                              <div className="shimmer-bone sf-skel-product-price" />
+                              <div className="shimmer-bone sf-skel-product-meta" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="storefront-card sf-content-ready sf-depth-card">
+                      <div className="section-title-row">
+                        <div><h3>Products</h3></div>
+                      </div>
+                      {productCount > 0 ? (
+                        <div className="product-grid-preview">
+                          {mergedPreviewProducts.map((product) => {
+                            const name = product.name || product.productName || 'Product';
+                            const image = product.image;
+                            const ratingValue =
+                              product.averageRating === 0 || product.averageRating
+                                ? Number(product.averageRating).toFixed(1)
+                                : null;
+                            const priceUnitLabel = product.unitType ? `Per ${formatUnit(product.unitType)}` : null;
+                            const minOrder =
+                              product.stock !== undefined && product.stock !== null
+                                ? `Min order - ${product.stock}${product.unitType ? ' ' + formatUnit(product.unitType) : ''}`
+                                : null;
                             return (
-                              <div key={key} className="doc-list-row">
-                                <div className="doc-list-icon">
-                                  <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                              <div key={product.id} className="product-card-preview sf-product-card sf-product-tap sf-depth-card">
+                                <div className="product-image-wrap sf-product-img-wrap sf-gallery-wrap">
+                                  {image ? (
+                                    <img src={image} alt={name} className="product-image sf-product-img-fade sf-gallery-img" />
+                                  ) : (
+                                    <div className="product-placeholder">{name.charAt(0)}</div>
+                                  )}
+                                  {ratingValue && (
+                                    <span className="product-rating-pill">
+                                      <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
+                                    </span>
+                                  )}
                                 </div>
-                                <div className="doc-preview-title"><p>{label}</p>
-                                  <a
-                                    href={DownloadVector.src}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="doc-download-icon-only"
-                                    download={label}
-                                  >
-                                    <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                  </a>
+                                <div className="product-body">
+                                  <p className="product-title">{name}</p>
+                                  {product.unitType && (
+                                    <p className="product-subtitle">{formatUnit(product.unitType)}</p>
+                                  )}
+                                  <div className="product-price-row">
+                                    {formatPrice(product.unitPrice) && (
+                                      <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
+                                    )}
+                                    {priceUnitLabel && (
+                                      <span className="product-price-unit">{priceUnitLabel}</span>
+                                    )}
+                                  </div>
+                                  {minOrder && <p className="product-meta">{minOrder}</p>}
                                 </div>
                               </div>
                             );
-                          })
-                      )}
-                    </div>
-                  ) : (
-                    <p className="empty-state">Upload certificates and awards to preview them here.</p>
-                  )}
-                </section>
-
-                <section className="products storefront-card">
-                  <div className="section-title-row">
-                    <div>
-                      <h3>Products</h3>
-                    </div>
-                  </div>
-                  {productCount > 0 ? (
-                    <div className="product-grid-preview">
-                      {mergedPreviewProducts.map((product) => {
-                        const name = product.name || product.productName || 'Product';
-                        const image = product.image;
-                        const ratingValue =
-                          product.averageRating === 0 || product.averageRating
-                            ? Number(product.averageRating).toFixed(1)
-                            : null;
-                        const priceUnitLabel = product.unitType ? `Per ${formatUnit(product.unitType)}` : null;
-                        const minOrder =
-                          product.stock !== undefined && product.stock !== null
-                            ? `Min order - ${product.stock}${product.unitType ? ' ' + formatUnit(product.unitType) : ''}`
-                            : null;
-                        return (
-                          <div key={product.id} className="product-card-preview">
-                            <div className="product-image-wrap">
-                              {image ? (
-                                <img src={image} alt={name} className="product-image" />
-                              ) : (
-                                <div className="product-placeholder">{name.charAt(0)}</div>
-                              )}
-                              {ratingValue && (
-                                <span className="product-rating-pill">
-                                  <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
-                                </span>
-                              )}
-                            </div>
-                            <div className="product-body">
-                              <p className="product-title">{name}</p>
-                              {product.unitType && (
-                                <p className="product-subtitle">{formatUnit(product.unitType)}</p>
-                              )}
-                              <div className="product-price-row">
-                                {formatPrice(product.unitPrice) && (
-                                  <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
-                                )}
-                                {priceUnitLabel && (
-                                  <span className="product-price-unit">{priceUnitLabel}</span>
-                                )}
-                              </div>
-                              {minOrder && <p className="product-meta">{minOrder}</p>}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="empty-state">Select products from the left panel to preview them here.</p>
-                  )}
-                </section>
-
-                <section className="aboutUs storefront-card">
-                  <div className="section-title-row">
-                    <div>
-                      <h3>About Us</h3>
-                    </div>
-                  </div>
-                  {aboutText ? (
-                    <p className="about-copy">{aboutText}</p>
-                  ) : (
-                    <p className="empty-state">Add your About Us content to see it here.</p>
-                  )}
-                  {aboutMedia && (
-                    <div className="about-media">
-                      {aboutMedia.type === 'video' ? (
-                        <video src={aboutMedia.url} controls />
+                          })}
+                        </div>
                       ) : (
-                        <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                        <p className="empty-state">Select products from the left panel to preview them here.</p>
                       )}
                     </div>
                   )}
                 </section>
 
-                <section className="farmDetails">
-                  <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={false} />
+                <section className="aboutUs sf-cinematic seq-3 sf-scroll-enter">
+                  {loading ? (
+                    <div className="sf-skel-about">
+                      <div className="shimmer-bone sf-skel-hdr" style={{ width: '80px' }} />
+                      {[100, 90, 95, 75, 85].map((w, i) => (
+                        <div key={i} className="shimmer-bone sf-skel-about-line" style={{ width: `${w}%` }} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="storefront-card sf-content-ready sf-depth-card">
+                      <div className="section-title-row">
+                        <div><h3>About Us</h3></div>
+                      </div>
+                      {aboutText ? (
+                        <p className="about-copy">{aboutText}</p>
+                      ) : (
+                        <p className="empty-state">Add your About Us content to see it here.</p>
+                      )}
+                      {aboutMedia && (
+                        <div className="about-media sf-gallery-wrap">
+                          {aboutMedia.type === 'video' ? (
+                            <video src={aboutMedia.url} controls className="sf-gallery-img" />
+                          ) : (
+                            <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} className="sf-gallery-img" />
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="farmDetails sf-cinematic seq-4 sf-scroll-enter">
+                  {farmLoading ? (
+                    <div className="sf-skel-farm">
+                      <div className="shimmer-bone sf-skel-farm-hdr" />
+                      {[0, 1].map(i => (
+                        <div key={i} className="sf-skel-farm-row">
+                          <div className="shimmer-bone sf-skel-farm-name" />
+                          <div className="sf-skel-farm-kv">
+                            {[0, 1, 2].map(j => (
+                              <React.Fragment key={j}>
+                                <div className="shimmer-bone sf-skel-farm-key" />
+                                <div className="shimmer-bone sf-skel-farm-val" />
+                              </React.Fragment>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="sf-content-ready">
+                      <FarmDetailsSection farmData={farmData} loading={false} error={farmError} twoColumn={false} />
+                    </div>
+                  )}
                 </section>
 
               </>

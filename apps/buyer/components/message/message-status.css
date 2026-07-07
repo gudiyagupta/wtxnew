@@ -2,6 +2,12 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  animation: statusAppear 220ms ease-out both;
+}
+
+@keyframes statusAppear {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 .message-status-icon {
@@ -18,7 +24,6 @@
 .message-status-delivered {
   display: flex;
   align-items: center;
-  /* gap: -2px; */
 }
 
 .message-status-delivered i {
@@ -34,7 +39,6 @@
 .message-status-read {
   display: flex;
   align-items: center;
-  /* gap: -2px; */
 }
 
 .message-status-read i {

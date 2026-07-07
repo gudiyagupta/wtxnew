@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 
 import RFQCard from '../../../components/cards/rfq-card';
 import ViewCancelReason from '../../../components/modal/view-cancel-reason';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const CancelledPO = () => {
   const router = useRouter();
@@ -36,15 +38,26 @@ const CancelledPO = () => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {[...new Array(10)]?.map((item) => (
-          <RFQCard
-            onCancel={() => setViewReason(true)}
-            data={data}
-            key={item}
-            type="cancelled-po"
-            cancel={true}
-            onView={() => router.push(`/app/rfq-details/cancel`)}
-          />
+        {[...new Array(10)]?.map((item, index) => (
+          <motion.div
+            key={index}
+            custom={index}
+            variants={cardExitVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            layout
+            layoutId={`cancelled-po-${index}`}
+            style={{ willChange: 'transform, opacity' }}
+          >
+            <RFQCard
+              onCancel={() => setViewReason(true)}
+              data={data}
+              type="cancelled-po"
+              cancel={true}
+              onView={() => router.push(`/app/rfq-details/cancel`)}
+            />
+          </motion.div>
         ))}
       </div>
       {viewReason && <ViewCancelReason onClose={() => setViewReason(false)} />}

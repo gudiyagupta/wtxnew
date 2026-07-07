@@ -30,8 +30,6 @@ const HeroSlider = () => {
     return () => clearInterval(interval);
   }, [heroImages.length]);
 
-
-
 const messages = useMemo(
   () => [
     {
@@ -86,7 +84,7 @@ const messages = useMemo(
         <h1 className="hero-main-title fw-bold text-white text-start display-5 line-clamp-2">
           {messages[currentSlide].title}
         </h1>
-          <p className="mb-8   source-step-description">
+        <p className="mb-8   source-step-description">
          {messages[currentSlide].subTitle}
         </p>
         <div className="position-relative ai-search-bar-width mb-8">

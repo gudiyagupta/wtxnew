@@ -1,7 +1,9 @@
 'use client';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+import { motion, AnimatePresence } from 'framer-motion';
+import { zeroResultsVariants } from 'apps/buyer/utils/motionVariants';
 
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import CustomPagination from 'apps/buyer/components/pagination/CustomPagination';
@@ -22,6 +24,7 @@ import type { SortDirection } from 'apps/buyer/components/table/dynamic-table';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
+  const [hasFetched, setHasFetched] = useState(false);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const pageSize = 10;
   const [selectFilter, setSelectFilter] = useState<any>('');
@@ -50,6 +53,8 @@ const TransactionList = () => {
   const { data, loading } = useQuery(GET_TRANSACTIONS, {
     variables: queryVariables,
     fetchPolicy: 'network-only',
+    onCompleted: () => setHasFetched(true),
+    onError: () => setHasFetched(true),
   });
 
   const getData = data?.getTransactions?.items;
@@ -193,20 +198,56 @@ const TransactionList = () => {
     ];
   }, [handleViewTransaction, resolveStatusTone]);
 
-  const emptyState = (
-    <tr className="text-center py-3">
+  const skeletonBase: React.CSSProperties = {
+    display: 'inline-block',
+    background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+    backgroundSize: '800px 100%',
+    animation: 'buyerTxShimmer 1.4s ease-in-out infinite',
+    borderRadius: 6,
+  };
+  const skeletonBone = (w: string, h: string, extra?: React.CSSProperties): React.CSSProperties => ({
+    ...skeletonBase, width: w, height: h, ...extra,
+  });
+
+  const skeletonRows = (
+    <>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <tr key={i} style={{ opacity: 1 - i * 0.12 }}>
+          <td><span style={skeletonBone('80px', '13px')} /></td>
+          <td><span style={skeletonBone('70px', '13px')} /></td>
+          <td><span style={skeletonBone('40px', '13px')} /></td>
+          <td><span style={skeletonBone('64px', '22px', { borderRadius: 999 })} /></td>
+          <td><span style={skeletonBone('100px', '13px')} /></td>
+          <td style={{ textAlign: 'center' }}><span style={skeletonBone('50px', '30px', { borderRadius: 8 })} /></td>
+        </tr>
+      ))}
+    </>
+  );
+
+  const emptyState = !hasFetched ? skeletonRows : (
+    <motion.tr
+      className="text-center"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.0, 0.0, 0.2, 1] }}
+    >
       <td colSpan={columns.length}>
-        <h3 className="m-0 text-muted py-4">
-          <i className="fa fa-warning me-2" />
-          No Transactions Available
-        </h3>
+        <div style={{ padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: '1.6rem', opacity: 0.3 }}>📋</span>
+          <p style={{ margin: 0, fontWeight: 600, color: '#4b5563', fontSize: '0.9375rem' }}>No Transactions Available</p>
+          <p style={{ margin: 0, color: '#9ca3af', fontSize: '0.875rem' }}>Transactions will appear here once orders are placed.</p>
+        </div>
       </td>
-    </tr>
+    </motion.tr>
   );
 
   return (
     <>
       <style>{`
+        @keyframes buyerTxShimmer {
+          0%   { background-position: -800px 0; }
+          100% { background-position:  800px 0; }
+        }
         .transaction-search-input::placeholder {
           color: #393939 !important;
         }
@@ -280,13 +321,23 @@ const TransactionList = () => {
         </div>
       </div>
 
-      {!loading && (
-        <div className="mb-4" style={{ fontSize: '16px', color: '#393939', fontWeight: 400 }}>
-          {totalCount === 1
-            ? '1 record found'
-            : `${totalCount || 0} records found`}
-        </div>
-      )}
+      <AnimatePresence mode="wait">
+        {!loading && hasFetched && (
+          <motion.div
+            key={`tx-count-${totalCount}`}
+            className="mb-4"
+            style={{ fontSize: '16px', color: '#393939', fontWeight: 400 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {totalCount === 1
+              ? '1 record found'
+              : `${totalCount || 0} records found`}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <DynamicTable
         columns={columns}
@@ -294,7 +345,7 @@ const TransactionList = () => {
         emptyState={emptyState}
         onRowClick={handleViewTransaction}
         rowKey={(row: any) => row?.id ?? row?.orderId ?? ''}
-        loading={loading}
+        loading={loading && hasFetched}
         sortColumn={sortColumn}
         sortDirection={sortDirection}
         onSort={handleSort}

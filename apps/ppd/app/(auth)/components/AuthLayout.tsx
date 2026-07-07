@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import './auth-layout.css';
 import heroImage from '../../../assets/auth/hero.jpg';
@@ -14,19 +14,33 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ children, imageUrl }: AuthLayoutProps) {
   const bgImage = imageUrl || heroImage;
+  const [viewportHeight, setViewportHeight] = useState('100vh');
+
+  useEffect(() => {
+    const updateHeight = () => {
+      if (typeof window !== 'undefined') {
+        const isMobile = window.innerWidth < 768;
+        setViewportHeight(isMobile ? '90vh' : '100vh');
+      }
+    };
+
+    updateHeight();
+    window.addEventListener('resize', updateHeight);
+    return () => window.removeEventListener('resize', updateHeight);
+  }, []);
 
   return (
     <div
       className=" bg-dark-gray position-relative "
       style={{
-        minHeight: window.innerWidth < 768 ? '90vh' : '100vh',
+        minHeight: viewportHeight,
       }}
     >
       <div className="container-fluid p-0">
         <div
           className="row g-0   "
           style={{
-            minHeight: window.innerWidth < 768 ? '90vh' : '100vh',
+            minHeight: viewportHeight,
           }}
         >
           <div className="col-lg-7 d-none d-lg-flex position-relative auth-image-wrapper">
@@ -69,7 +83,7 @@ export default function AuthLayout({ children, imageUrl }: AuthLayoutProps) {
             </div>
 
             <div className="d-flex  justify-content-center flex-grow-1">
-              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{  maxWidth: '600px' }}>
+              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{ maxWidth: '600px' }}>
                 {children}
               </div>
             </div>

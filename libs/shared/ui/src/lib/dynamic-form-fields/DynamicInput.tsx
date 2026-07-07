@@ -64,7 +64,6 @@ export interface DynamicInputProps {
   
   // Additional props
   id?: string;
-  ref?: React.Ref<HTMLInputElement>;
   [key: string]: any; // Allow any additional props
 }
 
@@ -295,7 +294,7 @@ const DynamicInputComponent = ({
         {/* Input field */}
         <div className={hasRightIcon ? 'position-relative' : ''}>
           <input 
-            {...inputProps} 
+            {...inputProps}
             style={{
               ...inputProps.style,
               ...(hasRightIcon ? { paddingRight: shouldShowPasswordToggle && tooltip ? '70px' : '40px' } : {})

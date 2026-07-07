@@ -27,15 +27,16 @@ const supportPaths = [
   },
 ];
 
+const COMING_SOON_CTAS = new Set(['Schedule onboarding', 'See live coverage']);
+
 export function SupportSection() {
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
   const tooltipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  function handleScheduleClick(e: React.MouseEvent) {
-    e.preventDefault();
-    setShowTooltip(true);
+  function showTooltip(cta: string) {
+    setActiveTooltip(cta);
     if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
-    tooltipTimer.current = setTimeout(() => setShowTooltip(false), 2000);
+    tooltipTimer.current = setTimeout(() => setActiveTooltip(null), 2000);
   }
 
   return (
@@ -66,22 +67,23 @@ export function SupportSection() {
               </p>
               <h3 className="mt-1 text-xl font-semibold">{p.title}</h3>
               <p className="mt-3 text-sm text-white/70">{p.body}</p>
-              {p.cta === 'Schedule onboarding' ? (
+
+              {COMING_SOON_CTAS.has(p.cta) ? (
                 <div className="relative mt-6 inline-block">
                   <button
-                    onClick={handleScheduleClick}
+                    onClick={() => showTooltip(p.cta)}
                     className="inline-flex items-center gap-2 text-sm font-medium text-accent-green cursor-pointer border-0 bg-transparent p-0 outline-none focus:outline-none"
                   >
                     {p.cta}{' '}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
-                  {showTooltip && (
-                    <span className="coming-soon-tooltip">Coming soon!</span>
+                  {activeTooltip === p.cta && (
+                    <span className="coming-soon-tooltip coming-soon-tooltip--above">Coming soon!</span>
                   )}
                 </div>
               ) : (
                 <a
-                  href="#start"
+                  href="#flow"
                   className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-accent-green"
                 >
                   {p.cta}{' '}

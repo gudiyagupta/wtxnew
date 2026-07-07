@@ -26,7 +26,7 @@ const IntroSection: React.FC = () => {
         </div>
 
         <div className="row mt-5 justify-content-between">
-          {/* {statistics.map((stat, index) => (
+          {/*{statistics.map((stat, index) => (
             <div key={index} className="col-md-6 col-lg-3 mb-4 mb-lg-0">
               <div className="ps-4" style={{ borderLeft: '6px solid #6CC358' }}>
                 <div

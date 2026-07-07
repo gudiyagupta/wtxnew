@@ -165,6 +165,55 @@
   }
 }
 
+/* ── Skeleton loader ── */
+@keyframes payment-shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+.payment-skeleton-bone {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f2f5 25%, #e4e8ee 50%, #f0f2f5 75%);
+  background-size: 1200px 100%;
+  animation: payment-shimmer 1.4s ease-in-out infinite;
+  display: inline-block;
+}
+
+.payment-skeleton-row td {
+  border-bottom: 1px solid #eceff3;
+  background: #ffffff;
+  padding: 16px 18px;
+}
+
+/* Empty state */
+.payment-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  gap: 12px;
+}
+
+.payment-empty-state__icon {
+  font-size: 2rem;
+  opacity: 0.35;
+}
+
+.payment-empty-state__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.payment-empty-state__sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+/* ── Pagination controls ── */
 .payment-pagination__controls {
   display: flex;
   justify-content: center;

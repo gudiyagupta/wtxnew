@@ -45,7 +45,7 @@ const getOrderStatusBadge = (status: string) => {
     'OPEN': { label: 'Open', className: styles.statusActive },
     'PAYMENT_INITIATED': { label: 'Payment Initiated', className: styles.statusActive },
     'IN_TRANSIT': { label: 'In Transit', className: styles.statusActive },
-    'IN_TRANSIT_PPD': { label: 'In Transit', className: styles.statusActive },
+    'IN_TRANSIT_PPD': { label: 'In Transit (PPD)', className: styles.statusActive },
     'PROCESSING': { label: 'Processing', className: styles.statusActive },
     'PROCESS': { label: 'Process', className: styles.statusActive },
     'READY_FOR_PICKUP_SELLER': { label: 'Ready for Pickup', className: styles.statusActive },

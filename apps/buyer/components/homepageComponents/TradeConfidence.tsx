@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { TRADE_1, TRADE_2 } from 'apps/buyer/assets';
 import React from 'react';
@@ -15,11 +15,31 @@ const TradeConfidence: React.FC = () => {
               <br />
               Verified Suppliers & Trade Assurance
             </h2>
-            <p className="fs-5 text-muted mb-4">
-              Source from verified suppliers to ensure quality, authenticity, and reliable delivery, 
-              while Trade Assurance safeguards your payments, guarantees product standards, and ensures 
-              on-time shipments. Together, they reduce risks, build trust, and create a secure, 
-              efficient trading experience.
+            <p className="fs-5 fw-semi-bold text-dark">
+              <p>
+            Every grower, processor, and logistics operator on World TradeX
+              passes through a verification stack most platforms skip entirely:
+              </p>
+             
+              <p className="fs-5 text-muted">
+                Business registration and KYB document review by our admin
+                team – Identity, sanctions, PEP, and adverse-media screening on
+                every entity – Continuous monitoring (not one-time onboarding) –
+                Banking-grade compliance run through a regulated US banking
+                partner
+              </p>
+              <p className="fs-5 text-muted">
+                Then every trade is held by the{' '}
+                <strong>Conditional Release Engine</strong>, escrow funds
+                release only when inspection clears, customs clears, and
+                delivery confirms. No exceptions.
+              </p>
+              <p className="fs-5 text-muted">
+                If you've been burned by an overseas wire that vanished, an
+                inspection that "passed" without anyone showing up, or a load
+                that ghosted in transit, this is the platform built so that
+                doesn't happen.
+              </p>
             </p>
             {/* <button className="btn btn-dark btn-sm btn-lg px-4 py-3 rounded-pill">
               Read More
@@ -44,7 +64,9 @@ const TradeConfidence: React.FC = () => {
                     <div className="shield-icon verified">
                       <i className="bi bi-check-lg"></i>
                     </div>
-                    <span className="trade-confidence-badge bg-info">Verified Suppliers</span>
+                    <span className="trade-confidence-badge bg-info">
+                      Verified Suppliers
+                    </span>
                   </div>
                   <div className="progress-lines">
                     <div className="progress-line"></div>
@@ -68,7 +90,9 @@ const TradeConfidence: React.FC = () => {
                     <div className="shield-icon assurance">
                       <i className="bi bi-check-lg"></i>
                     </div>
-                    <span className="trade-confidence-badge bg-danger">Trade Assurance</span>
+                    <span className="trade-confidence-badge bg-danger">
+                      Trade Assurance
+                    </span>
                   </div>
                   <div className="progress-lines">
                     <div className="progress-line"></div>

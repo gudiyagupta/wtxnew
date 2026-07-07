@@ -8,6 +8,7 @@ import parse from 'html-react-parser';
 import { fetchAiQuery, formatSummary, GetAiHistory } from 'apps/seller/utils';
 // route config
 import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/seller/utils/voiceNavigationRoutes';
+import AnalyzingIndicator from 'apps/seller/components/analyzer-loader/AnalyzingIndicator';
 // css
 import './searchBar.css';
 import Cookies from 'js-cookie';
@@ -74,6 +75,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const hasScrolledInitiallyRef = useRef(false);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>(''); // Store message before speech started
@@ -133,8 +135,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    if (!historyLoaded) return;
+    messagesEndRef.current?.scrollIntoView({
+      behavior: hasScrolledInitiallyRef.current ? 'smooth' : 'auto',
+    });
+    hasScrolledInitiallyRef.current = true;
+  }, [messages, historyLoaded]);
 
   // Fetch history on mount if user is logged in
   useEffect(() => {
@@ -572,7 +578,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       </div>
 
       <div className="chat-messages">
-        {messages.map((msg, index) => (
+        {!historyLoaded && (
+          <div className="chat-history-skeleton" aria-hidden="true">
+            <div className="skeleton-bubble skeleton-bubble--ai" />
+            <div className="skeleton-bubble skeleton-bubble--user" />
+            <div className="skeleton-bubble skeleton-bubble--ai" />
+          </div>
+        )}
+        {historyLoaded && messages.map((msg, index) => (
           <React.Fragment key={msg.id}>
             {msg.sender === 'user' ? (
               <div className="message user-message" translate="no">
@@ -588,8 +601,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               </div>
             )}
             {loadingResponseFor === msg.text && (
-              <div className="message ai-message italic text-muted">
-                <div className="message-content">Thinking...</div>
+              <div className="message ai-message ai-analyzing-message">
+                <div className="message-content">
+                  <AnalyzingIndicator />
+                </div>
               </div>
             )}
           </React.Fragment>

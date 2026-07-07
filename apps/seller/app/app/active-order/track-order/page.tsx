@@ -768,9 +768,9 @@ export default function TrackOrderPage() {
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
-         <button className={styles.backLink} onClick={() => router.back()}>
+        <button className={styles.backLink} onClick={() => router.back()}>
           Back to Order Page
-         </button>
+        </button>
       </div>
 
       <div className={styles.topGrid}>
