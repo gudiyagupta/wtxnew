@@ -1059,12 +1059,14 @@ body {
   border-radius: 17px;
 }
 .product-card3.card {
+  --px: 0px;
+  --py: 0px;
   padding: 0 !important;
   border-radius: 16px;
   border: 1px solid #e5e7eb;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 320ms cubic-bezier(0.4, 0, 0.2, 1);
   background: #fff;
   width: 100%;
   height: auto;
@@ -1072,10 +1074,38 @@ body {
   display: flex;
   flex-direction: column;
 }
-.product-card3.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+.product-card3.card:hover,
+.product-card3.card:focus-within {
+  transform: translateY(-6px) scale(1.012);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 8px 20px rgba(0, 0, 0, 0.10),
+    0 18px 36px rgba(0, 0, 0, 0.08);
 }
+.product-card3.card:hover .product-card3__image,
+.product-card3.card:focus-within .product-card3__image {
+  transform: translate(var(--px), var(--py)) scale(1.04);
+  filter: brightness(1.03) contrast(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card3.card {
+    transition: none;
+  }
+  .product-card3.card:hover,
+  .product-card3.card:focus-within {
+    transform: none;
+  }
+  .product-card3__image {
+    transition: none;
+  }
+  .product-card3.card:hover .product-card3__image,
+  .product-card3.card:focus-within .product-card3__image {
+    transform: none;
+    filter: none;
+  }
+}
+
 .product-card3__galleria {
   width: 100%;
 }
@@ -1121,7 +1151,29 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1), filter 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
+/* === Trust Signal Animations (#6) === */
+
+/* Verified badge — warm golden pulse to signal "live verified" */
+.product-card3__verified-badge img {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+  animation: trust-badge-glow 3s ease-in-out infinite;
+}
+
+@keyframes trust-badge-glow {
+  0%, 100% { filter: drop-shadow(0 2px 4px rgba(234, 160, 0, 0.25)); }
+  50%       { filter: drop-shadow(0 2px 10px rgba(234, 160, 0, 0.55)); }
+}
+
+/* Badge lifts and glows brighter on card hover */
+.product-card3.card:hover .product-card3__verified-badge img,
+.product-card3.card:focus-within .product-card3__verified-badge img {
+  transform: scale(1.12) translateY(-2px);
+  filter: drop-shadow(0 4px 14px rgba(234, 160, 0, 0.70));
+  animation-play-state: paused;
+}
+
 .product-card3__rating-chip {
   position: absolute;
   top: 12px;
@@ -1137,7 +1189,33 @@ body {
   color: #0f172a;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   z-index: 2;
+  overflow: hidden;
 }
+
+/* Shimmer sweep across rating chip on card hover */
+.product-card3__rating-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.product-card3.card:hover .product-card3__rating-chip::after,
+.product-card3.card:focus-within .product-card3__rating-chip::after {
+  animation: rating-shimmer 0.7s ease 0.05s forwards;
+}
+
+@keyframes rating-shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
 .product-card3__rating-chip .bi-star-fill {
   color: #f59e0b;
   margin-right: 4px;
@@ -1297,7 +1375,64 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  padding: 8px;
+  margin: -8px;
 }
+
+/* Staggered product card reveal animation */
+@keyframes productCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.product-card-reveal {
+  opacity: 0;
+  animation: productCardReveal 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-reveal {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* Skeleton bone shimmer — higher contrast, crisp wave, 1.3s */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-bone {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.08) 30%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(0, 0, 0, 0.08) 70%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  background-size: 300% 100%;
+  animation: skeletonShimmer 1.3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bone {
+    animation: none;
+    background: rgba(0, 0, 0, 0.08);
+  }
+}
+
 .mobile-filters-overlay {
   position: fixed;
   inset: 0;

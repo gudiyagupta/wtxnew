@@ -1,3 +1,80 @@
+/* Search Page Layout — fixed height so sidebar stays put while content scrolls */
+.search-page-layout {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  height: calc(100vh - 90px);
+  margin-top: 90px;
+  padding: 0 1.5rem;
+  overflow: hidden;
+}
+
+/* Sidebar — fills full layout height, scrolls its own content internally */
+.search-page-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  border-right: 1px solid #e9ecef;
+  padding: 0 1rem;
+  background: #fff;
+}
+
+.search-page-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.search-page-sidebar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.search-page-sidebar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.search-page-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Product listing content — this column scrolls independently */
+.search-page-content {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0.5rem;
+  scrollbar-width: none;
+}
+
+.search-page-content::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .search-page-layout {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 90px);
+    overflow: visible;
+    padding: 0 0.75rem;
+  }
+
+  .search-page-sidebar {
+    display: none;
+  }
+
+  .search-page-content {
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+}
+
 /* ─── WTX Elite Motion System ───────────────────────────────────────────────
    Premium search + filter animation enhancements.
    All animations use transform/opacity only — no layout thrashing.
@@ -307,6 +384,7 @@
 .filters-section-footer {
   flex-shrink: 0;
   padding-top: 16px;
+  padding-bottom: 20px;
 }
 
 /* Mobile filters - same sticky behavior */

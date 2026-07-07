@@ -33,6 +33,8 @@ import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import { UPDATE_PRODUCT_HARVEST_STATUS } from 'apps/seller/graphql/queries/order';
 import moment from 'moment';
+import ProductDetailLoader from 'apps/seller/components/loader/product-detail-loader';
+import './product-transition.css';
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -407,9 +409,13 @@ const ProductDetailLayout = () => {
     }
   }, [tab]);
 
+  if (loading) {
+    return <ProductDetailLoader />;
+  }
+
   return (
-    <>
-      <div className="product-detail-header-container pt-4">
+    <div className="pdp-transition-container">
+      <div className="product-detail-header-container pt-4 pdp-title-reveal">
         <div className="product-detail-header d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center gap-3">
             <Link href="/app/product" className="product-back-link">
@@ -483,7 +489,7 @@ const ProductDetailLayout = () => {
         </div>
       ) : (
         <div className="product-detail-body px-5 pb-5 product-detail-content-enter">
-          <div className="product-summary-card mt-4">
+          <div className="product-summary-card mt-4 pdp-info-reveal">
             <div className="d-flex flex-column flex-lg-row align-items-center gap-4">
               <div className="product-summary-image-wrapper">
                 <img
@@ -579,7 +585,7 @@ const ProductDetailLayout = () => {
               </div>
             </div>
           </div>
-          <div className="card-details product_details mt-4">
+          <div className="card-details product_details mt-4 pdp-section-reveal">
             <div className="details-tab-wrapper">
               <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
                 <li className="nav-item active">
@@ -754,7 +760,7 @@ const ProductDetailLayout = () => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 
