@@ -210,7 +210,7 @@ export function Closing() {
           transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-10 max-w-5xl text-balance font-display text-5xl font-semibold leading-[1.02] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-7xl"
         >
-          The Future of Trade{" "}
+          The Future of Transactions{" "}
           <span
             className="bg-clip-text text-transparent"
             style={{
