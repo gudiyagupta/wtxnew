@@ -440,6 +440,12 @@ export const GetAiHistory = async (dispatch?: any) => {
               try { return JSON.parse(raw); } catch { return null; }
             })(),
             navigation: matchedResponse?.navigation || parsedMessage?.navigation || null,
+            zendesk: (() => {
+              const raw = matchedResponse?.zendesk || parsedMessage?.zendesk;
+              if (!raw) return null;
+              if (Array.isArray(raw)) return raw;
+              try { return JSON.parse(raw); } catch { return null; }
+            })(),
           };
         });
       }

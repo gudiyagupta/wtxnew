@@ -2,12 +2,12 @@
 // third party
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Package, Building2, Send, Copy, Mic, MicOff, Headphones, ArrowRight } from 'lucide-react';
+import { Package, Building2, Send, Copy, Mic, MicOff, Headphones, ArrowRight, FileText } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 // custom
-import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
+import AnalyzingIndicator from 'apps/buyer/components/analyzer-loader/AnalyzingIndicator';
 import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from 'apps/buyer/components/cards/supplier-matching-card';
@@ -28,6 +28,13 @@ interface NavigationData {
   matched_route?: string;
 }
 
+interface ZendeskArticle {
+  title: string;
+  score: number;
+  url: string;
+  snippet: string;
+}
+
 type ChatItem = {
   query: string;
   response: any;
@@ -41,6 +48,19 @@ type ChatItem = {
   extract_text?: any;
   prompts?: string[];
   navigation?: NavigationData;
+  zendesk?: string | ZendeskArticle[] | null;
+};
+
+// The API sends `zendesk` as a JSON-encoded string; normalize to an array either way.
+const parseZendeskArticles = (raw: ChatItem['zendesk']): ZendeskArticle[] => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 };
 
 const AiBuisness = () => {
@@ -293,10 +313,6 @@ const AiBuisness = () => {
     }
   };
 
-  if (initialLoading) {
-    return <CenteredLoader message="Loading..." />;
-  }
-
   return (
     <div className="mt-16 mt-md-14 container py-4">
       <div className="search-tabs">
@@ -308,18 +324,34 @@ const AiBuisness = () => {
         </div>
       </div>
 
-      {buisnessSearch?.length === 0 && !isPending && (
+      {!initialLoading && buisnessSearch?.length === 0 && !isPending && (
         <h2 className="text-center">No business has been searched yet</h2>
       )}
 
       <div className="research-page">
-        {chatHistory?.map((it, idx) => {
+        {initialLoading &&
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i}>
+              <div className="ai-skeleton-title" />
+              <div className="research-content">
+                <div className="ai-skeleton-line w-100" />
+                <div className="ai-skeleton-line w-75" />
+                <div className="ai-skeleton-line w-50" />
+              </div>
+            </div>
+          ))}
+        {!initialLoading && chatHistory?.map((it, idx) => {
           const isLast = idx === chatHistory?.length - 1;
           if (it?.loading) {
             return (
               <div key={idx} ref={isLast ? latestRef : null}>
                 <h1 className="research-title">{it?.query}</h1>
-                <div className="research-content text-muted">Analyzing...</div>
+                <div className="research-content">
+                  <AnalyzingIndicator />
+                  <div className="ai-skeleton-line w-100 mt-3" />
+                  <div className="ai-skeleton-line w-75" />
+                  <div className="ai-skeleton-line w-50" />
+                </div>
               </div>
             );
           }
@@ -400,7 +432,34 @@ const AiBuisness = () => {
                     </div>
                   )}
 
-                  
+                  {/* Zendesk help article thumbnails - only for non-escalated responses */}
+                  {!it?.navigation?.escalation && parseZendeskArticles(it?.zendesk).length > 0 && (
+                    <div className="zendesk-thumbnail-section">
+                      <div className="zendesk-thumbnail-grid">
+                        {parseZendeskArticles(it?.zendesk).map((article, articleIdx) => (
+                          <a
+                            key={articleIdx}
+                            href={article.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="zendesk-thumbnail-card"
+                          >
+                            <div className="zendesk-thumbnail-media">
+                              <div className="zendesk-thumbnail-icon">
+                                <FileText size={20} />
+                              </div>
+                            </div>
+                            <div className="zendesk-thumbnail-body">
+                              <h6 className="zendesk-thumbnail-title">{article.title}</h6>
+                              <p className="zendesk-thumbnail-snippet">{article.snippet}</p>
+                            </div>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+
                   {/* Connect with Support Button - Show when escalation is true */}
                   {it?.navigation?.escalation && (
                     <button 
