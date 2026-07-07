@@ -5,6 +5,7 @@ const CURRENCY_KEY = 'currency';
 const RATE_KEY = 'conversionRate';
 const FREE_CURRENCY_API_URL =
   'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_E7gof20wnY5Jw6rnOYMIcGBMG8q09nEWJQuDtrkt';
+const EXCHANGE_RATE_API_URL = `${process.env.NEXT_PUBLIC_HELP_ROUTE_URL}/api/exchange-rate/convert`;
 
 // Cache keys for localStorage — one entry per calendar day
 const CACHE_PREFIX = 'wtx_currency_cache_';
@@ -154,12 +155,9 @@ export const fetchConversionRate = async (
 
   try {
     const data = await fetchJson(
-      getCurrencyApiUrl({
-        base_currency: 'USD',
-        currencies: currency,
-      })
+      `${EXCHANGE_RATE_API_URL}?base=USD&target=${currency}&amount=1`
     );
-    const rate = data?.data?.[currency];
+    const rate = data?.data?.rate;
 
     if (typeof rate === 'number') {
       writeCache(`rate_${currency}`, rate);
