@@ -713,7 +713,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
               ) : users.length > 0 ? (
                 <div className="list-group">
                   {users.map((user: any, index: number) => {
-                    // Check if this is from participants (direct properties) or items (nested receiverUser)
+// Check if this is from participants (direct properties) or items (nested receiverUser)
                     const isParticipantFormat = user.userId && user.userType;
                     const fullName = isParticipantFormat
                       ? (user.fullName || user.name || 'Unknown User')

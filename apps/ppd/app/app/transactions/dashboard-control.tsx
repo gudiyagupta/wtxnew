@@ -2,12 +2,19 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Static imports
 import { GET_TRANSACTION_DATA } from 'apps/ppd/graphql/queries';
 import PaymentStatus from '../../../components/modal/payment-status';
 import transactionData from '../../../data/transactions.json';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+  tableRowVariants,
+  paginationVariants,
+} from 'apps/ppd/utils/motionVariants';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import {
   PPD_TRANSACTION_HISTORY_FILTER,
@@ -91,9 +98,14 @@ const RFQ = () => {
   };
 
   return (
-    <div className="row payment-list-page">
+    <motion.section
+      className="row payment-list-page"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className="col-xl-12 col-12 mb-5">
-        <div className="transactions-heading">
+        <motion.div className="transactions-heading" variants={pageChildVariants}>
           <div className="transactions-heading__title">
             <h3>Transactions</h3>
             <p className="payment-records">
@@ -121,9 +133,9 @@ const RFQ = () => {
               ))}
             </select>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="payment-card">
+        <motion.div className="payment-card" variants={pageChildVariants}>
           <div className="payment-table-wrapper">
             <div className="table-responsive">
               <table className="payment-table">
@@ -184,7 +196,13 @@ const RFQ = () => {
                 <tbody>
                   {currentItems?.length ? (
                     currentItems?.map((transaction: any, index: number) => (
-                      <tr key={transaction?.id ?? index}>
+                      <motion.tr
+                        key={transaction?.id ?? index}
+                        variants={tableRowVariants}
+                        custom={index}
+                        initial="hidden"
+                        animate="visible"
+                      >
                         <td>{transaction?.orderId || 'N/A'}</td>
                         <td>$ {transaction?.amount ?? '--'}</td>
                         <td>{transaction?.currency || 'USD'}</td>
@@ -220,7 +238,7 @@ const RFQ = () => {
                             View
                           </button>
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))
                   ) : (
                     <tr>
@@ -239,23 +257,31 @@ const RFQ = () => {
             </div>
           </div>
 
-          {currentItems && currentItems?.length > 0 && (
-            <div className="payment-pagination">
-              <PaginatedItems
-                itemsPerPage={itemsPerPage}
-                items={data?.getTransactions?.items}
-                setItemOffset={setItemOffset}
-                currentPage={itemOffset}
-              />
-            </div>
-          )}
-        </div>
+          <AnimatePresence>
+            {currentItems && currentItems?.length > 0 && (
+              <motion.div
+                className="payment-pagination"
+                variants={paginationVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <PaginatedItems
+                  itemsPerPage={itemsPerPage}
+                  items={data?.getTransactions?.items}
+                  setItemOffset={setItemOffset}
+                  currentPage={itemOffset}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
         {open ? (
           <PaymentStatus poId={poId} onClose={() => setOpen(false)} />
         ) : null}
       </div>
-    </div>
+    </motion.section>
   );
 };
 

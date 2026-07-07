@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import ReactCountryFlag from 'react-country-flag';
 import { ArrowLeft } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import arrowDown from '../../../assets/arrow-down.png';
 import arrowUp from '../../../assets/arrow-up.png';
+import { chipVariants } from 'apps/buyer/utils/motionVariants';
 
 type ListingType = 'all' | 'future' | 'current';
 type ProductType = 'all' | 'harvested' | 'not-harvested';
@@ -350,37 +352,52 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
             onClick={() => setExpand(!expand)}
           >
             <h5 className="fw-bold text-[16px] mb-0" style={{ color: navyBlue }}>Seller Country</h5>
-            <img src={expand ? arrowUp.src : arrowDown.src} alt="toggle" width={12} />
+            <motion.img
+              src={expand ? arrowUp.src : arrowDown.src}
+              alt="toggle"
+              width={12}
+              animate={{ rotate: expand ? 0 : 180 }}
+              transition={{ duration: 0.2 }}
+            />
           </div>
-          {expand && (
-            <div className="mt-2">
-              <input
-                type="search"
-                className="form-control mb-2"
-                placeholder="Search countries..."
-                value={countrySearch}
-                onChange={(e) => setCountrySearch(e.target.value)}
-              />
-              <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                {countryData.length > 0 ? countryData.map((c) => (
-                  <div key={c.name} className="form-check mb-1">
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      id={`${c.name}-${isMobile ? 'm' : 'd'}`}
-                      value={c.name}
-                      checked={formik.values.selectedCountries.includes(c.name)}
-                      onChange={() => handleCountryChange(c.name)}
-                    />
-                    <label className="form-check-label d-flex align-items-center gap-2 fw-medium" htmlFor={`${c.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
-                      <ReactCountryFlag countryCode={c.countryCode} svg />
-                      <span className="text-truncate" style={{ maxWidth: '150px' }}>{c.name}</span>
-                    </label>
-                  </div>
-                )) : <p className="small text-muted">No countries found</p>}
-              </div>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {expand && (
+              <motion.div
+                className="mt-2"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0, 0, 0.2, 1] }}
+                style={{ overflow: 'hidden' }}
+              >
+                <input
+                  type="search"
+                  className="form-control mb-2"
+                  placeholder="Search countries..."
+                  value={countrySearch}
+                  onChange={(e) => setCountrySearch(e.target.value)}
+                />
+                <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                  {countryData.length > 0 ? countryData.map((c) => (
+                    <div key={c.name} className="form-check mb-1">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id={`${c.name}-${isMobile ? 'm' : 'd'}`}
+                        value={c.name}
+                        checked={formik.values.selectedCountries.includes(c.name)}
+                        onChange={() => handleCountryChange(c.name)}
+                      />
+                      <label className="form-check-label d-flex align-items-center gap-2 fw-medium" htmlFor={`${c.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+                        <ReactCountryFlag countryCode={c.countryCode} svg />
+                        <span className="text-truncate" style={{ maxWidth: '150px' }}>{c.name}</span>
+                      </label>
+                    </div>
+                  )) : <p className="small text-muted">No countries found</p>}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
         {stateData.length > 0 && (
           <section className="mb-4">
@@ -478,20 +495,24 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
 
       <div className="filters-section-footer">
         <div className="d-flex gap-2 flex-column flex-sm-row">
-          <button
+          <motion.button
             className="w-100 fw-bold"
-            style={{ backgroundColor: navyBlue, color: "white", borderRadius: "10px", height: "46px" }}
+            style={{ backgroundColor: navyBlue, color: "white", borderRadius: "10px", height: "46px", border: 'none', cursor: 'pointer' }}
             onClick={handleApply}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.1 }}
           >
             Apply
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             className="btn-outline-secondary w-100 fw-bold"
-            style={{ borderRadius: "10px", height: "46px", border: "none" }}
+            style={{ borderRadius: "10px", height: "46px", border: "none", cursor: 'pointer' }}
             onClick={handleReset}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.1 }}
           >
             Reset
-          </button>
+          </motion.button>
         </div>
       </div>
     </div>

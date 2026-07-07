@@ -1,0 +1,87 @@
+/* ── Skeleton loading (mirrors Seller Motion System v2) ─────────── */
+
+@keyframes rfqShimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+
+.skeletonCard {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #eef2f6;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(31, 193, 107, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.skeletonHeader {
+  padding: 16px 24px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.skeletonHeaderLeft {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonHeaderRight {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.skeletonBody {
+  padding: 0 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonFooter {
+  padding: 10px 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.skeletonDetailsSection {
+  border-top: 1px solid #e6e6e8;
+  padding: 14px 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.skeletonColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skeletonRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* shimmer pulse applied to individual bone elements */
+.skeletonBone {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e4e4e4 50%, #f0f0f0 75%);
+  background-size: 400px 100%;
+  animation: rfqShimmer 1.5s infinite linear;
+}
+
+.skeletonTitleText   { height: 14px; width: 55%; }
+.skeletonTitle       { height: 20px; width: 70%; }
+.skeletonSubtitle    { height: 14px; width: 40%; }
+.skeletonLineShort   { height: 13px; width: 30%; }
+.skeletonLineMed     { height: 13px; width: 55%; }
+.skeletonLineFull    { height: 13px; width: 100%; }
+.skeletonBadge       { height: 26px; width: 70px; border-radius: 8px; }
+.skeletonBtn         { height: 30px; width: 110px; border-radius: 8px; }
+.skeletonValueShort  { height: 13px; width: 40%; }
+.skeletonValueMed    { height: 13px; width: 50%; }

@@ -8,6 +8,8 @@ import { WTX_LOGO_URL } from 'apps/ppd/utils/constants';
 import { formatDate } from 'apps/ppd/utils';
 import { PPD_RFQ_REJECTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const CancelledRFQ = (props: any) => {
   const apiData = props?.data?.hits?.hits;
@@ -98,19 +100,30 @@ const CancelledRFQ = (props: any) => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         {newArray?.length > 0 ? (
-          newArray?.map((item: any) => (
-            <RFQCard
-              onCancel={() => setViewReason(true)}
-              data={item}
+          newArray?.map((item: any, index: number) => (
+            <motion.div
               key={item.title_value}
-              type="cancel"
-              onView={() => {
-                router.push(`/app/rfq-details/cancel-${item.title_value}`);
-                trackMixpanelEvent(PPD_RFQ_REJECTED_VIEW_DETAIL, {
-                  id: item.title_value,
-                });
-              }}
-            />
+              custom={index}
+              variants={cardExitVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              layout
+              layoutId={`cancelled-rfq-${item?.title_value ?? index}`}
+              style={{ willChange: 'transform, opacity' }}
+            >
+              <RFQCard
+                onCancel={() => setViewReason(true)}
+                data={item}
+                type="cancel"
+                onView={() => {
+                  router.push(`/app/rfq-details/cancel-${item.title_value}`);
+                  trackMixpanelEvent(PPD_RFQ_REJECTED_VIEW_DETAIL, {
+                    id: item.title_value,
+                  });
+                }}
+              />
+            </motion.div>
           ))
         ) : (
           <div className="text-center py-3">

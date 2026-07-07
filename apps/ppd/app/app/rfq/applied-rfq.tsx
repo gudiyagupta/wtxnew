@@ -6,6 +6,8 @@ import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_RFQ_ACCEPTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_constant';
 import { formatUnit } from '@wtx/helper';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const AppliedRFQ = (props: any) => {
   const apiData = props?.data?.hits?.hits;
@@ -71,26 +73,37 @@ const AppliedRFQ = (props: any) => {
         {newArray?.length > 0 ? (
           <>
             {newArray?.map((item: any, index: number) => (
-              <AcceptedRFQCard
-                data={item}
-                index={index}
+              <motion.div
                 key={index}
-                type="applied"
-                onViewQuote={() => {
-                  window.location.href = '/app/rfq/view-quote';
-                }}
-                onViewRaiseRFQ={() => {
-                  window.location.href = `/app/rfq/raise-rfq/${item?.title_value}`;
-                }}
-                cancel={true}
-                onView={() => {
-                  window.location.href = `/app/rfq-details/applied-${item?.title_value}`;
-                  trackMixpanelEvent(PPD_RFQ_ACCEPTED_VIEW_DETAIL, {
-                    id: item.title_value,
-                  });
-                }}
-                selctedTabIndex={selctedTabIndex}
-              />
+                custom={index}
+                variants={cardExitVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                layoutId={`applied-rfq-${item?.id ?? item?.title_value ?? index}`}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <AcceptedRFQCard
+                  data={item}
+                  index={index}
+                  type="applied"
+                  onViewQuote={() => {
+                    window.location.href = '/app/rfq/view-quote';
+                  }}
+                  onViewRaiseRFQ={() => {
+                    window.location.href = `/app/rfq/raise-rfq/${item?.title_value}`;
+                  }}
+                  cancel={true}
+                  onView={() => {
+                    window.location.href = `/app/rfq-details/applied-${item?.title_value}`;
+                    trackMixpanelEvent(PPD_RFQ_ACCEPTED_VIEW_DETAIL, {
+                      id: item.title_value,
+                    });
+                  }}
+                  selctedTabIndex={selctedTabIndex}
+                />
+              </motion.div>
             ))}
           </>
         ) : (
