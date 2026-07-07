@@ -49,7 +49,11 @@ export default function HeroSection() {
         {/* Supporting paragraph */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25 }}
+          className="mt-8 max-w-2xl text-lg text-white/70"
+        >
+          Verification, payments, custody and audit infrastructure engineered so that funds, goods,
           and accountability move in lockstep, with proof at every step.
         </motion.p>
 
