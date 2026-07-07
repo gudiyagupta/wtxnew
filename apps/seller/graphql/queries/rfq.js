@@ -506,6 +506,11 @@ export const GET_SELLER_RFQ_DETAIL = gql`
               postal_code
               state
               state_code
+              addressLableName
+              contactName
+              email
+              phoneNumber
+              isDefault
             }
             businessName
             businessType
@@ -665,6 +670,11 @@ export const GET_SELLER_RFQ_DETAIL = gql`
               postal_code
               state
               state_code
+              addressLableName
+              contactName
+              email
+              phoneNumber
+              isDefault
             }
             businessName
             businessType
@@ -804,6 +814,11 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
           postal_code
           state
           state_code
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         businessName
         businessType

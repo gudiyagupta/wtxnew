@@ -328,7 +328,13 @@ export default function SellerOrder({
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
     const orderId = orderData?.id;
-    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
+    if (!orderId) {
+      router.push('/app/disputes');
+      return;
+    }
+    const productLabel = orderData?.title || orderData?.productName || orderData?.item?.name;
+    const orderName = productLabel ? `${orderId} - ${productLabel}` : orderId;
+    router.push(`/app/disputes?orderId=${encodeURIComponent(orderId)}&orderName=${encodeURIComponent(orderName)}`);
   };
   const [showBlockchainModal, setShowBlockchainModal] = useState(false);
   const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);

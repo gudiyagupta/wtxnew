@@ -78,9 +78,40 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
         </div>
 
         {/* Message */}
-        <p style={{ fontSize: '13px', color: colors.text, marginBottom: 0, lineHeight: 1.5 }}>
+        <p style={{ fontSize: '13px', color: colors.text, marginBottom: (order.cancelReason || order.cancelledAt) ? '10px' : 0, lineHeight: 1.5 }}>
           {message}
         </p>
+
+        {(order.cancelReason || order.cancelledAt) && (
+          <>
+            {/* Divider */}
+            <div style={{ borderTop: `1px solid ${colors.border}`, marginBottom: '10px' }} />
+
+            {/* Details */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {order.cancelReason && (
+                <div className="d-flex justify-content-between">
+                  <span style={{ fontSize: '12px', color: colors.text, fontWeight: 600 }}>
+                    Reason
+                  </span>
+                  <span style={{ fontSize: '12px', color: colors.text }}>
+                    {formatCancelReason(order.cancelReason, order.cancelReasonOther)}
+                  </span>
+                </div>
+              )}
+              {order.cancelledAt && (
+                <div className="d-flex justify-content-between">
+                  <span style={{ fontSize: '12px', color: colors.text, fontWeight: 600 }}>
+                    Cancelled On
+                  </span>
+                  <span style={{ fontSize: '12px', color: colors.text }}>
+                    {formatDatetime(order.cancelledAt)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
     );
   }
