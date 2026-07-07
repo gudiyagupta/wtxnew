@@ -421,6 +421,17 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     )
     : '';
 
+  // Additional delivery address contact details (label, contact, email, default flag)
+  const deliveryAddressLabel = isRawDataMode ? businessAddress?.addressLableName : undefined;
+  const deliveryAddressIsDefault = isRawDataMode ? !!businessAddress?.isDefault : false;
+  const deliveryContactLine = isRawDataMode
+    ? [
+      businessAddress?.contactName || businessAddress?.contactPerson,
+      businessAddress?.phoneNumber || businessAddress?.contactPhone || businessAddress?.phone,
+    ].filter(Boolean).join(' | ')
+    : '';
+  const deliveryEmail = isRawDataMode ? businessAddress?.email : undefined;
+
   const requirementTitle = isRawDataMode
     ? ((rfqDetails as any)?.productName
       ? `${(rfqDetails as any).productName}${(rfqDetails as any).categoryName ? ` and ${(rfqDetails as any).categoryName}` : ''} Procurement`
@@ -571,8 +582,39 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           {/* Delivery Address */}
           {deliveryAddress && (
             <div className={styles.expandedSectionItem}>
-              <h6 className={styles.expandedSectionTitle}>Delivery Address</h6>
+              <h6 className={styles.expandedSectionTitle}>
+                Delivery Address
+                {deliveryAddressIsDefault && (
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      marginLeft: '8px',
+                      padding: '2px 8px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      borderRadius: '12px',
+                      background: '#e0f2fe',
+                      color: '#0369a1',
+                      border: '1px solid #bae6fd',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Default Address
+                  </span>
+                )}
+              </h6>
+              {deliveryAddressLabel && (
+                <p className={styles.expandedSectionContent} style={{ fontWeight: 600 }}>
+                  {deliveryAddressLabel}
+                </p>
+              )}
               <p className={styles.expandedSectionContent}>{deliveryAddress}</p>
+              {deliveryContactLine && (
+                <p className={styles.expandedSectionContent}>{deliveryContactLine}</p>
+              )}
+              {deliveryEmail && (
+                <p className={styles.expandedSectionContent}>{deliveryEmail}</p>
+              )}
             </div>
           )}
 
