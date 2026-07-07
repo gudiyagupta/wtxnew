@@ -48,13 +48,19 @@
   white-space: nowrap;
   color: #393939;
   text-decoration: none;
-  transition: all 0.2s ease;
+  /* Premium curve: fast start → controlled → soft landing */
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 6px;
   margin: 2px 8px;
   position: relative;
   background-color: transparent;
   font-family: 'DM Sans', sans-serif;
   min-height: 44px;
+  border-left: 3px solid transparent;
 }
 
 .nav-link:hover {
@@ -72,7 +78,8 @@
   height: 24px;
   font-size: 18px;
   color: #393939;
-  transition: color 0.2s ease;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-link-text {
@@ -86,10 +93,10 @@
   font-family: 'DM Sans', sans-serif;
   color: #393939;
   letter-spacing: 0%;
-  transition: color 0.2s ease;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Active Menu Item - Enhanced Highlighting */
+/* Active Menu Item — highlight fires immediately, before page transition */
 .nav-item.menu-background {
   background-color: #E9E9E9 !important;
 }
@@ -98,6 +105,8 @@
   background-color: #E9E9E9 !important;
   color: #393939 !important;
   font-weight: 500 !important;
+  border-left: 3px solid #393939 !important;
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.07) !important;
 }
 
 .menu-active {
@@ -107,11 +116,12 @@
 
 .nav-item.menu-background .nav-link-icon {
   color: #393939 !important;
+  transform: scale(1.08);
 }
 
 .nav-item.menu-background .nav-link-text {
   color: #393939 !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   font-family: 'DM Sans', sans-serif !important;
 }
 

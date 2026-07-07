@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import { Spinner } from '@wtx/shared/ui';
+import { motion } from 'framer-motion';
 
 import { GET_PROFILE_INFO, GET_DASHBOARD_DATA,BROWSING_HISTORY } from '../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -22,6 +22,56 @@ import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import AitPaymentRequiredCards from 'apps/buyer/components/dashboard/ait-payment-required-cards';
+
+// Premium easing — fast start, controlled middle, gentle landing on the final 20%
+const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;      // custom ease-out with slow tail
+const EASE_SOFT   = [0.25, 0.46, 0.45, 0.94] as const; // subtle ease-out for secondary items
+
+// Stage 1: shell entry — slower background fade creates depth vs foreground
+// (background layer: slower opacity, smaller y — feels "behind" the content)
+// Stage 2: KPI cascade — arrives after shell settles, larger inter-group gap
+const kpiContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.09, delayChildren: 0.32 }, // stronger delay after shell
+  },
+};
+
+const kpiCardVariants = {
+  hidden: { opacity: 0, y: 14, scale: 0.97 },  // reduced from y:24 → 14, scale:0.96 → 0.97
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.52, ease: EASE_SETTLE }, // longer duration, gentle tail
+  },
+};
+
+// Stage 3: sections — arrive later than KPIs, feel like a separate foreground layer
+const sectionVariants = {
+  hidden: { opacity: 0, y: 10 },  // reduced from y:18 → 10 (enterprise subtlety)
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: EASE_SETTLE }, // slow settle on final 20%
+  },
+};
+
+// Stage 4: RFQ cards — independent timing from section header for depth
+const rfqContainerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } }, // tighter stagger
+};
+
+const rfqCardVariants = {
+  hidden: { opacity: 0, y: 10, scale: 0.98 },  // reduced from y:16 → 10, scale:0.97 → 0.98
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.44, ease: EASE_SOFT }, // smooth deceleration, no abrupt stop
+  },
+};
 
 const ACTIVE_RFQ_CREATED_FOR = ['Seller', 'PPD', 'Transx'];
 const ACTIVE_RFQ_STATUS = [
@@ -173,7 +223,7 @@ const Dashboard = () => {
   const [activeRfqList, setActiveRfqList] = useState<any[]>([]);
   const [activeRfqLoading, setActiveRfqLoading] = useState(false);
 
-  const { data: recentlyViewedData } = useQuery(BROWSING_HISTORY);
+  const { data: recentlyViewedData, loading: recentlyViewedLoading } = useQuery(BROWSING_HISTORY);
   const recentlyViewed: RecentlyViewedItem[] =
     recentlyViewedData?.getRecentlyViewedProducts?.items ?? [];
   const hasRecentlyViewed = recentlyViewed.length > 0;
@@ -308,10 +358,14 @@ const { convertPrice } = useConvertedPrice();
   const isDashboardEmpty = !profileLoader && getKycStatus(buyerData?.kyc ?? null);
 
   return (
-    <Spinner show={profileLoader || dashboardLoader}>
       <>
         <IntercomDemo />
-        <div>
+        {/* Stage 1: dashboard shell — background layer, slower fade creates depth */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="dashboard-top">
             <div>
               <h1 className="welcome-title">Welcome , {firstName}</h1>
@@ -320,7 +374,7 @@ const { convertPrice } = useConvertedPrice();
 
           {isDashboardEmpty && <BuyerLaunchpad />}
 
-          {getKycStatus(buyerData?.kyc) && (
+          {!profileLoader && getKycStatus(buyerData?.kyc) && (
             <div className="verify-banner">
               <div>
                 <p className="verify-title">Stay connected and competitive!</p>
@@ -338,28 +392,76 @@ const { convertPrice } = useConvertedPrice();
             </div>
           )}
 
+          {/* Stage 2: KPI card cascade — staggered 75ms, easeOut spring */}
+          <motion.div
+            className="stats-grid"
+            variants={kpiContainerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {dashboardLoader
+              ? [0, 1, 2, 3].map((i) => (
+                  <motion.div key={i} className="stat-box" variants={kpiCardVariants}>
+                    <div className="skeleton-line skeleton-line--xs" style={{ marginBottom: 10, width: '50%' }} />
+                    <div className="skeleton-line skeleton-line--sm" style={{ width: '70%' }} />
+                  </motion.div>
+                ))
+              : stats.map((stat) => (
+                  <motion.div key={stat.label} className="stat-box" variants={kpiCardVariants}>
+                    <div className="stat-value">
+                      {stat.value.toString().padStart(2, '0')}
+                    </div>
+                    <div className="stat-label">{stat.label}</div>
+                  </motion.div>
+                ))}
+          </motion.div>
           {!isDashboardEmpty && (
             <>
-          <div className="stats-grid">
-            {stats.map((stat) => (
-              <div key={stat.label} className="stat-box">
-                <div className="stat-value">
-                  {stat.value.toString().padStart(2, '0')}
-                </div>
-                <div className="stat-label">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-
-          <section className="rfq-section">
+          <motion.section
+            className="rfq-section"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            transition={{ delay: 0.52 }}
+          >
             <div className="section-header">
               <div className="section-title-row">
                 <p className="section-pill">Active request for quotation</p>
               </div>
             </div>
-            <div className="rfq-list">
+            <motion.div
+              className="rfq-list"
+              variants={rfqContainerVariants}
+              initial="hidden"
+              animate="visible"
+            >
               {activeRfqLoading ? (
-                <p className="rfq-loading">Loading active RFQs...</p>
+                <>
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="rfq-card rfq-skeleton">
+                      <div className="rfq-top">
+                        <div className="rfq-text">
+                          <div className="skeleton-line skeleton-line--sm" />
+                          <div className="skeleton-line skeleton-line--md" />
+                        </div>
+                        <div className="rfq-stats">
+                          <div className="rfq-stat"><div className="skeleton-line skeleton-line--xs" /><div className="skeleton-line skeleton-line--xxs" /></div>
+                          <div className="rfq-stat rfq-stat-divider"><div className="skeleton-line skeleton-line--xs" /><div className="skeleton-line skeleton-line--xxs" /></div>
+                          <div className="rfq-stat rfq-stat-divider"><div className="skeleton-line skeleton-line--xs" /><div className="skeleton-line skeleton-line--xxs" /></div>
+                        </div>
+                      </div>
+                      <div className="rfq-divider-horizontal" />
+                      <div className="rfq-bottom">
+                        <div className="rfq-tags">
+                          <div className="skeleton-chip" />
+                          <div className="skeleton-chip" />
+                          <div className="skeleton-chip" />
+                        </div>
+                        <div className="skeleton-chip skeleton-chip--wide" />
+                      </div>
+                    </div>
+                  ))}
+                </>
               ) : activeRfqList.length === 0 ? (
                 <p className="rfq-loading">No active RFQs to show right now.</p>
               ) : (
@@ -377,7 +479,7 @@ const { convertPrice } = useConvertedPrice();
                   );
                   const key = rfq?.id ? `${rfq.id}-${idx}` : `active-rfq-${idx}`;
                   return (
-                    <div key={key} className="rfq-card">
+                    <motion.div key={key} className="rfq-card" variants={rfqCardVariants}>
                       <div className="rfq-top">
                         <div className="rfq-text">
                           <p className="rfq-id">RFQ ID: {rfq?.id ?? 'N/A'}</p>
@@ -411,14 +513,20 @@ const { convertPrice } = useConvertedPrice();
                           Expiring in&nbsp;{expiresInLabel}
                         </span>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })
               )}
-            </div>
-          </section>
+            </motion.div>
+          </motion.section>
 
-          <section className="recently-section">
+          <motion.section
+            className="recently-section"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            transition={{ delay: 0.72 }}
+          >
             <div className="section-header">
               <div>
                 <p className="section-pill">Recently Viewed</p>
@@ -440,7 +548,21 @@ const { convertPrice } = useConvertedPrice();
                 </div>
               )}
             </div>
-            {hasRecentlyViewed ? (
+            {recentlyViewedLoading ? (
+              <div className="recent-list">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="recent-card">
+                    <div className="recent-image-wrap skeleton-line" style={{ borderRadius: '16px 16px 0 0', height: 198 }} />
+                    <div className="recent-body">
+                      <div className="skeleton-line skeleton-line--lg" style={{ marginBottom: 8 }} />
+                      <div className="skeleton-line skeleton-line--md" />
+                      <div className="recent-divider" />
+                      <div className="skeleton-line skeleton-line--sm" style={{ marginTop: 'auto' }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : hasRecentlyViewed ? (
               <div className="recent-list" ref={recentRef}>
                 {recentlyViewed.map((item) => {
                   const title = item?.name ?? item?.title ?? 'Product';
@@ -528,13 +650,12 @@ const { convertPrice } = useConvertedPrice();
             ) : (
               <p className="rfq-loading">No recently viewed products yet.</p>
             )}
-          </section>
+          </motion.section>
             </>
           )}
 
           <AitPaymentRequiredCards />
-        </div>
-
+        </motion.div>
 
         {ShowOnboardingModal && (
           <WarningModal
@@ -576,9 +697,7 @@ const { convertPrice } = useConvertedPrice();
       }}
     />
   </>
-</Spinner>
 
-     
      
   );
 };

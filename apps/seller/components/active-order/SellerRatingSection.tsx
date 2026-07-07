@@ -555,6 +555,7 @@ export default function SellerRatingSection({
             });
             if (cancelled) return;
 
+            if (cancelled) return;
             if (data?.listRatingQuestionsByRole?.success) {
               const items = (data?.listRatingQuestionsByRole?.items || [])
                 .filter((item: Question) => item?.isActive !== false)

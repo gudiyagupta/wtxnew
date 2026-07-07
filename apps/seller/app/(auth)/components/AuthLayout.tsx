@@ -43,7 +43,7 @@ export default function AuthLayout({
             minHeight: viewportHeight
           }}>
           {/* Left side - Image Section (60%) */}
-          <div className="col-lg-7 d-none d-lg-flex position-relative auth-image-wrapper">
+          <div className="col-lg-7 d-none d-lg-flex position-relative auth-image-wrapper auth-image-enter">
             <div className="w-100 h-100 position-relative auth-image-border">
               <Image
                 src={bgImage}

@@ -3,9 +3,8 @@ import {
   profileStyles,
   ProfileCard,
   ProfileInfoGrid,
-  Spinner,
 } from '@wtx/shared/ui';
-import { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
@@ -143,6 +142,7 @@ const UserProfile = () => {
   const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
+  const [hasFetched, setHasFetched] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);

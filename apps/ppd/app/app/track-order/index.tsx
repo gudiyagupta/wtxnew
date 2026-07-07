@@ -27,6 +27,11 @@ import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 import { selectColor } from 'apps/ppd/utils';
 import TrackerNotAssinged from 'apps/ppd/components/IntegrityTracker/trackerNotFound';
 import Cookies from 'js-cookie';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 interface TemperatureData {
   temp: string; // Assuming temperature is in string format like '35.09 °C'
@@ -483,9 +488,17 @@ const TrackOrder = () => {
   };
   return (
     <Spinner show={loading || !isLoaded}>
-      <div className="container mt-4 mb-4 track-order-detail bg-white">
-        <div className="h-100 pb-10">
-          <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
+      <motion.div
+        className="container mt-4 mb-4 track-order-detail bg-white"
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div className="h-100 pb-10">
+          <motion.div
+            className="d-flex justify-content-between detail-top-box2 ms-2 px-3"
+            variants={pageChildVariants}
+          >
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
               onClick={() => router.back()}
@@ -496,8 +509,8 @@ const TrackOrder = () => {
               ></i>
               <h5 className="back-button m-0">Track Order</h5>
             </div>
-          </div>
-          <div className="track-card mt-4 mb-4">
+          </motion.div>
+          <motion.div className="track-card mt-4 mb-4" variants={pageChildVariants}>
             <div className="ps-3 text-center">
               <p className="mb-1 purchase-title f-18">
                 Order Status: {getOrderStatus()?.name}
@@ -518,9 +531,9 @@ const TrackOrder = () => {
                 data={TrackOrderDetail?.changeLog || []}
               />
             </div>
-          </div>
+          </motion.div>
 
-          <div className="graph-map-card">
+          <motion.div className="graph-map-card" variants={pageChildVariants}>
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
@@ -671,10 +684,10 @@ const TrackOrder = () => {
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
           {TrackOrderDetail?.integrityTracker && (
             <>
-              <div className="card-body p-0 pb-4 mt-3">
+              <motion.div className="card-body p-0 pb-4 mt-3" variants={pageChildVariants}>
                 <div className="table-responsive">
                   <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
                     <thead className="">
@@ -743,11 +756,11 @@ const TrackOrder = () => {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </motion.div>
             </>
           )}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </Spinner>
   );
 };

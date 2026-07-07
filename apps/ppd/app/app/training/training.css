@@ -29,6 +29,11 @@
 
 }
 
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
+}
+
 .training-table-header {
   display: flex;
   justify-content: space-between;

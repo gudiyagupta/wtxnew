@@ -3,12 +3,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import 'apps/buyer/components/message/chat-sidebar.css';
 // Static imports
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries';
-import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
+import { BlockedUserBanner } from '@wtx/shared/ui';
 import { formatDate } from 'apps/buyer/utils/functions';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { Messagesocket } from 'apps/buyer/utils/messageSocket';
@@ -2114,18 +2116,101 @@ const Message = () => {
   const selectedUserForHeader = selectedUser;
 
   return (
-    <Spinner show={loading}>
-      {!loading && (chatList?.length > 0 || activeTab === 'groups') ? (
-        <div className="">
-          <div className="row h-100">
-            <div className="col-sm-12 col-md-12 h-100">
-              <div className="card chat-fixed-height p-0 pe-2" style={{border: 'none'}}>
-                <div className="card-body">
-                  <div className="container-fluid h-100">
-                    <div className="row h-100">
+    <>
+      {/* Modals always rendered outside the shell so they work during load */}
+      <RFQOrdersSelectionModal
+        isOpen={showRFQOrdersModal}
+        onClose={handleCloseModals}
+        onSelect={handleRFQOrdersSelect}
+        onBack={() => {}}
+      />
+      <UserTypeSelectionModal
+        isOpen={showUserTypeModal}
+        onClose={handleCloseModals}
+        onSelect={handleUserTypeSelect}
+        onBack={handleBackToRFQOrders}
+        preSelectedUserType={preSelectedUserType}
+      />
+      <GroupDetailsModal
+        isOpen={isGroupDetailsOpen}
+        onClose={() => setIsGroupDetailsOpen(false)}
+        participants={getGroupParticipants()}
+        associatedOrder={getAssociatedOrder()}
+      />
+
+      <div className="">
+        <div className="row h-100">
+          <div className="col-sm-12 col-md-12 h-100">
+            <div className="card chat-fixed-height p-0 pe-2" style={{ border: 'none' }}>
+              <div className="card-body">
+                <div className="container-fluid h-100">
+
+                  {/* ── LOADING SHELL — renders instantly, never a blank page ── */}
+                  {loading && (
+                    <motion.div
+                      className="msg-shell-skeleton"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.18 }}
+                    >
+                      <div className="msg-shell-sidebar">
+                        {/* Search bar + tab ghost */}
+                        <div className="msg-shell-header">
+                          <div className="msg-shell-search-bar" />
+                          <div className="msg-shell-tab-row">
+                            <div className="msg-shell-tab msg-shell-tab--wide" />
+                            <div className="msg-shell-tab msg-shell-tab--narrow" />
+                          </div>
+                        </div>
+                        {/* Chat row skeletons — top to bottom progressive */}
+                        <div className="msg-shell-list">
+                          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                            <motion.div
+                              key={i}
+                              className="chat-skeleton-item"
+                              initial={{ opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.18, delay: i * 0.055, ease: [0.0, 0.0, 0.2, 1] }}
+                            >
+                              <div className="chat-skeleton-avatar" />
+                              <div className="chat-skeleton-lines">
+                                <div className="chat-skeleton-line chat-skeleton-line--name" />
+                                <div className="chat-skeleton-line chat-skeleton-line--msg" />
+                              </div>
+                            </motion.div>
+                          ))}
+                          <div className="chat-dot-loader" style={{ marginTop: 6 }}>
+                            <span /><span /><span />
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* ── REAL CONTENT ── */}
+                  {!loading && (
+                  <motion.div
+                    className="row h-100"
+                    style={{ position: 'relative', overflow: 'hidden' }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.22, ease: [0.0, 0.0, 0.2, 1] }}
+                  >
+                    {(chatList?.length > 0 || activeTab === 'groups') ? (
+                      <>
                       {/* Chat List - Full Screen when no chat selected */}
+                      <AnimatePresence mode="wait" initial={false}>
                       {!selectedUser && !isCreatingChat && (
-                        <div className="chat-listing-page col-12 bg-white chat-fixed-height" style={{ padding: 0 }}>
+                        <motion.div
+                          key="chat-list-panel"
+                          className="chat-listing-page col-12 bg-white chat-fixed-height"
+                          style={{ padding: 0 }}
+                          initial={{ opacity: 0, x: -18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -18 }}
+                          transition={{ duration: 0.22, ease: [0.0, 0.0, 0.2, 1] }}
+                        >
                           {/* Chat Sidebar Search */}
                           <ChatSidebarSearch
                             chatList={chatList}
@@ -2177,12 +2262,19 @@ const Message = () => {
                               />
                             </div>
                           )}
-                        </div>
+                        </motion.div>
                       )}
 
                       {/* Chat Conversation - Full Screen when chat selected */}
                       {(selectedUser || isCreatingChat) && (
-                        <div className="col-12 chat chat-fixed-height user-chat">
+                        <motion.div
+                          key="chat-conversation-panel"
+                          className="col-12 chat chat-fixed-height user-chat"
+                          initial={{ opacity: 0, x: 18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 18 }}
+                          transition={{ duration: 0.22, ease: [0.0, 0.0, 0.2, 1] }}
+                        >
                           {isCreatingChat ? (
                             <div className="d-flex align-items-center justify-content-center h-100">
                               <div className="text-center">
@@ -2220,6 +2312,15 @@ const Message = () => {
                             />
                           )}
                           {/* Main Chat Component */}
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                              key={selectedUser?.id || selectedUser?.groupChatId || 'chat'}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.18, ease: [0.0, 0.0, 0.2, 1] }}
+                              style={{ display: 'contents' }}
+                            >
                           <ChatComponent
                             media={media}
                             searchMessage={searchMessage}
@@ -2243,6 +2344,8 @@ const Message = () => {
                             isGroupChat={isGroupChat}
                             selectedUser={selectedUser}
                           />
+                            </motion.div>
+                          </AnimatePresence>
 
                           <div>
                             {selectedUser?.isBlockedByMe ? (
@@ -2275,61 +2378,40 @@ const Message = () => {
                           </div>
                             </>
                           )}
-                        </div>
+                        </motion.div>
                       )}
-                    </div>
-                  </div>
+                      </AnimatePresence>
+                      </>
+                    ) : (
+                      <ChatNotFound onNewChat={handleNewChat} />
+                    )}
+                  </motion.div>
+                  )}
+
                 </div>
               </div>
             </div>
-
-            {openRFD && (
-              <RFDMessageModal
-                data={rfqdata}
-                setMentionedRfqList={setMentionedRfqList}
-                mentionedRfqList={mentionedRfqList}
-                onClose={() => setOpenRFD(false)}
-              />
-            )}
-            {openMessageOrder && (
-              <OrderMessageModal
-                mentionedPoList={mentionedPoList}
-                setMentionedPoList={setMentionedPoList}
-                data={poData}
-                onClose={() => setOpenMessageOrder(false)}
-              />
-            )}
-            
           </div>
         </div>
-      ) : (
-        <ChatNotFound onNewChat={handleNewChat} />
-      )}
 
-      {/* New Chat Modals - Always rendered outside conditional */}
-      <RFQOrdersSelectionModal
-        isOpen={showRFQOrdersModal}
-        onClose={handleCloseModals}
-        onSelect={handleRFQOrdersSelect}
-        onBack={() => {}} // No back button needed for first modal
-      />
-      
-      <UserTypeSelectionModal
-        isOpen={showUserTypeModal}
-        onClose={handleCloseModals}
-        onSelect={handleUserTypeSelect}
-        onBack={handleBackToRFQOrders}
-        preSelectedUserType={preSelectedUserType}
-      />
-
-      {/* Group Details Modal */}
-      <GroupDetailsModal
-        isOpen={isGroupDetailsOpen}
-        onClose={() => setIsGroupDetailsOpen(false)}
-        participants={getGroupParticipants()}
-        associatedOrder={getAssociatedOrder()}
-      />
-    </Spinner>
+        {openRFD && (
+          <RFDMessageModal
+            data={rfqdata}
+            setMentionedRfqList={setMentionedRfqList}
+            mentionedRfqList={mentionedRfqList}
+            onClose={() => setOpenRFD(false)}
+          />
+        )}
+        {openMessageOrder && (
+          <OrderMessageModal
+            mentionedPoList={mentionedPoList}
+            setMentionedPoList={setMentionedPoList}
+            data={poData}
+            onClose={() => setOpenMessageOrder(false)}
+          />
+        )}
+      </div>
+    </>
   );
 };
 

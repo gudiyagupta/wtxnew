@@ -4,7 +4,12 @@ import { useState } from 'react';
 import { Spinner, TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
+import { motion } from 'framer-motion';
 import { GET_DRIVER_LIST } from 'apps/ppd/graphql/queries';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 // Static imports
 import DriversList from './drivers_list';
@@ -56,24 +61,33 @@ const RFQ = () => {
   });
 
   return (
-    <div className="table-tabs rounded">
+    <motion.section
+      className="table-tabs rounded"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className="mt-1">
-        <TableHeader
-          isCalendar={false}
-          dropdown={false}
-          customFilter
-          onFilter={() => {
-            setOpen(!open);
-          }}
-          statusOptions={['Filter 1']}
-          searchPlaceholder="Search"
-          add="New Driver"
-          onAdd={() => router.push('/app/add-new-driver')}
-          setSearch={setSearch}
-        />
-        <Spinner show={loading}>
-          <DriversList data={data} />
-        </Spinner>
+        <motion.div variants={pageChildVariants}>
+          <TableHeader
+            isCalendar={false}
+            dropdown={false}
+            customFilter
+            onFilter={() => {
+              setOpen(!open);
+            }}
+            statusOptions={['Filter 1']}
+            searchPlaceholder="Search"
+            add="New Driver"
+            onAdd={() => router.push('/app/add-new-driver')}
+            setSearch={setSearch}
+          />
+        </motion.div>
+        <motion.div variants={pageChildVariants}>
+          <Spinner show={loading}>
+            <DriversList data={data} />
+          </Spinner>
+        </motion.div>
         {open && (
           <Filters
             onClose={() => setOpen(false)}
@@ -82,7 +96,7 @@ const RFQ = () => {
           />
         )}
       </div>
-    </div>
+    </motion.section>
   );
 };
 

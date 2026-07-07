@@ -4,8 +4,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants } from 'apps/seller/utils/motionVariants';
 // static imports
-import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
+import { BlockedUserBanner } from '@wtx/shared/ui';
 import {
   ChatBox,
   ChatComponent,
@@ -1313,18 +1315,98 @@ const Message = () => {
   };
 
   return (
-    <Spinner show={loading}>
-      {!loading && (chatList?.length > 0 || activeTab === 'groups') ? (
-        <div className="container-fluid">
-          <div className="row h-100">
-            <div className="col-sm-12 col-md-12 mt-1 mt-md-5 h-100">
-              <div className="card chat-fixed-height p-0 pe-2 chat-card mb-4 mb-md-0" style={{border:'none'}}>
-                <div className="card-body">
-                  <div className="container-fluid h-100">
-                    <div className="row h-100">
-                      {/* Chat List - Full Screen when no chat selected */}
+    <>
+      {/* Modals always available regardless of loading state */}
+      <RFQOrdersSelectionModal
+        isOpen={showRFQOrdersModal}
+        onClose={handleCloseModals}
+        onSelect={()=>{}}
+        onBack={() => {}}
+        onChatSelect={handleChatSelect}
+      />
+      <UserTypeSelectionModal
+        isOpen={showUserTypeModal}
+        onClose={handleCloseModals}
+        onSelect={handleUserTypeSelect}
+        onBack={handleBackToRFQOrders}
+        preSelectedUserType={preSelectedUserType}
+      />
+      <GroupDetailsModal
+        isOpen={isGroupDetailsOpen}
+        onClose={() => setIsGroupDetailsOpen(false)}
+        participants={getGroupParticipants()}
+        associatedOrder={getAssociatedOrder()}
+      />
+
+      <div className="container-fluid">
+        <div className="row h-100">
+          <div className="col-sm-12 col-md-12 mt-1 mt-md-5 h-100">
+            <div className="card chat-fixed-height p-0 pe-2 chat-card mb-4 mb-md-0" style={{ border: 'none' }}>
+              <div className="card-body">
+                <div className="container-fluid h-100">
+
+                  {/* ── LOADING SHELL — visible instantly, no full-page block ── */}
+                  {loading && (
+                    <motion.div
+                      style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden' }}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+                        <div style={{ padding: '16px', borderBottom: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          <div style={{ height: 40, borderRadius: 8, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite' }} />
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <div style={{ height: 28, width: 90, borderRadius: 20, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite 0.06s' }} />
+                            <div style={{ height: 28, width: 70, borderRadius: 20, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite 0.12s' }} />
+                          </div>
+                        </div>
+                        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                          <motion.div
+                            key={i}
+                            style={{ display: 'flex', alignItems: 'flex-start', padding: '16px', borderBottom: '1px solid #f0f0f0', gap: 12 }}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                          >
+                            <div style={{ width: 48, height: 48, borderRadius: '50%', flexShrink: 0, background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite' }} />
+                            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
+                              <div style={{ height: 10, width: '55%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite 0.05s' }} />
+                              <div style={{ height: 10, width: '80%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite 0.12s' }} />
+                            </div>
+                          </motion.div>
+                        ))}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '10px 0' }}>
+                          {[0, 1, 2].map((i) => (
+                            <span key={i} style={{ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: '#6c757d', animation: `dotBounce 1.3s ease-in-out infinite ${i * 0.18}s` }} />
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* ── REAL CONTENT ── */}
+                  {!loading && (
+                  <motion.div
+                    className="row h-100"
+                    style={{ position: 'relative', overflow: 'hidden' }}
+                    initial={{ opacity: 0, y: 8, scale: 0.998 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {(chatList?.length > 0 || activeTab === 'groups') ? (
+                    <>
+                    <AnimatePresence mode="wait" initial={false}>
                       {!selectedUser && (
-                        <div className="col-12 bg-white chat-fixed-height" style={{ padding: 0 }}>
+                        <motion.div
+                          key="seller-chat-list"
+                          className="col-12 bg-white chat-fixed-height"
+                          style={{ padding: 0 }}
+                          initial={{ opacity: 0, x: -18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -18 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        >
                           <ChatSidebarSearch
                             chatList={chatList}
                             setSearchChatList={setSearchChatList}
@@ -1368,12 +1450,19 @@ const Message = () => {
                               loading={loadingGroups}
                             />
                           )}
-                        </div>
+                        </motion.div>
                       )}
 
                       {/* Chat Conversation - Full Screen when chat selected */}
                       {selectedUser && (
-                        <div className="col-12 chat chat-fixed-height">
+                        <motion.div
+                          key="seller-chat-conversation"
+                          className="col-12 chat chat-fixed-height"
+                          initial={{ opacity: 0, x: 18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 18 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        >
                           <ChatHeader
                             selectedUser={selectedUser}
                             userName={userName}
@@ -1445,64 +1534,42 @@ const Message = () => {
                               />
                             )}
                           </div>
-                        </div>
+                        </motion.div>
                       )}
-                    </div>
-                  </div>
+                    </AnimatePresence>
+                    </>) : (
+                      <ChatNotFound onNewChat={handleNewChat} />
+                    )}
+                  </motion.div>
+                  )}
+
                 </div>
               </div>
             </div>
-
-            {/* mention RFQ */}
-            {openRFD && (
-              <RFDMessageModal
-                data={rfqdata}
-                setMentionedRfqList={setMentionedRfqList}
-                mentionedRfqList={mentionedRfqList}
-                onClose={() => setOpenRFD(false)}
-              />
-            )}
-
-            {/* mention PO */}
-            {openMessageOrder && (
-              <OrderMessageModal
-                mentionedPoList={mentionedPoList}
-                setMentionedPoList={setMentionedPoList}
-                data={poData}
-                onClose={() => setOpenMessageOrder(false)}
-              />
-            )}
-            
           </div>
         </div>
-      ) : (
-        <ChatNotFound onNewChat={handleNewChat} />
-      )}
 
-      {/* New Chat Modals - Always rendered outside conditional */}
-      <RFQOrdersSelectionModal
-        isOpen={showRFQOrdersModal}
-        onClose={handleCloseModals}
-        onSelect={()=>{}}
-        onBack={() => {}}
-        onChatSelect={handleChatSelect}
-      />
-      
-      <UserTypeSelectionModal
-        isOpen={showUserTypeModal}
-        onClose={handleCloseModals}
-        onSelect={handleUserTypeSelect}
-        onBack={handleBackToRFQOrders}
-        preSelectedUserType={preSelectedUserType}
-      />
+        {/* mention RFQ */}
+        {openRFD && (
+          <RFDMessageModal
+            data={rfqdata}
+            setMentionedRfqList={setMentionedRfqList}
+            mentionedRfqList={mentionedRfqList}
+            onClose={() => setOpenRFD(false)}
+          />
+        )}
 
-      <GroupDetailsModal
-        isOpen={isGroupDetailsOpen}
-        onClose={() => setIsGroupDetailsOpen(false)}
-        participants={getGroupParticipants()}
-        associatedOrder={getAssociatedOrder()}
-      />
-    </Spinner>
+        {/* mention PO */}
+        {openMessageOrder && (
+          <OrderMessageModal
+            mentionedPoList={mentionedPoList}
+            setMentionedPoList={setMentionedPoList}
+            data={poData}
+            onClose={() => setOpenMessageOrder(false)}
+          />
+        )}
+      </div>
+    </>
   );
 };
 
