@@ -12,6 +12,8 @@ import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import ConfirmationModal from 'apps/ppd/components/modal/confirmation-modal';
 import { formatUnit } from '@wtx/helper';
 import CancelQuoteModal from 'apps/ppd/components/modal/cancel-quote-modal';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const InvitedRFQ = (props: any) => {
   const apiData = props?.data?.hits?.hits;
@@ -103,28 +105,39 @@ const InvitedRFQ = (props: any) => {
         {newArray?.length > 0 ? (
           <>
             {newArray?.map((item: any, index: number) => (
-              <RFQCard
-                data={item}
+              <motion.div
                 key={index}
-                type="invite"
-                onCacelQuote={()=>{
-                    setOpenConfirmation(true)
-                    setQuoteId(item?.quoteId)
+                custom={index}
+                variants={cardExitVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                layoutId={`invited-rfq-${item?.title_value ?? index}`}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <RFQCard
+                  data={item}
+                  type="invite"
+                  onCacelQuote={()=>{
+                      setOpenConfirmation(true)
+                      setQuoteId(item?.quoteId)
+                    }}
+                  onView={() => {
+                    const isOnboarded: boolean = handleCheckOnboarding();
+                    if (!isOnboarded) {
+                      SetShowOnboardingAlert(true);
+                      return;
+                    } else {
+                      window.location.href = `/app/rfq-details/invited-${item.title_value}`;
+                      trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
+                        id: item.title_value,
+                      });
+                    }
                   }}
-                onView={() => {
-                  const isOnboarded: boolean = handleCheckOnboarding();
-                  if (!isOnboarded) {
-                    SetShowOnboardingAlert(true);
-                    return;
-                  } else {
-                    window.location.href = `/app/rfq-details/invited-${item.title_value}`;
-                    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
-                      id: item.title_value,
-                    });
-                  }
-                }}
-                onReject={() => setRejectRfq(true)}
-              />
+                  onReject={() => setRejectRfq(true)}
+                />
+              </motion.div>
             ))}
           </>
         ) : (

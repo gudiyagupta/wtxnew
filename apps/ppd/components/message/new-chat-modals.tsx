@@ -767,31 +767,31 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       >
                         <div className="d-flex align-items-center flex-grow-1">
-                          <div 
+                          <div
                             className="user-avatar me-3 d-flex align-items-center justify-content-center"
-                            style={{ 
-                              width: '50px', 
-                              height: '50px', 
+                            style={{
+                              width: '50px',
+                              height: '50px',
                               borderRadius: '50%',
                               backgroundColor: '#e9ecef',
                               overflow: 'hidden'
                             }}
                           >
                             {image ? (
-                              <img 
-                                src={image} 
+                              <img
+                                src={image}
                                 alt={fullName}
-                                style={{ 
-                                  width: '100%', 
-                                  height: '100%', 
-                                  objectFit: 'cover' 
+                                style={{
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'cover'
                                 }}
                               />
                             ) : (
-                              <span 
+                              <span
                                 className="avatar-initials"
-                                style={{ 
-                                  fontSize: '18px', 
+                                style={{
+                                  fontSize: '18px',
                                   fontWeight: '600',
                                   color: '#6c757d'
                                 }}
@@ -800,13 +800,13 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                               </span>
                             )}
                           </div>
-                          
+
                           <div className="flex-grow-1">
                             <div className="d-flex align-items-center mb-1">
                               <h6 className="mb-0 me-2" style={{ fontSize: '16px', fontWeight: '500' }}>
                                 {fullName}
                               </h6>
-                              <span 
+                              <span
                                 className="user-role-tag"
                                 style={{
                                   backgroundColor: typeInfo.bgColor,
@@ -822,9 +822,9 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                             </div>
                           </div>
                         </div>
-                        
+
                         <div className="user-status d-flex align-items-center">
-                          <span 
+                          <span
                             className={`status-dot me-2`}
                             style={{
                               width: '8px',
@@ -833,9 +833,9 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                               backgroundColor: isOnline ? '#28a745' : '#6c757d'
                             }}
                           ></span>
-                          <span 
+                          <span
                             className="status-text"
-                            style={{ 
+                            style={{
                               fontSize: '14px',
                               color: isOnline ? '#28a745' : '#6c757d',
                               fontWeight: '500'

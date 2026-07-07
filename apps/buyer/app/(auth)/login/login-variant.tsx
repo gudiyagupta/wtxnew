@@ -55,6 +55,7 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     const savedEmail = localStorage.getItem('rememberedEmail');
@@ -116,8 +117,9 @@ export default function RegisterControl() {
 
     if (token && onboarded) {
       router.replace('/app/dashboard');
+    } else {
+      setAuthChecked(true);
     }
-    // else: stay on /login
   }, []);
 
 
@@ -258,13 +260,35 @@ export default function RegisterControl() {
 
   const [rememberMe, setRememberMe] = useState(!!localStorage.getItem('rememberedEmail'));
 
+  if (!authChecked) {
+    return (
+      <AuthLayout>
+        <div className="d-flex flex-column" style={{ gap: '16px', paddingTop: '20px' }}>
+          <div className="auth-skeleton auth-skeleton-text" style={{ width: '70%', margin: '0 auto 8px' }} />
+          <div className="auth-skeleton auth-skeleton-input" />
+          <div className="auth-skeleton auth-skeleton-input" />
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+            <div className="auth-skeleton auth-skeleton-text" style={{ width: '30%' }} />
+            <div className="auth-skeleton auth-skeleton-text" style={{ width: '35%' }} />
+          </div>
+          <div className="auth-skeleton auth-skeleton-btn" />
+          <div className="auth-skeleton auth-skeleton-text" style={{ width: '50%', margin: '4px auto' }} />
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <div className="auth-skeleton auth-skeleton-social" />
+            <div className="auth-skeleton auth-skeleton-social" />
+          </div>
+        </div>
+      </AuthLayout>
+    );
+  }
+
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
       <AuthLayout
       >
         {!showVerification ? (
-          <>
+          <div className="auth-form-content-enter">
             {/* Instruction Text */}
             <p className="auth-instruction-text px-2">
               Enter your email and password <br />to access your account.
@@ -451,7 +475,7 @@ export default function RegisterControl() {
                 </>
               )}
             </Formik>
-          </>
+          </div>
         ) : (
           <OtpPage
             title="Validate OTP"

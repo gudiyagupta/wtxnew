@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
+import { motion, AnimatePresence } from 'framer-motion';
 // custom
 import { findCommonDates, formatDate } from 'apps/seller/utils';
 import { Spinner, ReportMessageModal } from '@wtx/shared/ui';
@@ -189,7 +190,59 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   };
   return (
     <div className={`${getMessageClass()} pb-2`} ref={chatContainerRef}>
-      <Spinner show={messageLoading}>
+      {messageLoading ? (
+        /* Chat skeleton — replaces the blocking spinner */
+        <motion.div
+          key="chat-loading-skeleton"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 16px', height: '100%' }}
+        >
+          <style>{`@keyframes chatMsgShimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}`}</style>
+          {[
+            { align: 'flex-start', w: '55%' },
+            { align: 'flex-end',   w: '42%' },
+            { align: 'flex-start', w: '63%' },
+            { align: 'flex-end',   w: '38%' },
+            { align: 'flex-start', w: '50%' },
+            { align: 'flex-end',   w: '45%' },
+          ].map((row, i) => (
+            <motion.div
+              key={i}
+              style={{ display: 'flex', justifyContent: row.align, alignItems: 'flex-end', gap: 8 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: i * 0.055, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {row.align === 'flex-start' && (
+                <span style={{
+                  width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
+                  background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+                  backgroundSize: '600px 100%',
+                  animation: 'chatMsgShimmer 1.4s ease-in-out infinite',
+                  display: 'block',
+                }} />
+              )}
+              <span style={{
+                width: row.w, height: row.align === 'flex-start' ? 44 : 36,
+                borderRadius: row.align === 'flex-start' ? '0 12px 12px 12px' : '12px 0 12px 12px',
+                background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+                backgroundSize: '600px 100%',
+                animation: `chatMsgShimmer 1.4s ease-in-out infinite ${i * 0.08}s`,
+                display: 'block',
+              }} />
+            </motion.div>
+          ))}
+        </motion.div>
+      ) : (
+      <motion.div
+        key="chat-content"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="mt-0">
           <div className="pt-2 ms-1 chat-container">
             {searchMessage?.length > 0 && (
@@ -513,7 +566,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
             </div>
           </div>
         </div>
-      </Spinner>
+      </motion.div>
+      )}
 
       {/* Attachment Viewer Modal */}
       <AttachmentViewer

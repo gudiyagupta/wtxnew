@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { formatmesssageDate } from 'apps/buyer/utils/functions';
 import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 import './chat-sidebar.css';
@@ -156,7 +157,7 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                   const unreadMessages = isMuted ? 0 : groupUnreadCount?.buyer || 0;
 
                   return (
-                    <div
+                    <motion.div
                       key={id}
                       className={`chat-sidebar-item ${isSelected ? 'active' : ''} ${isHovered ? 'hovered' : ''}`}
                       style={{
@@ -168,6 +169,10 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                       onMouseEnter={() => setHoveredUser(group)}
                       onMouseLeave={() => setHoveredUser(null)}
                       onClick={() => handleUserClick(group, groupIndex)}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, delay: Math.min(groupIndex * 0.04, 0.24), ease: [0.0, 0.0, 0.2, 1] }}
+                      whileTap={{ scale: 0.98 }}
                     >
                       <div className="d-flex align-items-start w-100">
                         {/* Group participants avatar */}
@@ -223,7 +228,7 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>

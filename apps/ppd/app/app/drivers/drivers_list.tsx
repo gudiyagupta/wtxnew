@@ -1,8 +1,10 @@
 'use client';
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const DriverList = (props: any) => {
   const router = useRouter();
@@ -61,16 +63,27 @@ const DriverList = (props: any) => {
         {newArray?.length > 0 ? (
           <>
             {newArray?.map((item: any, index: number) => (
-              <RFQCard
-                data={item}
-                type="drivers_list"
+              <motion.div
                 key={index}
-                onView={() => {
-                  window.location.href = `/app/driver-details/${item?.id}`;
-                  // GTI
-                  // routerr.push(`/app/driver-details/${item?.id}`);
-                }}
-              />
+                custom={index}
+                variants={cardExitVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                layoutId={item?.id}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <RFQCard
+                  data={item}
+                  type="drivers_list"
+                  onView={() => {
+                    window.location.href = `/app/driver-details/${item?.id}`;
+                    // GTI
+                    // routerr.push(`/app/driver-details/${item?.id}`);
+                  }}
+                />
+              </motion.div>
             ))}
           </>
         ) : (

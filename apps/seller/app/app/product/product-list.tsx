@@ -2,7 +2,7 @@
 // third party
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
+import { AdminPageHeader } from '@wtx/shared/ui';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 // custom
@@ -491,7 +491,6 @@ const ProductList = () => {
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 disputes-card card-lg py-3 table-data-card">
-            <Spinner show={isLoading || productLoading}>
               <div className="card-body pt-2 responsive-table">
                 <div className="table-responsive">
                   <div className="product-grid-wrapper">
@@ -522,7 +521,28 @@ const ProductList = () => {
                           ))}
                         </tr>
                       </thead>
-                      <tbody>
+                      {(isLoading || productLoading) ? (
+                        <tbody>
+                          {Array.from({ length: 6 }).map((_, i) => (
+                            <tr key={i} className="product-skeleton-row">
+                              <td><span className="product-skeleton-cell product-skeleton-img" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-lg" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-badge" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-badge" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-badge" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-text-sm" /></td>
+                              <td><span className="product-skeleton-cell product-skeleton-badge" /></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      ) : (
+                      <tbody className="product-grid-tbody-enter">
                         {currentItems.length !== 0 ? (
                           currentItems.map((product: any) => {
                             return (
@@ -648,6 +668,7 @@ const ProductList = () => {
                           </tr>
                         )}
                       </tbody>
+                      )}
                     </table>
                   </div>
                 </div>
@@ -661,7 +682,6 @@ const ProductList = () => {
                   />
                 )}
               </div>
-            </Spinner>
           </div>
         </div>
       </div>

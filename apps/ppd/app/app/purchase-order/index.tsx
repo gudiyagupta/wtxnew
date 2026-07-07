@@ -2,6 +2,11 @@
 
 import { TableHeader } from '@wtx/shared/ui';
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 // Static imports
 import Tabs from '../../../components/tabs';
@@ -54,40 +59,49 @@ const RFQ = () => {
   }, [options]);
 
   return (
-    <div className="table-tabs rounded poContainer">
+    <motion.section
+      className="table-tabs rounded poContainer"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <Tabs
         options={options}
         updateState={updateOptions}
         selectedTabPO={selctedTabIndex}
       />
       <div className="mt-5">
-        <h2 className="table-title">List</h2>
-        <TableHeader
-          isCalendar={false}
-          customFilter
-          statusOptions={['Filter 1']}
-          onFilter={() => {
-            setOpen(!open);
-          }}
-          searchPlaceholder="Search"
-          // onChange={(e: any) => {
-          //   setSearchParam(e.target.value);
-          // }}
-          // handleChange={(e: any) => setSelectFilter(e.target.value)}
-        />
-        {(options[0]?.status || selctedTabIndex === '0') && (
-          <>
-            <PoRequests />
-          </>
-        )}
-        {(options[1]?.status || selctedTabIndex === '1') && (
-          <>
-            <AcceptedPO />
-          </>
-        )}
-        {(options[2]?.status || selctedTabIndex === '2') && <CancelPo />}
-        {(options[3]?.status || selctedTabIndex === '3') && <CancelledPO />}
-        {(options[4]?.status || selctedTabIndex === '4') && <CompletedPO />}
+        <motion.div variants={pageChildVariants}>
+          <h2 className="table-title">List</h2>
+          <TableHeader
+            isCalendar={false}
+            customFilter
+            statusOptions={['Filter 1']}
+            onFilter={() => {
+              setOpen(!open);
+            }}
+            searchPlaceholder="Search"
+            // onChange={(e: any) => {
+            //   setSearchParam(e.target.value);
+            // }}
+            // handleChange={(e: any) => setSelectFilter(e.target.value)}
+          />
+        </motion.div>
+        <motion.div variants={pageChildVariants}>
+          {(options[0]?.status || selctedTabIndex === '0') && (
+            <>
+              <PoRequests />
+            </>
+          )}
+          {(options[1]?.status || selctedTabIndex === '1') && (
+            <>
+              <AcceptedPO />
+            </>
+          )}
+          {(options[2]?.status || selctedTabIndex === '2') && <CancelPo />}
+          {(options[3]?.status || selctedTabIndex === '3') && <CancelledPO />}
+          {(options[4]?.status || selctedTabIndex === '4') && <CompletedPO />}
+        </motion.div>
         {(open && options[3].status) || (open && options[4].status) ? (
           <CancelPOFilters
             cancelledStatus={options[3]?.status ? true : false}
@@ -102,7 +116,7 @@ const RFQ = () => {
           )
         )}
       </div>
-    </div>
+    </motion.section>
   );
 };
 

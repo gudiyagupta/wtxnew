@@ -2,7 +2,17 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+  listSoftenVariants,
+  contentRevealVariants,
+  cardExitVariants,
+  zeroResultsVariants,
+  paginationVariants,
+} from 'apps/ppd/utils/motionVariants';
 import {
   FilterOption,
   RfqToolbar,
@@ -168,6 +178,7 @@ const formatCountLabel = (count: number) => {
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
+  const [hasFetched, setHasFetched] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
   const [postedTimePreset, setPostedTimePreset] =
@@ -282,6 +293,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       },
       skip: !queryInput,
       fetchPolicy: 'network-only',
+      onCompleted: () => {
+        setHasFetched(true);
+      },
     }
   );
 
@@ -597,6 +611,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const isCountryFilterEmpty = !loading && !error && rfqs.length === 0 && selectedCountries.length > 0;
   // Show no results if: not loading, no data, or there's an error (excludes country-filter empty)
   const noResults = !loading && (rfqs.length === 0 || error) && !isCountryFilterEmpty;
+  const isSoftening = loading && rfqs.length > 0;
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -623,15 +638,23 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   };
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        <header className={styles.header}>
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
             <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
-        </header>
+        </motion.header>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <motion.div
+          variants={pageChildVariants}
+          style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+        >
           {userData && !ppdLocation && !locationLabel && (
             <div
               style={{
@@ -903,8 +926,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
 
+        <motion.div variants={pageChildVariants}>
         <RfqToolbar
           styles={styles}
           searchValue={searchTerm}
@@ -936,17 +960,38 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             </>
           }
         />
+        </motion.div>
 
+        <motion.div variants={pageChildVariants}>
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+        <AnimatePresence mode="popLayout" initial={false}>
         {loading && !propRfqs && (
-          <div className={styles.loadingContainer}>
+          <motion.div
+            key="active-rfq-loading"
+            className={styles.loadingContainer}
+            variants={contentRevealVariants}
+            initial="hidden"
+            animate="visible"
+            exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+          >
             <Spinner show={loading}>
               <div className={styles.loadingText}>Loading RFQs...</div>
             </Spinner>
-          </div>
+          </motion.div>
         )}
 
         {isCountryFilterEmpty && !propRfqs && (
-          <div>
+          <motion.div
+            key="active-rfq-country-empty"
+            variants={zeroResultsVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
             <div style={{ textAlign: 'center', padding: '32px 16px 16px' }}>
               <i className="fa fa-globe" style={{ color: '#d1d5db', display: 'block', fontSize: '36px', marginBottom: '12px' }} />
               <h3 style={{ color: '#101828', fontWeight: 700, marginBottom: '8px' }}>
@@ -986,11 +1031,17 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         )}
 
         {!loading && noResults && !propRfqs && (
-          <>
+          <motion.div
+            key="active-rfq-empty"
+            variants={zeroResultsVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
             {emptyStateContext?.hasResultsInSelectedCountry === false &&
             emptyStateContext?.selectedCountry ? (
               <div className={styles.emptyResult}>
@@ -1043,10 +1094,17 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 </div>
               </div>
             )}
-          </>
+          </motion.div>
         )}
 
         {showBankAlert && (
+          <motion.div
+            key="active-rfq-bank-alert"
+            variants={pageChildVariants}
+            initial="hidden"
+            animate="visible"
+            exit={{ opacity: 0, transition: { duration: 0.14 } }}
+          >
           <InlineAlertBanner
             textLine1="Please add your bank account before sending a quote."
             textLine2="Click on proceed to continue."
@@ -1059,12 +1117,24 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               setPendingRfqId(null);
             }}
           />
+          </motion.div>
         )}
 
         {!loading && hasRfqData && !noResults && (
-          <>
+          <motion.div key="active-rfq-list">
             <div className={styles.rfqGrid}>
-              {rfqs.map((rfq) => (
+              {rfqs.map((rfq, index) => (
+                <motion.div
+                  key={rfq.id}
+                  custom={index}
+                  variants={cardExitVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout
+                  layoutId={rfq.id}
+                  style={{ willChange: 'transform, opacity' }}
+                >
                 <RfqCard
                   key={rfq.id}
                   rfq={rfq}
@@ -1085,18 +1155,28 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                     // TODO: Implement menu dropdown functionality
                   }}
                 />
+                </motion.div>
               ))}
             </div>
             {!propRfqs && totalItems > pageSize && (
+              <motion.div
+                variants={paginationVariants}
+                initial="hidden"
+                animate="visible"
+              >
               <CustomPaginationPPD
                 totalItems={totalItems}
                 currentPage={currentPage}
                 pageSize={pageSize}
                 onPageChange={handlePageChange}
               />
+              </motion.div>
             )}
-          </>
+          </motion.div>
         )}
+        </AnimatePresence>
+        </motion.div>
+        </motion.div>
       </div>
       {showOnboardingAlert && (
         <AlertWarningModal
@@ -1133,7 +1213,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         onClose={() => setShowLocationModal(false)}
         apiRecentLocations={apiRecentLocations}
       />
-    </section>
+    </motion.section>
   );
 };
 
