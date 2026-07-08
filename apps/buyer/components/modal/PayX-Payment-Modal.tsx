@@ -244,23 +244,15 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
 
           {/* Success UI */}
           {/* {paymentStatus === 'PENDING' && (
-            <div
-              className={`d-flex flex-column align-items-center px-4 pt-5 pb-5 ${styles.successEnter}`}
-            >
-              <div className={styles.successIconWrap}>
-                <img
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
-                  alt="Success"
-                  width="72"
-                  height="72"
-                />
-              </div>
-              <h4 className="fw-bold mb-2 mt-4" style={{ color: '#0f172a', fontSize: '20px' }}>
-                Order Payment completed
-              </h4>
-              <p className="mb-0" style={{ color: '#64748b', fontSize: '14px' }}>
-                Your transaction was successful.
-              </p>
+            <div className="d-flex flex-column align-items-center gap-6 mt-4">
+                  <img
+                    src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
+                    alt="Success"
+                width="180"
+                height="150"
+                className="mb-3"
+                  />
+              <h4 className="modal-title mb-2 fs-2">Order Payment completed</h4>
             </div>
           )} */}
 
