@@ -1855,9 +1855,11 @@ body {
 .google-translate-options {
   max-height: 338px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .google-translate-option {
+  box-sizing: border-box;
   width: 100%;
   border: none;
   border-radius: 6px;

@@ -38,11 +38,7 @@ export default function AuthLayout({
   return (
     <div className=" bg-dark-gray position-relative "
     style={{
-<<<<<<< Updated upstream
         minHeight: viewportHeight
-=======
-        minHeight: window.innerWidth < 768 ? '90vh' : '100vh'
->>>>>>> Stashed changes
       }}>
       <div className="container-fluid p-0">
         <div className="row g-0   "

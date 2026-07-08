@@ -3,7 +3,6 @@
     background-color: #fff;
 }
 
-<<<<<<< Updated upstream
 /* ============================================
    PAGE ENTRY ANIMATIONS
    ============================================ */
@@ -65,7 +64,8 @@
     height: 44px;
     border-radius: 6px;
     flex: 1;
-=======
+}
+
 /* Logo Row (language/currency selector sits at the right edge of this row,
    scoped to the form column so it doesn't collide with the hero image side) */
 .auth-logo-row {
@@ -101,7 +101,6 @@
         transform: none;
         align-self: flex-end;
     }
->>>>>>> Stashed changes
 }
 .form-section-height{
     max-height: 100vh!important;
