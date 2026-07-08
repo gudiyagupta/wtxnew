@@ -88,7 +88,7 @@ export function PublicFooter() {
               <span className="footer-para">We&apos;re rebuilding it.</span>
               <span className="footer-para">
                 Not as a marketplace. As the operating system for global food
-                trade, six integrated apps, one verified network, source to
+                chain, six integrated apps, one verified network, source to
                 settlement.
               </span>
               <span className="footer-para">

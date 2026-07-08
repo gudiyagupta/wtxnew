@@ -57,7 +57,7 @@ import {
 import { buildPayxExtraBody, getMatchBreakdownTooltip, getUserData } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { WTX_LOGO_2 } from 'apps/buyer/assets';
+import { WTX_LOGO_2 }  from 'apps/buyer/assets';
 import VERIFY_BADGE from 'apps/buyer/assets/verify-badge.png';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
@@ -430,6 +430,12 @@ export default function QuoteDetailPage({
     };
   }, [quoteData?.sellerId, quoteData?.ppdId, quoteData?.transxId, sourcing]);
 
+  const totalTrackerCost = QuoteDetail?.trackerData?.trackerCost && QuoteDetail?.trackerData?.trackerRequired
+    ? parseFloat(QuoteDetail?.trackerData?.trackerCost) * parseInt(QuoteDetail?.trackerData?.trackerRequired || '1')
+    : QuoteDetail?.trackerData?.trackerCost
+      ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
+      : 0;
+
   const PayxExtraBody = buildPayxExtraBody(
     PaXUserId(),
     sourcing === 'TransxRFQ'
@@ -451,22 +457,16 @@ export default function QuoteDetailPage({
     "BUYER",
     getUserId(),
     sendamount,
-    QuoteDetail?.trackerData?.trackerCost
-      ? (
-        parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-        parseFloat(QuoteDetail?.overallPrice || '0')
-      ).toFixed(2)
+    totalTrackerCost > 0
+      ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
       : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
     platformfeeamount,
   );
   useEffect(() => {
     if (PayxOpen && QuoteDetail) {
       // Calculate amount based on tracker cost
-      const amount = QuoteDetail?.trackerData?.trackerCost
-        ? (
-          parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-          parseFloat(QuoteDetail?.overallPrice || '0')
-        ).toFixed(2)
+      const amount = totalTrackerCost > 0
+        ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
         : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2);
 
       // Initialize socket listeners.
@@ -532,11 +532,8 @@ export default function QuoteDetailPage({
           input: {
             paymentBy: 'RFQ',
             accountId: UserId,
-            amount: QuoteDetail?.trackerData?.trackerCost
-              ? (
-                parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                parseFloat(QuoteDetail?.overallPrice || '0')
-              ).toFixed(2)
+            amount: totalTrackerCost > 0
+              ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
               : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
             quoteId: quoteId,
             receipientEmail: 'vani@yopmail.com',
@@ -883,16 +880,16 @@ export default function QuoteDetailPage({
   const totalAmount = useMemo(() => {
     if (!QuoteDetail || !platformFeeItem) return 0;
 
-    const baseAmount = QuoteDetail?.trackerData?.trackerCost && Rfq_Quote_Detail?.integrityTracker
-      ? parseFloat(QuoteDetail?.trackerData?.trackerCost) + parseFloat(QuoteDetail?.overallPrice || '0')
+    const baseAmount = totalTrackerCost > 0 && Rfq_Quote_Detail?.integrityTracker
+      ? totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')
       : parseFloat(QuoteDetail?.overallPrice || '0');
 
-    const actualOrder = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerCost
-      ? baseAmount - parseFloat(QuoteDetail?.trackerData?.trackerCost)
+    const actualOrder = Rfq_Quote_Detail?.integrityTracker && totalTrackerCost > 0
+      ? baseAmount - totalTrackerCost
       : baseAmount;
 
-    const trackerFee = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerCost
-      ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
+    const trackerFee = Rfq_Quote_Detail?.integrityTracker && totalTrackerCost > 0
+      ? totalTrackerCost
       : 0;
 
     const TotalPlatformFee = ((actualOrder * platformFeeItem?.feeValue) / 100);
@@ -900,7 +897,7 @@ export default function QuoteDetailPage({
     const total = totalToPay + trackerFee;
 
     return total;
-  }, [QuoteDetail, Rfq_Quote_Detail, platformFeeItem]);
+  }, [QuoteDetail, Rfq_Quote_Detail, platformFeeItem, totalTrackerCost]);
 
   // Get current order status
   const currentOrderStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
@@ -980,7 +977,7 @@ export default function QuoteDetailPage({
 
   return (
     <>
-      <div className={styles.container}>
+      <div className={styles.container} translate="no">
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
@@ -1271,14 +1268,11 @@ export default function QuoteDetailPage({
                 rfqId={rfqId || quoteId}
                 rfqType={rfqType || 'Open'}
                 orderAmount={
-                  QuoteDetail?.trackerData?.trackerCost && Rfq_Quote_Detail?.integrityTracker
-                    ? parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                    parseFloat(QuoteDetail?.overallPrice || '0')
+                  totalTrackerCost > 0 && Rfq_Quote_Detail?.integrityTracker
+                    ? totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')
                     : parseFloat(QuoteDetail?.overallPrice || '0')
                 }
-                trackerCost={QuoteDetail?.trackerData?.trackerCost
-                  ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
-                  : undefined}
+                trackerCost={totalTrackerCost > 0 ? totalTrackerCost : undefined}
                 trackerNumber={QuoteDetail?.trackerData?.trackerRequired}
                 integrityTracker={Rfq_Quote_Detail?.integrityTracker}
                 country={Rfq_Quote_Detail?.country}
@@ -1337,7 +1331,7 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-                   <Image
+                  <Image
                     src={resolvedProfileImage}
                     className={styles.logoSection}
                     alt="Profile Logo"

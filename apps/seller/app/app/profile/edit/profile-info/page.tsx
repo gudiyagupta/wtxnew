@@ -703,9 +703,6 @@ const SellerProfileEditPage = () => {
                       disabled
                       readOnly
                     />
-                    {errors.email && touched.email && (
-                      <p className={styles.error}>{errors.email as string}</p>
-                    )}
                   </div>
                 </div>
               </section>

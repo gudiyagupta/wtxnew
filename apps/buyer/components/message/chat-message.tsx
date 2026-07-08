@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
@@ -10,6 +11,8 @@ import AttachmentViewer from './attachment-viewer';
 import MessageStatusComponent from './message-status';
 import ProductCard from './product-card';
 import './product-card.css';
+import './chat-message.css';
+import './chat-sidebar.css';
 
 interface ChatComponentProps {
   media: any[];
@@ -278,9 +281,27 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
               }`}
             >
               {messageLoading ? (
-                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-                  <div className="spinner-border text-primary" role="status">
-                    <span className="visually-hidden">Loading...</span>
+                <div style={{ padding: '16px 8px' }}>
+                  {[
+                    { side: 'left',  delay: 0 },
+                    { side: 'right', delay: 0.08 },
+                    { side: 'left',  delay: 0.16 },
+                    { side: 'right', delay: 0.24 },
+                    { side: 'left',  delay: 0.32 },
+                    { side: 'right', delay: 0.40 },
+                  ].map((row, i) => (
+                    <motion.div
+                      key={i}
+                      className={`msg-skeleton-row msg-skeleton-row--${row.side}`}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, delay: row.delay, ease: [0.0, 0.0, 0.2, 1] }}
+                    >
+                      <div className="msg-skeleton-bubble" />
+                    </motion.div>
+                  ))}
+                  <div className="chat-dot-loader" style={{ marginTop: 8 }}>
+                    <span /><span /><span />
                   </div>
                 </div>
               ) : commonDates?.length > 0 ? (
@@ -289,8 +310,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                     <small className="d-block pt-1 me-1 text-center text-black mt-1">
                       {formatDate(date, 'DD/MM/YYYY')}
                     </small>
-                    {commonMessages[date]?.map((message: any) => (
-                      <div
+                    {commonMessages[date]?.map((message: any, msgIndex: number) => (
+                      <motion.div
                         key={message?.id}
                         ref={(el) => {
                           const msgId = message?.id || message?._id;
@@ -301,6 +322,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             ? 'align-items-end'
                             : 'align-items-start'
                         }`}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18, delay: Math.min(msgIndex * 0.03, 0.24), ease: [0.0, 0.0, 0.2, 1] }}
                       >
                         {/* Sender Name and Avatar for Group Chats */}
                         {isGroupChat && message?.sender !== 'buyer' && (
@@ -554,7 +578,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             )}
                           </div>
                         )}
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 ))

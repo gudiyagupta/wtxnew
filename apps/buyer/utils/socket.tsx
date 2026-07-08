@@ -6,7 +6,7 @@ import { generateIV } from './functions';
 let socket: Socket | undefined = undefined;
 const getBaseURL = (path: string): string => {
   // Determine the base URL based on the path
-  if (path.startsWith('/app/orders/track-order')) {
+  if (path.startsWith('/app/orders/track-order') || path.startsWith('/app/active-order/track-order')) {
     return process?.env?.NEXT_PUBLIC_SOCKET_URL || '';
   }
   if (

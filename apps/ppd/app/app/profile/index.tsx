@@ -61,6 +61,11 @@ import {
   UNLINK_PAYX,
 } from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg']);
@@ -122,6 +127,25 @@ const ProfileControl = () => {
     errorPolicy: 'all',
     fetchPolicy: 'network-only',
   });
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
 
   useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
@@ -818,126 +842,134 @@ const ProfileControl = () => {
             </li>
           </ul>
         </div>
-        <div
+        <motion.div
           className={clsx('container', profileStyles.page)}
           style={{ paddingTop: '5px' }}
+          variants={pageEnterVariants}
+          initial="hidden"
+          animate="visible"
         >
-          <CrbRelinkBanner userType="PPD" />
-          <ProfileCard
-            title="PPD Profile"
-            actions={
-              <div className={profileStyles.cardActions}>
-                {actionButtons.map((action) => (
-                  <button
-                    key={action.label}
-                    type="button"
-                    className={clsx(
-                      profileStyles.button,
-                      action.variant === 'primary' &&
-                        profileStyles.buttonPrimary
-                    )}
-                    disabled={action.loading}
-                    onClick={action.onClick}
-                  >
-                    {action.loading ? <ButtonSpinner /> : action.label}
-                  </button>
-                ))}
-                {menuItems.length > 0 && (
-                  <div
-                    className={profileStyles.actionMenuWrapper}
-                    ref={actionMenuRef}
-                  >
+          <motion.div variants={pageChildVariants}>
+            <CrbRelinkBanner userType="PPD" />
+            <ProfileCard
+              title="PPD Profile"
+              actions={
+                <div className={profileStyles.cardActions}>
+                  {actionButtons.map((action) => (
                     <button
+                      key={action.label}
                       type="button"
-                      aria-label="More actions"
-                      className={profileStyles.menuTrigger}
-                      onClick={() =>
-                        setIsActionMenuOpen((prevState) => !prevState)
-                      }
+                      className={clsx(
+                        profileStyles.button,
+                        action.variant === 'primary' &&
+                          profileStyles.buttonPrimary
+                      )}
+                      disabled={action.loading}
+                      onClick={action.onClick}
                     >
-                      <span />
-                      <span />
-                      <span />
+                      {action.loading ? <ButtonSpinner /> : action.label}
                     </button>
-                    {isActionMenuOpen && (
-                      <div className={profileStyles.menuDropdown}>
-                        {menuItems.map((item) => (
-                          <button
-                            key={item.label}
-                            type="button"
-                            className={profileStyles.menuItem}
-                            onClick={() => handleMenuSelection(item.onClick)}
-                          >
-                            {item.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            }
-          >
-            <div className={profileStyles.summary}>
-              <div className={profileStyles.avatar}>
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={userDetail?.fullName || 'PPD avatar'}
-                  />
-                ) : (
-                  <div className={profileStyles.avatarFallback}>
-                    {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
-                  </div>
-                )}
-                <label
-                  className={profileStyles.avatarUpload}
-                  htmlFor="ppd-profile-avatar"
-                >
-                  <input
-                    type="file"
-                    id="ppd-profile-avatar"
-                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                    onChange={handleAvatarChange}
-                    disabled={isAvatarUploading}
-                  />
-                  <span className={profileStyles.editBadge}>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width={12}
-                      height={12}
-                      fill="currentColor"
-                      viewBox="0 0 16 16"
+                  ))}
+                  {menuItems.length > 0 && (
+                    <div
+                      className={profileStyles.actionMenuWrapper}
+                      ref={actionMenuRef}
                     >
-                      <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
-                    </svg>
-                  </span>
-                </label>
-              </div>
-              <div className={profileStyles.summaryMain}>
-                <h2 className={profileStyles.summaryName}>
-                  {userDetail?.fullName || 'N/A'}
-                </h2>
-                <div className={profileStyles.summaryMeta}>
-                  {summaryCountry && <span>{summaryCountry}</span>}
-                  <span>{joinDate}</span>
+                      <button
+                        type="button"
+                        aria-label="More actions"
+                        className={profileStyles.menuTrigger}
+                        onClick={() =>
+                          setIsActionMenuOpen((prevState) => !prevState)
+                        }
+                      >
+                        <span />
+                        <span />
+                        <span />
+                      </button>
+                      {isActionMenuOpen && (
+                        <div className={profileStyles.menuDropdown}>
+                          {menuItems.map((item) => (
+                            <button
+                              key={item.label}
+                              type="button"
+                              className={profileStyles.menuItem}
+                              onClick={() => handleMenuSelection(item.onClick)}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <p className={profileStyles.summarySub}>{companyName}</p>
-                {summaryTags.length > 0 && (
-                  <div className={profileStyles.tagList}>
-                    {summaryTags.map((tag) => (
-                      <span key={tag} className={profileStyles.tag}>
-                        {tag}
-                      </span>
-                    ))}
+              }
+            >
+              <div className={profileStyles.summary}>
+                <div className={profileStyles.avatar}>
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={userDetail?.fullName || 'PPD avatar'}
+                    />
+                  ) : (
+                    <div className={profileStyles.avatarFallback}>
+                      {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
+                    </div>
+                  )}
+                  <label
+                    className={profileStyles.avatarUpload}
+                    htmlFor="ppd-profile-avatar"
+                  >
+                    <input
+                      type="file"
+                      id="ppd-profile-avatar"
+                      accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                      onChange={handleAvatarChange}
+                      disabled={isAvatarUploading}
+                    />
+                    <span className={profileStyles.editBadge}>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width={12}
+                        height={12}
+                        fill="currentColor"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                      </svg>
+                    </span>
+                  </label>
+                </div>
+                <div className={profileStyles.summaryMain}>
+                  <h2 className={profileStyles.summaryName}>
+                    {userDetail?.fullName || 'N/A'}
+                  </h2>
+                  <div className={profileStyles.summaryMeta}>
+                    {summaryCountry && <span>{summaryCountry}</span>}
+                    <span>{joinDate}</span>
                   </div>
-                )}
+                  <p className={profileStyles.summarySub}>{companyName}</p>
+                  {summaryTags.length > 0 && (
+                    <div className={profileStyles.tagList}>
+                      {summaryTags.map((tag) => (
+                        <span key={tag} className={profileStyles.tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </ProfileCard>
+            </ProfileCard>
+          </motion.div>
 
           {onboardingPending && <OnboardingWarning />}
-          <div className={profileStyles.sectionGrid}>
+          <motion.div
+            className={profileStyles.sectionGrid}
+            variants={pageChildVariants}
+          >
             <ProfileCard
               className={profileStyles.pairedCard}
               bodyClassName={profileStyles.pairedCardBody}
@@ -1082,8 +1114,8 @@ const ProfileControl = () => {
                 </p>
               )}
             </ProfileCard>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </Spinner>
 
       {/* payX login */}

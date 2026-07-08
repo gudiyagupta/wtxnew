@@ -12,6 +12,8 @@ import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { getKycStatus } from 'apps/ppd/utils';
 import { formatUnit } from '@wtx/helper';
 import Cookies from 'js-cookie';
+import { motion } from 'framer-motion';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
@@ -140,22 +142,33 @@ const OpenRFQ = (props: any) => {
         {newArray?.length > 0 ? (
           <>
             {newArray?.map((item: any, index: number) => (
-              <RFQCard
-                data={item}
-                type="open"
+              <motion.div
                 key={index}
-                index={index}
-                id={item.title_value}
-                onView={() => {
-                  const isAllowed: boolean = handleCheckOnboarding();
-                  if (isAllowed) {
-                    window.location.href = `/app/rfq-details/open-rfq-${item?.id}/`;
-                    trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
-                      id: item?.id,
-                    });
-                  }
-                }}
-              />
+                custom={index}
+                variants={cardExitVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                layoutId={`open-rfq-${item?.id ?? index}`}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <RFQCard
+                  data={item}
+                  type="open"
+                  index={index}
+                  id={item.title_value}
+                  onView={() => {
+                    const isAllowed: boolean = handleCheckOnboarding()
+                    if (isAllowed) {
+                      window.location.href = `/app/rfq-details/open-rfq-${item?.id}/`;
+                      trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
+                        id: item?.id,
+                      });
+                    }
+                  }}
+                />
+              </motion.div>
             ))}
           </>
         ) : (

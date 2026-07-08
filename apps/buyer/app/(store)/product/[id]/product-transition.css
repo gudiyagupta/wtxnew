@@ -1,0 +1,238 @@
+/* ============================================
+   Product Detail Page Transition
+   Premium cinematic entrance animation
+   ============================================ */
+
+/* Backdrop overlay that fades in with blur */
+.pdp-transition-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: pdp-backdrop-in 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes pdp-backdrop-in {
+  from {
+    opacity: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  to {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+}
+
+/* Main page container entrance */
+.pdp-transition-container {
+  animation: pdp-container-expand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center top;
+}
+
+@keyframes pdp-container-expand {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Product image morph animation */
+.pdp-image-morph {
+  animation: pdp-image-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, border-radius;
+}
+
+@keyframes pdp-image-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.75) translateY(30px);
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.95) translateY(8px);
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* Gallery thumbnails stagger in */
+.pdp-gallery-morph {
+  animation: pdp-gallery-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.15s;
+  opacity: 0;
+}
+
+@keyframes pdp-gallery-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Content section slide-up */
+.pdp-content-reveal {
+  animation: pdp-content-slide 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.1s;
+  opacity: 0;
+}
+
+@keyframes pdp-content-slide {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Product title entrance */
+.pdp-title-reveal {
+  animation: pdp-title-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.05s;
+  opacity: 0;
+}
+
+@keyframes pdp-title-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Info card entrance with subtle scale */
+.pdp-info-reveal {
+  animation: pdp-info-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.2s;
+  opacity: 0;
+}
+
+@keyframes pdp-info-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Quotation card entrance */
+.pdp-quotation-reveal {
+  animation: pdp-quotation-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+
+@keyframes pdp-quotation-enter {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Sections below fold stagger in */
+.pdp-section-reveal {
+  animation: pdp-section-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.4s;
+  opacity: 0;
+}
+
+@keyframes pdp-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .pdp-transition-backdrop,
+  .pdp-transition-container,
+  .pdp-image-morph,
+  .pdp-gallery-morph,
+  .pdp-content-reveal,
+  .pdp-title-reveal,
+  .pdp-info-reveal,
+  .pdp-quotation-reveal,
+  .pdp-section-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ============================================
+   View Transitions API — Product → PDP
+   Named element: product-hero
+   The card image expands into the PDP hero.
+   ============================================ */
+
+/* Override default root cross-fade so it doesn't fight the named element */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Hero image: old position (card) fades & scales out */
+::view-transition-old(product-hero) {
+  animation: 320ms cubic-bezier(0.4, 0, 1, 1) both vt-hero-out;
+}
+
+/* Hero image: new position (PDP) scales & fades in */
+::view-transition-new(product-hero) {
+  animation: 480ms cubic-bezier(0.16, 1, 0.3, 1) both vt-hero-in;
+}
+
+@keyframes vt-hero-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes vt-hero-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(product-hero),
+  ::view-transition-new(product-hero) {
+    animation: none;
+  }
+}

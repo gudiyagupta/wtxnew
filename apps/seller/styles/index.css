@@ -1052,6 +1052,11 @@
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
+
+/* Group chat variant — adds 46px for the OrderStatusBanner */
+.has-order-banner .message-fixed-height2 {
+  height: calc(100vh - 422px) !important;
+}
 .chat-container {
   margin-top: 10px;
   padding-left: 20px;
@@ -1665,14 +1670,12 @@
   border-top: 1px solid #e9ecef;
 }
 
-
 .footer-main-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: #000;
   margin-bottom: 1rem;
 }
-
 
 .footer-description {
   color: #6c757d;
@@ -1683,17 +1686,14 @@
   margin-bottom: 10px;
 }
 
-
 span.footer-para {
   display: block;
   margin-bottom: 4px;
 }
 
-
 .footer-section {
   margin-bottom: 2rem;
 }
-
 
 .footer-section-title {
   font-size: 1rem;
@@ -1701,7 +1701,6 @@ span.footer-para {
   color: #000;
   margin-bottom: 0.75rem;
 }
-
 
 .footer-links {
   list-style: none;
@@ -1722,19 +1721,16 @@ span.footer-para {
   transition: color 0.3s ease;
 }
 
-
 .footer-bold {
   color: black !important;
   font-weight: bold !important;
   font-size: 15px !important;
 }
 
-
 .footer-link:hover {
   color: #007bff;
   text-decoration: none;
 }
-
 
 .footer-app-section {
   display: flex;
@@ -1743,11 +1739,9 @@ span.footer-para {
   gap: 0.75rem;
 }
 
-
 .app-badge {
   display: block;
 }
-
 
 .app-badge-img {
   width: 140px;
@@ -1755,22 +1749,18 @@ span.footer-para {
   transition: transform 0.3s ease;
 }
 
-
 .app-badge-img:hover {
   transform: scale(1.05);
 }
-
 
 @media (max-width: 768px) {
   .footer-main-title {
     font-size: 1.25rem;
   }
 
-
   .footer-description {
     font-size: 0.9rem;
   }
-
 
   .footer-app-section {
     align-items: center;
@@ -1778,12 +1768,10 @@ span.footer-para {
   }
 }
 
-
 @media (max-width: 576px) {
   .footer-section {
     margin-bottom: 1.5rem;
   }
-
 
   .app-badge-img {
     width: 120px;
@@ -1791,3 +1779,32 @@ span.footer-para {
 }
 
 .cursor-pointer { cursor: pointer; }
+
+.skeleton-bone {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.08) 30%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(0, 0, 0, 0.08) 70%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  background-size: 300% 100%;
+  animation: skeletonShimmer 1.3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bone {
+    animation: none;
+    background: rgba(0, 0, 0, 0.08);
+  }
+}

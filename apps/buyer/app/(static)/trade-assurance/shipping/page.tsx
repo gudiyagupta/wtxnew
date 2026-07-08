@@ -36,13 +36,13 @@ function Shipping() {
           titleClassName="text-left"
         />
 
-        {/* How It Works */}
+        {/*How It Works*/}
         <OrderSteps
           title={howShippingWorks.title}
           steps={howShippingWorks.steps}
         />
 
-        {/* World TradeX Logistics */}
+        {/*World TradeX Logistics*/}
         <CoverageSection
           title="World TradeX Logistics"
           subTitle="World TradeX Logistics connects you with trusted logistics partners for smooth, real-time shipment tracking."

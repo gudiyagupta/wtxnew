@@ -6,6 +6,11 @@ import Cookies from 'js-cookie';
 import { ManageAddress, Spinner } from '@wtx/shared/ui';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries/index';
 import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 
 const UPDATE_STEP1_ADDRESS = gql`
   mutation UpdateStep1Address($input: UpdateStep1AddressInput!) {
@@ -199,15 +204,22 @@ const AddressPage = () => {
 
   return (
     <Spinner show={loading || !userId}>
-      <div className="container py-5">
-        <ManageAddress
-          items={addresses}
-          onBack={handleBack}
-          isLoading={addressActionLoading}
-          onSaveAddress={handleSaveAddress}
-          onDeleteAddress={handleDeleteAddress}
-        />
-      </div>
+      <motion.div
+        className="container py-5"
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={pageChildVariants}>
+          <ManageAddress
+            items={addresses}
+            onBack={handleBack}
+            isLoading={addressActionLoading}
+            onSaveAddress={handleSaveAddress}
+            onDeleteAddress={handleDeleteAddress}
+          />
+        </motion.div>
+      </motion.div>
     </Spinner>
   );
 };

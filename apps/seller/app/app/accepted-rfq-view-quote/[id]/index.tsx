@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { formatUnit } from '@wtx/helper';
-import { usePlaidLink } from 'react-plaid-link';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 // static imports

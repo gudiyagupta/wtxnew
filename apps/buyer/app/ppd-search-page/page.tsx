@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
@@ -9,7 +10,9 @@ import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
 import { PPD_SEARCH } from 'apps/buyer/graphql/queries/ppd-search';
 import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
+import { PpdCardSkeletonList } from './PpdCardSkeleton';
 import styles from './page.module.css';
+import { searchBarVariants } from 'apps/buyer/utils/motionVariants';
 
 const PpdSearchPage = () => {
   const searchParams = useSearchParams();
@@ -17,6 +20,7 @@ const PpdSearchPage = () => {
   const initialSearchQuery = searchParams.get('q') || '';
 
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   const [selectedPpdForReview, setSelectedPpdForReview] = useState<any>(null);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
@@ -40,6 +44,7 @@ const PpdSearchPage = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const cardsPerPage = 3;
+  const contentRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const urlQuery = searchParams.get('q') || '';
@@ -180,7 +185,12 @@ const PpdSearchPage = () => {
   return (
     <div className={styles.pageContainer}>
       <div className={styles.content}>
-        <aside className={styles.filtersSidebar}>
+        <motion.aside
+          className={styles.filtersSidebar}
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
           <button
             className={styles.backButton}
             onClick={() => router.back()}
@@ -231,22 +241,34 @@ const PpdSearchPage = () => {
             onApply={handleApply}
             onReset={handleReset}
           />
-        </aside>
+        </motion.aside>
 
-        <main className={styles.resultsSection}>
+        <main className={styles.resultsSection} ref={contentRef}>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
           <h3 className={styles.pageTitle}>Find Packers, Processors and Distributors</h3>
           <div className={styles.searchBarContainer}>
             <form className={styles.searchForm}>
-              <div className={styles.searchInputWrapper}>
+              <motion.div
+                className={styles.searchInputWrapper}
+                variants={searchBarVariants}
+                animate={searchFocused ? 'focused' : 'idle'}
+                style={{ borderRadius: '8px' }}
+              >
                 <Search size={20} className={styles.searchIcon} />
                 <input
                   type="text"
                   placeholder="Search for services..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
                   className={styles.searchInput}
                 />
-              </div>
+              </motion.div>
             </form>
           </div>
 
@@ -262,25 +284,45 @@ const PpdSearchPage = () => {
               </div>
             </div>
           )}
+          </motion.div>
 
+          <AnimatePresence mode="wait">
           {loading ? (
-            <div className={styles.loadingState}>
-              <div
-                className={`spinner-border text-primary ${styles.loadingSpinner}`}
-                role="status"
-                aria-label="Loading PPD search results"
-              />
-              <p className={styles.loadingText}>Searching processing partners...</p>
-            </div>
+            <motion.div
+              key="ppd-skeleton"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className={styles.ppdListContainer}
+            >
+              <div className={styles.ppdList}>
+                <PpdCardSkeletonList count={3} />
+              </div>
+            </motion.div>
           ) : (
-            <>
+            <AnimatePresence mode="wait">
           {error && <div>Error loading PPDs.</div>}
           {ppdList.length > 0 ? (
             <>
-              <div className={styles.ppdListContainer}>
+              <motion.div
+                key="ppd-results"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={styles.ppdListContainer}
+              >
                 <div className={styles.ppdList}>
-                  {displayedPpds.map((ppd: any) => (
-                    <div key={ppd.id} className={styles.ppdCard}>
+                  {displayedPpds.map((ppd: any, index: number) => (
+                    <motion.div
+                      key={ppd.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.28, delay: index * 0.07, ease: [0.25, 0.46, 0.45, 0.94] }}
+                      className={styles.ppdCard}
+                    >
                       <div className={styles.ppdHeader}>
                         <div className={styles.ppdMeta}>
                           <div className={styles.ppdLogo}>
@@ -326,17 +368,20 @@ const PpdSearchPage = () => {
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className={styles.paginationContainer}>
                   <button
                     className={styles.paginationButton}
-                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    onClick={() => {
+                      setCurrentPage(prev => Math.max(prev - 1, 1));
+                      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     disabled={currentPage === 1}
                   >
                     ← Previous
@@ -348,7 +393,10 @@ const PpdSearchPage = () => {
 
                   <button
                     className={styles.paginationButton}
-                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    onClick={() => {
+                      setCurrentPage(prev => Math.min(prev + 1, totalPages));
+                      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     disabled={currentPage === totalPages}
                   >
                     Next →
@@ -358,13 +406,20 @@ const PpdSearchPage = () => {
             </>
           ) : (
             !error && (
-              <div className={styles.noResults}>
+              <motion.div
+                key="no-ppd"
+                className={styles.noResults}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28 }}
+              >
                 No PPDs found.
-              </div>
+              </motion.div>
             )
           )}
-            </>
+          </AnimatePresence>
           )}
+          </AnimatePresence>
         </main>
       </div>
 

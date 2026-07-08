@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Spinner } from '@wtx/shared/ui';
+import { motion, AnimatePresence } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants, paginationVariants } from '../../../../seller/utils/motionVariants';
 import { useQuery } from '@apollo/client';
 
 //static imports
@@ -23,6 +24,7 @@ const PaymentList = () => {
 
   const [totalPayments, setTotalPayments] = useState<any>();
   const [spinner, showSpinner] = useState<boolean>(false);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>({
     status: '',
     field: 'createdAt',
@@ -62,10 +64,17 @@ const PaymentList = () => {
   };
 
   // api call - get payment list
-  const { data } = useQuery(GET_PAYMENT_DETAILS, {
+  const { data, loading: apolloLoading } = useQuery(GET_PAYMENT_DETAILS, {
     variables: productInput,
     skip: !productInput?.sellerId,
   });
+
+  // Clear initial loading only after a real fetch completes (skip phase doesn't count)
+  useEffect(() => {
+    if (productInput?.sellerId && !apolloLoading) {
+      setIsInitialLoading(false);
+    }
+  }, [apolloLoading, productInput?.sellerId]);
 
   // function to handle selected value from dropdown
   const handleSelectedFilterValue = (val: string) => {
@@ -113,9 +122,11 @@ const PaymentList = () => {
         const updatedProductList = data?.getPaymentDetailsBySellerId?.data;
         setListPayments(updatedProductList);
         setItemOffset(0);
+        setIsInitialLoading(false);
       }
     } catch (error) {
       console.log(error);
+      setIsInitialLoading(false);
     } finally {
       showSpinner(false);
     }
@@ -136,12 +147,17 @@ const PaymentList = () => {
       ?.search_value;
 
   return (
-    <div className="row payment-list-page">
+    <motion.div
+      className="row payment-list-page"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className="col-xl-12 col-12 mb-5">
         <div className="payment-card">
-          <div className="payment-header">
+          <motion.div className="payment-header" variants={pageChildVariants}>
             <p className="payment-records">
-              {totalPayments ? `${totalPayments} Records Found` : 'No Records Found'}
+              {isInitialLoading ? ' ' : totalPayments ? `${totalPayments} Records Found` : 'No Records Found'}
             </p>
             <div className="payment-filter">
               <select
@@ -156,12 +172,11 @@ const PaymentList = () => {
                 ))}
               </select>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="payment-table-wrapper">
+          <motion.div className="payment-table-wrapper" variants={pageChildVariants}>
             <div className="table-responsive">
-              <Spinner show={spinner}>
-                <table className="payment-table">
+                <table className="payment-table" style={{ opacity: spinner ? 0.55 : 1, transition: 'opacity 0.16s ease' }}>
                   <thead>
                     <tr>
                       {paymentJson?.data[
@@ -198,10 +213,32 @@ const PaymentList = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {currentItems?.length !== 0 ? (
-                      currentItems?.map((paymnet: any) => {
+                    {isInitialLoading ? (
+                      Array.from({ length: 6 }).map((_, i) => (
+                        <motion.tr
+                          key={i}
+                          className="payment-skeleton-row"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <td><span className="payment-skeleton-bone" style={{ width: '80px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '60px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '40px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '70px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '90px', height: '14px' }} /></td>
+                          <td className="payment-action"><span className="payment-skeleton-bone" style={{ width: '56px', height: '32px', borderRadius: '10px' }} /></td>
+                        </motion.tr>
+                      ))
+                    ) : currentItems?.length !== 0 ? (
+                      currentItems?.map((paymnet: any, rowIndex: number) => {
                         return (
-                          <tr key={paymnet?.id}>
+                          <motion.tr
+                            key={paymnet?.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: Math.min(rowIndex * 0.04, 0.28), ease: [0.22, 1, 0.36, 1] }}
+                          >
                             <td>{paymnet?.orderNumber || 'N/A'}</td>
                             <td>$ {paymnet?.amount ?? '--'}</td>
                             <td>{paymnet?.currency || 'USD'}</td>
@@ -211,42 +248,60 @@ const PaymentList = () => {
                             </td>
                             <td>{formatDate(paymnet?.createdAt)}</td>
                             <td className="payment-action">
-                              <button
+                              <motion.button
                                 type="button"
                                 className="payment-view-btn"
                                 onClick={() => {
                                   window.location.href = `/app/payment/${paymnet?.id}`;
                                 }}
+                                whileTap={{ scale: 0.97 }}
                               >
                                 View
-                              </button>
+                              </motion.button>
                             </td>
-                          </tr>
+                          </motion.tr>
                         );
                       })
                     ) : (
-                      <tr className="text-center py-3">
+                      <tr>
                         <td colSpan={8}>
-                          <p className="payment-empty">No Payments Available</p>
+                          <motion.div
+                            className="payment-empty-state"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                          >
+                            <span className="payment-empty-state__icon">📋</span>
+                            <p className="payment-empty-state__title">No Payments Available</p>
+                            <p className="payment-empty-state__sub">Transactions will appear here once orders are processed.</p>
+                          </motion.div>
                         </td>
                       </tr>
                     )}
                   </tbody>
                 </table>
-              </Spinner>
             </div>
-          </div>
+          </motion.div>
 
-          {currentItems && currentItems?.length > 0 && (
-            <div className="payment-pagination">
-              <PaginatedItems
-                itemsPerPage={itemsPerPage}
-                items={listPayments}
-                setItemOffset={setItemOffset}
-                currentPage={itemOffset}
-              />
-            </div>
-          )}
+          <AnimatePresence>
+            {currentItems && currentItems?.length > 0 && (
+              <motion.div
+                key="payment-pagination"
+                className="payment-pagination"
+                variants={paginationVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <PaginatedItems
+                  itemsPerPage={itemsPerPage}
+                  items={listPayments}
+                  setItemOffset={setItemOffset}
+                  currentPage={itemOffset}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {showPaymentHistory && (
@@ -257,7 +312,7 @@ const PaymentList = () => {
           />
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

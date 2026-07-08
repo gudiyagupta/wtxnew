@@ -217,10 +217,10 @@ export function WorldTradeXPage() {
               ].map((s) => (
                 <div
                   key={s.l}
-                  className="rounded-2xl bg-white p-5 border border-border"
+                  className="rounded-2xl bg-white p-3 sm:p-5 border border-border overflow-hidden min-w-0"
                 >
-                  <div className="text-3xl font-bold text-primary">{s.v}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
+                  <div className="text-sm sm:text-2xl lg:text-3xl font-bold text-primary break-words">{s.v}</div>
+                  <div className="text-[9px] sm:text-xs text-muted-foreground mt-1 leading-tight">
                     {s.l}
                   </div>
                 </div>
@@ -437,19 +437,19 @@ export function WorldTradeXPage() {
                 tag: 'Buyers',
                 title: 'Post your first RFQ',
                 tint: 'var(--accent-green)',
-                link: '/app/new-rfq',
+                link: '/app/new-rfq'
               },
               {
                 tag: 'Sellers, Processors, Logistics',
                 title: 'Apply to join the network',
                 tint: 'var(--accent-orange)',
-                link: '/user-selection',
+                link: '/user-selection'
               },
               {
                 tag: 'Investors, partners, governments',
                 title: 'Contact us',
                 tint: 'var(--accent-coral)',
-                link: '#',
+                link: '/contact-us'
               },
             ].map((c) => (
               <motion.a
@@ -721,15 +721,7 @@ function SupplyChainHeroVisual() {
                   boxShadow: `0 0 24px ${n.color}55`,
                 }}
               >
-                <n.Icon
-                  size={20}
-                  className="shrink-0"
-                  style={{
-                    color: n.color,
-                    width: '1.25rem',
-                    height: '1.25rem',
-                  }}
-                />
+                <n.Icon size={20} className="shrink-0" style={{ color: n.color, width: '1.25rem', height: '1.25rem' }} />
               </div>
             </div>
             <span
@@ -745,10 +737,7 @@ function SupplyChainHeroVisual() {
       {/* Foreground gradient so text on the left stays legible */}
       <div
         className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(to right, #020814 0%, #020814 28%, rgba(2,8,20,0.55) 48%, transparent 66%)',
-        }}
+        style={{ background: 'linear-gradient(to right, #020814 0%, #020814 28%, rgba(2,8,20,0.55) 48%, transparent 66%)' }}
       />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#020814] to-transparent" />
     </div>
@@ -1083,10 +1072,7 @@ function TrustArchitectureStack() {
                             color: layer.accent,
                           }}
                         >
-                          <c.icon
-                            size={20}
-                            style={{ width: '1.25rem', height: '1.25rem' }}
-                          />
+                          <c.icon size={20} style={{ width: '1.25rem', height: '1.25rem' }} />
                         </div>
                         <div className="min-w-0">
                           <h5 className="font-semibold text-white">
@@ -1140,11 +1126,7 @@ function TrustArchitectureStack() {
                     >
                       <chip.icon
                         size={16}
-                        style={{
-                          width: '1rem',
-                          height: '1rem',
-                          color: layer.accent,
-                        }}
+                        style={{ width: '1rem', height: '1rem', color: layer.accent }}
                       />
                       <span className="text-xs text-white/80">
                         {chip.label}
@@ -1421,14 +1403,7 @@ function EcosystemMap() {
           </svg>
 
           {/* Central hub */}
-          <div
-            className="absolute"
-            style={{
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -50%)',
-            }}
-          >
+          <div className="absolute" style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}>
             <motion.div
               animate={{
                 boxShadow: [
@@ -1452,8 +1427,8 @@ function EcosystemMap() {
                 <Sparkles className="shrink-0 text-white/90 w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" />
                 <div className="mt-0.5 text-[7px] sm:text-[8px] md:text-[10px] uppercase tracking-[0.18em] text-white/70">
                   WTX
-                </div>ś
-                <div className="text-[11px] md:text-xs font-semibold leading-tight px-2">
+                </div>
+                <div className="text-[8px] sm:text-[9px] md:text-[11px] lg:text-xs font-semibold leading-tight px-1">
                   Operating System
                 </div>
               </div>
@@ -1468,11 +1443,7 @@ function EcosystemMap() {
               <div
                 key={n.id}
                 className="absolute"
-                style={{
-                  left: `${p.x}%`,
-                  top: `${p.y}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
+                style={{ left: `${p.x}%`, top: `${p.y}%`, transform: 'translate(-50%, -50%)' }}
               >
                 <motion.button
                   type="button"
@@ -1489,11 +1460,7 @@ function EcosystemMap() {
                   }}
                   whileHover={{ scale: 1.08 }}
                   className="flex flex-col items-center group focus:outline-none"
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                  }}
+                  style={{ background: 'transparent', border: 'none', padding: 0 }}
                   aria-label={n.label}
                 >
                   <div className="relative">
@@ -1559,11 +1526,7 @@ function EcosystemMap() {
               <activeNode.Icon
                 size={20}
                 className="shrink-0"
-                style={{
-                  color: activeNode.color,
-                  width: '1.25rem',
-                  height: '1.25rem',
-                }}
+                style={{ color: activeNode.color, width: '1.25rem', height: '1.25rem' }}
               />
             </div>
             <h3 className="text-2xl font-bold tracking-tight">
@@ -1935,23 +1898,13 @@ function WTXFlywheel() {
                   <div
                     key={step.label}
                     className="absolute"
-                    style={{
-                      left: `${p.x}%`,
-                      top: `${p.y}%`,
-                      transform: 'translate(-50%, -50%)',
-                    }}
+                    style={{ left: `${p.x}%`, top: `${p.y}%`, transform: 'translate(-50%, -50%)' }}
                   >
                     <motion.div
                       style={{ rotate: counterRotate }}
                       className="flex flex-col items-center text-center"
                     >
-                      <div
-                        style={{
-                          position: 'relative',
-                          width: '5.5rem',
-                          height: '5.5rem',
-                        }}
-                      >
+                      <div style={{ position: 'relative', width: '5.5rem', height: '5.5rem' }}>
                         {/* Pulse ring — explicit size, no inset-0 so Bootstrap can't interfere */}
                         <motion.span
                           style={{
@@ -1993,12 +1946,7 @@ function WTXFlywheel() {
                         >
                           <step.Icon
                             size={40}
-                            style={{
-                              color: step.color,
-                              width: '2.5rem',
-                              height: '2.5rem',
-                              flexShrink: 0,
-                            }}
+                            style={{ color: step.color, width: '2.5rem', height: '2.5rem', flexShrink: 0 }}
                           />
                         </div>
                         <span
@@ -2025,14 +1973,7 @@ function WTXFlywheel() {
             </motion.div>
 
             {/* Static hub, does NOT rotate */}
-            <div
-              className="absolute text-center pointer-events-none"
-              style={{
-                left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -50%)',
-              }}
-            >
+            <div className="absolute text-center pointer-events-none" style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}>
               <motion.div
                 animate={{
                   boxShadow: [
@@ -2053,14 +1994,7 @@ function WTXFlywheel() {
                       '0 0 80px rgba(63,182,255,0.5), inset 0 0 40px rgba(255,255,255,0.08)',
                   }}
                 >
-                  <Sparkles
-                    size={24}
-                    style={{
-                      width: '1.5rem',
-                      height: '1.5rem',
-                      color: 'rgba(255,255,255,0.9)',
-                    }}
-                  />
+                  <Sparkles size={24} style={{ width: '1.5rem', height: '1.5rem', color: 'rgba(255,255,255,0.9)' }} />
                   <div className="mt-1 text-[10px] uppercase tracking-[0.32em] text-white/70">
                     WTX
                   </div>
@@ -2068,10 +2002,7 @@ function WTXFlywheel() {
                     Flywheel
                   </div>
                   <div className="mt-1 flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-accent-green/90">
-                    <TrendingUp
-                      size={12}
-                      style={{ width: '0.75rem', height: '0.75rem' }}
-                    />
+                    <TrendingUp size={12} style={{ width: '0.75rem', height: '0.75rem' }} />
                     Compounding
                   </div>
                 </div>
@@ -2101,14 +2032,7 @@ function WTXFlywheel() {
                       color: step.color,
                     }}
                   >
-                    <step.Icon
-                      size={20}
-                      style={{
-                        width: '1.25rem',
-                        height: '1.25rem',
-                        color: step.color,
-                      }}
-                    />
+                    <step.Icon size={20} style={{ width: '1.25rem', height: '1.25rem', color: step.color }} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 flex-wrap">
@@ -2150,7 +2074,7 @@ function WTXFlywheel() {
               The chain rebuilds itself, one verified transaction at a time.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-center w-full">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 text-center w-full">
             {[
               { k: '5', l: 'Forces' },
               { k: '1', l: 'Loop' },
@@ -2158,12 +2082,12 @@ function WTXFlywheel() {
             ].map((m) => (
               <div
                 key={m.l}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3"
+                className="rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3 overflow-hidden min-w-0"
               >
-                <div className="text-2xl font-bold text-accent-green tabular-nums">
+                <div className="text-lg sm:text-2xl font-bold text-accent-green tabular-nums break-words">
                   {m.k}
                 </div>
-                <div className="text-[9px] uppercase tracking-[0.05em] text-white/55 mt-0.5 break-words">
+                <div className="text-[9px] uppercase tracking-[0.05em] text-white/55 mt-0.5 break-words leading-tight">
                   {m.l}
                 </div>
               </div>

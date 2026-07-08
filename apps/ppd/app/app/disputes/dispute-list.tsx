@@ -5,8 +5,16 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 // custom
 import { Spinner, TableHeader } from '@wtx/shared/ui';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+  statCardVariants,
+  tableRowVariants,
+  paginationVariants,
+} from 'apps/ppd/utils/motionVariants';
 import disputeListData from '../../../data/disputeList.json';
 import { capitalizeString, formatDate } from 'apps/ppd/utils';
 import CreateRequestModal from './CreateRequestModal';
@@ -58,7 +66,7 @@ type StatusFilterValue =
   | 'open'
   | 'pending'
   | 'closed'
-  | 'resolved';
+  | 'solved';
 type SortOrderValue = 'asc' | 'desc';
 type SortOrderDraftValue = SortOrderValue | '';
 
@@ -72,7 +80,7 @@ const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = 
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
   { label: 'Closed', value: 'closed' },
-  { label: 'Resolved', value: 'resolved' },
+  { label: 'Resolved', value: 'solved' },
 ];
 
 const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
@@ -352,16 +360,28 @@ const DisputeList = () => {
 
   return (
     <>
-      <div className={styles.page}>
-        <div className={styles.pageHeader}>
+      <motion.div
+        className={styles.page}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div className={styles.pageHeader} variants={pageChildVariants}>
           <h2 className={styles.pageTitle}>Disputes</h2>
-        </div>
+        </motion.div>
 
-        <div className={styles.summaryRow}>
+        <motion.div className={styles.summaryRow} variants={pageChildVariants}>
           <div className={styles.summaryGrid}>
-            {summaryCards.map((item) => (
+            {summaryCards.map((item, index) => (
               item.label === 'New' ? null : (
-              <div key={item.label} className={styles.summaryCard}>
+              <motion.div
+                key={item.label}
+                className={styles.summaryCard}
+                custom={index}
+                variants={statCardVariants}
+                initial="hidden"
+                animate="visible"
+              >
                 <div className={styles.summaryMeta}>
                   <span className={styles.summaryLabel}>{item.label}</span>
                   <span className={styles.summaryValue}>{item.count}</span>
@@ -369,13 +389,13 @@ const DisputeList = () => {
                 {item.icon && (
                   <span className={styles.summaryIcon}>{item.icon}</span>
                 )}
-              </div>
+              </motion.div>
               )
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        <div className={styles.actionRow}>
+        <motion.div className={styles.actionRow} variants={pageChildVariants}>
           <p className={styles.recordsText}>
             {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
           </p>
@@ -395,7 +415,7 @@ const DisputeList = () => {
               }}
             />
           </div>
-        </div>
+        </motion.div>
 
         {showFilterModal && (
           <div
@@ -519,7 +539,7 @@ const DisputeList = () => {
           </div>
         )}
 
-        <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
+        <motion.div className={`card h-100 card-lg  disputes-card ${styles.card}`} variants={pageChildVariants}>
           <Spinner show={ticketListLoading}>
             <div className={`card-body ${styles.cardBody}`}>
               <div className={styles.tableContainer}>
@@ -535,8 +555,15 @@ const DisputeList = () => {
                   </thead>
                   <tbody>
                     {currentItems?.length !== 0 ? (
-                      currentItems?.map((ticket: any) => (
-                        <tr className={styles.tableRow} key={ticket?.id}>
+                      currentItems?.map((ticket: any, index: number) => (
+                        <motion.tr
+                          className={styles.tableRow}
+                          key={ticket?.id}
+                          custom={index}
+                          variants={tableRowVariants}
+                          initial="hidden"
+                          animate="visible"
+                        >
                           <td className={styles.ticketId}>{ticket?.id}</td>
                           <td className="text-truncate-container">
                             {ticket?.subject ?? 'N/A'}
@@ -565,7 +592,7 @@ const DisputeList = () => {
                               View
                             </button>
                           </td>
-                        </tr>
+                        </motion.tr>
                       ))
                     ) : (
                       <tr className="text-center py-15">
@@ -581,22 +608,30 @@ const DisputeList = () => {
                 </table>
               </div>
 
-              {recordCount > 10 && (
-                <div className={styles.paginationWrap}>
-                  <PaginatedItems
-                    itemsPerPage={itemsPerPage}
-                    items={filteredTickets}
-                    setItemOffset={setItemOffset}
-                    currentPage={itemOffset}
-                    previousLabel={null}
-                    nextLabel={null}
-                  />
-                </div>
-              )}
+              <AnimatePresence>
+                {recordCount > 10 && (
+                  <motion.div
+                    className={styles.paginationWrap}
+                    variants={paginationVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                  >
+                    <PaginatedItems
+                      itemsPerPage={itemsPerPage}
+                      items={filteredTickets}
+                      setItemOffset={setItemOffset}
+                      currentPage={itemOffset}
+                      previousLabel={null}
+                      nextLabel={null}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </Spinner>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {openCreateRequestModal && (
         <CreateRequestModal

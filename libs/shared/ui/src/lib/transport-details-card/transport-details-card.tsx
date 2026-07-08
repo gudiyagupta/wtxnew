@@ -69,6 +69,26 @@ export interface LivestockDetailsData {
     url?: string;
   }>;
 }
+export interface LivestockDetailsData {
+  animalType?: string;
+  breed?: string;
+  totalHeadcountAvailable?: number | string;
+  averageWeightKg?: number | string;
+  transportType?: string;
+  age?: number | string;
+  ageUnit?: string;
+  gender?: string;
+  intendedUse?: string | string[];
+  vaccinationStatus?: string;
+  lastVetCheckDate?: string;
+  healthConditionDescription?: string;
+  healthCertificates?: Array<{
+    id?: string;
+    name?: string;
+    type?: string;
+    url?: string;
+  }>;
+}
 
 export interface LivestockRawData {
   productSummary?: Record<string, any> | null;

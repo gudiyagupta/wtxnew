@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import { Search, ChevronDown, Plus, Minus } from 'lucide-react';
 import ReactCountryFlag from 'react-country-flag';
+import { motion, AnimatePresence } from 'framer-motion';
 import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries';
 import {
   LIST_PPD_SERVICE_ORDER_SIZE_RANGES,
@@ -475,86 +476,95 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               <Plus size={16} className={styles.expandIcon} />
             )}
           </div>
-          {isCategoriesExpanded && (
-            <div className={styles.categoriesList}>
-              {categoriesLoading ? (
-                <div className={styles.loadingText}>Loading categories...</div>
-              ) : agriculturalCategories.length > 0 ||
-                livestockCategories.length > 0 ? (
-                <>
-                  <div className={styles.categoryItem}>
-                    <div
-                      className={styles.categoryHeader}
-                      onClick={() => setIsAgriculturalExpanded((prev) => !prev)}
-                    >
-                      {isAgriculturalExpanded ? (
-                        <ChevronDown
-                          size={14}
-                          className={styles.categoryChevron}
-                        />
-                      ) : (
-                        <ChevronDown
-                          size={14}
-                          className={styles.categoryChevron}
-                          style={{ transform: 'rotate(-90deg)' }}
-                        />
-                      )}
-                      <span
-                        className={`${styles.categoryName} ${styles.productTypeName}`}
+          <AnimatePresence initial={false}>
+            {isCategoriesExpanded && (
+              <motion.div
+                className={styles.categoriesList}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0, 0, 0.2, 1] }}
+                style={{ overflow: 'hidden' }}
+              >
+                {categoriesLoading ? (
+                  <div className={styles.loadingText}>Loading categories...</div>
+                ) : agriculturalCategories.length > 0 ||
+                  livestockCategories.length > 0 ? (
+                  <>
+                    <div className={styles.categoryItem}>
+                      <div
+                        className={styles.categoryHeader}
+                        onClick={() => setIsAgriculturalExpanded((prev) => !prev)}
                       >
-                        Agricultural
-                      </span>
-                    </div>
-                    {isAgriculturalExpanded && (
-                      <div className={styles.productTypeCategoriesList}>
-                        {renderCategoriesByType(
-                          agriculturalCategories,
-                          'Agricultural'
+                        {isAgriculturalExpanded ? (
+                          <ChevronDown
+                            size={14}
+                            className={styles.categoryChevron}
+                          />
+                        ) : (
+                          <ChevronDown
+                            size={14}
+                            className={styles.categoryChevron}
+                            style={{ transform: 'rotate(-90deg)' }}
+                          />
                         )}
+                        <span
+                          className={`${styles.categoryName} ${styles.productTypeName}`}
+                        >
+                          Agricultural
+                        </span>
                       </div>
-                    )}
-                  </div>
+                      {isAgriculturalExpanded && (
+                        <div className={styles.productTypeCategoriesList}>
+                          {renderCategoriesByType(
+                            agriculturalCategories,
+                            'Agricultural'
+                          )}
+                        </div>
+                      )}
+                    </div>
 
-                  <div className={styles.categoryItem}>
-                    <div
-                      className={styles.categoryHeader}
-                      onClick={() => setIsLivestockExpanded((prev) => !prev)}
-                    >
-                      {isLivestockExpanded ? (
-                        <ChevronDown
-                          size={14}
-                          className={styles.categoryChevron}
-                        />
-                      ) : (
-                        <ChevronDown
-                          size={14}
-                          className={styles.categoryChevron}
-                          style={{ transform: 'rotate(-90deg)' }}
-                        />
-                      )}
-                      <span
-                        className={`${styles.categoryName} ${styles.productTypeName}`}
+                    <div className={styles.categoryItem}>
+                      <div
+                        className={styles.categoryHeader}
+                        onClick={() => setIsLivestockExpanded((prev) => !prev)}
                       >
-                        Livestock
-                      </span>
-                    </div>
-                    {isLivestockExpanded && (
-                      <div className={styles.productTypeCategoriesList}>
-                        {renderCategoriesByType(
-                          livestockCategories,
-                          'Livestock'
+                        {isLivestockExpanded ? (
+                          <ChevronDown
+                            size={14}
+                            className={styles.categoryChevron}
+                          />
+                        ) : (
+                          <ChevronDown
+                            size={14}
+                            className={styles.categoryChevron}
+                            style={{ transform: 'rotate(-90deg)' }}
+                          />
                         )}
+                        <span
+                          className={`${styles.categoryName} ${styles.productTypeName}`}
+                        >
+                          Livestock
+                        </span>
                       </div>
-                    )}
+                      {isLivestockExpanded && (
+                        <div className={styles.productTypeCategoriesList}>
+                          {renderCategoriesByType(
+                            livestockCategories,
+                            'Livestock'
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className={styles.loadingText}>
+                    No categories available
                   </div>
-                </>
-              ) : (
-                <div className={styles.loadingText}>
-                  No categories available
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       )}
 
@@ -570,8 +580,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             <Plus size={16} className={styles.expandIcon} />
           )}
         </div>
+        <AnimatePresence initial={false}>
         {isFiltersExpanded && (
-          <>
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0, 0, 0.2, 1] }}
+            style={{ overflow: 'hidden' }}
+          >
             <div className={styles.filterContent}>
               <h5 className={styles.filterSubtitle}>{ratingTitle}</h5>
               <p className={styles.sectionSubtitle}>{ratingSubtitle}</p>
@@ -831,20 +848,39 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                   )}
               </div>
             )}
-          </>
+          </motion.div>
         )}
+        </AnimatePresence>
       </section>
 
-      {isFiltersExpanded && (
-        <div className={styles.actions}>
-          <button className={styles.applyBtn} onClick={onApply}>
-            Apply
-          </button>
-          <button className={styles.resetBtn} onClick={handleReset}>
-            Reset
-          </button>
-        </div>
-      )}
+      <AnimatePresence>
+        {isFiltersExpanded && (
+          <motion.div
+            className={styles.actions}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <motion.button
+              className={styles.applyBtn}
+              onClick={onApply}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
+            >
+              Apply
+            </motion.button>
+            <motion.button
+              className={styles.resetBtn}
+              onClick={handleReset}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
+            >
+              Reset
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

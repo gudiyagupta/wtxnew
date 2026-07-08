@@ -557,8 +557,7 @@ export default function ShipmentTrackingCard({
       .filter(Boolean)
       .some((value) => String(value).toUpperCase().includes('FEDEX'));
   const shouldShowThirdPartyAccordion =
-    orderDetailsData?.logisticsBy === 'ThirdParty' ||
-    hasFedexThirdPartyShipment;
+    orderDetailsData?.logisticsBy === 'ThirdParty' || hasFedexThirdPartyShipment;
 
   return (
     <div className={cardClassName}>
@@ -625,6 +624,15 @@ export default function ShipmentTrackingCard({
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Payment Initiated - Show verification message */}
           {statusToUse === 'PAYMENT_INITIATED' && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Payment is in verification process, Please wait it might take 1-2 days
+              </p>
+            </div>
+          )}
+          {/* Date Selection Section - Show when status is OPEN */}
+          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded &&
+            !hasFedexThirdPartyShipment && (
             <div className={styles.paymentVerifiedSection}>
               <p className={styles.paymentVerifiedMessage}>
                 Payment is in verification process, Please wait it might take
@@ -985,12 +993,17 @@ export default function ShipmentTrackingCard({
                   {isReadyForPickup &&
                     isAllItemsAdded &&
                     onGenerateQR && (
-                      <button
-                        className={styles.generateQRButton}
-                        onClick={onGenerateQR}
-                      >
-                        Generate QR
-                      </button>
+                      <div className={styles.qrWrapper}>
+                        <p className={styles.qrHintTag}>
+                          Please generate the QR to show for pickup or swipe card
+                        </p>
+                        <button
+                          className={styles.generateQRButton}
+                          onClick={onGenerateQR}
+                        >
+                          Generate QR
+                        </button>
+                      </div>
                     )}
                     {(statusToUse === 'IN_TRANSIT' ||
                       statusToUse === 'IN_TRANSIT_PPD') && (

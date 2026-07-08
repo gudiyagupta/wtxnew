@@ -318,11 +318,9 @@ const RfqDetailsView: React.FC = () => {
       const firstMedia = media[0];
       const imageUrl =
         (typeof firstMedia === 'string' ? firstMedia : firstMedia?.url) || undefined;
-        const rawRating = snapshot.ppd_service_rating;
-
+      const rawRating = snapshot.ppd_service_rating;
       const ratingValue =
-      rawRating !== undefined && rawRating !== null ? Number(rawRating) : null;
-
+        rawRating !== undefined && rawRating !== null ? Number(rawRating) : null;
 
       return {
         id: item?.id || item?.serviceId,
@@ -330,9 +328,9 @@ const RfqDetailsView: React.FC = () => {
         subtitle: snapshot.shortDescription || '',
         imageUrl,
         ratingLabel:
-        ratingValue !== null && Number.isFinite(ratingValue)
-          ? ratingValue.toFixed(1)
-          : null,
+          ratingValue !== null && Number.isFinite(ratingValue)
+            ? ratingValue.toFixed(1)
+            : null,
       };
     })
     .filter((item: any) => item.id);

@@ -33,9 +33,9 @@ import ConfirmationModal from './components/ConfirmationModal';
 import BuyerProfileModal from './components/BuyerProfileModal';
 import ServiceMultiSelect from './components/ServiceMultiSelect';
 import SelectedServicesList from './components/SelectedServicesList';
-
 // Styles
 import styles from './rfq-quote.module.css';
+import { RfqSubmitSkeleton } from './RfqSubmitSkeleton';
 
 // Validation Schema
 const rfqValidationSchema = yup.object({
@@ -84,6 +84,17 @@ interface Material {
   quantity: string;
   provider: string;
 }
+
+interface PackageDimension {
+  length: string;
+  width: string;
+  height: string;
+  unit: string;
+  weight: string;
+  weightUnit: string;
+  noOfBoxes: string;
+}
+
 
 interface TrackerRequirement {
   requiredTrackers: number;
@@ -1079,15 +1090,7 @@ const RfqSubmit = () => {
   }, [rfqData]);
 
   if (loading) {
-    return (
-      <div className={styles.pageWrapper}>
-        <div className={styles.inner}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-            <div>Loading...</div>
-          </div>
-        </div>
-      </div>
-    );
+    return <RfqSubmitSkeleton />;
   }
 
   if (error) {
@@ -1620,6 +1623,7 @@ const RfqSubmit = () => {
             userType="buyer"
           />
         )}
+
       </div>
     </div>
   );

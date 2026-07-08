@@ -63,7 +63,7 @@ const AddFarm = (props: any) => {
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
   const searchBoxRef: any = useRef(null);
-  const fetchCity = useCallback((country: string, state: string) => {
+    const fetchCity = useCallback((country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates.find(
       (item: any) => item?.name === country
     );

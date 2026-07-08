@@ -5073,7 +5073,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
             image
           }
           furtherNegotiationPossible
-             trackerData {
+            trackerData {
           pallets
           boxesPerPallet
           trackerPerPallet

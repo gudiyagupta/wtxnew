@@ -60,6 +60,13 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [showMentionDropdown, setShowMentionDropdown] = useState(false);
   const [mentionQuery, setMentionQuery] = useState('');
   const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 });
+  const [uploadingFiles, setUploadingFiles] = useState<Array<{
+    tempId: string;
+    name: string;
+    type: string;
+    previewUrl?: string;
+    progress: number;
+  }>>([]);
 
   const isTerminalState = orderStatus === 'Delivered' || orderStatus === 'Cancelled';
   const isDisabled = isBlockedByMe || (isGroupChat && isTerminalState);
@@ -172,38 +179,58 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   };
 
   const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const toastId = toast.loading('Uploading...');
-    try {
-      if (e.target.files?.length) {
-        const uploadPromises = Array.from(e.target.files).map(async (file) => {
-          const fileExtension = file.name.split('.').pop();
-          const fileName = `WTX-${Math.random()
-            .toString(36)
-            .substring(2, 15)}.${fileExtension}`;
-          const result = await Storage.put(fileName, file, {
-            contentType: file.type,
-          });
-          const url = (
-            await Storage.get(result.key, { level: 'public' })
-          ).split('?')[0];
-          return {
-            id: result.key,
-            name: result.key,
-            type: file.type.split('/')[0],
-            url,
-          };
+    if (!e.target.files?.length) return;
+
+    const files = Array.from(e.target.files);
+
+    // Create temp placeholders immediately so user sees thumbnails right away
+    const tempEntries = files.map((file) => ({
+      tempId: `tmp-${Math.random().toString(36).substring(2, 9)}`,
+      name: file.name,
+      type: file.type.split('/')[0],
+      previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined,
+      progress: 0,
+    }));
+
+    setUploadingFiles((prev) => [...prev, ...tempEntries]);
+
+    const uploadPromises = files.map(async (file, i) => {
+      const { tempId, previewUrl } = tempEntries[i];
+      try {
+        const fileExtension = file.name.split('.').pop();
+        const fileName = `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExtension}`;
+
+        const result = await Storage.put(fileName, file, {
+          contentType: file.type,
+          progressCallback(progress: { loaded: number; total: number }) {
+            const pct = Math.round((progress.loaded / progress.total) * 100);
+            setUploadingFiles((prev) =>
+              prev.map((f) => (f.tempId === tempId ? { ...f, progress: pct } : f))
+            );
+          },
         });
 
-        const uploadResults = await Promise.all(uploadPromises);
-        setMedia((prev) => [...prev, ...uploadResults]);
-        toast.success('Upload successful');
+        const url = (await Storage.get(result.key, { level: 'public' })).split('?')[0];
+
+        // Cleanup object URL memory
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+        // Remove placeholder, let completed thumbnail take its place
+        setUploadingFiles((prev) => prev.filter((f) => f.tempId !== tempId));
+
+        return { id: result.key, name: result.key, type: file.type.split('/')[0], url };
+      } catch (err: any) {
+        setUploadingFiles((prev) => prev.filter((f) => f.tempId !== tempId));
+        toast.error(err?.message || `Failed to upload ${file.name}`);
+        return null;
       }
-    } catch (error: any) {
-      console.error('Upload error:', error);
-      toast.error(error?.message || 'Upload failed');
-    } finally {
-      toast.dismiss(toastId);
-    }
+    });
+
+    const results = (await Promise.all(uploadPromises)).filter(Boolean) as MediaItem[];
+    if (results.length) setMedia((prev) => [...prev, ...results]);
+
+    // Reset input so same file can be re-selected
+    e.target.value = '';
   };
 
   const handleRemoveImage = (url: string) => {
@@ -338,7 +365,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         }}
       >
         {/* Content Area - Expands upward when reply/attachments are added */}
-        {(replyToMessage || media.length > 0) && (
+        {(replyToMessage || media.length > 0 || uploadingFiles.length > 0) && (
           <div style={{ flex: '0 0 auto', marginBottom: '12px' }}>
             {/* Reply Indicator - Inside the input box */}
             {replyToMessage && (
@@ -384,16 +411,78 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             )}
 
-            {/* Attached Media Thumbnails - Top Left */}
-            {media.length > 0 && (
-              <div 
+            {/* Attached Media Thumbnails - completed + in-progress */}
+            {(media.length > 0 || uploadingFiles.length > 0) && (
+              <div
                 className="d-flex"
-                style={{ 
-                  flexWrap: 'wrap',
-                  gap: '8px'
-                }}
+                style={{ flexWrap: 'wrap', gap: '8px' }}
               >
                 {media.map((item, index) => renderMediaItem(item, index))}
+
+                {/* Upload progress placeholders */}
+                {uploadingFiles.map((file) => (
+                  <div key={file.tempId} style={{ position: 'relative', marginRight: '0' }}>
+                    <div
+                      style={{
+                        width: '90px',
+                        height: '90px',
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        position: 'relative',
+                        backgroundColor: '#f0f2f5',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {/* Preview background */}
+                      {file.previewUrl ? (
+                        <img
+                          src={file.previewUrl}
+                          alt="uploading"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.75 }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <i className="bi bi-file-earmark text-muted" style={{ fontSize: '1.6rem' }}></i>
+                          <small style={{ fontSize: '0.6rem', color: '#6c757d', textTransform: 'uppercase' }}>
+                            {file.name.split('.').pop()}
+                          </small>
+                        </div>
+                      )}
+
+                      {/* Progress bar — bottom edge, grows left to right */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          height: '3px',
+                          backgroundColor: 'rgba(255,255,255,0.35)',
+                        }}
+                      >
+                        <div
+                          style={{
+                            height: '100%',
+                            width: `${file.progress}%`,
+                            backgroundColor: '#0d6efd',
+                            transition: 'width 0.18s ease',
+                            borderRadius: '0 2px 2px 0',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

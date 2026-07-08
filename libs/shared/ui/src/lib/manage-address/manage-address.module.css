@@ -144,6 +144,17 @@
   background: #fff;
 }
 
+.invalidField {
+  border-color: #d92d20 !important;
+}
+
+.fieldError {
+  margin: 4px 0 0;
+  color: #d92d20;
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .readonlyInput {
   background: #f9fafb;
   color: #667085;
@@ -158,6 +169,22 @@
   font-size: 12px;
   line-height: 16px;
 }
+.fieldWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.inputError {
+  border-color: #d92d20 !important;
+}
+
+.errorText {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #d92d20;
+}
+
+
 .editorActions {
   display: flex;
   align-items: center;

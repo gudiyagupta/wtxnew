@@ -20,6 +20,7 @@ import cloudUploadIcon from '../../../assets/cloudUploadIcon.png';
 interface requestProps {
   userEmail: string;
   initialOrderId?: string;
+  initialOrderName?: string;
   handleSuccess: (ticket: any) => void;
   handleClose: () => void;
 }
@@ -96,7 +97,7 @@ const selectStyles: StylesConfig<OptionType, false> = {
   }),
 };
 
-const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId, handleSuccess, handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId, initialOrderName, handleSuccess, handleClose }) => {
   const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
 
   const [orders, setOrders] = useState([]);
@@ -356,6 +357,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId,
                       onChange={handleChange}
                       aria-label="Issue Type"
                       required
+                      disabled={!!initialOrderId}
                     >
                       <option value="" disabled hidden>
                         Select Issue Type
@@ -375,34 +377,45 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId,
 
               {values.issueType === 'Order related' && (
                 <div className={styles.fieldGroup}>
-                  {orderOptions.length >0  && (
-                    <>
-                      <select
-                        name="referenceId"
-                        value={values.referenceId || ''}
-                        onChange={(e) => setFieldValue('referenceId', e.target.value)}
-                        className={`${styles.input} ${styles.select}`}
-                      >
-                        <option value="" disabled hidden>
-                          Associated Order
-                        </option>
+                  {initialOrderId ? (
+                    <div
+                      className={styles.input}
+                      style={{ background: '#f6f6f6', color: '#7a7a7a', cursor: 'not-allowed' }}
+                      aria-label="Associated Order"
+                    >
+                      {initialOrderName
+                        || orderOptions.find((opt) => opt.value === initialOrderId)?.label
+                        || initialOrderId}
+                    </div>
+                  ) : (
+                    orderOptions.length > 0 && (
+                      <>
+                        <select
+                          name="referenceId"
+                          value={values.referenceId || ''}
+                          onChange={(e) => setFieldValue('referenceId', e.target.value)}
+                          className={`${styles.input} ${styles.select}`}
+                        >
+                          <option value="" disabled hidden>
+                            Associated Order
+                          </option>
 
-                        {orderOptions?.length > 0 ? (
-                          orderOptions.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))
-                        ) : (
-                          <option disabled>No orders found</option>
+                          {orderOptions?.length > 0 ? (
+                            orderOptions.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))
+                          ) : (
+                            <option disabled>No orders found</option>
+                          )}
+                        </select>
+                        {touched.referenceId && errors.referenceId && (
+                          <div className={styles.error}>{errors.referenceId}</div>
                         )}
-                      </select>
-                      {touched.referenceId && errors.referenceId && (
-                        <div className={styles.error}>{errors.referenceId}</div>
-                      )}
-                    </>
+                      </>
+                    )
                   )}
-
                 </div>
               )}
 

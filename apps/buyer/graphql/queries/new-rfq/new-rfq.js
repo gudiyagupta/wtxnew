@@ -1172,6 +1172,7 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         ppdPoId
         totalView
         exceptedAmount
+        expectedDeliveryDate
         deliveryData {
           PackageDimensions {
             allocatedBoxCount
@@ -2403,7 +2404,7 @@ export const GET_PPDRFQ_DETAILS = gql`
           estimateTimeScore
         }
         country
-         companyLogo
+        companyLogo
         isBankAdded
         ppdPlaidAccountAdded
         ppdBankAccountAdded
