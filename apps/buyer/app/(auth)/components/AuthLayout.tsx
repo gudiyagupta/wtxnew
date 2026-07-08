@@ -10,11 +10,14 @@ interface AuthLayoutProps {
   children: React.ReactNode;
   title?: string;
   imageUrl?: string;
+  /** Optional content pinned to the top-right corner (e.g. language/currency selector) */
+  topRightContent?: React.ReactNode;
 }
 
 export default function AuthLayout({
   children,
   imageUrl,
+  topRightContent,
 }: AuthLayoutProps) {
   const bgImage = imageUrl || heroImage;
   const [viewportHeight, setViewportHeight] = useState('100vh');
@@ -35,7 +38,11 @@ export default function AuthLayout({
   return (
     <div className=" bg-dark-gray position-relative "
     style={{
+<<<<<<< Updated upstream
         minHeight: viewportHeight
+=======
+        minHeight: window.innerWidth < 768 ? '90vh' : '100vh'
+>>>>>>> Stashed changes
       }}>
       <div className="container-fluid p-0">
         <div className="row g-0   "
@@ -72,7 +79,7 @@ export default function AuthLayout({
           <div className="col-12 col-lg-5 bg-white d-flex flex-column px-4 py-4 px-md-5 py-md-5 form-section-height">
             {/* Logo Section - Fixed at Top */}
             <div className="text-center mb-3 mb-md-5">
-              <div className="d-flex justify-content-center mb-2">
+              <div className="d-flex align-items-center justify-content-center mb-2 auth-logo-row">
                 <Image
                   src={logoIcon}
                   alt="Logo"
@@ -81,6 +88,9 @@ export default function AuthLayout({
                   style={{ objectFit: 'contain', maxWidth: '100%', height: 'auto' }}
                   className="img-fluid"
                 />
+                {topRightContent && (
+                  <div className="auth-logo-row-right">{topRightContent}</div>
+                )}
               </div>
               {/* Divider Line */}
               <hr className="auth-logo-divider" />

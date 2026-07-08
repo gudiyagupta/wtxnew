@@ -385,6 +385,11 @@ export default function RFQStatusTrackerGox({
           bottomContent={bottomContent}
         />
       )}
+      {!(statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && bottomContent && (
+        <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
+          {bottomContent}
+        </div>
+      )}
     </div>
   );
 }

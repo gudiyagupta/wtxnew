@@ -17,6 +17,7 @@ import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/buyer/utils/functions';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/buyer/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
 // api
@@ -286,6 +287,7 @@ export default function RegisterControl() {
     <>
       {fcmCalled && <FcmTokenComp />}
       <AuthLayout
+        topRightContent={<LanguageDropdown />}
       >
         {!showVerification ? (
           <div className="auth-form-content-enter">

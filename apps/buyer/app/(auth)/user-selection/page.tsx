@@ -16,6 +16,7 @@ import { clearUserData } from '../../../utils/functions';
 import customStroke from '../../../assets/custom_stroke.png';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/buyer/components/currency/language-currency';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -109,7 +110,7 @@ export default function RegisterControl() {
   ];
 
   return (
-    <AuthLayout>
+    <AuthLayout topRightContent={<LanguageDropdown />}>
       {/* Main Heading */}
       <div className="text-center mb-2">
         <h1 className="user-selection-main-heading">

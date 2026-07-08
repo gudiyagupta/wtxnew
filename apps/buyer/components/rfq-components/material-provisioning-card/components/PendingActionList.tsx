@@ -155,10 +155,10 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                 <table className={materialStyles.materialTable}>
                   <thead>
                     <tr>
+                      <th>Vendor</th>
                       <th>ID</th>
                       <th>Project Heading</th>
                       <th>Posted Date</th>
-                      <th>Vendor</th>
                       <th>Status</th>
                       <th>Action</th>
                     </tr>
@@ -224,9 +224,6 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
 
                       return (
                         <tr key={`${orderId}-${idx}`}>
-                          <td className={materialStyles.idColumn}>{orderId}</td>
-                          <td className={materialStyles.headingColumn}>{projectHeading}</td>
-                          <td className={materialStyles.dateColumn}>{postedDate}</td>
                           <td className={materialStyles.vendorColumn}>
                             {vendor !== '—' ? (
                               <span className={materialStyles.vendorLink}>{vendor}</span>
@@ -234,6 +231,9 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                               <span>—</span>
                             )}
                           </td>
+                          <td className={materialStyles.idColumn}>{orderId}</td>
+                          <td className={materialStyles.headingColumn}>{projectHeading}</td>
+                          <td className={materialStyles.dateColumn}>{postedDate}</td>
                           <td className={materialStyles.statusColumn}>
                             <span style={{ color: (status?.toUpperCase() === 'IN_TRANSIT' || status?.toUpperCase() === 'DELIVERED' || displayStatus === 'In Transit' || displayStatus === 'Delivered') ? '#0fac6a' : '#404040' }}>
                               {displayStatus}

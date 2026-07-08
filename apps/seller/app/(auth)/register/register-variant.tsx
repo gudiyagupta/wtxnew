@@ -24,6 +24,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
 import { TRACK_AUTH_SIGNUP } from 'apps/seller/constants';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/seller/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
 // api
@@ -504,7 +505,7 @@ export default function RegisterControl() {
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
-      <AuthLayout>
+      <AuthLayout topRightContent={<LanguageDropdown />}>
         {!showVerification ? (
           <>
             {/* Page Title */}
