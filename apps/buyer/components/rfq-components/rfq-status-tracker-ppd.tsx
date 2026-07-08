@@ -388,36 +388,6 @@ export default function RFQStatusTrackerPpd({
     });
   }
 
-  sellerOrdersToRender.forEach((sellerOrder: any, index: number) => {
-    const allTransxDelivered =
-      transxOrdersToRender.length === 0 ||
-      transxOrdersToRender.every((t: any) => t.orderStatus === 'DELIVERED');
-    const showReviewSection = allTransxDelivered && index === 0;
-
-    summaryCardsToRender.push({
-      key: sellerOrder.id || sellerOrder.poId || `seller-${index}`,
-      showReviewSection,
-      content: (
-        <SellerOrderSummary
-          orderData={sellerOrder}
-          connectedOrdersData={connectedOrdersData}
-          vendor={sellerOrder.seller || vendor}
-          isProcessing={isProcessing}
-          quoteData={quoteData}
-          rfqData={rfqData}
-          refetchOrderDetails={refetchOrderDetails}
-          refetchConnectedOrders={refetchConnectedOrders}
-          poId={sellerOrder.id}
-          packageDetails={sellerOrder?.packageDetails || orderData?.packageDetails}
-          mainOrderData={orderData}
-          displayReviewStep="seller"
-          summaryOnly
-          showReviewSection={showReviewSection}
-        />
-      ),
-    });
-  });
-
   transxOrdersToRender.forEach((transxOrder: any, index: number) => {
     const orderIsInTransit = transxOrder.orderStatus === 'IN_TRANSIT';
     const showReviewSection = index === 0;
@@ -490,6 +460,36 @@ export default function RFQStatusTrackerPpd({
     });
   });
 
+  sellerOrdersToRender.forEach((sellerOrder: any, index: number) => {
+    const allTransxDelivered =
+      transxOrdersToRender.length === 0 ||
+      transxOrdersToRender.every((t: any) => t.orderStatus === 'DELIVERED');
+    const showReviewSection = allTransxDelivered && index === 0;
+
+    summaryCardsToRender.push({
+      key: sellerOrder.id || sellerOrder.poId || `seller-${index}`,
+      showReviewSection,
+      content: (
+        <SellerOrderSummary
+          orderData={sellerOrder}
+          connectedOrdersData={connectedOrdersData}
+          vendor={sellerOrder.seller || vendor}
+          isProcessing={isProcessing}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
+          poId={sellerOrder.id}
+          packageDetails={sellerOrder?.packageDetails || orderData?.packageDetails}
+          mainOrderData={orderData}
+          displayReviewStep="seller"
+          summaryOnly
+          showReviewSection={showReviewSection}
+        />
+      ),
+    });
+  });
+
   if (shouldShowCompletedPpdSummaryCard) {
     summaryCardsToRender.push({
       key: `ppd-summary-complete-${ppdSummaryOrder?.id || poId || 'default'}`,
@@ -515,18 +515,12 @@ export default function RFQStatusTrackerPpd({
     });
   }
 
-  const orderedSummaryCards = summaryCardsToRender
-    .map((item, index) => ({
-      ...item,
-      index,
-    }))
-    .sort((left, right) => {
-      if (left.showReviewSection === right.showReviewSection) {
-        return left.index - right.index;
-      }
-
-      return left.showReviewSection ? -1 : 1;
-    });
+  // Preserve natural push order (ppd summary, then all transx/GoX cards
+  // grouped together, then all seller cards grouped together) rather than
+  // reordering by showReviewSection — that flag only marks which single
+  // card should show the review UI, and sorting by it was scattering
+  // same-type cards apart (e.g. GoX, Seller, Seller, GoX).
+  const orderedSummaryCards = summaryCardsToRender;
   const reviewSummaryHostOrder =
     transxOrdersToRender[0] ||
     sellerOrdersToRender[0] ||

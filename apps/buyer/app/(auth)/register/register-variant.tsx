@@ -21,6 +21,7 @@ import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
 import { clearUserData } from 'apps/buyer/utils/functions';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/buyer/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
 // api
@@ -240,7 +241,7 @@ export default function RegisterControl() {
 
   return (
     <>
-        <AuthLayout>
+        <AuthLayout topRightContent={<LanguageDropdown />}>
       {!showVerification ? (
           <>
         

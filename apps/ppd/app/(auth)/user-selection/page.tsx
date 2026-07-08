@@ -14,6 +14,7 @@ import {
 import { clearUserData } from 'apps/ppd/utils';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/ppd/components/currency/language-currency';
 import { TradeBuyer, TradeSeller, TradePpd, TradeGox, TradeLaberx } from 'libs/shared/ui/src/assets/user-selection';
 import customStroke from '../../../assets/custom_stroke 1.png';
 
@@ -100,7 +101,7 @@ export default function RegisterControl() {
   ];
 
   return (
-    <AuthLayout>
+    <AuthLayout topRightContent={<LanguageDropdown />}>
       {/* Main Heading */}
       <div className="text-center mb-2">
         <h1 className="user-selection-main-heading">

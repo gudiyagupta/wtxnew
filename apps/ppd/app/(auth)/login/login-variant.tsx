@@ -31,6 +31,7 @@ import {
   PPD_AUTH_SIGN_IN,
 } from 'apps/ppd/constants/mix_panel_constant';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/ppd/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
 
@@ -236,7 +237,7 @@ export default function RegisterControl() {
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
-      <AuthLayout>
+      <AuthLayout topRightContent={<LanguageDropdown />}>
         {!showVerification ? (
           <div
             className="d-flex flex-column justify-content-between h-100"

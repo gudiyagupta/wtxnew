@@ -67,6 +67,42 @@
     border-radius: 6px;
     flex: 1;
 }
+/* Logo Row (language selector sits at the right edge of this row,
+   scoped to the form column so it doesn't collide with the hero image side) */
+.auth-logo-row {
+    position: relative;
+}
+
+.auth-logo-row-right {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+}
+
+.auth-logo-row-right .google-translate-custom {
+    width: 160px;
+}
+
+@media (max-width: 991px) {
+    .auth-logo-row-right .google-translate-custom {
+        width: 140px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-logo-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .auth-logo-row-right {
+        position: static;
+        transform: none;
+        align-self: flex-end;
+    }
+}
 .form-section-height{
     max-height: 100vh!important;
     overflow-y: scroll!important;

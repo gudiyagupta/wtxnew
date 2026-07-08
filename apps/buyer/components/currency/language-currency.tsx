@@ -50,6 +50,45 @@ export default function LanguageDropdown() {
     })();
   }, []);
 
+  // Self-bootstrap Google Translate so this component works standalone.
+  // Pages like /login don't render auth-control.tsx/SellerController.tsx,
+  // which normally load the Google Translate script — so do it here too,
+  // guarded so it's a no-op if something else already loaded it.
+  useEffect(() => {
+    // @ts-ignore
+    if (window.google?.translate?.TranslateElement) {
+      // @ts-ignore
+      new window.google.translate.TranslateElement(
+        { autoDisplay: false },
+        'google_translate_element'
+      );
+      return;
+    }
+
+    if (document.getElementById('google-translate-script')) return;
+
+    if (!Cookies.get('googtrans')) {
+      Cookies.set('googtrans', '/en/en');
+    }
+
+    // @ts-ignore
+    window.googleTranslateElementInit = () => {
+      // @ts-ignore
+      new window.google.translate.TranslateElement(
+        { autoDisplay: false },
+        'google_translate_element'
+      );
+    };
+
+    const script = document.createElement('script');
+    script.setAttribute(
+      'src',
+      '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    );
+    script.setAttribute('id', 'google-translate-script');
+    document.body.appendChild(script);
+  }, []);
+
   const handleCurrencyChange = async (value: string) => {
     await setCurrencyValue(value);
   };

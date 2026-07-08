@@ -17,6 +17,7 @@ import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/seller/utils/functions';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/seller/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
 // Import icons from buyer assets since seller doesn't have them
@@ -256,7 +257,7 @@ export default function RegisterControl() {
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
-      <AuthLayout>
+      <AuthLayout topRightContent={<LanguageDropdown />}>
         {!showVerification ? (
           <div
             className="d-flex flex-column justify-content-between h-100 auth-form-content-enter"

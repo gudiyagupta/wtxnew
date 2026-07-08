@@ -15,6 +15,7 @@ import {
 import { clearUserData } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/seller/components/currency/language-currency';
 import customStroke from '../../../assets/custom_stroke 1.png';
 
 export default function RegisterControl() {
@@ -109,7 +110,7 @@ export default function RegisterControl() {
   ];
 
   return (
-    <AuthLayout>
+    <AuthLayout topRightContent={<LanguageDropdown />}>
       <h1 className="user-selection-header mb-8">
         Farmers: find your farm in 10 seconds. Claim it in 90.
       </h1>

@@ -241,7 +241,7 @@ function SubOrderTradeDocuments({
     }
   };
 
-  if (!isInternational && !isFedex) return null;
+  if (isFedex && !isInternational) return null;
 
   return (
     <>
