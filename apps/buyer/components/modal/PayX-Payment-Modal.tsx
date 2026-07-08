@@ -269,7 +269,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
           )}
 
           {/* Success UI */}
-          {paymentStatus === 'PENDING' && (
+          {/* {paymentStatus === 'PENDING' && (
             <div className="d-flex flex-column align-items-center gap-6 mt-4">
                   <img
                     src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
@@ -280,7 +280,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                   />
               <h4 className="modal-title mb-2 fs-2">Order Payment completed</h4>
             </div>
-          )}
+          )} */}
 
           {/* Failed UI */}
           {paymentStatus === 'failed' && (
