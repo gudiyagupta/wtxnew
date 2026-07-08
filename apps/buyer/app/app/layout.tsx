@@ -2,38 +2,10 @@
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
 
 import { useEffect, useState, useRef } from 'react';
 import '../../components/chatbot-button/chatbotbutton.css';
 // import PublicHeader from '../../components/public-header/public-header';
-
-// Nav-to-page transition: content area emerges after nav selection
-const pageTransitionVariants = {
-  hidden: {
-    opacity: 0,
-    y: 10,
-    scale: 0.997,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.32,
-      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -6,
-    scale: 0.998,
-    transition: {
-      duration: 0.16,
-      ease: [0.4, 0, 1, 1] as [number, number, number, number],
-    },
-  },
-};
 
 export default function RootLayout({
   children,
@@ -257,18 +229,9 @@ export default function RootLayout({
                 : 'w-100 px-0 px-md-4 mt-3 mt-md-5'
             }
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.section
-                key={pathname}
-                className="container-fluid"
-                variants={pageTransitionVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-              >
-                {children}
-              </motion.section>
-            </AnimatePresence>
+            <section className="container-fluid">
+              {children}
+            </section>
              {/* {pathname !== '/' && (
               <div className="ai-search-bar mb-5">
                 <SearchBar />
