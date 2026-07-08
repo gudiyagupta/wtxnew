@@ -30,6 +30,7 @@ interface ChatUser {
   sellerId?: string;
   ppdId?: string;
   transxId?: string;
+  isBlockedByMe?: boolean;
 }
 
 interface ChatListProps {
@@ -76,7 +77,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   return (
     <div className="chat-sidebar-list">
       {mainChatList.map((user, index) => {
-        const { id, receiverUser, lastMessage, muted, unreadCount } = user;
+        const { id, receiverUser, lastMessage, muted, unreadCount, isBlockedByMe } = user;
         const { image, fullName, isOnline } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
@@ -137,9 +138,15 @@ const ChatSidebar: React.FC<ChatListProps> = ({
                   <span className="chat-time">{formattedTime}</span>
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
-                  <p className="chat-last-message mb-0">
-                    {sender === 'seller' && 'You: '}
-                    {lastMessageText || 'No messages yet'}
+                  <p className="chat-last-message mb-0" style={isBlockedByMe ? { color: '#dc3545' } : undefined}>
+                    {isBlockedByMe ? (
+                      'You blocked this user'
+                    ) : (
+                      <>
+                        {sender === 'seller' && 'You: '}
+                        {lastMessageText || 'No messages yet'}
+                      </>
+                    )}
                   </p>
                   <div className="d-flex align-items-center gap-2">
                     {isMuted && (

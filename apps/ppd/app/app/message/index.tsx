@@ -98,7 +98,18 @@ const Message = () => {
       const po = poMap.get(poId);
       po.groups.push({ ...group, groupName: group.groupName || `${group.executionDirection || 'Inbound'} · ${group.primaryCounterparty || ''} – ${group.goxPartner || ''}`, orderStatus: group.orderStatus, participants: group.participants || [] });
     });
-    return Array.from(poMap.values());
+
+    // Sort groups within each PO, and the POs themselves, newest activity first
+    const getActivityTime = (group: any) =>
+      new Date(group?.lastMessage?.createdAt || group?.updatedAt || group?.createdAt || 0).getTime();
+
+    const pos = Array.from(poMap.values());
+    pos.forEach((po: any) => {
+      po.groups.sort((a: any, b: any) => getActivityTime(b) - getActivityTime(a));
+    });
+    pos.sort((a: any, b: any) => getActivityTime(b.groups[0]) - getActivityTime(a.groups[0]));
+
+    return pos;
   };
   const groupsByPO = organizeGroupsByPO(groupChats);
 
