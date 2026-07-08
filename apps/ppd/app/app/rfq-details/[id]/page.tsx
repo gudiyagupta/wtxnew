@@ -12,7 +12,6 @@ import trash from '../../../../assets/trash.png';
 // Static Imports
 import { convertAmountToWords } from '../../../../components/number-converter/page';
 import {
-  FETCH_BANK_LIST,
   GET_RFQ_VIEW_DETAIL,
   GET_USER_DATA,
   VIEW_RFQ_ORDER_HISTORY,
@@ -67,7 +66,6 @@ const RFQDetails = (props: any) => {
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
-  const [bankList, setBankList] = useState([]);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
@@ -184,22 +182,6 @@ const RFQDetails = (props: any) => {
     skip: !userId,
     errorPolicy: 'all',
   });
-  const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_BANK_LIST, {
-    variables: {
-      userType: 'PPD',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts)
-      setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  }, [bankListData]);
-
   const handleNavToMessage = () => {
     trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_MESSAGE);
     router.push('/app/message');

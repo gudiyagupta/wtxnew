@@ -8,7 +8,7 @@ import { PPD_RFQ_OPEN_VIEW_SEND_QUOTE } from 'apps/ppd/constants/mix_panel_const
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { useQuery } from '@apollo/client';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
-import { FETCH_BANK_LIST, GET_USER_DATA } from 'apps/ppd/graphql/queries';
+import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { getKycStatus } from 'apps/ppd/utils';
 import { formatUnit } from '@wtx/helper';
 import Cookies from 'js-cookie';
@@ -19,68 +19,57 @@ const OpenRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.hits?.hits || [];
   const currentDate = new Date();
-  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
     line1: '',
-    line2: ''
-  })
+    line2: '',
+  });
   const userId =
-    typeof window !== 'undefined'
-      ? Cookies.get('userId') || ''
-      : ''
+    typeof window !== 'undefined' ? Cookies.get('userId') || '' : '';
 
-  const { data: userData} = useQuery(GET_USER_DATA, {
-      variables: {
-        getUserId: userId,
-      },
-      skip: !userId,
-    });
-    
-  const ppdUserDetail = userData?.getUser?.data
-    const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_BANK_LIST, {
+  const { data: userData } = useQuery(GET_USER_DATA, {
     variables: {
-      userType: 'PPD',
+      getUserId: userId,
     },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-    fetchPolicy: 'network-only',
+    skip: !userId,
   });
 
+  const ppdUserDetail = userData?.getUser?.data;
+
   const handleCheckOnboarding = () => {
-    const isOnboardingComplete = ppdUserDetail && ppdUserDetail?.onboardedStatus;
+    const isOnboardingComplete =
+      ppdUserDetail && ppdUserDetail?.onboardedStatus;
     if (!isOnboardingComplete) {
-      SetShowOnboardingAlert(true)
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please complete your onboarding before sending a quoute.',
-        line2: 'To complete onboarding, please click Yes.'
-      })
-      return false
+        line2: 'To complete onboarding, please click Yes.',
+      });
+      return false;
     }
-    const rawKycFlag = getKycStatus(ppdUserDetail?.kyc ?? null)
-    const isKycDone = !rawKycFlag
+    const rawKycFlag = getKycStatus(ppdUserDetail?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
 
     if (!isKycDone) {
-      SetShowOnboardingAlert(true)
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please complete your KYB before sending a quoute.',
-        line2: 'To complete KYB, please click Yes.'
-      })
-      return false
+        line2: 'To complete KYB, please click Yes.',
+      });
+      return false;
     }
-    const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded
-    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
-      SetShowOnboardingAlert(true)
+    const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded;
+    if (!isBankAccountAdded) {
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please add your bank account before sending a quote.',
-        line2: 'To add bank account, please click Yes.'
-      })
-      return false
+        line2: 'To add bank account, please click Yes.',
+      });
+      return false;
     }
-    return true
-  }
+    return true;
+  };
 
   const newArray: {
     title: string;
@@ -94,15 +83,17 @@ const OpenRFQ = (props: any) => {
   }[] = [];
 
   apiData?.forEach((item: any, index: number) => {
-    const isExpired = item._source?.expiryDate !== null && 
-                     currentDate > new Date(item._source?.expiryDate);
-    
+    const isExpired =
+      item._source?.expiryDate !== null &&
+      currentDate > new Date(item._source?.expiryDate);
+
     const newItem = {
       title: 'RFQ ID:',
-      image: `${item?._source?.attachments?.[0]?.type === 'image'
-        ? item?._source?.attachments?.[0]?.url
-        : ''
-        }`,
+      image: `${
+        item?._source?.attachments?.[0]?.type === 'image'
+          ? item?._source?.attachments?.[0]?.url
+          : ''
+      }`,
       title_value: item?._source?.id,
       id: item?._source?.id,
       subtitle1: `${item?._source?.productName}`,
@@ -139,9 +130,9 @@ const OpenRFQ = (props: any) => {
       labels: [
         {
           name: isExpired ? 'Expired' : 'Active',
-          type: isExpired ? 'error' : 'success'
-        }
-      ]
+          type: isExpired ? 'error' : 'success',
+        },
+      ],
     };
     newArray.push(newItem);
   });

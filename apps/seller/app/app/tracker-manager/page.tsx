@@ -403,8 +403,12 @@ const TrackerManagerPage = () => {
             receipientType: 'ADMIN',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             image: '',
+            // For CRB the engine has no plaidTransactionId — the modal passes
+            // crbLeg1PaymentId/paymentId here, and paymentFlow marks the rail so
+            // seller-be records it as CRB instead of the legacy MANUAL default.
             referenceId: plaidTransactionId,
             paymentBy: 'TRACKER',
+            paymentFlow: 'CRB',
             orderId: payxOrderId,
           },
         },

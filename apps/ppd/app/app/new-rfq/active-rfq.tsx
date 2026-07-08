@@ -316,16 +316,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     skip: !currentPPD,
   });
 
-  const { data: bankListData } = useQuery(FETCH_BANK_LIST, {
-    variables: { userType: 'PPD' },
-    context: { clientName: 'plaid' },
-    fetchPolicy: 'network-only',
-    skip: !currentPPD,
-  });
-
-  const isBankAccountAdded =
-    userData?.getUser?.data?.isAccountAdded ||
-    !!bankListData?.fetchPlaidDetail?.accounts;
+  const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
 
   useEffect(() => {
     fetch('https://countriesnow.space/api/v0.1/countries/states')

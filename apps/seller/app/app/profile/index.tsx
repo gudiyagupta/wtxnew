@@ -8,7 +8,6 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
-import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
 import { Storage } from 'aws-amplify';
 import clsx from 'clsx';
@@ -33,12 +32,8 @@ import {
   KycStatus,
   slugify,
 } from 'apps/seller/utils/functions';
-import BankListModal from 'apps/seller/components/modal/BankListModal';
-import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
-import {
-  FETCH_PLAID_DETAILS,
-  GET_LINK_TOKEN,
-} from 'apps/seller/graphql/queries/plaid';
+import CrbBankModal from 'apps/seller/components/modal/CrbBankModal';
+import CrbRelinkBanner from 'apps/seller/components/CrbRelinkBanner';
 import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
@@ -159,10 +154,6 @@ const UserProfile = () => {
     fetchPolicy: 'network-only',
   });
 
-  // store plaid creds
-  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
   const [updateCommonDetails] = useMutation(STEP_WISE_ONBOARDING_ACTION);
   const [linkPayXAccount] = useMutation(LINK_PAYX);
   const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
@@ -206,37 +197,8 @@ const UserProfile = () => {
     };
   }, []);
 
-  // fetch plaid details
-  const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_PLAID_DETAILS, {
-    variables: {
-      userType: 'SELLER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-    fetchPolicy: 'network-only',
-  });
-
-  // get link token
-  const {
-    loading: linkTokenLoader,
-    data: linkTokenData,
-    refetch,
-  } = useQuery(GET_LINK_TOKEN, {
-    variables: {
-      userType: 'SELLER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  // plaid states
+  // bank-select states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
-  const [bankList, setBankList] = useState([]);
-  const [fetchToken, setFetchToken] = useState('');
-  const [existingModal, setExistingModal] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
   const [manageAccount, setManageAccount] = useState(false);
   const [selectBankOption,setSelectBankOption]=useState(false)
   const [openplaid,setopenplaid]=useState(false)
@@ -439,24 +401,6 @@ const UserProfile = () => {
     setAvatarUrl(SellerDetail?.image || '');
   }, [SellerDetail?.image]);
 
-  // set bank details on get seller details api
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
-      const bankDetail = bankListData.fetchPlaidDetail.accounts[0];
-      setBankDetailsData({
-        accountHolderName: bankDetail?.owners[0]?.names[0] || '',
-        accountNumber: bankDetail?.mask || '',
-        bankName: bankDetail?.name || '',
-      });
-    } else {
-      setBankDetailsData({
-        accountHolderName: '',
-        accountNumber: '',
-        bankName: '',
-      });
-    }
-  }, [bankListData]);
-
   const deleteFarm = async (FarmId: any) => {
     try {
       const { data } = await deleteFarmDetails({
@@ -489,35 +433,6 @@ const UserProfile = () => {
     setShowFarmModal(false);
     resetDropdownValue();
   };
-  // Plaid logic starts here
-  const config = {
-    token: fetchToken,
-    onSuccess: async (public_token: any, metadata: any) => {
-      setFetchToken('');
-      refetch();
-      try {
-        const { data } = await storePlaidCreds({
-          variables: {
-            publicToken: metadata?.public_token,
-            userType: 'SELLER',
-          },
-        });
-        if (data?.storePlaidCredentials?.success) {
-          toast.success('Bank account added successfully!');
-          refetchBankList();
-        } else {
-          toast.error(data?.storePlaidCredentials?.message);
-        }
-      } catch (err: any) {
-        console.log(err.message);
-      }
-    },
-    onExit: (error: any, metadata: any) => {
-      existingModal && setOpenBankListModal(true);
-    },
-  };
-
-  const { open: openPlaid, ready } = usePlaidLink(config);
 
   // function to handle switch seller to PPD profile
   const handleSwitchToPPD = async () => {
@@ -567,16 +482,6 @@ const UserProfile = () => {
       });
     }
   };
-
-  useEffect(() => {
-    if (linkTokenData?.getLinkToken?.token)
-      setFetchToken(linkTokenData?.getLinkToken?.token);
-  }, [linkTokenData]);
-
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts)
-      setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  }, [bankListData]);
 
   // function to handle which payX modal to open
   const handlePayXModal = () => {
@@ -669,9 +574,7 @@ const UserProfile = () => {
     }
   }, [data?.getSellerDetailsById?.data]);
 
-  const hasPlaidAccount = Boolean(
-    bankListData?.fetchPlaidDetail?.accounts?.length
-  );
+  const hasPlaidAccount = Boolean(SellerDetail?.isAccountAdded);
   const joinDate = formatDate(SellerDetail?.createdAt);
   const verificationStatus = KycStatus(SellerDetail?.kyc?.status || '');
   const isVerificationPending = getKycStatus(SellerDetail?.kyc);
@@ -1705,23 +1608,10 @@ const UserProfile = () => {
       )}
 
       {openBankListModal && (
-        <BankListModal
-          banks={bankList}
-          loading={bankLoader}
-          addBank={() => {
-            setOpenBankListModal(false);
-            setExistingModal(true);
-            ready && fetchToken.length && openPlaid();
-          }}
-          onClose={() => {
-            setOpenBankListModal(false);
-            setExistingModal(false);
-          }}
-          successHandler={() => {
-            setOpenBankListModal(false);
-          }}
-          selectedBank={selectedBank}
-          setSelectedBank={setSelectedBank}
+        <CrbBankModal
+          userType="SELLER"
+          onChanged={refetchSellerDetails}
+          onClose={() => setOpenBankListModal(false)}
         />
       )}
 
@@ -1757,24 +1647,10 @@ const UserProfile = () => {
       )}
 
       {openplaid && (
-        <BankListModal
-          banks={bankList}
-          loading={bankLoader}
-          addBank={() => {
-            setExistingModal(true);
-            ready && fetchToken.length && openPlaid();
-            setopenplaid(false);
-          }}
-          onClose={() => {
-            setopenplaid(false);
-            setExistingModal(false);
-          }}
-          successHandler={() => {
-            refetchBankList();
-            setopenplaid(false);
-          }}
-          selectedBank={selectedBank}
-          setSelectedBank={setSelectedBank}
+        <CrbBankModal
+          userType="SELLER"
+          onChanged={refetchSellerDetails}
+          onClose={() => setopenplaid(false)}
         />
       )}
 

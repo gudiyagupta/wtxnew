@@ -761,7 +761,10 @@ export default function PpdOrder({
       <CancelOrderModal
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}
-        onSuccess={refetchOrderDetails}
+        // After cancel the order is no longer active — leave the active-order
+        // detail and go to the cancelled/disputed list. Refetching in place would
+        // re-render this detail with a CANCELLED order (currently crashes).
+        onSuccess={() => router.push('/app/cancel-dispute-order')}
         orderId={safeOrderData?.id}
         poId={poId}
       />

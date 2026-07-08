@@ -135,6 +135,19 @@ export default function PaymentSection({
     const subTotal = parseFloat(totalToPay) + trackerFee;
     const total = parseFloat(totalToPay) + trackerFee;
 
+    // Update parent component amounts.
+    // Send the full displayed Total (`total` = item + platform fee + tracker), NOT `totalToPay`
+    // which excludes the tracker cost. This value is what the buyer is actually charged in PayX
+    // (the page passes `sendamount || amount` to the socket); using totalToPay dropped the tracker
+    // so the buyer was charged e.g. $5.10 instead of $25.10. For non-tracker orders trackerFee = 0,
+    // so total === totalToPay and behavior is unchanged.
+    if (setsendamount && totalToPay) {
+      setsendamount(total.toFixed(2));
+    }
+    if (setplatformamount) {
+      setplatformamount(platformCharge.toFixed(2));
+    }
+
     return {
       itemSubtotal,
       platformCharge,

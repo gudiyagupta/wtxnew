@@ -7,7 +7,8 @@ import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 import { Storage } from 'aws-amplify';
 // custom
-import BankDetails from './bankdetails';
+import CrbBankModal from 'apps/ppd/components/modal/CrbBankModal';
+import CrbRelinkBanner from 'apps/ppd/components/CrbRelinkBanner';
 import OnboardingWarning from './OnboardingWarning';
 import { SELLER_URL } from 'apps/ppd/constants/env';
 import {
@@ -54,7 +55,11 @@ import {
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/ppd/graphql/queries/gdpr';
-import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
+import {
+  LINK_PAYX,
+  REMOVE_PAYX_ACCOUNT_BY_INDEX,
+  UNLINK_PAYX,
+} from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
 import { motion } from 'framer-motion';
 import {
@@ -63,24 +68,21 @@ import {
 } from 'apps/ppd/utils/motionVariants';
 
 const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
-const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
-  'image/png',
-  'image/jpeg',
-]);
+const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg']);
 const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
 
 const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
 
-
-
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
   const [buyerToken, setbuyerToken] = useState('');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
-  const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
+  const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<
+    string | null
+  >(null);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
   const [countriesList, setCountrieesList] = useState<any>([]);
@@ -89,8 +91,8 @@ const ProfileControl = () => {
   const [deleteAccount, setdeleteAccount] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
   const [payxloading, setpayxLoading] = useState(false);
-  const [selectBankOption, setSelectBankOption] = useState(false)
-  const [openplaid, setopenplaid] = useState(false)
+  const [selectBankOption, setSelectBankOption] = useState(false);
+  const [openplaid, setopenplaid] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string>('');
   const [isAvatarUploading, setIsAvatarUploading] = useState<boolean>(false);
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -135,7 +137,6 @@ const ProfileControl = () => {
     }
   }, [data?.getUser?.data]);
 
-
   useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
     const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
@@ -146,7 +147,6 @@ const ProfileControl = () => {
     }
   }, [data?.getUser?.data]);
 
-
   useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
     const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
@@ -156,7 +156,6 @@ const ProfileControl = () => {
       setOnboardingPending(true);
     }
   }, [data?.getUser?.data]);
-
 
   // api - get onboarding progress
   const {
@@ -165,10 +164,10 @@ const ProfileControl = () => {
   } = useQuery(GET_ONBOARDING_PROGRESS);
 
   const handleAddBankClick = () => {
-    setSelectBankOption(true)
+    setSelectBankOption(true);
     // setAddBankModal(true); // Open the modal
   };
-    useEffect(() => {
+  useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
     const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
     if (!onboardedStatus || kycStatus) {
@@ -181,7 +180,7 @@ const ProfileControl = () => {
       const response = await removePayxAccountByIndex({
         variables: {
           input: {
-            "index": Index
+            index: Index,
           },
         },
       });
@@ -224,8 +223,9 @@ const ProfileControl = () => {
     try {
       setIsAvatarUploading(true);
       const ext = file.name.split('.').pop() || '';
-      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${ext ? `.${ext}` : ''
-        }`;
+      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${
+        ext ? `.${ext}` : ''
+      }`;
       const uploaded = await Storage.put(key, file, {
         contentType: file.type,
       });
@@ -307,7 +307,8 @@ const ProfileControl = () => {
 
     if (response?.switchToSellerProfile?.success === true) {
       if (response?.switchToSellerProfile?.generateAuthToken) {
-        const generateAuthToken = response?.switchToSellerProfile?.generateAuthToken;
+        const generateAuthToken =
+          response?.switchToSellerProfile?.generateAuthToken;
         const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
@@ -405,23 +406,16 @@ const ProfileControl = () => {
                 token: loginData?.signIn?.token,
                 refreshAccessToken: loginData?.signIn?.refreshToken,
                 tokenExpiredIn: loginData?.signIn?.tokenExpiredIn,
-                refreshTokenExpiresIn:
-                  loginData?.signIn?.refreshTokenExpiresIn,
+                refreshTokenExpiresIn: loginData?.signIn?.refreshTokenExpiresIn,
               },
             },
           });
 
-          if (
-            response?.data?.verifyAndLinkPayxAccount?.success
-          ) {
-            toast.success(
-              response?.data?.verifyAndLinkPayxAccount?.message
-            );
+          if (response?.data?.verifyAndLinkPayxAccount?.success) {
+            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
             refetchUserDetails();
           } else {
-            toast.error(
-              response?.data?.verifyAndLinkPayxAccount?.message
-            );
+            toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
         } catch (linkError: any) {
           console.error('PayX link error:', linkError);
@@ -520,7 +514,10 @@ const ProfileControl = () => {
     }
     const refreshToken = userData?.refreshAccessToken;
     if (refreshToken && userData?.payxAccountId) {
-      Cookies.set('payxRefreshToken', refreshToken, { expires: 7, secure: true });
+      Cookies.set('payxRefreshToken', refreshToken, {
+        expires: 7,
+        secure: true,
+      });
       Cookies.set('payxAccountId', userData.payxAccountId, {
         expires: 7,
         secure: true,
@@ -539,13 +536,11 @@ const ProfileControl = () => {
     verificationStatus === 'Verified'
       ? profileStyles.badgeVerified
       : verificationStatus.includes('Pending')
-        ? profileStyles.badgePending
-        : profileStyles.badgeAlert
+      ? profileStyles.badgePending
+      : profileStyles.badgeAlert
   );
   const summaryCountry =
-    userDetail?.step1Data?.addresses?.[0]?.country ||
-    userDetail?.country ||
-    '';
+    userDetail?.step1Data?.addresses?.[0]?.country || userDetail?.country || '';
   const companyName =
     userDetail?.step1Data?.registeredBusinessName ||
     userDetail?.businessName ||
@@ -562,8 +557,8 @@ const ProfileControl = () => {
     userDetail?.ssoConsent === true
       ? 'Revoke Consent'
       : userDetail?.ssoConsent === false
-        ? 'Re-Grant Consent'
-        : 'Grant Consent';
+      ? 'Re-Grant Consent'
+      : 'Grant Consent';
   const businessAddress = formattedAddress(userDetail?.step1Data);
 
   const documents = userDetail?.step3Data;
@@ -593,12 +588,14 @@ const ProfileControl = () => {
   );
 
   if (Array.isArray(documents?.additionalCertificates)) {
-    documents.additionalCertificates.forEach((certificate: any, idx: number) => {
-      pushDocumentTile(
-        certificate?.additionalCertificateName || `Certificate ${idx + 1}`,
-        certificate?.additionalCertifications
-      );
-    });
+    documents.additionalCertificates.forEach(
+      (certificate: any, idx: number) => {
+        pushDocumentTile(
+          certificate?.additionalCertificateName || `Certificate ${idx + 1}`,
+          certificate?.additionalCertifications
+        );
+      }
+    );
   } else if (
     Array.isArray(documents?.additionalCertifications) &&
     documents.additionalCertifications.length
@@ -682,7 +679,9 @@ const ProfileControl = () => {
         id: account?.payxAccount || `payx-${index}`,
         name: 'PayX Account',
         email: account?.email || '',
-        status: account?.isPayxAccountLink ? ('Active' as const) : ('Inactive' as const),
+        status: account?.isPayxAccountLink
+          ? ('Active' as const)
+          : ('Inactive' as const),
         token: account?.token,
         tokenExpiredIn: account?.tokenExpiredIn,
         refreshAccessToken: account?.refreshAccessToken,
@@ -715,7 +714,7 @@ const ProfileControl = () => {
     {
       label: 'Services Provided In',
       value:
-      userDetail?.step1Data?.serviceProvidedIn?.length > 0
+        userDetail?.step1Data?.serviceProvidedIn?.length > 0
           ? userDetail.step1Data?.serviceProvidedIn.join(', ')
           : 'N/A',
     },
@@ -737,9 +736,7 @@ const ProfileControl = () => {
     {
       label: 'Business Email ID',
       value:
-        userDetail?.step2Data?.businessEmailId ||
-        userDetail?.email ||
-        'N/A',
+        userDetail?.step2Data?.businessEmailId || userDetail?.email || 'N/A',
     },
     {
       label: 'Business Phone Number',
@@ -826,7 +823,6 @@ const ProfileControl = () => {
       visible: true,
       onClick: handleManageAddress,
     },
-
   ].filter((item) => item.visible);
 
   const handleMenuSelection = (callback: () => void) => {
@@ -854,124 +850,126 @@ const ProfileControl = () => {
           animate="visible"
         >
           <motion.div variants={pageChildVariants}>
-          <ProfileCard
-            title="PPD Profile"
-            actions={
-              <div className={profileStyles.cardActions}>
-                {actionButtons.map((action) => (
-                  <button
-                    key={action.label}
-                    type="button"
-                    className={clsx(
-                      profileStyles.button,
-                      action.variant === 'primary' &&
-                      profileStyles.buttonPrimary
-                    )}
-                    disabled={action.loading}
-                    onClick={action.onClick}
-                  >
-                    {action.loading ? <ButtonSpinner /> : action.label}
-                  </button>
-                ))}
-                {menuItems.length > 0 && (
-                  <div
-                    className={profileStyles.actionMenuWrapper}
-                    ref={actionMenuRef}
-                  >
+            <CrbRelinkBanner userType="PPD" />
+            <ProfileCard
+              title="PPD Profile"
+              actions={
+                <div className={profileStyles.cardActions}>
+                  {actionButtons.map((action) => (
                     <button
+                      key={action.label}
                       type="button"
-                      aria-label="More actions"
-                      className={profileStyles.menuTrigger}
-                      onClick={() =>
-                        setIsActionMenuOpen((prevState) => !prevState)
-                      }
+                      className={clsx(
+                        profileStyles.button,
+                        action.variant === 'primary' &&
+                          profileStyles.buttonPrimary
+                      )}
+                      disabled={action.loading}
+                      onClick={action.onClick}
                     >
-                      <span />
-                      <span />
-                      <span />
+                      {action.loading ? <ButtonSpinner /> : action.label}
                     </button>
-                    {isActionMenuOpen && (
-                      <div className={profileStyles.menuDropdown}>
-                        {menuItems.map((item) => (
-                          <button
-                            key={item.label}
-                            type="button"
-                            className={profileStyles.menuItem}
-                            onClick={() =>
-                              handleMenuSelection(item.onClick)
-                            }
-                          >
-                            {item.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            }
-          >
-            <div className={profileStyles.summary}>
-              <div className={profileStyles.avatar}>
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={userDetail?.fullName || 'PPD avatar'}
-                  />
-                ) : (
-                  <div className={profileStyles.avatarFallback}>
-                    {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
-                  </div>
-                )}
-                <label
-                  className={profileStyles.avatarUpload}
-                  htmlFor="ppd-profile-avatar"
-                >
-                  <input
-                    type="file"
-                    id="ppd-profile-avatar"
-                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                    onChange={handleAvatarChange}
-                    disabled={isAvatarUploading}
-                  />
-                  <span className={profileStyles.editBadge}>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width={12}
-                      height={12}
-                      fill="currentColor"
-                      viewBox="0 0 16 16"
+                  ))}
+                  {menuItems.length > 0 && (
+                    <div
+                      className={profileStyles.actionMenuWrapper}
+                      ref={actionMenuRef}
                     >
-                      <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
-                    </svg>
-                  </span>
-                </label>
-              </div>
-              <div className={profileStyles.summaryMain}>
-                <h2 className={profileStyles.summaryName}>
-                  {userDetail?.fullName || 'N/A'}
-                </h2>
-                <div className={profileStyles.summaryMeta}>
-                  {summaryCountry && <span>{summaryCountry}</span>}
-                  <span>{joinDate}</span>
+                      <button
+                        type="button"
+                        aria-label="More actions"
+                        className={profileStyles.menuTrigger}
+                        onClick={() =>
+                          setIsActionMenuOpen((prevState) => !prevState)
+                        }
+                      >
+                        <span />
+                        <span />
+                        <span />
+                      </button>
+                      {isActionMenuOpen && (
+                        <div className={profileStyles.menuDropdown}>
+                          {menuItems.map((item) => (
+                            <button
+                              key={item.label}
+                              type="button"
+                              className={profileStyles.menuItem}
+                              onClick={() => handleMenuSelection(item.onClick)}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <p className={profileStyles.summarySub}>{companyName}</p>
-                {summaryTags.length > 0 && (
-                  <div className={profileStyles.tagList}>
-                    {summaryTags.map((tag) => (
-                      <span key={tag} className={profileStyles.tag}>
-                        {tag}
-                      </span>
-                    ))}
+              }
+            >
+              <div className={profileStyles.summary}>
+                <div className={profileStyles.avatar}>
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={userDetail?.fullName || 'PPD avatar'}
+                    />
+                  ) : (
+                    <div className={profileStyles.avatarFallback}>
+                      {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
+                    </div>
+                  )}
+                  <label
+                    className={profileStyles.avatarUpload}
+                    htmlFor="ppd-profile-avatar"
+                  >
+                    <input
+                      type="file"
+                      id="ppd-profile-avatar"
+                      accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                      onChange={handleAvatarChange}
+                      disabled={isAvatarUploading}
+                    />
+                    <span className={profileStyles.editBadge}>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width={12}
+                        height={12}
+                        fill="currentColor"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                      </svg>
+                    </span>
+                  </label>
+                </div>
+                <div className={profileStyles.summaryMain}>
+                  <h2 className={profileStyles.summaryName}>
+                    {userDetail?.fullName || 'N/A'}
+                  </h2>
+                  <div className={profileStyles.summaryMeta}>
+                    {summaryCountry && <span>{summaryCountry}</span>}
+                    <span>{joinDate}</span>
                   </div>
-                )}
+                  <p className={profileStyles.summarySub}>{companyName}</p>
+                  {summaryTags.length > 0 && (
+                    <div className={profileStyles.tagList}>
+                      {summaryTags.map((tag) => (
+                        <span key={tag} className={profileStyles.tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </ProfileCard>
+            </ProfileCard>
           </motion.div>
 
           {onboardingPending && <OnboardingWarning />}
-          <motion.div className={profileStyles.sectionGrid} variants={pageChildVariants}>
+          <motion.div
+            className={profileStyles.sectionGrid}
+            variants={pageChildVariants}
+          >
             <ProfileCard
               className={profileStyles.pairedCard}
               bodyClassName={profileStyles.pairedCardBody}
@@ -1050,9 +1048,7 @@ const ProfileControl = () => {
                               profileStyles.columnHeaderNoBorder
                             )}
                           >
-                            <h4
-                              className={profileStyles.columnTitle}
-                            >
+                            <h4 className={profileStyles.columnTitle}>
                               {tile.title}
                             </h4>
                           </div>
@@ -1090,9 +1086,7 @@ const ProfileControl = () => {
                             profileStyles.columnHeaderNoBorder
                           )}
                         >
-                          <h4
-                            className={profileStyles.columnTitle}
-                          >
+                          <h4 className={profileStyles.columnTitle}>
                             {tile.title}
                           </h4>
                         </div>
@@ -1194,7 +1188,11 @@ const ProfileControl = () => {
       />
 
       {openplaid && (
-        <BankDetails onClose={() => setopenplaid(false)} />
+        <CrbBankModal
+          userType="PPD"
+          onChanged={refetchUserDetails}
+          onClose={() => setopenplaid(false)}
+        />
       )}
 
       {forgotPasswordOpen && (
@@ -1208,6 +1206,3 @@ const ProfileControl = () => {
 };
 
 export default ProfileControl;
-
-
-
