@@ -222,6 +222,8 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             name: rfq.buyerName || 'Buyer',
             image: rfq.buyerImage || null
           };
+          // No counterparty assigned yet (open RFQ not picked up by anyone) - nothing to select.
+          const hasCounterparty = !!(rfq?.buyerId || rfq?.sellerId || rfq?.transxId);
 
           return {
             title: 'RFQ ID:',
@@ -230,6 +232,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             subtitle2: 'Quantity: ',
             subtitle2_value: `${rfq.quantity || 0} ${formatUnit(rfq.unit) || ''}`,
             image: rfq.productImage || null,
+            disabled: !hasCounterparty,
             items: [
               {
                 key: 'Type: ',
@@ -242,7 +245,8 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                 type: 'outlined',
                 name: 'Select',
                 handler: () => {
-                  
+                  if (!hasCounterparty) return;
+
                   // Validate required fields
                   if (!rfq.buyerId) {
                     toast.error('Missing buyer information in RFQ');
@@ -501,6 +505,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                               onViewDetails={item.actions?.[0]?.handler}
                               viewButtonLabel="Select"
                               showViewButton={true}
+                              disabled={item.disabled}
                             />
                           </div>
                         ))}

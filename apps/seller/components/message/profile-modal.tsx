@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_LIST_WITH_PAGINATION } from 'apps/seller/graphql/queries/order';
 import Cookies from 'js-cookie';
@@ -19,6 +20,7 @@ interface ProfileModalProps {
 }
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, loading = false }) => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'basic' | 'rfqs' | 'orders'>('basic');
   const [rfqsData, setRfqsData] = useState<any[]>([]);
   const [rfqsLoading, setRfqsLoading] = useState(false);
@@ -590,41 +592,41 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             handler: () => {
               // Determine if it's Open or Invited RFQ
               const isOpenRFQ = rfq.openRFQ === true || rfq.__typename === 'OpenRFQ';
-              
+
               // Route based on status and RFQ type (Open/Invited)
               if (rfq.status === 'Raised') {
                 // Raised status routes
                 if (isOpenRFQ) {
                   // Open RFQ - Raised
-                  window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+                  router.push(`/app/open-rfq-quote-form/${rfq.id}`);
                 } else {
                   // Invited RFQ - Raised
-                  window.location.href = `/app/invited-rfq-submit-quote/${rfq.id}`;
+                  router.push(`/app/invited-rfq-submit-quote/${rfq.id}`);
                 }
               } else if (rfq.status === 'Ongoing_Discussion') {
                 // Ongoing Discussion routes
                 if (isOpenRFQ) {
                   // Open RFQ - Ongoing Discussion
-                  window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}?type=OpenRFQ`;
+                  router.push(`/app/onGoing-rfq-view-quote/${rfq.id}?type=OpenRFQ`);
                 } else {
                   // Invited RFQ - Ongoing Discussion
-                  window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}?type=InvitedRFQ`;
+                  router.push(`/app/onGoing-rfq-view-quote/${rfq.id}?type=InvitedRFQ`);
                 }
               } else if (rfq.status === 'Accepted') {
                 // Accepted status routes
                 if (isOpenRFQ) {
                   // Open RFQ - Accepted
-                  window.location.href = `/app/accepted-rfq-view-quote/${rfq.id}?type=Open`;
+                  router.push(`/app/accepted-rfq-view-quote/${rfq.id}?type=Open`);
                 } else {
                   // Invited RFQ - Accepted
-                  window.location.href = `/app/accepted-rfq-view-quote/${rfq.id}?type=Invited`;
+                  router.push(`/app/accepted-rfq-view-quote/${rfq.id}?type=Invited`);
                 }
               } else {
                 // Fallback for other statuses
                 if (isOpenRFQ) {
-                  window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+                  router.push(`/app/open-rfq-quote-form/${rfq.id}`);
                 } else {
-                  window.location.href = `/app/invited-rfq-submit-quote/${rfq.id}`;
+                  router.push(`/app/invited-rfq-submit-quote/${rfq.id}`);
                 }
               }
             }
@@ -752,7 +754,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           name: 'View Details',
           handler: () => {
             // Redirect to order detail page
-            window.location.href = `/app/order/${order.id}`;
+            router.push(`/app/active-order/${order.id}`);
           },
         },
       ],
