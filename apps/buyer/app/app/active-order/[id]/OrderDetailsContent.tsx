@@ -470,6 +470,19 @@ export function OrderDetailsContent({ params, hideWorkflowSection }: OrderDetail
         },
       },
     });
+  // Show the cancellation success toast once, after the post-cancel page reload.
+  useEffect(() => {
+    try {
+      const cancelMessage = sessionStorage.getItem('orderCancelSuccess');
+      if (cancelMessage) {
+        sessionStorage.removeItem('orderCancelSuccess');
+        toast.success(cancelMessage);
+      }
+    } catch {
+      // sessionStorage unavailable — ignore
+    }
+  }, []);
+
   useEffect(() => {
     if (data?.getOrder?.data) {
       setOrderData(data.getOrder.data);
