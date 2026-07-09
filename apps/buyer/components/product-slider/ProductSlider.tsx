@@ -5,7 +5,7 @@ import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import './ProductSlider.css';
 
 export default function ProductSlider() {
-  // Direct Elasticsearch endpoint (NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL) is no longer
+  //Direct Elasticsearch endpoint (NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL) is no longer
   // used here — the product names for the rotating placeholder animation now come from the
   // searchProductsElastic GraphQL API. Behaviour/output is unchanged (10 product names).
   // const SearchUrl = `${process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL}`;
