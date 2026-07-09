@@ -212,10 +212,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
-  const [locationFilter, setLocationFilter] = useState<LocationFilterInput | null>(null);
+  const [locationFilter, setLocationFilter] = useState<LocationFilterInput | null>({ type: 'NEAR_ME' });
   const [locationLabel, setLocationLabel] = useState('');
   const [showLocationModal, setShowLocationModal] = useState(false);
-  const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>(null);
+  const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>('NEAR_ME');
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -539,7 +539,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         : 'SAME_COUNTRY';
 
     setSelectedCountries([]);
-    setActiveQuickFilter(null);
     applyLocationFilter(
       {
         type: filterType,
@@ -553,7 +552,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         radiusKm: hasCoordinates ? 100 : undefined,
       },
       location.label,
-      null
+      filterType
     );
     setShowLocationModal(false);
   };
