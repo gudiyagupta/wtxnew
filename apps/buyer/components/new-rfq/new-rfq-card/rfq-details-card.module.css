@@ -14,12 +14,13 @@
 
 /* When card is collapsed */
 .rfqDetailsCard:not(.rfqDetailsCardExpanded) {
-  max-height: 400px;
-  /* Adjust based on your collapsed height */
+  max-height: none;
+  /* Do not clip the always-visible content or the "See more" button.
+     The expandedDetails block handles its own collapse animation. */
 }
 
 .rfqDetailsCard.rfqDetailsCardLivestock:not(.rfqDetailsCardExpanded) {
-  max-height: 760px;
+  max-height: none;
 }
 
 /* When card is expanded */
@@ -375,11 +376,11 @@
   }
 
   .rfqDetailsCard:not(.rfqDetailsCardExpanded) {
-    max-height: 500px;
+    max-height: none;
   }
 
   .rfqDetailsCard.rfqDetailsCardLivestock:not(.rfqDetailsCardExpanded) {
-    max-height: 980px;
+    max-height: none;
   }
 }
 
