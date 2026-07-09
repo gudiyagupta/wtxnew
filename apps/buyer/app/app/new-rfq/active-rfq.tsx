@@ -137,6 +137,10 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   const [currentPage, setCurrentPage] = useState<number>(0); // 0-based for CustomPagination
   const [pageSize] = useState<number>(10);
   const [loading, setLoading] = useState<boolean>(false);
+  // Tracks whether the first RFQ fetch has completed. Until it has, we keep
+  // showing the skeleton so the empty / "no results" states never flash during
+  // the brief gap between buyerId resolving and the fetch effect starting.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortKey>('asc');
@@ -210,6 +214,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
         setTotalCount(0);
       } finally {
         setLoading(false);
+        setHasLoadedOnce(true);
       }
     };
 
@@ -269,12 +274,12 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   const isInitialising = !buyerId;
   // Track if user has interacted with search or filters
   const hasUserInteracted = searchTerm.trim() !== '' || statusFilter !== 'all';
-  // Show empty state only after buyerId resolved, fetch done, no data, no interaction
-  const showEmptyState = !isInitialising && !loading && !hasRfqData && !hasUserInteracted;
-  // Show no results only after buyerId resolved, fetch done, no data, with interaction
-  const showNoResults = !isInitialising && !loading && !hasRfqData && hasUserInteracted;
-  // Show loading when initialising or actively fetching with no data yet
-  const showLoading = (isInitialising || loading) && !hasRfqData;
+  // Show empty state only after buyerId resolved, first fetch done, no data, no interaction
+  const showEmptyState = !isInitialising && hasLoadedOnce && !loading && !hasRfqData && !hasUserInteracted;
+  // Show no results only after buyerId resolved, first fetch done, no data, with interaction
+  const showNoResults = !isInitialising && hasLoadedOnce && !loading && !hasRfqData && hasUserInteracted;
+  // Show loading when initialising, before the first fetch completes, or actively fetching with no data yet
+  const showLoading = (isInitialising || !hasLoadedOnce || loading) && !hasRfqData;
 
   const handleSearchChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
