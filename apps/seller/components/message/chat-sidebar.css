@@ -78,6 +78,12 @@
   background-color: #28a745;
   border: 2px solid #fff;
   border-radius: 50%;
+  animation: onlinePulse 1600ms ease-in-out infinite alternate;
+}
+
+@keyframes onlinePulse {
+  from { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+  to   { box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.28); }
 }
 
 .chat-info {

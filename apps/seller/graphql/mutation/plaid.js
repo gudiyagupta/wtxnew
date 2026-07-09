@@ -40,3 +40,91 @@ export const MAKE_PAYMENT = gql`
     }
   }
 `;
+
+// CRB-native bank verification (replaces Plaid Link onboarding).
+// All called with context: { clientName: 'plaid' }.
+export const REGISTER_BANK_ACCOUNT = gql`
+  mutation RegisterBankAccount(
+    $userType: UserTypes
+    $requestFrom: String
+    $input: RegisterBankAccountInput!
+  ) {
+    registerBankAccount(
+      userType: $userType
+      requestFrom: $requestFrom
+      input: $input
+    ) {
+      data {
+        accountId
+        routingNumber
+        accountNumberLast4
+        accountType
+        name
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const CONFIRM_MICRO_DEPOSITS = gql`
+  mutation ConfirmMicroDeposits(
+    $userType: UserTypes
+    $requestFrom: String
+    $accountId: String!
+    $amounts: [Int!]!
+  ) {
+    confirmMicroDeposits(
+      userType: $userType
+      requestFrom: $requestFrom
+      accountId: $accountId
+      amounts: $amounts
+    ) {
+      data {
+        accountId
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const RESEND_MICRO_DEPOSITS = gql`
+  mutation ResendMicroDeposits(
+    $userType: UserTypes
+    $requestFrom: String
+    $accountId: String!
+  ) {
+    resendMicroDeposits(
+      userType: $userType
+      requestFrom: $requestFrom
+      accountId: $accountId
+    ) {
+      success
+      message
+    }
+  }
+`;
+// DEV/STAGE ONLY (backend-gated: non-prod + CRB_DEV_TOOLS). Reveals this account's
+// micro-deposit amounts and advances it to AWAITING_USER_CONFIRMATION so it can be
+// verified without the sandbox ACH webhook. Returns blocked in production.
+export const PREPARE_MICRO_DEPOSIT_VERIFICATION_DEV = gql`
+  mutation PrepareMicroDepositVerificationDev(
+    $accountId: String!
+    $userType: UserTypes
+    $requestFrom: String
+  ) {
+    prepareMicroDepositVerificationDev(
+      accountId: $accountId
+      userType: $userType
+      requestFrom: $requestFrom
+    ) {
+      success
+      message
+      verificationStatus
+      amounts
+    }
+  }
+`;

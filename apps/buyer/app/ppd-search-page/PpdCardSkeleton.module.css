@@ -1,0 +1,165 @@
+@keyframes shimmer {
+  0%   { background-position: -300% 0; }
+  100% { background-position: 300% 0; }
+}
+
+.skeletonBase {
+  background-color: rgba(0, 0, 0, 0.06);
+  background-image: linear-gradient(
+    90deg,
+    rgba(0,0,0,0.06)  0%,
+    rgba(0,0,0,0.08)  20%,
+    rgba(0,0,0,0.18)  50%,
+    rgba(0,0,0,0.08)  80%,
+    rgba(0,0,0,0.06) 100%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 1.3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  border-radius: 4px;
+}
+
+/* Card container - matches ppdCard */
+.skeletonCard {
+  background: #ffffff;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header section - matches ppdHeader */
+.skeletonHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.skeletonMeta {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.skeletonLogo {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  border-radius: 8px;
+}
+
+.skeletonDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonName {
+  width: 180px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.skeletonSub {
+  width: 220px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+/* Chat button placeholder */
+.skeletonChatBtn {
+  width: 120px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+/* Service row - matches serviceRow */
+.skeletonServiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Service card skeleton - matches serviceCard */
+.skeletonServiceCard {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8fafc;
+  flex: 0 0 330px;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.skeletonServiceImage {
+  width: 100%;
+  height: 150px;
+  border-radius: 0;
+}
+
+.skeletonServiceBody {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+  flex: 1;
+}
+
+.skeletonServiceTitle {
+  width: 70%;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.skeletonServiceDesc1 {
+  width: 100%;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.skeletonServiceDesc2 {
+  width: 85%;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.skeletonServiceDesc3 {
+  width: 60%;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Tags placeholder */
+.skeletonTagRow {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.skeletonTag {
+  width: 72px;
+  height: 24px;
+  border-radius: 12px;
+}
+
+.skeletonTagSmall {
+  width: 56px;
+  height: 24px;
+  border-radius: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .skeletonServiceCard {
+    flex: 0 0 240px;
+  }
+}

@@ -10,6 +10,7 @@ const PayxConfirmationModal = ({
   prefixType,
   PayxSuccessHandler,
   DirectBankSuccessHandler,
+  successHandler, // DEPRECATED: was CRB "Pay with Bank" → opened CrbBankModal; CRB checkout removed, no longer wired here (still accepted from callers, never invoked)
   TrackerNumber,
   onClose,
   TrackerCost,
@@ -124,7 +125,7 @@ const handlePaymentMethodCheck = (method:string) => {
             ) : (
               <>
                 {/* Payment Method Selection */}
-                <div className="d-flex justify-content-center gap-3 mb-4">
+                <div className="d-flex justify-content-center gap-3 mb-4 flex-wrap">
                   <label
                     className={`border rounded-3 px-4 py-2 d-flex align-items-center gap-2 ${
                       selectedMethod === 'payx' ? 'border-primary bg-light' : ''

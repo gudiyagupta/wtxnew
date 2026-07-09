@@ -12,8 +12,10 @@ import {
 } from 'recharts'
 import moment from 'moment'
 import Cookies from 'js-cookie'
-import { useMutation } from '@apollo/client'
+import { useMutation, useQuery } from '@apollo/client'
+import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api'
 import { SET_TEMPERATURE_ALERT } from 'apps/buyer/graphql/queries'
+import { GET_ORDER_DETAIL } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
 import { socket } from 'apps/buyer/utils/socket'
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook'
 import toast from 'react-hot-toast'
@@ -53,6 +55,75 @@ interface LocationRecord {
   timeStamp?: string
 }
 
+// Self-contained inline icons (no external CDN) for the current/live tracker position marker,
+// picked based on the order's transportedBy mode (Road/Air/Sea/Rail).
+const svgToDataUrl = (svgBody: string) =>
+  `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="#0d63f3" stroke="#ffffff" stroke-width="3"/>
+      ${svgBody}
+    </svg>`
+  )}`
+
+const TRUCK_ICON_URL = svgToDataUrl(`
+  <g fill="#ffffff">
+    <rect x="8" y="14" width="15" height="10" rx="1.2"/>
+    <path d="M23 17h5.5l3.5 4v3h-9z"/>
+    <circle cx="14" cy="25.5" r="2.4" fill="#0d63f3" stroke="#ffffff" stroke-width="1.3"/>
+    <circle cx="27" cy="25.5" r="2.4" fill="#0d63f3" stroke="#ffffff" stroke-width="1.3"/>
+  </g>
+`)
+
+const PLANE_ICON_URL = svgToDataUrl(`
+  <path fill="#ffffff" d="M20 6l2 9 9 4-9 1.3v6.7l3 3v2l-5-1.6-5 1.6v-2l3-3v-6.7l-9-1.3 9-4z"/>
+`)
+
+const SHIP_ICON_URL = svgToDataUrl(`
+  <g fill="#ffffff">
+    <path d="M10 25l2-7h16l2 7a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z"/>
+    <rect x="18.5" y="12" width="2" height="7"/>
+    <path d="M20.5 13l6 4-6 1.2z"/>
+  </g>
+`)
+
+const TRAIN_ICON_URL = svgToDataUrl(`
+  <g fill="#ffffff">
+    <rect x="12" y="11" width="16" height="14" rx="3"/>
+    <rect x="15" y="14" width="4" height="4" fill="#0d63f3"/>
+    <rect x="21" y="14" width="4" height="4" fill="#0d63f3"/>
+    <circle cx="16" cy="27" r="1.6"/>
+    <circle cx="24" cy="27" r="1.6"/>
+  </g>
+`)
+
+const TRANSPORT_ICON_BY_MODE: Record<string, string> = {
+  road: TRUCK_ICON_URL,
+  air: PLANE_ICON_URL,
+  sea: SHIP_ICON_URL,
+  rail: TRAIN_ICON_URL,
+}
+
+// Long-distance legs (e.g. farm pickup to a far-away current position) are drawn as a stylized
+// curved arc rather than a straight/road line, matching how flight-tracker style UIs show routes.
+function getCurvedPath(start: TrackPoint, end: TrackPoint, bendFactor = 0.18, segments = 64): TrackPoint[] {
+  const latDiff = end.lat - start.lat
+  const lngDiff = end.lng - start.lng
+  const controlPoint = {
+    lat: (start.lat + end.lat) / 2 - lngDiff * bendFactor,
+    lng: (start.lng + end.lng) / 2 + latDiff * bendFactor,
+  }
+
+  const points: TrackPoint[] = []
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    points.push({
+      lat: (1 - t) ** 2 * start.lat + 2 * (1 - t) * t * controlPoint.lat + t ** 2 * end.lat,
+      lng: (1 - t) ** 2 * start.lng + 2 * (1 - t) * t * controlPoint.lng + t ** 2 * end.lng,
+    })
+  }
+  return points
+}
+
 export default function TrackOrderPage() {
   const searchParams = useSearchParams()
   const pathName = usePathname()
@@ -73,12 +144,19 @@ export default function TrackOrderPage() {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT)
 
-  // Map refs
-  const mapInstanceRef = useRef<any>(null)
-  const mapContainerRef = useRef<HTMLDivElement | null>(null)
-  const vehicleMarkerRef = useRef<any>(null)
-  const routePolylineRef = useRef<any>(null)
-  const markersRef = useRef<any[]>([])
+  const { isLoaded: isMapLoaded, loadError: mapLoadError } = useLoadScript({
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
+  })
+  const mapRef = useRef<google.maps.Map | null>(null)
+  const [mapReady, setMapReady] = useState(false)
+  const onMapLoad = useCallback((map: google.maps.Map) => {
+    mapRef.current = map
+    setMapReady(true)
+  }, [])
+  const onMapUnmount = useCallback(() => {
+    mapRef.current = null
+    setMapReady(false)
+  }, [])
 
   // API Functions
   const getTrackerList = async () => {
@@ -417,258 +495,161 @@ export default function TrackOrderPage() {
         )[0]
       : null
   // Get location data for map
-  const liveLocationData: LocationRecord[] = 
-    trackData?.liveLocation && Array.isArray(trackData.liveLocation) 
-      ? trackData.liveLocation 
+  const liveLocationData: LocationRecord[] =
+    trackData?.liveLocation && Array.isArray(trackData.liveLocation)
+      ? trackData.liveLocation
       : []
-  const hasLiveLocation = liveLocationData.length > 0
   const farmLocation = trackData?.farmLocation
 
-  const sortedLocations = [...liveLocationData].sort((a: any, b: any) => {
-    const timeA = a.timeStamp ? new Date(a.timeStamp).getTime() : 0
-    const timeB = b.timeStamp ? new Date(b.timeStamp).getTime() : 0
-    return timeA - timeB
+  const sortedLocations = liveLocationData
+    .filter((loc): loc is LocationRecord => Boolean(loc))
+    .sort((a: any, b: any) => {
+      const timeA = a?.timeStamp ? new Date(a.timeStamp).getTime() : 0
+      const timeB = b?.timeStamp ? new Date(b.timeStamp).getTime() : 0
+      return timeA - timeB
+    })
+
+  const farmPoint: TrackPoint | null = useMemo(() => {
+    return farmLocation && farmLocation.lat && farmLocation.lan
+      ? {
+          lat: parseFloat(farmLocation.lat?.toString()),
+          lng: parseFloat(farmLocation.lan?.toString()),
+        }
+      : null
+  }, [farmLocation])
+
+  const livePoints: TrackPoint[] = useMemo(() => {
+    return sortedLocations
+      .map((loc) => ({
+        lat: parseFloat(loc?.lat?.toString()),
+        lng: parseFloat(loc?.lan?.toString()),
+      }))
+      .filter((point) => !Number.isNaN(point.lat) && !Number.isNaN(point.lng))
+  }, [sortedLocations])
+
+  const hasLiveLocation = livePoints.length > 0
+  const currentPoint = hasLiveLocation ? livePoints[livePoints.length - 1] : null
+
+  // Glide the vehicle marker smoothly between GPS pings (like a Zomato/Swiggy live-order map)
+  // instead of it teleporting to each new position. Only the marker's visual position animates —
+  // the route line, bounds-fitting, etc. all key off the real currentPoint so they stay accurate.
+  const [animatedVehiclePosition, setAnimatedVehiclePosition] = useState<TrackPoint | null>(null)
+  const vehicleAnimationFrameRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!currentPoint) return
+    setAnimatedVehiclePosition((prevPosition) => {
+      const from = prevPosition || currentPoint
+      if (from.lat === currentPoint.lat && from.lng === currentPoint.lng) return from
+
+      if (vehicleAnimationFrameRef.current) cancelAnimationFrame(vehicleAnimationFrameRef.current)
+      const duration = 1000
+      const startTime = performance.now()
+      const tick = (now: number) => {
+        const t = Math.min((now - startTime) / duration, 1)
+        const eased = 1 - Math.pow(1 - t, 3)
+        setAnimatedVehiclePosition({
+          lat: from.lat + (currentPoint.lat - from.lat) * eased,
+          lng: from.lng + (currentPoint.lng - from.lng) * eased,
+        })
+        if (t < 1) vehicleAnimationFrameRef.current = requestAnimationFrame(tick)
+      }
+      vehicleAnimationFrameRef.current = requestAnimationFrame(tick)
+      return from
+    })
+    return () => {
+      if (vehicleAnimationFrameRef.current) cancelAnimationFrame(vehicleAnimationFrameRef.current)
+    }
+  }, [currentPoint])
+
+  // Transport mode (Road/Air/Sea/Rail) + delivery destination come from the order's own detail
+  // record (same "id" as this page's orderId) — not from the tracking REST endpoints above.
+  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+    variables: { getOrderId: orderId },
+    skip: !orderId,
   })
 
-  // Use live location if available, otherwise use farm location
-  const mapLatLngs = useMemo(() => {
-    if (hasLiveLocation && sortedLocations.length > 0) {
-      return sortedLocations.map((loc) => [
-        parseFloat(loc?.lat?.toString()),
-        parseFloat(loc?.lan?.toString()),
-      ]) as [number, number][]
-    } else if (farmLocation && farmLocation.lat && farmLocation.lan) {
-      // Use farm location when no live location
-      return [
-        [
-          parseFloat(farmLocation.lat?.toString()),
-          parseFloat(farmLocation.lan?.toString()),
-        ],
-      ] as [number, number][]
-    }
-    // Default fallback
-    return [[54.691, 25.28]] as [number, number][]
-  }, [hasLiveLocation, sortedLocations, farmLocation])
+  const orderDetail = orderDetailData?.getOrder?.data
+  const transportedBy: string = orderDetail?.transportedBy || ''
+  const vehicleIconUrl = TRANSPORT_ICON_BY_MODE[transportedBy.toLowerCase()] || TRUCK_ICON_URL
 
-  const vehicleIcon = useMemo(() => {
-    if (typeof window === 'undefined') return null
-    const L = (window as any).L
-    return L?.icon
-      ? L.icon({
-          iconUrl: 'https://cdn-icons-png.flaticon.com/512/744/744465.png',
-          iconSize: [40, 40],
-          iconAnchor: [20, 20]
-        })
-      : null
-  }, [])
+  const destinationAddress = orderDetail?.deliveryAddress
+  const destinationAddressText = useMemo(() => {
+    if (!destinationAddress) return ''
+    return [
+      destinationAddress.addressLine1,
+      destinationAddress.addressLine2,
+      destinationAddress.city,
+      destinationAddress.state,
+      destinationAddress.postalCode,
+      destinationAddress.country,
+    ]
+      .filter(Boolean)
+      .join(', ')
+  }, [destinationAddress])
 
-  const loadLeaflet = useCallback(async () => {
-    if (typeof window === 'undefined') return null
-    if ((window as any).L) return (window as any).L
+  // The order's delivery address record already carries lat/lng directly — use that when present.
+  // Only fall back to geocoding the text address (client-side, via the Maps SDK already loaded)
+  // when coordinates weren't populated. If neither is available, no destination pin is shown —
+  // never a guessed location.
+  const destinationCoords: TrackPoint | null = useMemo(() => {
+    const lat = parseFloat(destinationAddress?.latitude)
+    const lng = parseFloat(destinationAddress?.longitude)
+    return !Number.isNaN(lat) && !Number.isNaN(lng) && (lat !== 0 || lng !== 0) ? { lat, lng } : null
+  }, [destinationAddress])
 
-    await new Promise<void>(resolve => {
-      const existingLink = document.querySelector('link[data-leaflet]')
-      if (!existingLink) {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
-        link.setAttribute('data-leaflet', 'true')
-        document.head.appendChild(link)
-      }
-
-      const script = document.createElement('script')
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
-      script.async = true
-      script.onload = () => resolve()
-      document.body.appendChild(script)
-    })
-
-    return (window as any).L
-  }, [])
-
-  // Update map with location data
-  const updateMapWithLocations = useCallback(() => {
-    if (!mapInstanceRef.current) return
-    const L = (window as any).L
-    if (!L) return
-
-    // Clear existing markers and polyline
-    markersRef.current.forEach((marker) => marker.remove())
-    markersRef.current = []
-    if (routePolylineRef.current) {
-      routePolylineRef.current.remove()
-      routePolylineRef.current = null
-    }
-
-    // If we have live location data, show route
-    if (hasLiveLocation && mapLatLngs.length > 1) {
-      // Add polyline for route
-      routePolylineRef.current = L.polyline(mapLatLngs, {
-        color: '#111',
-        weight: 4,
-        opacity: 0.9
-      }).addTo(mapInstanceRef.current)
-      mapInstanceRef.current.fitBounds(routePolylineRef.current.getBounds(), {
-        padding: [30, 30]
-      })
-
-      // Add start and end markers
-      const startMarker = L.circleMarker(mapLatLngs[0], {
-        radius: 5,
-        color: '#111',
-        fillColor: '#111',
-        fillOpacity: 1
-      })
-        .addTo(mapInstanceRef.current)
-        .bindPopup('Start Point')
-      markersRef.current.push(startMarker)
-
-      const endMarker = L.circleMarker(mapLatLngs[mapLatLngs.length - 1], {
-        radius: 5,
-        color: '#111',
-        fillColor: '#111',
-        fillOpacity: 1
-      })
-        .addTo(mapInstanceRef.current)
-        .bindPopup('Current Location')
-      markersRef.current.push(endMarker)
-
-      // Add vehicle marker at last location
-      if (vehicleMarkerRef.current) {
-        vehicleMarkerRef.current.setLatLng(mapLatLngs[mapLatLngs.length - 1])
-      } else {
-        vehicleMarkerRef.current = L.marker(
-          mapLatLngs[mapLatLngs.length - 1],
-          {
-            icon: vehicleIcon || undefined
-          }
-        ).addTo(mapInstanceRef.current)
-      }
-    } else if (mapLatLngs.length > 0) {
-      // Show farm location or single point
-      const center = mapLatLngs[0]
-      mapInstanceRef.current.setView(center, 12)
-
-      // Create marker for farm location or single live location point
-      const locationMarker = L.circleMarker(center, {
-        radius: 8,
-        color: '#111',
-        fillColor: '#111',
-        fillOpacity: 1
-      })
-        .addTo(mapInstanceRef.current)
-        .bindPopup(
-          hasLiveLocation 
-            ? 'Location' 
-            : farmLocation 
-            ? `Farm Location (${farmLocation.lat}, ${farmLocation.lan})`
-            : 'Location'
-        )
-      markersRef.current.push(locationMarker)
-
-      // Add vehicle marker only if it's a live location
-      if (hasLiveLocation) {
-        if (vehicleMarkerRef.current) {
-          vehicleMarkerRef.current.setLatLng(center)
-        } else {
-          vehicleMarkerRef.current = L.marker(center, {
-            icon: vehicleIcon || undefined
-          }).addTo(mapInstanceRef.current)
-        }
-      } else {
-        // Remove vehicle marker if showing farm location
-        if (vehicleMarkerRef.current) {
-          vehicleMarkerRef.current.remove()
-          vehicleMarkerRef.current = null
-        }
-      }
-    } else {
-      // Default view if no location data - always show something
-      const defaultCenter: [number, number] = farmLocation && farmLocation.lat && farmLocation.lan
-        ? [
-            parseFloat(farmLocation.lat.toString()),
-            parseFloat(farmLocation.lan.toString()),
-          ]
-        : [54.691, 25.28]
-      
-      mapInstanceRef.current.setView(defaultCenter, farmLocation ? 12 : 10)
-      
-      // Add a default marker if we have farm location
-      if (farmLocation && farmLocation.lat && farmLocation.lan) {
-        const defaultMarker = L.circleMarker(defaultCenter, {
-          radius: 8,
-          color: '#111',
-          fillColor: '#111',
-          fillOpacity: 1
-        })
-          .addTo(mapInstanceRef.current)
-          .bindPopup(`Farm Location (${farmLocation.lat}, ${farmLocation.lan})`)
-        markersRef.current.push(defaultMarker)
-      }
-    }
-  }, [mapLatLngs, hasLiveLocation, farmLocation, vehicleIcon])
-
-  // Initialize map
+  const [geocodedDestination, setGeocodedDestination] = useState<TrackPoint | null>(null)
   useEffect(() => {
-    if (!mapContainerRef.current || mapInstanceRef.current) return
-
-    let isMounted = true
-
-    loadLeaflet().then(L => {
-      if (!L || !isMounted || !mapContainerRef.current) return
-
-      const map = L.map(mapContainerRef.current, {
-        zoomControl: false
+    if (!isMapLoaded || destinationCoords || !destinationAddressText) {
+      setGeocodedDestination(null)
+      return
+    }
+    let cancelled = false
+    new google.maps.Geocoder()
+      .geocode({ address: destinationAddressText })
+      .then((result) => {
+        if (cancelled) return
+        const location = result.results?.[0]?.geometry?.location
+        setGeocodedDestination(location ? { lat: location.lat(), lng: location.lng() } : null)
       })
-      mapInstanceRef.current = map
-
-      L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
-        }
-      ).addTo(map)
-
-      // Invalidate size to ensure map renders properly
-      setTimeout(() => {
-        if (!isMounted || !mapInstanceRef.current) return
-        mapInstanceRef.current.invalidateSize()
-        updateMapWithLocations()
-      }, 300)
-    }).catch(error => {
-      console.error('Error loading Leaflet:', error)
-    })
-
+      .catch((error) => {
+        console.error('Error geocoding delivery address:', error)
+        if (!cancelled) setGeocodedDestination(null)
+      })
     return () => {
-      isMounted = false
-      if (mapInstanceRef.current) {
-        try {
-          ;(mapInstanceRef.current as any).remove()
-        } catch (error) {
-          console.warn('Error removing map:', error)
-        }
-        mapInstanceRef.current = null
-      }
-      vehicleMarkerRef.current = null
-      markersRef.current = []
-      routePolylineRef.current = null
+      cancelled = true
     }
-  }, [loadLeaflet, updateMapWithLocations])
+  }, [isMapLoaded, destinationCoords, destinationAddressText])
 
-  // Update map when location data changes or trackData loads
+  const destinationPoint = destinationCoords || geocodedDestination
+
+  // Traveled leg (farm → current position): a solid curved arc — a stylized line, not a literal
+  // road route, since origin/current can be in entirely different countries.
+  const traveledPath: TrackPoint[] = useMemo(() => {
+    if (farmPoint && currentPoint) return getCurvedPath(farmPoint, currentPoint)
+    if (livePoints.length > 1) return livePoints
+    return []
+  }, [farmPoint, currentPoint, livePoints])
+
+  // Remaining leg (current position → destination): dashed, since it hasn't happened yet.
+  const remainingPath: TrackPoint[] = useMemo(() => {
+    const origin = currentPoint || farmPoint
+    if (origin && destinationPoint) return getCurvedPath(origin, destinationPoint)
+    return []
+  }, [currentPoint, farmPoint, destinationPoint])
+
+  // No arbitrary default point — if the order truly has no location data, the map shows an empty state instead of a fake pin.
+  const hasMapData = Boolean(farmPoint || currentPoint || destinationPoint)
+  const mapCenter = currentPoint || farmPoint || destinationPoint || undefined
+
+  // Keep every known point (farm, current, destination) in view once the map instance is ready.
   useEffect(() => {
-    if (mapInstanceRef.current) {
-      // Invalidate size first, then update locations
-      const timer = setTimeout(() => {
-        if (mapInstanceRef.current) {
-          mapInstanceRef.current.invalidateSize()
-          updateMapWithLocations()
-        }
-      }, 150)
-      return () => clearTimeout(timer)
-    }
-  }, [mapLatLngs, trackData?.liveLocation, trackData?.farmLocation, updateMapWithLocations])
+    if (!mapReady || !mapRef.current) return
+    const allPoints = [...traveledPath, ...remainingPath]
+    if (allPoints.length < 2) return
+    const bounds = new google.maps.LatLngBounds()
+    allPoints.forEach((point) => bounds.extend(point))
+    mapRef.current.fitBounds(bounds, 48)
+  }, [mapReady, traveledPath, remainingPath])
 
 
   // Get tracker display data
@@ -747,8 +728,60 @@ export default function TrackOrderPage() {
             Back to Order Page
           </Link>
         </div>
-        <div style={{ padding: '2rem', textAlign: 'center' }}>
-          Loading...
+
+        <div className={styles.topGrid}>
+          <div className={`${styles.card} ${styles.mapCard}`}>
+            <div className={styles.mapContainer}>
+              <div className={styles.mapSkeleton} />
+            </div>
+            <div className={styles.alertRow}>
+              <div className={styles.skeletonBlock} style={{ width: 70, height: 16 }} />
+              <div className={styles.skeletonBlock} style={{ width: 220, height: 36, borderRadius: 12, marginLeft: 'auto' }} />
+            </div>
+          </div>
+
+          <div className={`${styles.card} ${styles.monitorCard}`}>
+            <div className={styles.monitorHeader + ' p-3'}>
+              <div className={styles.skeletonBlock} style={{ width: 170, height: 18 }} />
+              <div className={styles.skeletonBlock} style={{ width: 130, height: 14 }} />
+            </div>
+
+            <div className={styles.trackerList}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className={styles.skeletonBlock} style={{ height: 44, borderRadius: 10 }} />
+              ))}
+            </div>
+
+            <div className={styles.chartSection}>
+              <div className={styles.skeletonBlock} style={{ width: '100%', height: '100%', borderRadius: 10 }} />
+            </div>
+
+            <div className={styles.statsRow}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className={styles.statItem}>
+                  <div className={styles.skeletonBlock} style={{ width: 70, height: 11, marginBottom: 6 }} />
+                  <div className={styles.skeletonBlock} style={{ width: 50, height: 15 }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className={`${styles.card} ${styles.tableCard}`}>
+          <div className={styles.tableHeader}>
+            <span>Time Stamp</span>
+            <span>Cargo Temperature</span>
+            <span>Humidity</span>
+            <span>Last Update</span>
+            <span>Cargo Alert</span>
+          </div>
+          {[0, 1, 2, 3, 4].map((rowIdx) => (
+            <div key={rowIdx} className={styles.tableRow}>
+              {[0, 1, 2, 3, 4].map((colIdx) => (
+                <div key={colIdx} className={styles.skeletonBlock} style={{ height: 13, width: '75%' }} />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     )
@@ -765,7 +798,93 @@ export default function TrackOrderPage() {
       <div className={styles.topGrid}>
         <div className={`${styles.card} ${styles.mapCard}`}>
           <div className={styles.mapContainer}>
-            <div ref={mapContainerRef} className={styles.map} />
+            {mapLoadError && (
+              <div className={styles.mapSkeleton} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <p>Unable to load the map. Please try again later.</p>
+              </div>
+            )}
+            {!isMapLoaded && !mapLoadError && <div className={styles.mapSkeleton} />}
+            {isMapLoaded && !hasMapData && (
+              <div className={styles.mapSkeleton} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <p>No location data available for this order yet.</p>
+              </div>
+            )}
+            {isMapLoaded && hasMapData && (
+              <GoogleMap
+                mapContainerClassName={`${styles.map} ${styles.mapVisible}`}
+                zoom={traveledPath.length > 1 || remainingPath.length > 1 ? 10 : 12}
+                center={mapCenter}
+                onLoad={onMapLoad}
+                onUnmount={onMapUnmount}
+                options={{ streetViewControl: false, mapTypeControl: false, zoomControl: false }}
+              >
+                {traveledPath.length > 1 && (
+                  <Polyline
+                    path={traveledPath}
+                    options={{ strokeColor: '#0d63f3', strokeOpacity: 0.85, strokeWeight: 4 }}
+                  />
+                )}
+                {remainingPath.length > 1 && (
+                  <Polyline
+                    path={remainingPath}
+                    options={{
+                      strokeOpacity: 0,
+                      strokeColor: '#94a3b8',
+                      icons: [{
+                        icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 },
+                        offset: '0',
+                        repeat: '12px',
+                      }],
+                    }}
+                  />
+                )}
+                {farmPoint && (
+                  <Marker
+                    position={farmPoint}
+                    title='Farm / Pickup Location'
+                    icon={{
+                      path: google.maps.SymbolPath.CIRCLE,
+                      scale: 7,
+                      fillColor: '#22c55e',
+                      fillOpacity: 1,
+                      strokeColor: '#fff',
+                      strokeWeight: 2,
+                    }}
+                  />
+                )}
+                {hasLiveLocation && currentPoint && (
+                  <Marker
+                    position={animatedVehiclePosition || currentPoint}
+                    title={`Current Location${transportedBy ? ` (${transportedBy})` : ''}`}
+                    icon={{
+                      url: vehicleIconUrl,
+                      scaledSize: new google.maps.Size(40, 40),
+                      anchor: new google.maps.Point(20, 20),
+                    }}
+                  />
+                )}
+                {destinationPoint && (
+                  <Marker
+                    position={destinationPoint}
+                    title='Delivery Destination'
+                    icon={{
+                      path: google.maps.SymbolPath.CIRCLE,
+                      scale: 7,
+                      fillColor: '#ef4444',
+                      fillOpacity: 1,
+                      strokeColor: '#fff',
+                      strokeWeight: 2,
+                    }}
+                  />
+                )}
+              </GoogleMap>
+            )}
+            {isMapLoaded && hasLiveLocation && (
+              <div className={styles.mapLiveBadge}>
+                <span className={styles.liveDot} />
+                Live
+              </div>
+            )}
           </div>
 
           <div className={styles.alertRow}>

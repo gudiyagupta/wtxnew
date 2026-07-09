@@ -3,13 +3,11 @@ import {
   profileStyles,
   ProfileCard,
   ProfileInfoGrid,
-  Spinner,
 } from '@wtx/shared/ui';
-import { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
-import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
 import { Storage } from 'aws-amplify';
 import clsx from 'clsx';
@@ -34,12 +32,8 @@ import {
   KycStatus,
   slugify,
 } from 'apps/seller/utils/functions';
-import BankListModal from 'apps/seller/components/modal/BankListModal';
-import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
-import {
-  FETCH_PLAID_DETAILS,
-  GET_LINK_TOKEN,
-} from 'apps/seller/graphql/queries/plaid';
+import CrbBankModal from 'apps/seller/components/modal/CrbBankModal';
+import CrbRelinkBanner from 'apps/seller/components/CrbRelinkBanner';
 import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
@@ -58,6 +52,7 @@ import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from '../../../g
 import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 import { VERIFIED_SELLER_BADGE, VERIFIED_FARM_BADGE } from '../../../assets';
 import Image from 'next/image';
+import './profile-animations.css';
 
 const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
@@ -142,6 +137,7 @@ const UserProfile = () => {
   const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
+  const [hasFetched, setHasFetched] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -158,10 +154,6 @@ const UserProfile = () => {
     fetchPolicy: 'network-only',
   });
 
-  // store plaid creds
-  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
   const [updateCommonDetails] = useMutation(STEP_WISE_ONBOARDING_ACTION);
   const [linkPayXAccount] = useMutation(LINK_PAYX);
   const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
@@ -177,7 +169,9 @@ const UserProfile = () => {
       setOnboardingPending(true);
     }
   }, [onboardingProgressData]);
-useEffect(() => {
+
+  // Check URL for openDrawer param to open bank drawer
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const openDrawer = params.get('openDrawer');
@@ -203,37 +197,8 @@ useEffect(() => {
     };
   }, []);
 
-  // fetch plaid details
-  const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_PLAID_DETAILS, {
-    variables: {
-      userType: 'SELLER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-    fetchPolicy: 'network-only',
-  });
-
-  // get link token
-  const {
-    loading: linkTokenLoader,
-    data: linkTokenData,
-    refetch,
-  } = useQuery(GET_LINK_TOKEN, {
-    variables: {
-      userType: 'SELLER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  // plaid states
+  // bank-select states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
-  const [bankList, setBankList] = useState([]);
-  const [fetchToken, setFetchToken] = useState('');
-  const [existingModal, setExistingModal] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
   const [manageAccount, setManageAccount] = useState(false);
   const [selectBankOption,setSelectBankOption]=useState(false)
   const [openplaid,setopenplaid]=useState(false)
@@ -242,6 +207,7 @@ useEffect(() => {
   const [isAvatarUploading, setIsAvatarUploading] = useState<boolean>(false);
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
+  const profScrollObserverRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
     const getToken = Cookies.get('userId');
@@ -271,6 +237,10 @@ useEffect(() => {
       skip: !currentSeller,
     }
   );
+
+  // treat "query not yet started" (currentSeller not set) as loading to prevent N/A flash
+  const profileLoading = !currentSeller || loading;
+  const farmProfileLoading = !currentSeller || farmLoading;
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
@@ -431,24 +401,6 @@ useEffect(() => {
     setAvatarUrl(SellerDetail?.image || '');
   }, [SellerDetail?.image]);
 
-  // set bank details on get seller details api
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
-      const bankDetail = bankListData.fetchPlaidDetail.accounts[0];
-      setBankDetailsData({
-        accountHolderName: bankDetail?.owners[0]?.names[0] || '',
-        accountNumber: bankDetail?.mask || '',
-        bankName: bankDetail?.name || '',
-      });
-    } else {
-      setBankDetailsData({
-        accountHolderName: '',
-        accountNumber: '',
-        bankName: '',
-      });
-    }
-  }, [bankListData]);
-
   const deleteFarm = async (FarmId: any) => {
     try {
       const { data } = await deleteFarmDetails({
@@ -481,35 +433,6 @@ useEffect(() => {
     setShowFarmModal(false);
     resetDropdownValue();
   };
-  // Plaid logic starts here
-  const config = {
-    token: fetchToken,
-    onSuccess: async (public_token: any, metadata: any) => {
-      setFetchToken('');
-      refetch();
-      try {
-        const { data } = await storePlaidCreds({
-          variables: {
-            publicToken: metadata?.public_token,
-            userType: 'SELLER',
-          },
-        });
-        if (data?.storePlaidCredentials?.success) {
-          toast.success('Bank account added successfully!');
-          refetchBankList();
-        } else {
-          toast.error(data?.storePlaidCredentials?.message);
-        }
-      } catch (err: any) {
-        console.log(err.message);
-      }
-    },
-    onExit: (error: any, metadata: any) => {
-      existingModal && setOpenBankListModal(true);
-    },
-  };
-
-  const { open: openPlaid, ready } = usePlaidLink(config);
 
   // function to handle switch seller to PPD profile
   const handleSwitchToPPD = async () => {
@@ -559,16 +482,6 @@ useEffect(() => {
       });
     }
   };
-
-  useEffect(() => {
-    if (linkTokenData?.getLinkToken?.token)
-      setFetchToken(linkTokenData?.getLinkToken?.token);
-  }, [linkTokenData]);
-
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts)
-      setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  }, [bankListData]);
 
   // function to handle which payX modal to open
   const handlePayXModal = () => {
@@ -661,9 +574,7 @@ useEffect(() => {
     }
   }, [data?.getSellerDetailsById?.data]);
 
-  const hasPlaidAccount = Boolean(
-    bankListData?.fetchPlaidDetail?.accounts?.length
-  );
+  const hasPlaidAccount = Boolean(SellerDetail?.isAccountAdded);
   const joinDate = formatDate(SellerDetail?.createdAt);
   const verificationStatus = KycStatus(SellerDetail?.kyc?.status || '');
   const isVerificationPending = getKycStatus(SellerDetail?.kyc);
@@ -1133,9 +1044,56 @@ useEffect(() => {
     }
   };
 
+  // Scroll-enter observer for below-fold profile sections — must run after loading vars are declared
+  useEffect(() => {
+    profScrollObserverRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            profScrollObserverRef.current?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.04 }
+    );
+    const targets = document.querySelectorAll('.prof-scroll-enter');
+    targets.forEach((el) => profScrollObserverRef.current?.observe(el));
+    return () => profScrollObserverRef.current?.disconnect();
+  }, [profileLoading, farmProfileLoading]);
+
   return (
-    <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
-      <div className={clsx('container', profileStyles.page)} style={{paddingTop:"10px"}}>
+    <div className={clsx('container', profileStyles.page)} style={{paddingTop:"10px"}}>
+
+        {/* ── Hero: Seller Profile Card ── */}
+        {profileLoading ? (
+          <div className="prof-skel-card prof-section-reveal delay-0">
+            <div className="prof-skel-card-header">
+              <div className="prof-shimmer prof-skel-card-title" />
+              <div className="prof-skel-card-actions">
+                {[130, 110, 110, 90].map((w) => (
+                  <div key={w} className="prof-shimmer prof-skel-btn" style={{ width: w }} />
+                ))}
+              </div>
+            </div>
+            <div className="prof-skel-hero-body">
+              <div className="prof-skel-hero-summary">
+                <div className="prof-shimmer prof-skel-avatar" />
+                <div className="prof-skel-summary-body">
+                  <div className="prof-shimmer prof-skel-name" />
+                  <div className="prof-shimmer prof-skel-meta" />
+                  <div className="prof-shimmer prof-skel-company" />
+                  <div className="prof-skel-tags">
+                    {[90, 100, 80].map((w) => (
+                      <div key={w} className="prof-shimmer prof-skel-tag" style={{ width: w }} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="prof-content-reveal delay-0">
         <ProfileCard
           title="Seller Profile"
           actions={
@@ -1247,9 +1205,11 @@ useEffect(() => {
             </div>
           </div>
         </ProfileCard>
+        </div>
+        )}
 
-        {(!onboardingComplete || onboardingPending) && (
-          <div className={profileStyles.onboardingNotice}>
+        {!profileLoading && (!onboardingComplete || onboardingPending) && (
+          <div className={`${profileStyles.onboardingNotice} prof-content-reveal delay-0`}>
             <div>
               <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
               <p className={profileStyles.noticeText}>
@@ -1273,6 +1233,26 @@ useEffect(() => {
         )}
 
         <div className={profileStyles.sectionGrid}>
+
+          {/* ── Personal Details + Business Info ── */}
+          {profileLoading ? (
+            <div className="prof-skel-card prof-section-reveal delay-1">
+              <div className="prof-skel-paired">
+                {['Personal Details', 'Business Information'].map((title) => (
+                  <div key={title} className="prof-skel-column">
+                    <div className="prof-shimmer prof-skel-col-title" />
+                    {[75, 60, 80, 55].map((w, i) => (
+                      <div key={i} className="prof-skel-field">
+                        <div className="prof-shimmer prof-skel-field-label" />
+                        <div className="prof-shimmer prof-skel-field-value" style={{ width: `${w}%` }} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-content-reveal delay-1">
           <ProfileCard
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
@@ -1302,6 +1282,8 @@ useEffect(() => {
               />
             </div>
           </ProfileCard>
+          </div>
+          )}
 
           <LinkedAccounts
             accounts={mappedPayXAccounts}
@@ -1311,6 +1293,23 @@ useEffect(() => {
             onRemovePayxAccount={handleRemobePayxAccount}
           />
 
+          {/* ── Business Profile ── */}
+          {profileLoading ? (
+            <div className="prof-skel-card prof-section-reveal delay-2">
+              <div className="prof-skel-card-header">
+                <div className="prof-shimmer prof-skel-card-title" style={{ width: 150 }} />
+              </div>
+              <div className="prof-skel-biz-body">
+                {[70, 55, 80, 60, 65, 75].map((w, i) => (
+                  <div key={i} className="prof-skel-field">
+                    <div className="prof-shimmer prof-skel-field-label" />
+                    <div className="prof-shimmer prof-skel-field-value" style={{ width: `${w}%` }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-content-reveal delay-2">
           <ProfileCard
             title="Business Profile"
             bodyClassName={profileStyles.singleColumnBody}
@@ -1321,7 +1320,30 @@ useEffect(() => {
               layout="inline"
             />
           </ProfileCard>
+          </div>
+          )}
 
+          {/* ── Business Documents ── */}
+          {profileLoading ? (
+            <div className="prof-skel-card prof-scroll-enter">
+              <div className="prof-skel-card-header">
+                <div className="prof-shimmer prof-skel-card-title" style={{ width: 170 }} />
+              </div>
+              <div className="prof-skel-docs-body">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="prof-skel-doc-tile">
+                    <div className="prof-shimmer prof-skel-doc-title" />
+                    <div className="prof-skel-doc-files">
+                      {[0, 1].map((j) => (
+                        <div key={j} className="prof-shimmer prof-skel-doc-file" />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-scroll-enter">
           <ProfileCard
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
@@ -1367,7 +1389,33 @@ useEffect(() => {
               </p>
             )}
           </ProfileCard>
+          </div>
+          )}
 
+          {/* ── Farm Details ── */}
+          {farmProfileLoading ? (
+            <div className="prof-skel-card prof-scroll-enter">
+              <div className="prof-skel-card-header">
+                <div className="prof-shimmer prof-skel-card-title" style={{ width: 130 }} />
+                <div className="prof-shimmer prof-skel-btn-sm" />
+              </div>
+              <div className="prof-skel-farm-body">
+                {[0, 1].map((i) => (
+                  <div key={i} className="prof-skel-farm-item">
+                    <div className="prof-skel-farm-row">
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div className="prof-shimmer prof-skel-farm-name" />
+                        <div className="prof-shimmer prof-skel-farm-num" />
+                      </div>
+                      <div className="prof-shimmer prof-skel-farm-badge" />
+                    </div>
+                    <div className="prof-shimmer prof-skel-field-value" style={{ width: '60%' }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prof-scroll-enter">
           <ProfileCard
             title="Farm Details"
             actions={
@@ -1538,8 +1586,10 @@ useEffect(() => {
               </p>
             )}
           </ProfileCard>
+          </div>
+          )}
+
         </div>
-      </div>
       {showFarmModal && (
         <AddSellerFarm
           onClose={handleCloseModal}
@@ -1558,23 +1608,10 @@ useEffect(() => {
       )}
 
       {openBankListModal && (
-        <BankListModal
-          banks={bankList}
-          loading={bankLoader}
-          addBank={() => {
-            setOpenBankListModal(false);
-            setExistingModal(true);
-            ready && fetchToken.length && openPlaid();
-          }}
-          onClose={() => {
-            setOpenBankListModal(false);
-            setExistingModal(false);
-          }}
-          successHandler={() => {
-            setOpenBankListModal(false);
-          }}
-          selectedBank={selectedBank}
-          setSelectedBank={setSelectedBank}
+        <CrbBankModal
+          userType="SELLER"
+          onChanged={refetchSellerDetails}
+          onClose={() => setOpenBankListModal(false)}
         />
       )}
 
@@ -1610,24 +1647,10 @@ useEffect(() => {
       )}
 
       {openplaid && (
-        <BankListModal
-          banks={bankList}
-          loading={bankLoader}
-          addBank={() => {
-            setExistingModal(true);
-            ready && fetchToken.length && openPlaid();
-            setopenplaid(false);
-          }}
-          onClose={() => {
-            setopenplaid(false);
-            setExistingModal(false);
-          }}
-          successHandler={() => {
-            refetchBankList();
-            setopenplaid(false);
-          }}
-          selectedBank={selectedBank}
-          setSelectedBank={setSelectedBank}
+        <CrbBankModal
+          userType="SELLER"
+          onChanged={refetchSellerDetails}
+          onClose={() => setopenplaid(false)}
         />
       )}
 
@@ -1661,7 +1684,7 @@ useEffect(() => {
       />
 
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
-    </Spinner>
+    </div>
   );
 };
 

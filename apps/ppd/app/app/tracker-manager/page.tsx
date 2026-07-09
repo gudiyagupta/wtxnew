@@ -1,12 +1,17 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants, paginationVariants } from 'apps/ppd/utils/motionVariants';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import { FilterToolbar } from '../../../components/table-header/filter-toolbar';
-import { DynamicTable, DynamicTableColumn } from '../../../components/table/dynamic-table';
+import {
+  DynamicTable,
+  DynamicTableColumn,
+} from '../../../components/table/dynamic-table';
 import CustomPaginationPPD from '../../../components/pagination/CustomPaginationPPD';
 import {
   GET_ALL_TRACKERS,
@@ -21,7 +26,10 @@ import ConfirmTrackerBulk from '../../../components/IntegrityTracker/confirmTrac
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal';
 import PayXPaymentModal from '../../../components/modal/PayX-Payment-Modal';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
-import { MARK_TRACKER_ORDER_AS_DELIVERED, ORDER_TRACKER_IN_BULK } from '../../../graphql/mutation/query';
+import {
+  MARK_TRACKER_ORDER_AS_DELIVERED,
+  ORDER_TRACKER_IN_BULK,
+} from '../../../graphql/mutation/query';
 import { GET_PLATFORM_FEE } from '../../../graphql/queries/new-rfq';
 import { useSocketHook } from '../../../utils/useSocketHook';
 import { initializeSocketListeners } from '../../../utils/socketData';
@@ -58,7 +66,7 @@ const TrackerManagerPage = () => {
   const [trackerQuantityInput, setTrackerQuantityInput] = useState('100');
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10;
-  
+
   // Modal states
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showDirectBankModal, setShowDirectBankModal] = useState(false);
@@ -72,6 +80,11 @@ const TrackerManagerPage = () => {
   const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
+
+  // False until sellerId is known AND all three queries have returned a response.
+  // Stays false during: initial render, cookie read, and while any query is in-flight.
+  // Once true, it never goes back to false (skeleton only shown on initial load).
+  const [isPageReady, setIsPageReady] = useState(false);
 
   useSocketHook({ type: 'payx' });
 
@@ -113,26 +126,48 @@ const TrackerManagerPage = () => {
   });
 
   // Fetch tracker inventory stats
-  const { data: inventoryData, loading: inventoryLoading, refetch: refetchInventory } = useQuery(GET_TRACKER_INVENTORY, {
+  const {
+    data: inventoryData,
+    loading: inventoryLoading,
+    refetch: refetchInventory,
+  } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
     skip: !sellerId,
   });
 
   // Fetch tracker orders by seller ID
-  const { data: trackerOrdersData, loading: trackerOrdersLoading, refetch: refetchTrackerOrders } = useQuery(
-    GET_TRACKER_ORDERS_BY_PPD_ID,
-    {
-      fetchPolicy: 'network-only',
-      skip: !sellerId,
-    }
-  );
+  const {
+    data: trackerOrdersData,
+    loading: trackerOrdersLoading,
+    refetch: refetchTrackerOrders,
+  } = useQuery(GET_TRACKER_ORDERS_BY_PPD_ID, {
+    fetchPolicy: 'network-only',
+    skip: !sellerId,
+  });
 
   // Platform fee (for PayX breakdown)
   const { data: feeData } = useQuery(GET_PLATFORM_FEE);
 
+  // Mark the page as ready once sellerId has been resolved AND all three queries
+  // have completed (loading flags all false + each query has returned data/error).
+  // Using useEffect ensures this only fires after Apollo has actually settled —
+  // it never triggers in the brief window between sellerId being set and loading=true.
+  useEffect(() => {
+    if (isPageReady) return;
+    if (!sellerId) return; // still waiting for cookie
+    if (loading || trackerOrdersLoading || inventoryLoading) return; // queries in-flight
+    // Apollo returns data as undefined while skipped and transitions to an object once
+    // the query completes. All three being non-undefined means responses have arrived.
+    if (data === undefined || trackerOrdersData === undefined || inventoryData === undefined) return;
+    setIsPageReady(true);
+  }, [sellerId, loading, trackerOrdersLoading, inventoryLoading, data, trackerOrdersData, inventoryData, isPageReady]);
+
   // Map API data to Tracker interface
   const trackers: Tracker[] = useMemo(() => {
-    if (!data?.getAllTrackers?.data || !Array.isArray(data.getAllTrackers.data)) {
+    if (
+      !data?.getAllTrackers?.data ||
+      !Array.isArray(data.getAllTrackers.data)
+    ) {
       return [];
     }
 
@@ -141,7 +176,8 @@ const TrackerManagerPage = () => {
       .map((tracker: any) => {
         // Map connectionStatus to currentStatus
         const currentStatus =
-          tracker.connectionStatus === 'Connected' || tracker.connectionStatus === 'connected'
+          tracker.connectionStatus === 'Connected' ||
+          tracker.connectionStatus === 'connected'
             ? 'Connected'
             : 'Not Connected';
 
@@ -173,7 +209,6 @@ const TrackerManagerPage = () => {
   const connectedTrackers = inventory?.connectedTrackers || 0;
   const inStock = inventory?.currentStock || 0;
   const pendingTrackers = inventory?.totalTrackerPurchased || 0;
- 
 
   const handleQuantityChange = (delta: number) => {
     setTrackerQuantity((prev) => {
@@ -185,9 +220,11 @@ const TrackerManagerPage = () => {
 
   // Create payment mutation
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
-  
+
   // Mark tracker order as delivered mutation
-  const [markTrackerOrderAsDelivered] = useMutation(MARK_TRACKER_ORDER_AS_DELIVERED);
+  const [markTrackerOrderAsDelivered] = useMutation(
+    MARK_TRACKER_ORDER_AS_DELIVERED
+  );
   // Order tracker in bulk mutation (only after receipt submission)
   const [orderTrackerInBulk] = useMutation(ORDER_TRACKER_IN_BULK);
 
@@ -207,7 +244,9 @@ const TrackerManagerPage = () => {
     const payxId = Cookies.get('payxAccountId');
     const refreshToken = Cookies.get('payxRefreshToken');
     if (!payxId || !refreshToken) {
-      toast.error('PayX account is not linked. Please link your PayX account in your profile to make tracker payments.');
+      toast.error(
+        'PayX account is not linked. Please link your PayX account in your profile to make tracker payments.'
+      );
       return;
     }
 
@@ -223,7 +262,10 @@ const TrackerManagerPage = () => {
       });
 
       if (!orderDataResponse?.orderTrackerInBulk?.success) {
-        toast.error(orderDataResponse?.orderTrackerInBulk?.message || 'Failed to create order');
+        toast.error(
+          orderDataResponse?.orderTrackerInBulk?.message ||
+            'Failed to create order'
+        );
         toast.dismiss(toastId);
         return;
       }
@@ -267,7 +309,10 @@ const TrackerManagerPage = () => {
       });
 
       if (!orderDataResponse?.orderTrackerInBulk?.success) {
-        toast.error(orderDataResponse?.orderTrackerInBulk?.message || 'Failed to create order');
+        toast.error(
+          orderDataResponse?.orderTrackerInBulk?.message ||
+            'Failed to create order'
+        );
         toast.dismiss(toastId);
         return;
       }
@@ -288,7 +333,7 @@ const TrackerManagerPage = () => {
             receipientName: 'WTX ADMIN',
             receipientType: 'ADMIN',
             image: receiptUrl,
-            receipientId:'ad3e07ce-c502-40fd-bce2-842616837ac9',
+            receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             referenceId: transactionId,
             paymentBy: 'TRACKER',
             orderId: newOrderId,
@@ -354,7 +399,10 @@ const TrackerManagerPage = () => {
 
   useEffect(() => {
     if (showPayxModal && payxOrderId && orderData && socket) {
-      const amount = payxTotalAmount?.toFixed(2) ?? orderData?.totalAmount?.toFixed(2) ?? '0';
+      const amount =
+        payxTotalAmount?.toFixed(2) ??
+        orderData?.totalAmount?.toFixed(2) ??
+        '0';
       const cleanup = initializeSocketListeners(
         socket,
         payxOrderId,
@@ -366,7 +414,14 @@ const TrackerManagerPage = () => {
       );
       return cleanup;
     }
-  }, [socket, showPayxModal, payxOrderId, orderData, payxTotalAmount, PayxExtraBody]);
+  }, [
+    socket,
+    showPayxModal,
+    payxOrderId,
+    orderData,
+    payxTotalAmount,
+    PayxExtraBody,
+  ]);
 
   const handlePayxPaymentComplete = async (plaidTransactionId: string) => {
     if (!payxOrderId || !orderData || !plaidTransactionId) return;
@@ -383,8 +438,12 @@ const TrackerManagerPage = () => {
             receipientType: 'ADMIN',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             image: '',
+            // For CRB the engine has no plaidTransactionId — the modal passes
+            // crbLeg1PaymentId/paymentId here, and paymentFlow marks the rail so
+            // ppd-be records it as CRB instead of the legacy MANUAL default.
             referenceId: plaidTransactionId,
             paymentBy: 'TRACKER',
+            paymentFlow: 'CRB',
             orderId: payxOrderId,
           },
         },
@@ -412,16 +471,19 @@ const TrackerManagerPage = () => {
 
   // Get all tracker orders from API (excluding delivered orders)
   useEffect(() => {
-    if (trackerOrdersData?.getTrackerOrdersByPpdId?.success && trackerOrdersData?.getTrackerOrdersByPpdId?.data) {
+    if (
+      trackerOrdersData?.getTrackerOrdersByPpdId?.success &&
+      trackerOrdersData?.getTrackerOrdersByPpdId?.data
+    ) {
       const ordersData = trackerOrdersData.getTrackerOrdersByPpdId.data;
       // Handle both array and single object responses
       const orders = Array.isArray(ordersData) ? ordersData : [ordersData];
-      
+
       if (orders.length > 0) {
         // Filter out delivered orders - only show non-delivered orders
-        const nonDeliveredOrders = orders.filter((order: any) => 
-          order.orderStatus && 
-          order.orderStatus.toLowerCase() !== 'delivered'
+        const nonDeliveredOrders = orders.filter(
+          (order: any) =>
+            order.orderStatus && order.orderStatus.toLowerCase() !== 'delivered'
         );
         // Sort latest first and keep only the latest order
         const sortedOrders = [...nonDeliveredOrders].sort((a: any, b: any) => {
@@ -431,15 +493,17 @@ const TrackerManagerPage = () => {
         });
         const latestOrders = sortedOrders.length > 0 ? [sortedOrders[0]] : [];
         setTrackerOrders(latestOrders);
-        
+
         // Set the first non-delivered order as active for backward compatibility
-        const activeOrder = sortedOrders.length > 0
-          ? sortedOrders.find((order: any) =>
-              order.orderStatus && 
-              order.orderStatus.toLowerCase() !== 'cancelled'
-            ) || sortedOrders[0]
-          : null;
-        
+        const activeOrder =
+          sortedOrders.length > 0
+            ? sortedOrders.find(
+                (order: any) =>
+                  order.orderStatus &&
+                  order.orderStatus.toLowerCase() !== 'cancelled'
+              ) || sortedOrders[0]
+            : null;
+
         if (activeOrder) {
           setActiveOrderId(activeOrder._id);
           const nextQuantity = activeOrder.totalTrackerQuantity || 100;
@@ -467,13 +531,19 @@ const TrackerManagerPage = () => {
       });
 
       if (data?.markTrackerOrderAsDelivered?.success) {
-        toast.success(data?.markTrackerOrderAsDelivered?.message || 'Order marked as delivered successfully');
+        toast.success(
+          data?.markTrackerOrderAsDelivered?.message ||
+            'Order marked as delivered successfully'
+        );
         // Refetch trackers to update the UI
         refetch();
         refetchTrackerOrders();
         refetchInventory();
       } else {
-        toast.error(data?.markTrackerOrderAsDelivered?.message || 'Failed to mark order as delivered');
+        toast.error(
+          data?.markTrackerOrderAsDelivered?.message ||
+            'Failed to mark order as delivered'
+        );
       }
       toast.dismiss(toastId);
     } catch (err: any) {
@@ -501,14 +571,18 @@ const TrackerManagerPage = () => {
       key: 'trackerId',
       header: 'TRACKER ID',
       render: (row) => (
-        <span className={row.trackerId === '-' ? styles.emptyValue : ''}>{row.trackerId}</span>
+        <span className={row.trackerId === '-' ? styles.emptyValue : ''}>
+          {row.trackerId}
+        </span>
       ),
     },
     {
       key: 'orderId',
       header: 'PO ID',
       render: (row) => (
-        <span className={row.orderId === '-' ? styles.emptyValue : ''}>{row.orderId || '-'}</span>
+        <span className={row.orderId === '-' ? styles.emptyValue : ''}>
+          {row.orderId || '-'}
+        </span>
       ),
     },
     {
@@ -517,7 +591,9 @@ const TrackerManagerPage = () => {
       render: (row) => (
         <span
           className={`${styles.statusBadge} ${
-            row.currentStatus === 'Connected' ? styles.statusConnected : styles.statusNotConnected
+            row.currentStatus === 'Connected'
+              ? styles.statusConnected
+              : styles.statusNotConnected
           }`}
         >
           {row.currentStatus}
@@ -529,8 +605,13 @@ const TrackerManagerPage = () => {
       header: 'Action',
       render: (row) => (
         <div className={styles.actionCell}>
-          {row.currentStatus === 'Connected' && row.orderId && row.orderId !== '-' ? (
-            <Link href={`/app/track-order?id=${row.orderId}`} className={styles.trackLink}>
+          {row.currentStatus === 'Connected' &&
+          row.orderId &&
+          row.orderId !== '-' ? (
+            <Link
+              href={`/app/track-order?id=${row.orderId}`}
+              className={styles.trackLink}
+            >
               Track Order
             </Link>
           ) : (
@@ -541,15 +622,116 @@ const TrackerManagerPage = () => {
     },
   ];
 
+  if (!isPageReady) {
+    const shimmer: React.CSSProperties = {
+      background: 'linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)',
+      backgroundSize: '200% 100%',
+      animation: 'trackerManagerShimmer 1.4s ease-in-out infinite',
+      borderRadius: '6px',
+    };
+    const block = (w: string, h: string, extra?: React.CSSProperties): React.CSSProperties => ({
+      ...shimmer, width: w, height: h, ...extra,
+    });
+    return (
+      <motion.section
+        style={{ width: '100%', minHeight: 'calc(100vh - 140px)', padding: '5px', background: '#ffffff' }}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <style>{`
+          @keyframes trackerManagerShimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+          }
+          @keyframes trackerManagerFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
+        <div style={{ margin: '0 auto', maxWidth: '1400px', display: 'flex', flexDirection: 'column', gap: '24px', padding: '20px' }}>
+          {/* Order Banner skeleton */}
+          <div style={{ background: '#fef3c7', border: '1px solid #fde68a', borderRadius: '12px', padding: '16px 24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap', flex: 1 }}>
+                <div style={block('120px', '20px')} />
+                <div style={block('200px', '16px')} />
+                <div style={block('80px', '16px')} />
+                <div style={block('72px', '26px', { borderRadius: '6px' })} />
+              </div>
+            </div>
+          </div>
+          {/* Summary Section skeleton */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '24px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', flex: 1, minWidth: 0 }}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} style={{ background: '#ffffff', border: '1px solid #e5e7eb', padding: '14px 24px', display: 'flex', flexDirection: 'column-reverse', flex: 1, minWidth: 150, gap: '10px', animation: `trackerManagerFadeIn 0.3s ease both`, animationDelay: `${i * 60}ms` }}>
+                  <div style={block('110px', '18px')} />
+                  <div style={block('64px', '36px', { borderRadius: '6px' })} />
+                </div>
+              ))}
+            </div>
+            <div style={{ background: '#ffffff', border: '1px solid #000', borderRadius: '12px', minWidth: 200, maxWidth: 250, display: 'flex', flexDirection: 'column' }}>
+              <div style={{ padding: '7px 14px' }}>
+                <div style={block('90px', '18px')} />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderTop: '1px solid #d0d5dd' }}>
+                <div style={block('32px', '32px', { borderRadius: '4px' })} />
+                <div style={block('48px', '32px', { borderRadius: '4px' })} />
+                <div style={block('32px', '32px', { borderRadius: '4px' })} />
+                <div style={block('80px', '32px', { borderRadius: '10px' })} />
+              </div>
+            </div>
+          </div>
+          {/* Filter Toolbar skeleton */}
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={block('280px', '40px', { borderRadius: '8px', flex: '1', minWidth: '200px', maxWidth: '340px' })} />
+            <div style={block('130px', '40px', { borderRadius: '8px' })} />
+            <div style={block('150px', '40px', { borderRadius: '8px' })} />
+          </div>
+          {/* Table skeleton */}
+          <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', overflow: 'hidden' }}>
+            <div style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr' }}>
+              {[90, 50, 110, 60].map((w, i) => (
+                <div key={i} style={{ padding: '16px' }}>
+                  <div style={block(`${w}px`, '14px')} />
+                </div>
+              ))}
+            </div>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', borderBottom: i < 7 ? '1px solid #e5e7eb' : 'none', animation: `trackerManagerFadeIn 0.3s ease both`, animationDelay: `${i * 40}ms` }}>
+                <div style={{ padding: '16px' }}><div style={block('140px', '16px')} /></div>
+                <div style={{ padding: '16px' }}><div style={block('100px', '16px')} /></div>
+                <div style={{ padding: '16px' }}><div style={block('90px', '26px', { borderRadius: '6px' })} /></div>
+                <div style={{ padding: '16px' }}><div style={block('80px', '16px')} /></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.section>
+    );
+  }
+
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
         {/* Tracker Orders Banners */}
         {trackerOrdersLoading ? (
           <div className={styles.orderBanner}>
             <div className={styles.bannerContent}>
-              <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '60px' }}>
-                <div className="spinner-border text-primary" role="status"></div>
+              <div
+                className="d-flex justify-content-center align-items-center"
+                style={{ minHeight: '60px' }}
+              >
+                <div
+                  className="spinner-border text-primary"
+                  role="status"
+                ></div>
               </div>
             </div>
           </div>
@@ -565,7 +747,11 @@ const TrackerManagerPage = () => {
             const isDelivered = status === 'delivered';
             const isShipped = status === 'shipped';
             return (
-              <div key={order._id} className={styles.orderBanner} style={{ marginBottom: '16px' }}>
+              <div
+                key={order._id}
+                className={styles.orderBanner}
+                style={{ marginBottom: '16px' }}
+              >
                 <div className={styles.bannerContent}>
                   <div className={styles.bannerLeft}>
                     <span className={styles.bannerLabel}>Tracker Order</span>
@@ -574,21 +760,19 @@ const TrackerManagerPage = () => {
                       {order.totalTrackerQuantity || 0} Trackers
                     </span>
                     {order.orderStatus && (
-                      <span className={styles.shippedBadge}>
-                        {statusLabel}
-                      </span>
+                      <span className={styles.shippedBadge}>{statusLabel}</span>
                     )}
                   </div>
                   {isShipped && (
                     <div className={styles.bannerActions}>
-                      <button 
-                        className={styles.markDeliveredBtn} 
+                      <button
+                        className={styles.markDeliveredBtn}
                         onClick={() => handleMarkAsDelivered(order._id)}
                       >
                         Mark as Delivered
                       </button>
-                      <button 
-                        className={styles.trackNowBtn} 
+                      <button
+                        className={styles.trackNowBtn}
                         onClick={() => handleTrackNow(order.trackingLink)}
                         disabled={!order.trackingLink}
                       >
@@ -611,7 +795,8 @@ const TrackerManagerPage = () => {
           </div>
         )}
 
-        {/* Summary Cards and Buy Section */}
+        {/* 1. Summary Cards and Buy Section — first in reveal hierarchy (primary data) */}
+        <motion.div variants={pageChildVariants}>
         <div className={styles.summarySection}>
           <div className={styles.summaryCards}>
             <div className={styles.summaryCard}>
@@ -661,17 +846,22 @@ const TrackerManagerPage = () => {
                 }}
                 min={1}
               />
-              <button className={styles.quantityBtn} onClick={() => handleQuantityChange(1)}>
+              <button
+                className={styles.quantityBtn}
+                onClick={() => handleQuantityChange(1)}
+              >
                 +
               </button>
-            <button className={styles.payBtn} onClick={handlePay}>
-              Pay
-            </button>
+              <button className={styles.payBtn} onClick={handlePay}>
+                Pay
+              </button>
             </div>
           </div>
         </div>
+        </motion.div>
 
-        {/* Filter Toolbar */}
+        {/* 2. Filter Toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         <FilterToolbar
           searchConfig={{
             placeholder: 'Search by Order Name or ID',
@@ -695,8 +885,10 @@ const TrackerManagerPage = () => {
             },
           ]}
         />
+        </motion.div>
 
-        {/* Tracker Table */}
+        {/* 3. Tracker Table — third in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         {loading && trackers.length === 0 ? (
           <div className={styles.loaderWrapper}>
             <CenteredLoader />
@@ -716,18 +908,29 @@ const TrackerManagerPage = () => {
                 </tr>
               }
             />
-            {totalItems > pageSize && (
-              <div className={styles.paginationWrapper}>
-                <CustomPaginationPPD
-                  totalItems={totalItems}
-                  currentPage={currentPage}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                />
-              </div>
-            )}
+            {/* 4. Pagination — settles last */}
+            <AnimatePresence>
+              {totalItems > pageSize && (
+                <motion.div
+                  key="tracker-pagination"
+                  className={styles.paginationWrapper}
+                  variants={paginationVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                >
+                  <CustomPaginationPPD
+                    totalItems={totalItems}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </>
         )}
+        </motion.div>
       </div>
 
       {/* Confirm Tracker Bulk Modal */}
@@ -770,9 +973,8 @@ const TrackerManagerPage = () => {
           totalAmount={payxTotalAmount}
         />
       )}
-    </section>
+    </motion.section>
   );
 };
 
 export default TrackerManagerPage;
-

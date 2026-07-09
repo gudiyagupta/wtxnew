@@ -12,7 +12,7 @@ import {
 } from './interface';
 import RenderMedia from '../render-media/RenderMedia';
 
-// custom input
+//custom input
 export const CustomInput: React.FC<customInputProp> = ({
   label = '',
   name = '',

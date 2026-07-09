@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import '../../components/chatbot-button/chatbotbutton.css';
 // import PublicHeader from '../../components/public-header/public-header';
+
 export default function RootLayout({
   children,
 }: {

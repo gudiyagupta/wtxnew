@@ -50,3 +50,38 @@ export const FETCH_PLAID_DETAILS = gql`
     }
   }
 `;
+
+// CRB-native bank list + migration signal (replaces Plaid fetchPlaidDetail).
+// Called with context: { clientName: 'plaid' }.
+export const LIST_BANK_ACCOUNTS = gql`
+  query ListBankAccounts($userType: UserTypes, $requestFrom: String) {
+    listBankAccounts(userType: $userType, requestFrom: $requestFrom) {
+      data {
+        accountId
+        routingNumber
+        accountNumberLast4
+        accountType
+        name
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const GET_MIGRATION_STATUS = gql`
+  query GetMigrationStatus($userType: UserTypes, $requestFrom: String) {
+    getMigrationStatus(userType: $userType, requestFrom: $requestFrom) {
+      data {
+        migrationStatus
+        requiresRelink
+        hasCrbVerifiedAccount
+        hasPendingCrbAccount
+        hasLegacyPlaidAccount
+      }
+      success
+      message
+    }
+  }
+`;

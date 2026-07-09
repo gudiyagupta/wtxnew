@@ -739,33 +739,88 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       console.error('Error marking order action log as read:', error);
     }
   };
-  const isAwaitingPickup =
-    orderData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-    orderData?.orderStatus === 'READY_FOR_PICKUP';
+  // The pickup status can live on an individual transx shipment detail while
+  // the parent order carries a different rollup status, so mirror the
+  // effective-status pattern used elsewhere on this page (e.g. the shipment
+  // cards and auto-connect effect) when deciding whether to poll.
+  const effectivePickupStatus =
+    orderData?.transxOrderDetails?.[0]?.orderStatus || orderData?.orderStatus;
 
-  const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
-    pollInterval: isAwaitingPickup ? 5000 : 0,
+  const isAwaitingPickup =
+    effectivePickupStatus === 'READY_FOR_PICKUP_PPD' ||
+    effectivePickupStatus === 'READY_FOR_PICKUP';
+
+  // While the pickup QR is displayed we must keep polling for the
+  // pickup -> in-transit transition even when the parent order's rollup status
+  // is not itself a "ready for pickup" status (multi-shipment / transx orders,
+  // e.g. international shipments). This mirrors the working PickupQr modal used
+  // on the order-history page, which polls the whole time it is mounted with a
+  // READY_FOR_PICKUP_PPD baseline. This page uses the display-only
+  // ShowQRPickupModal, so the page itself must own the poll.
+  const shouldPollPickupStatus = isAwaitingPickup || showQRModal;
+  const pickupBaselineStatus = isAwaitingPickup
+    ? effectivePickupStatus
+    : 'READY_FOR_PICKUP_PPD';
+
+  const {
+    data: checkOrderData,
+    startPolling: startOrderStatusPolling,
+    stopPolling: stopOrderStatusPolling,
+  } = useQuery(CHECK_ORDER_STATUS, {
     variables: {
       orderId: orderId,
-      orderStatus: orderData?.orderStatus,
+      orderStatus: pickupBaselineStatus,
     },
     fetchPolicy: 'network-only',
-    skip: !orderId || !isAwaitingPickup,
+    skip: !orderId || !shouldPollPickupStatus,
   });
+
+  // Apollo does not reliably start polling when `skip` / `pollInterval` are
+  // toggled dynamically after the query is created (this query begins skipped
+  // because the order data loads asynchronously). Driving polling imperatively
+  // guarantees the page keeps checking for the pickup -> in-transit transition
+  // and auto-refreshes once the driver scans the pickup QR.
+  useEffect(() => {
+    if (orderId && shouldPollPickupStatus) {
+      startOrderStatusPolling(5000);
+    } else {
+      stopOrderStatusPolling();
+    }
+
+    return () => {
+      stopOrderStatusPolling();
+    };
+  }, [orderId, shouldPollPickupStatus, startOrderStatusPolling, stopOrderStatusPolling]);
+
+  // Guard so the "scan detected" sequence (NFT animation -> refetch) runs
+  // exactly once per pickup. Without it the 5s poll keeps returning the
+  // in-transit status and would re-trigger the animation and refetch on every
+  // tick (duplicate calls / animation restart / re-render loop).
+  const pickupTransitionHandledRef = useRef(false);
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
   useEffect(() => {
-    if (
+    const movedToInTransit =
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
-      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
-    ) {
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT';
+
+    if (movedToInTransit && !pickupTransitionHandledRef.current) {
+      pickupTransitionHandledRef.current = true;
+
+      // Stop polling immediately so the transition is handled only once.
+      stopOrderStatusPolling();
+
       // close QR modal
       if (showQRModal) setShowQRModal(false);
 
-      // show card animation
+      // show the NFT card animation immediately after a successful scan
       setFlyDown(false);
       setshowNftReceivedCard(true);
       setFlyUp(true);
+
+      // once the animation completes, refresh the order state via a soft
+      // refetch (no full page reload) so the latest order status renders
+      // automatically without the animation being skipped
       setTimeout(() => {
         setFlyUp(false);
         setshowNftReceivedCard(false);
@@ -1086,6 +1141,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       detail?.transxPo?.ppdPOId ||
       detail?.transxPo?.bstPOId ||
       poId;
+
+    // Re-arm the pickup transition guard so a freshly displayed QR can be
+    // detected again (e.g. re-generating a QR or picking up another shipment).
+    pickupTransitionHandledRef.current = false;
 
     setQrModalDetails(buildQrPickupDetails(detail));
     setQrLoading(true);

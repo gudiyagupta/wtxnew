@@ -25,7 +25,8 @@ export default function ListSecondaryPage() {
   const [listedPrice, setListedPrice] = useState('');
   const [description, setDescription] = useState('');
   const [agreeToTerms, setAgreeToTerms] = useState(false);
-   const [showAlreadyListedModal, setShowAlreadyListedModal] = useState(false);
+  const [showExpiresDropdown, setShowExpiresDropdown] = useState(false);
+  const [showAlreadyListedModal, setShowAlreadyListedModal] = useState(false);
 
   // Fetch order details
   const { data, loading } = useQuery(GET_ORDER_DETAIL, {
@@ -36,7 +37,6 @@ export default function ListSecondaryPage() {
 
   const orderData = data?.getOrder?.data;
   const isCurrentlyListed = !!orderData?.isCurrentlyListed;
-
   // Show "already listed" popup if the order is already on the secondary market
   useEffect(() => {
     if (orderData?.isCurrentlyListed) {
@@ -472,7 +472,7 @@ export default function ListSecondaryPage() {
 
         {/* Action Section */}
         <div className={styles.actionSection}>
-                  {!isCurrentlyListed && (
+          {!isCurrentlyListed && (
             <label className={styles.checkboxLabel}>
               <input
                 type="checkbox"
@@ -499,10 +499,13 @@ export default function ListSecondaryPage() {
               disabled={!agreeToTerms || publishing || !listedPrice || !description.trim()}
             >
               {publishing ? 'Publishing...' : 'Publish Listing'}
-            </button>)}
+            </button>
+          )}
         </div>
       </div>
- <div className={styles.badgeContainer}>
+
+      {/* Badges outside the card */}
+      <div className={styles.badgeContainer}>
         {isActive && (
           <Badge variant="active">Active</Badge>
         )}

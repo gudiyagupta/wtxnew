@@ -1,78 +1,142 @@
-export default function ProductDetailLoader() {
+'use client';
+
+import React from 'react';
+
+/**
+ * Soft shimmer skeleton for the product detail page.
+ * Characteristics: low contrast, subtle opacity, horizontal drift animation (1.8s).
+ * Uses the global .skeleton-bone class from styles/index.css.
+ */
+interface ProductDetailLoaderProps {
+  productId?: string;
+}
+
+export default function ProductDetailLoader({ productId }: ProductDetailLoaderProps = {}) {
   return (
     <div className="container max-width-none mt-16 mt-md-15 px-10">
-      <div className="d-flex flex-wrap align-items-center gap-3 mb-5 pb-3">
-        <div className="skelton rounded-2" style={{ height: '32px', width: '60%' }} />
+      {/* Page title */}
+      <div
+        className="d-flex flex-wrap align-items-center gap-3 mb-5 pb-3"
+        style={{ borderBottom: '1px solid #e1e3e6' }}
+      >
+        <Bone width="60%" height={32} radius={8} />
       </div>
 
       <div className="row g-4">
-        <div className="col-lg-8 col-md-7">
+        {/* Left column — product info */}
+        <div className="col-lg-7 col-md-6 order-lg-1">
+          {/* Category badges */}
           <div className="d-flex flex-wrap gap-2 mb-3">
-            <div className="skelton rounded-pill" style={{ height: '28px', width: '120px' }} />
-            <div className="skelton rounded-pill" style={{ height: '28px', width: '140px' }} />
+            <Bone width={120} height={28} radius={20} />
+            <Bone width={140} height={28} radius={20} />
           </div>
 
-          <div className="skelton rounded-4 mb-3" style={{ height: '150px' }} />
-          <div className="skelton rounded-4 mb-3" style={{ height: '160px' }} />
-          <div className="skelton rounded-3 mb-4" style={{ height: '40px', width: '180px' }} />
-        </div>
+          {/* Product info card */}
+          <Bone width="100%" height={150} radius={16} mb={16} />
 
-        <div className="col-lg-4 col-md-5">
+          {/* Quotation card */}
+          <Bone width="100%" height={200} radius={16} mb={16} />
+
+          {/* Harvest timer placeholder */}
+          <Bone width="60%" height={48} radius={8} mb={24} />
+
+          {/* Product details card */}
           <div
-            className="d-grid"
             style={{
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: '12px',
+              border: '1px solid #e1e3e6',
+              borderRadius: 12,
+              padding: 20,
+              marginBottom: 24,
             }}
           >
-            <div className="skelton rounded-3" style={{ gridColumn: 'span 2', minHeight: '260px' }} />
-            <div className="skelton rounded-3" style={{ minHeight: '130px' }} />
-            <div className="skelton rounded-3" style={{ minHeight: '130px' }} />
-            <div className="skelton rounded-3" style={{ minHeight: '130px' }} />
-            <div className="skelton rounded-3" style={{ minHeight: '130px' }} />
+            <Bone width={180} height={22} radius={6} mb={16} />
+            <Bone width="90%" height={14} radius={6} mb={8} />
+            <Bone width="80%" height={14} radius={6} mb={8} />
+            <Bone width="85%" height={14} radius={6} mb={16} />
+            <Bone width="100%" height={120} radius={8} />
+          </div>
+
+          {/* Farm & Seller info card */}
+          <div
+            style={{
+              border: '1px solid #e1e3e6',
+              borderRadius: 12,
+              padding: 20,
+              marginBottom: 24,
+            }}
+          >
+            <Bone width={200} height={20} radius={6} mb={20} />
+            <Bone width="60%" height={14} radius={6} mb={8} />
+            <Bone width="85%" height={12} radius={6} mb={8} />
+            <Bone width="70%" height={12} radius={6} mb={20} />
+            <div style={{ height: 1, background: '#f0f0f0', marginBottom: 20 }} />
+            <Bone width="55%" height={14} radius={6} mb={8} />
+            <Bone width="80%" height={12} radius={6} mb={8} />
+            <Bone width="65%" height={12} radius={6} />
+          </div>
+
+          {/* Reviews section */}
+          <div style={{ marginBottom: 24 }}>
+            <Bone width={220} height={20} radius={6} mb={16} />
+            <div className="d-flex gap-2 mb-4">
+              <Bone width={60} height={28} radius={20} />
+              <Bone width={120} height={28} radius={20} />
+              <Bone width={90} height={28} radius={20} />
+              <Bone width={90} height={28} radius={20} />
+            </div>
+            <Bone width="100%" height={140} radius={12} />
+          </div>
+        </div>
+
+        {/* Right column — image gallery */}
+        <div className="col-lg-5 col-md-6 order-lg-2">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: 12,
+            }}
+          >
+            <div
+              style={{
+                gridColumn: 'span 2',
+                ...(productId ? ({ viewTransitionName: 'product-hero' } as React.CSSProperties) : {}),
+              }}
+            >
+              <Bone width="100%" height={0} radius={16} style={{ aspectRatio: '4 / 3' }} />
+            </div>
+            <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
+            <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
+            <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
+            <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
           </div>
         </div>
       </div>
-
-      <section className="mt-4">
-        <div className="card border rounded-3 p-3 w-100" style={{ maxWidth: '66.5%' }}>
-          <div className="skelton rounded-2 mb-3" style={{ height: '24px', width: '200px' }} />
-          <div className="skelton rounded-2 mb-2" style={{ height: '14px', width: '90%' }} />
-          <div className="skelton rounded-2 mb-2" style={{ height: '14px', width: '80%' }} />
-          <div className="skelton rounded-2 mb-3" style={{ height: '14px', width: '85%' }} />
-          <div className="skelton rounded-3" style={{ height: '140px' }} />
-        </div>
-
-        <div className="mt-4">
-          <div className="card border rounded-3 shadow-sm w-100" style={{ maxWidth: '66.5%' }}>
-            <div className="card-header bg-white py-3 border-bottom-0">
-              <div className="skelton rounded-2" style={{ height: '20px', width: '180px' }} />
-            </div>
-            <div className="border-top mx-3"></div>
-            <div className="card-body px-4 py-3">
-              <div className="skelton rounded-2 mb-3" style={{ height: '16px', width: '60%' }} />
-              <div className="skelton rounded-2 mb-2" style={{ height: '12px', width: '85%' }} />
-              <div className="skelton rounded-2 mb-4" style={{ height: '12px', width: '70%' }} />
-              <div className="skelton rounded-2 mb-3" style={{ height: '16px', width: '55%' }} />
-              <div className="skelton rounded-2 mb-2" style={{ height: '12px', width: '80%' }} />
-              <div className="skelton rounded-2" style={{ height: '12px', width: '65%' }} />
-            </div>
-          </div>
-        </div>
-
-        <div className="review-section-container">
-          <div className="review-card-main">
-            <div className="skelton rounded-2 mb-3" style={{ height: '20px', width: '220px' }} />
-            <div className="d-flex gap-2 mb-4">
-              <div className="skelton rounded-pill" style={{ height: '28px', width: '60px' }} />
-              <div className="skelton rounded-pill" style={{ height: '28px', width: '120px' }} />
-              <div className="skelton rounded-pill" style={{ height: '28px', width: '90px' }} />
-              <div className="skelton rounded-pill" style={{ height: '28px', width: '90px' }} />
-            </div>
-            <div className="skelton rounded-3" style={{ height: '140px' }} />
-          </div>
-        </div>
-      </section>
     </div>
+  );
+}
+
+/* ─── Bone component ─── */
+
+interface BoneProps {
+  width: number | string;
+  height: number | string;
+  radius?: number;
+  mb?: number;
+  style?: React.CSSProperties;
+}
+
+function Bone({ width, height, radius = 6, mb, style }: BoneProps) {
+  return (
+    <div
+      className="skeleton-bone"
+      style={{
+        width: typeof width === 'number' ? `${width}px` : width,
+        height: typeof height === 'number' ? (height === 0 ? undefined : `${height}px`) : height,
+        borderRadius: radius,
+        marginBottom: mb,
+        ...style,
+      }}
+    />
   );
 }

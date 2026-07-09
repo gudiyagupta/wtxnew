@@ -88,6 +88,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
     READY_FOR_PICKUP_PPD: 'Ready To Pick-up',
     IN_TRANSIT: 'In Transit',
     IN_TRANSIT_PPD: 'In Transit',
+    IN_TRANSIT_BUYER: 'In Transit',
     DELIVERED: 'Delivered',
 
     PAYMENT_FAILED: 'Payment Initiated',
@@ -109,22 +110,50 @@ export default function RFQStatusTrackerGox({
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const lastPickupVerifiedStatusRef = useRef<string | null>(null);
+  const shouldPollPickupStatus = [
+    'READY_FOR_PICKUP',
+    'READY_FOR_PICKUP_BUYER',
+    'READY_FOR_PICKUP_SELLER',
+    'READY_FOR_PICKUP_PPD',
+  ].includes(String(orderData?.orderStatus || '').toUpperCase());
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
     data: orderStatusDataByOrderId,
     refetch: refetchOrderStatusByOrderId,
+    startPolling: startOrderStatusPolling,
+    stopPolling: stopOrderStatusPolling,
   } = useQuery(GET_TRANSX_ORDER_STATUS, {
     variables: {
       orderId: orderId || null,
     },
     skip: !orderId, // Only call when orderId is provided
     fetchPolicy: 'network-only',
+    pollInterval: shouldPollPickupStatus ? 5000 : 0,
   });
 
   // Use the appropriate data based on which query was called
   const orderStatusData = orderStatusDataByOrderId;
   const refetchOrderStatus = refetchOrderStatusByOrderId;
+
+  // CRB: the order advances PAYMENT_INITIATED → OPEN asynchronously via the escrow
+  // webhook (handleLeg1Sent), with no socket push to this view. Poll while the order
+  // is pre-delivery so the timeline updates live; stop once DELIVERED.
+  useEffect(() => {
+    if (!orderId) return;
+    const polledStatus =
+      orderStatusDataByOrderId?.getCurrentTransXOrderStatus?.data?.orderStatus;
+    if (polledStatus === 'DELIVERED') {
+      stopOrderStatusPolling?.();
+    } else {
+      startOrderStatusPolling?.(8000);
+    }
+  }, [
+    orderId,
+    orderStatusDataByOrderId,
+    startOrderStatusPolling,
+    stopOrderStatusPolling,
+  ]);
 
   // API: Update OnHold Status
   const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
@@ -155,7 +184,9 @@ export default function RFQStatusTrackerGox({
 
   useEffect(() => {
     const isPickupVerified =
-      statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD';
+      statusToUse === 'IN_TRANSIT' ||
+      statusToUse === 'IN_TRANSIT_PPD' ||
+      statusToUse === 'IN_TRANSIT_BUYER';
 
     if (!isPickupVerified) {
       lastPickupVerifiedStatusRef.current = null;
@@ -374,6 +405,11 @@ export default function RFQStatusTrackerGox({
           refetchOrderDetails={refetchOrderDetails}
           bottomContent={bottomContent}
         />
+      )}
+      {!(statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && bottomContent && (
+        <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
+          {bottomContent}
+        </div>
       )}
     </div>
   );

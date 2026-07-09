@@ -54,7 +54,7 @@ const getCurrencyApiUrl = (params?: Record<string, string>): string => {
 //   SGD: 'S$',
 // };
 
-// Runtime currency symbol map populated from API data
+//Runtime currency symbol map populated from API data
 export const currencySymbols: Record<string, string> = {};
 
 const getDisplayNameFormatter = () => {

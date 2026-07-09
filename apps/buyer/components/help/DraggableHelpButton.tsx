@@ -147,5 +147,3 @@ export const DraggableHelpButton: React.FC = () => {
 };
 
 export default DraggableHelpButton;
-
-

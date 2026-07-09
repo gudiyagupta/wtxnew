@@ -273,26 +273,24 @@ export default function OrderOverview({ orderData, poType }: OrderOverviewProps)
                   {formatCurrency(paymentBreakdown.itemSubtotal, currency)}
                 </span>
               </div>
-              <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
-                <span className={styles.paymentSummaryAmount}>
-                  {currency === 'USD' ? '$' : currency}{' '}
-                  {formatCurrency(paymentBreakdown.platformFee, currency)}
-                </span>
-              </div>
-              <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Tracker:</span>
-                <span className={styles.paymentSummaryAmount}>
-                  {paymentBreakdown.tracker !== null ? (
-                    <>
-                      {currency === 'USD' ? '$' : currency}{' '}
-                      {formatCurrency(paymentBreakdown.tracker, currency)}
-                    </>
-                  ) : (
-                    '---'
-                  )}
-                </span>
-              </div>
+              {paymentBreakdown.platformFee > 0 && (
+                <div className={styles.paymentSummaryItem}>
+                  <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
+                  <span className={styles.paymentSummaryAmount}>
+                    {currency === 'USD' ? '$' : currency}{' '}
+                    {formatCurrency(paymentBreakdown.platformFee, currency)}
+                  </span>
+                </div>
+              )}
+              {paymentBreakdown.tracker !== null && paymentBreakdown.tracker > 0 && (
+                <div className={styles.paymentSummaryItem}>
+                  <span className={styles.paymentSummaryLabel}>Tracker:</span>
+                  <span className={styles.paymentSummaryAmount}>
+                    {currency === 'USD' ? '$' : currency}{' '}
+                    {formatCurrency(paymentBreakdown.tracker, currency)}
+                  </span>
+                </div>
+              )}
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>

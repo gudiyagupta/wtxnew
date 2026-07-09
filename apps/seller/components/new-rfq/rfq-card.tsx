@@ -161,11 +161,11 @@ const formatRfqId = (id: string): string => {
 export const RfqCard = ({
   rfq,
   styles,
-   onSubmitQuotation,
+  onSubmitQuotation,
 }: {
   rfq: RfqItem;
   styles: Record<string, string>;
-   onSubmitQuotation?: (rfqId: string, type: 'open' | 'invited') => void;
+  onSubmitQuotation?: (rfqId: string, type: 'open' | 'invited') => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -184,8 +184,7 @@ export const RfqCard = ({
         window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
       }
     }
-  };
-
+  }
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     // TODO: Implement menu dropdown functionality
@@ -249,5 +248,5 @@ export const RfqCard = ({
         </div>
       </div>
     </article>
-  );
-};
+  )
+}

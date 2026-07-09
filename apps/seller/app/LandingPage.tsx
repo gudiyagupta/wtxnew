@@ -28,6 +28,7 @@ import {
   MarketAccessEngine,
   MathCharts
 } from '../components/landing-page';
+import Cookies from 'js-cookie';
 import '../components/landing-page/landing-page.css';
 
 const LandingPage = () => {

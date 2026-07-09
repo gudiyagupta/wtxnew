@@ -63,7 +63,41 @@ export default function CancelOrderModal({
       const result = data?.cancelPurchaseOrder;
 
       if (result?.success) {
-        setShowSuccessDialog(true);
+        // Persist the success message so it can be shown as a toast after the
+        // page reload (the toast itself does not survive a full reload).
+        try {
+          sessionStorage.setItem(
+            'orderCancelSuccess',
+            result?.message || 'Order cancelled successfully.'
+          );
+        } catch {
+          // sessionStorage unavailable — ignore
+        }
+        // Cover the screen with a loading overlay mounted directly on the
+        // document body (outside the React tree). A full reload is not
+        // instantaneous, so the current view keeps rendering while the new page
+        // loads; this overlay stays on top during that window and hides any
+        // transient error state until the fresh page is ready.
+        try {
+          const overlay = document.createElement('div');
+          overlay.id = 'order-cancel-reload-overlay';
+          overlay.style.cssText = [
+            'position:fixed',
+            'inset:0',
+            'z-index:2147483647',
+            'background:#ffffff',
+            'display:flex',
+            'align-items:center',
+            'justify-content:center',
+          ].join(';');
+          overlay.innerHTML =
+            '<div class="spinner-border text-primary" role="status" style="width:2.5rem;height:2.5rem;"><span class="visually-hidden">Loading...</span></div>';
+          document.body.appendChild(overlay);
+        } catch {
+          // DOM unavailable — ignore
+        }
+        // Reload so the page remounts fresh with the cancelled order.
+        window.location.reload();
       } else {
         toast.error(result?.message || 'Failed to cancel order. Please try again.');
       }

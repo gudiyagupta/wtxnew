@@ -237,7 +237,7 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           </button>
         </div>
         <button type="button" className="otp-back-link" onClick={backButton}>
-          Back to Sign Up
+        Back to Sign Up
         </button>
       </div>
     </div>

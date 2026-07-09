@@ -424,6 +424,30 @@ export default function RootLayout({
     <html lang="en"> 
       <head>
         <>
+          {!isStorefront && (
+            <>
+              <link
+                href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+                rel="stylesheet"
+              />
+              <link
+                rel="stylesheet"
+                href="https://cdn.worldtradex.com/css/theme.min.css"
+              />
+              <link
+                rel="stylesheet"
+                href="https://cdn.worldtradex.com/css/custom.css"
+              />
+              <link
+                rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              />
+              <link
+                rel="stylesheet"
+                href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
+              />
+            </>
+          )}
           <meta
             name="description"
             content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
@@ -435,7 +459,44 @@ export default function RootLayout({
             href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
             rel="stylesheet"
           />
-          {/* <link 
+          {/* SSR the same stylesheets the effect below injects (same ids, so
+              addLinkTag skips duplicates) — prevents the unstyled full-width
+              sidebar flash before hydration */}
+          {!isStorefront && (
+            <>
+              <link
+                id="bootstrap-css"
+                rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              />
+              <link
+                id="fontawesome-css"
+                rel="stylesheet"
+                href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+              />
+              <link
+                id="bootstrap-icons-css"
+                rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              />
+              <link
+                id="theme-css"
+                rel="stylesheet"
+                href="https://cdn.worldtradex.com/css/theme.min.css"
+              />
+              <link
+                id="custom-css"
+                rel="stylesheet"
+                href="https://cdn.worldtradex.com/css/custom.css"
+              />
+              <link
+                id="feather-icons-css"
+                rel="stylesheet"
+                href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
+              />
+            </>
+          )}
+          {/* <link
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -482,17 +543,10 @@ export default function RootLayout({
       </head>
       <body>
         <Provider store={store}>
-          <PersistGate
-            persistor={persistor}
-            loading={
-              <div
-                className="d-flex justify-content-center align-items-lg-center"
-                style={{ height: '30rem' }}
-              >
-                <div className="spinner-border primary" role="status"></div>
-              </div>
-            }
-          >
+          {/* Function-as-child renders the app immediately (no full-screen loader)
+              while redux-persist rehydrates in the background */}
+          <PersistGate persistor={persistor}>
+            {() => (
         <ApolloProvider client={client}>
           <HelpProvider appType="PPD" platform="WEB_APP">
             {/* Mobile-only app banner at the very top for all routes */}
@@ -519,7 +573,8 @@ export default function RootLayout({
             <DraggableHelpButton />
           </HelpProvider>
         </ApolloProvider>
-        </PersistGate>
+            )}
+          </PersistGate>
         </Provider>
       </body>
     </html>

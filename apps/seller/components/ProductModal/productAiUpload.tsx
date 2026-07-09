@@ -313,6 +313,8 @@ export default function ProductAIUploadModal({
     );
   };
 
+  if (!show) return null;
+
   return (
     <>
       {/* Custom backdrop - immune to Bootstrap native JS conflicts */}

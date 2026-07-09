@@ -9,6 +9,7 @@ import DatePicker from 'react-datepicker';
 import { useQuery, useMutation } from '@apollo/client';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
+import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import datepickerImage from '../../../../../assets/datepicker.png';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import cloudUploadIcon from '../../../../../assets/cloudUploadIcon.png';
@@ -17,9 +18,9 @@ import { GET_PRODUCT, GET_PROFILE_INFO } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
-import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
@@ -55,8 +56,8 @@ const RequestForQuotation = (props: any) => {
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
   const tooltipBubbleRef = useRef<HTMLSpanElement | null>(null);
 
-  
-   const [showOnboardingAlert, setShowOnboardingAlert] = useState<boolean>(false);
+  // Onboarding and KYC modal states
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState<boolean>(false);
   const [showKycModal, setShowKycModal] = useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
     line1: '',
@@ -73,7 +74,7 @@ const RequestForQuotation = (props: any) => {
     skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
-
+  // buyerId initialized from cookie so profile query runs immediately
   useEffect(() => {
     window.localStorage.setItem('itemUnit', String(count ?? 0));
   }, [count]);
@@ -172,17 +173,18 @@ const RequestForQuotation = (props: any) => {
     );
   }, [totalPrice]);
   // For showing the kyb/kyc status to user
-
   useEffect(() => {
     setSelectedAddressIndex(0);
   }, [buyerData?.address]);
 
-    useEffect(() => {
+  // Ensure profile is refetched once buyerId is set
+  useEffect(() => {
     if (buyerId && typeof refetchProfile === 'function') {
       refetchProfile();
     }
   }, [buyerId]);
 
+  // Auto-show onboarding / KYC modal when profile indicates missing steps
   useEffect(() => {
     if (!buyerData) {
       // fallback to localStorage profile if server profile not yet available
@@ -264,7 +266,20 @@ const RequestForQuotation = (props: any) => {
     setShowOnboardingAlert(false);
     router.push('/onboarding');
   };
-    const handleKycStart = async () => {
+
+  const handleKycStart = async () => {
+    setKycLoading(true);
+    try {
+      // Use shared helper (same as dashboard) to start KYC flow
+      await handleRequestKyc(() => RequestKYC({ variables: { userId: buyerId, userType: 'BUYER' } }));
+      setShowKycModal(false);
+      // Keep same post-start behavior as dashboard: navigate to dashboard
+      router.push('/app/dashboard');
+    } catch (error) {
+      console.error('KYC request failed:', error);
+    } finally {
+      setKycLoading(false);
+    }
   };
 
   const updateTooltipPosition = () => {
@@ -444,7 +459,7 @@ const RequestForQuotation = (props: any) => {
         enableReinitialize
         validationSchema={createValidationSchema(isLivestockProduct)}
         onSubmit={(values) => {
-                    checkAndRaiseRFQ(values);
+          checkAndRaiseRFQ(values);
         }}
       >
         {({
@@ -906,14 +921,16 @@ const RequestForQuotation = (props: any) => {
                   />
                 )}
                 {showOnboardingAlert && (
-                      <WarningModal
+                  <WarningModal
                     handleAlert={handleOnboardingRedirect}
                     handleClose={() => setShowOnboardingAlert(false)}
                     textLine1={alertText.line1}
                     textLine2={alertText.line2}
                   />
                 )}
-                 <KycStartModal
+
+                {/* KYC Start Modal */}
+                <KycStartModal
                   open={showKycModal}
                   loading={kycLoading}
                   businessType="Individual"

@@ -65,7 +65,7 @@ export function WTXAboutSections() {
   return (
     <div className="wtx-page text-foreground">
       {/* OPERATING SYSTEM */}
-      <section id="system" className="py-24">
+      <section id="system" className="pt-10 pb-24">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -279,7 +279,7 @@ export function WTXAboutSections() {
                 tag: 'Investors, partners, governments',
                 title: 'Contact us',
                 tint: 'var(--accent-coral)',
-                link: '#',
+                link: '/contact-us',
               },
             ].map((c) => (
               <motion.a
@@ -424,7 +424,7 @@ export function EcosystemMap() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8 }}
-      className="mt-14 relative rounded-3xl overflow-hidden border border-border bg-[#04122B] text-white"
+      className="mt-10 relative rounded-3xl overflow-hidden border border-border bg-[#04122B] text-white"
       style={{
         backgroundImage:
           'radial-gradient(60% 60% at 50% 50%, #0A2E5C 0%, #04122B 60%, #020814 100%)',
@@ -774,7 +774,7 @@ function TrustArchitectureStack() {
       id: 'application',
       name: 'Application Layer',
       tag: 'L05',
-      // caption: 'Where every order enters the system',
+      caption: 'Where every order enters the system',
       accent: '#3FB6FF',
       chips: [
         { icon: ShoppingCart, label: 'Buyer App' },
@@ -789,7 +789,7 @@ function TrustArchitectureStack() {
       id: 'logistics',
       name: 'Logistics Layer',
       tag: 'L04',
-      // caption: 'Custody, milestones, multi-modal movement',
+      caption: 'Custody, milestones, multi-modal movement',
       accent: '#FF6E4D',
       chips: [
         { icon: Package, label: 'Custody chain' },
@@ -801,7 +801,7 @@ function TrustArchitectureStack() {
       id: 'settlement',
       name: 'Settlement Layer',
       tag: 'L03',
-      // caption: 'Money moves only when milestones clear',
+      caption: 'Money moves only when milestones clear',
       accent: '#00C461',
       cards: [trustMap['U.S.-Regulated Banking Rails']!],
       rails: rails,
@@ -810,7 +810,7 @@ function TrustArchitectureStack() {
       id: 'trust',
       name: 'Trust Layer',
       tag: 'L02',
-      // caption: 'Identity, regulation, and continuous monitoring',
+      caption: 'Identity, regulation, and continuous monitoring',
       accent: '#643AFF',
       cards: [
         trustMap['Verified Participants']!,
@@ -821,7 +821,7 @@ function TrustArchitectureStack() {
       id: 'foundation',
       name: 'Foundation Layer',
       tag: 'L01',
-      // caption: 'Cryptographic truth, tamper-evident by default',
+      caption: 'Cryptographic truth, tamper-evident by default',
       accent: '#8B7BFF',
       cards: [trustMap['Blockchain-Anchored Audit Trails']!],
     },
@@ -921,7 +921,7 @@ function TrustArchitectureStack() {
                   </h4>
                 </div>
                 <p className="text-[11px] md:text-xs text-white/50 sm:text-right max-w-[260px]">
-                  {(layer as { caption?: string }).caption}
+                  {layer.caption}
                 </p>
               </div>
 

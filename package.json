@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "postinstall": "mkdir -p .nx",
+    "postinstall": "node -e \"require('fs').mkdirSync('.nx', { recursive: true })\"",
     "start:buyer": "npx nx serve buyer",
     "start:seller": "npx nx serve seller",
     "start:ppd": "npx nx serve ppd",
@@ -11,9 +11,9 @@
     "build:tailwind-storefront-ppd": "npx tailwindcss -c ./apps/ppd/app/(static)/storefront/tailwind.config.js -i ./apps/ppd/app/(static)/storefront/tailwind.css -o ./apps/ppd/app/(static)/storefront/storefront.tailwind.min.css --minify",
     "build:tailwind-get-to-know-us": "npx tailwindcss -c ./apps/buyer/tailwind.config.js -i ./apps/buyer/app/(static)/get-to-know-us/get-to-know-us.css -o ./apps/buyer/app/(static)/get-to-know-us/get-to-know-us.min.css --minify",
     "build:tailwind-safe-payments": "npx tailwindcss -c \"./apps/buyer/app/(static)/safe-and-easy-payments/tailwind.safe-payments.config.js\" -i \"./apps/buyer/app/(static)/safe-and-easy-payments/safe-and-easy-payments.css\" -o \"./apps/buyer/app/(static)/safe-and-easy-payments/safe-and-easy-payments.min.css\" --minify",
-    "build:tailwind-verified-supplier": "npx tailwindcss -c \"./apps/buyer/app/(static)/verified-supplier/tailwind.verified-supplier.config.js\" -i \"./apps/buyer/app/(static)/verified-supplier/verified-supplier.css\" -o \"./apps/buyer/app/(static)/verified-supplier/verified-supplier.min.css\" --minify",
     "build:tailwind-get-started": "npx tailwindcss -c \"./apps/buyer/app/(static)/get-started/tailwind.get-started.config.js\" -i \"./apps/buyer/app/(static)/get-started/get-started.css\" -o \"./apps/buyer/app/(static)/get-started/get-started.min.css\" --minify",
-    "build:tailwind-contact-us": "npx tailwindcss -c ./apps/buyer/components/contact-us/tailwind.contact-us.config.js -i ./apps/buyer/components/contact-us/contactUs.css -o ./apps/buyer/components/contact-us/contactUs.min.css --minify"
+    "build:tailwind-contact-us": "npx tailwindcss -c ./apps/buyer/components/contact-us/tailwind.contact-us.config.js -i ./apps/buyer/components/contact-us/contactUs.css -o ./apps/buyer/components/contact-us/contactUs.min.css --minify",
+    "build:tailwind-verified-supplier": "npx tailwindcss -c \"./apps/buyer/app/(static)/verified-supplier/tailwind.verified-supplier.config.js\" -i \"./apps/buyer/app/(static)/verified-supplier/verified-supplier.css\" -o \"./apps/buyer/app/(static)/verified-supplier/verified-supplier.min.css\" --minify"
   },
   "private": true,
   "dependencies": {
@@ -82,7 +82,6 @@
     "react-phone-input-2": "^2.15.1",
     "react-phone-number-input": "^3.3.7",
     "react-places-autocomplete": "^7.3.0",
-    "react-plaid-link": "^3.5.1",
     "react-qr-code": "^2.0.12",
     "react-qr-scanner": "^1.0.0-alpha.11",
     "react-quill": "^2.0.0",

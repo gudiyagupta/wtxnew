@@ -510,7 +510,15 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                         const showPendingAction = hasVendor && !isDelivered;
                         const subOrderPoType = subOrder.poType || subOrder.transXOrderType || 'PO';
                         const isTransxType = subOrderPoType === 'Transx' || subOrderPoType === 'Transx_Delivery';
-                        const hasConvertedToPO = !!(subOrder.transxPo?.poId || subOrder.transxPo?.bstPOId || subOrder.transxPo?.ppdPOId || subOrder.bstPOId || subOrder.ppdPOId);
+                        const subOrderStatusUpper = String(subOrder.orderStatus || '').toUpperCase();
+                        const hasConvertedToPO = !!(
+                          subOrder.transxPo?.poId ||
+                          subOrder.transxPo?.bstPOId ||
+                          subOrder.transxPo?.ppdPOId ||
+                          subOrder.bstPOId ||
+                          subOrder.ppdPOId ||
+                          (subOrderStatusUpper && subOrderStatusUpper !== 'OPEN')
+                        );
                         const subOrderPrefix = isTransxType && !hasConvertedToPO ? 'RFQ' : 'PO';
 
                         return (

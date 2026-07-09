@@ -369,6 +369,7 @@
   padding: 8px 8px 16px;
 }
 
+/* Legacy offcanvas styles kept for backward compatibility */
 .aiu-offcanvas.offcanvas {
   position: fixed;
   top: 0;

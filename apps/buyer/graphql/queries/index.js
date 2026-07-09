@@ -5073,7 +5073,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
             image
           }
           furtherNegotiationPossible
-             trackerData {
+            trackerData {
           pallets
           boxesPerPallet
           trackerPerPallet
@@ -5486,6 +5486,40 @@ export const FETCH_BANK_LIST = gql`
           iso_currency_code
         }
         name
+      }
+      success
+      message
+    }
+  }
+`;
+// CRB-native bank list + migration signal (replaces Plaid fetchPlaidDetail).
+// Called with context: { clientName: 'plaid' }.
+export const LIST_BANK_ACCOUNTS = gql`
+  query ListBankAccounts($userType: UserTypes, $requestFrom: String) {
+    listBankAccounts(userType: $userType, requestFrom: $requestFrom) {
+      data {
+        accountId
+        routingNumber
+        accountNumberLast4
+        accountType
+        name
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const GET_MIGRATION_STATUS = gql`
+  query GetMigrationStatus($userType: UserTypes, $requestFrom: String) {
+    getMigrationStatus(userType: $userType, requestFrom: $requestFrom) {
+      data {
+        migrationStatus
+        requiresRelink
+        hasCrbVerifiedAccount
+        hasPendingCrbAccount
+        hasLegacyPlaidAccount
       }
       success
       message

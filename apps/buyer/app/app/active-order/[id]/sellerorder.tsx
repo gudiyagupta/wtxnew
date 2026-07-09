@@ -328,7 +328,13 @@ export default function SellerOrder({
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
     const orderId = orderData?.id;
-    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
+    if (!orderId) {
+      router.push('/app/disputes');
+      return;
+    }
+    const productLabel = orderData?.title || orderData?.productName || orderData?.item?.name;
+    const orderName = productLabel ? `${orderId} - ${productLabel}` : orderId;
+    router.push(`/app/disputes?orderId=${encodeURIComponent(orderId)}&orderName=${encodeURIComponent(orderName)}`);
   };
   const [showBlockchainModal, setShowBlockchainModal] = useState(false);
   const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
@@ -742,7 +748,10 @@ export default function SellerOrder({
       <CancelOrderModal
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}
-        onSuccess={refetchOrderDetails}
+        // After cancel the order is no longer active — leave the active-order
+        // detail and go to the cancelled/disputed list. Refetching in place would
+        // re-render this detail with a CANCELLED order (currently crashes).
+        onSuccess={() => router.push('/app/cancel-dispute-order')}
         orderId={orderData?.id}
         poId={poId}
       />

@@ -98,7 +98,7 @@ interface OrderOverviewData {
 
 export interface OrderOverviewProps {
   orderData: OrderOverviewData;
- poType?: 'Transx' | 'Ppd' | 'Seller' | 'GOX';
+  poType?: 'Transx' | 'Ppd' | 'Seller' | 'GOX';
   className?: string;
   useConnectedPpdServices?: boolean;
 }
@@ -420,7 +420,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
           <div className={styles.pricingSection}>
             <div className={styles.pricingRow}>
               <span className={styles.pricingLabel}>
-                   {poType === 'Transx' || poType === 'GOX'
+                {poType === 'Transx' || poType === 'GOX'
                   ? 'Transport'
                   : poType === 'Ppd'
                   ? 'Service'
@@ -468,19 +468,23 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
                   {formatAmountOrPlaceholder(paymentSummary.itemSubtotal, currency)}
                 </span>
               </div>
-              <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
-                <span className={styles.paymentSummaryAmount}>
-                  {formatAmountOrPlaceholder(paymentSummary.platformFee, currency)}
-                </span>
-              </div>
-               {!isLivestockOrder && (
+              {paymentSummary.platformFee != null && paymentSummary.platformFee > 0 && (
                 <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Tracker:</span>
-                <span className={styles.paymentSummaryAmount}>
-                  {formatAmountOrPlaceholder(paymentSummary.tracker, currency)}
-                </span>
-              </div>)}
+                  <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
+                  <span className={styles.paymentSummaryAmount}>
+                    {formatAmountOrPlaceholder(paymentSummary.platformFee, currency)}
+                  </span>
+                </div>
+              )}
+              {!isLivestockOrder && paymentSummary.tracker != null && paymentSummary.tracker > 0 && (
+                <div className={styles.paymentSummaryItem}>
+                  <span className={styles.paymentSummaryLabel}>Tracker:</span>
+                  <span className={styles.paymentSummaryAmount}>
+                    {formatAmountOrPlaceholder(paymentSummary.tracker, currency)}
+                  </span>
+                </div>
+              )}
+              
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>

@@ -57,7 +57,7 @@ const FeaturesShowcase: React.FC = () => {
           <div className="row h-100 mt-10 px-10">
             {/* Left side - Features */}
             <div className="col-lg-5 col-12 d-flex flex-column gap-3 gap-md-4 justify-content-center">
-                 <h2 className="text-black fw-bold mb-4 mb-md-0" style={{ fontSize: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
+              <h2 className="text-black fw-bold mb-4 mb-md-0" style={{ fontSize: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
                 The Operating System 
                 <br />
                 for Global Food Trade
@@ -96,6 +96,7 @@ const FeaturesShowcase: React.FC = () => {
                 }}
               >
                 <div className="fs-5 mb-3">
+                
                   {features[activeFeature].chatMessage}
                 </div>
                 {buyerId && (<button className="btn btn-light text-dark  px-4 py-2" onClick={() => {

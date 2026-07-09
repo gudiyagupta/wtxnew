@@ -547,6 +547,11 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
         assignedDriverId
         assignedDriverName
         assignedDriverPhone
@@ -612,6 +617,11 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
         assignedDriverId
         assignedDriverName
         assignedDriverPhone

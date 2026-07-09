@@ -382,7 +382,13 @@ export default function PpdOrder({
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
     const orderId = safeOrderData?.id;
-    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
+    if (!orderId) {
+      router.push('/app/disputes');
+      return;
+    }
+    const productLabel = safeOrderData?.title || safeOrderData?.productName || safeOrderData?.item?.name;
+    const orderName = productLabel ? `${orderId} - ${productLabel}` : orderId;
+    router.push(`/app/disputes?orderId=${encodeURIComponent(orderId)}&orderName=${encodeURIComponent(orderName)}`);
   };
 
   // Handlers
@@ -755,7 +761,10 @@ export default function PpdOrder({
       <CancelOrderModal
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}
-        onSuccess={refetchOrderDetails}
+        // After cancel the order is no longer active — leave the active-order
+        // detail and go to the cancelled/disputed list. Refetching in place would
+        // re-render this detail with a CANCELLED order (currently crashes).
+        onSuccess={() => router.push('/app/cancel-dispute-order')}
         orderId={safeOrderData?.id}
         poId={poId}
       />

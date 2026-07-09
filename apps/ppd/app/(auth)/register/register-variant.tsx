@@ -28,6 +28,7 @@ import {
   PPD_AUTH_SOCIAL_REGISTER,
 } from 'apps/ppd/constants/mix_panel_constant';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/ppd/components/currency/language-currency';
 import countriesList from '../../../data/countries.json';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
@@ -220,7 +221,7 @@ export default function RegisterControl() {
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
-      <AuthLayout>
+      <AuthLayout topRightContent={<LanguageDropdown />}>
         {!showVerification ? (
           <>
             <div className="text-center mb-4">

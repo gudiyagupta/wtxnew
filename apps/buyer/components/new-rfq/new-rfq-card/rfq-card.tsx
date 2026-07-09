@@ -180,7 +180,7 @@ export const RfqCard = ({
               </p>
             )}
             <h2 className={styles.rfqTitle}>
-               {rfq?.title?.startsWith('PO ') ? '' : (
+              {rfq?.title?.startsWith('PO ') ? '' : (
                 <span translate="no" className="notranslate">{`RFQ ${rfq?.id} - `}</span>
               )}{rfq?.title}
             </h2>

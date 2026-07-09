@@ -42,7 +42,7 @@ export default function Error({
       <div className="d-flex gap-3">
         <button
           className="btn btn-outline-secondary px-4 py-2"
-          onClick={handleReset}
+          onClick={() => reset()}
         >
           Try Again
         </button>

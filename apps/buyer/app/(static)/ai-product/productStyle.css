@@ -145,3 +145,50 @@
   line-height: 1.6;
   word-wrap: break-word;
 }
+
+/* Skeleton loading (ai-product / ai-business-research) */
+.ai-skeleton-card {
+  width: 30%;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 480px) {
+  .ai-skeleton-card {
+    width: 100%;
+  }
+}
+
+.ai-skeleton-img {
+  height: 150px;
+  width: 100%;
+  background: linear-gradient(90deg, #e9edf0 25%, #f3f6f8 37%, #e9edf0 63%);
+  background-size: 400% 100%;
+  animation: aiSkeletonShimmer 1.4s ease infinite;
+}
+
+.ai-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e9edf0 25%, #f3f6f8 37%, #e9edf0 63%);
+  background-size: 400% 100%;
+  animation: aiSkeletonShimmer 1.4s ease infinite;
+  margin-bottom: 8px;
+}
+
+.ai-skeleton-title {
+  height: 16px;
+  width: 30%;
+  margin: 0 0 10px auto;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e9edf0 25%, #f3f6f8 37%, #e9edf0 63%);
+  background-size: 400% 100%;
+  animation: aiSkeletonShimmer 1.4s ease infinite;
+}
+
+@keyframes aiSkeletonShimmer {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}

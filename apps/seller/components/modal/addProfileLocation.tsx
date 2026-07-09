@@ -174,6 +174,7 @@ const updateAddressFields = (
   };
 
 const handleMapClick = useCallback(
+  // eslint-disable-next-line
   (event: any, setFieldValue: any) => {
     const clickedLat = event.latLng.lat();
     const clickedLng = event.latLng.lng();
@@ -232,7 +233,7 @@ const handleMapClick = useCallback(
           setFieldValue("location.country", country);
           setFieldValue("location.zipCode", zipCode);
 
-           // Fetch cities based on detected country and state
+          // Fetch cities based on detected country and state
           if (country && state) {
             fetchCity(country, state);
           }

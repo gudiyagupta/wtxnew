@@ -2,11 +2,20 @@
 
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Modal, ServiceCard, ShareLinkModal } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
 import type { ServiceItem } from 'apps/ppd/types/ppd-services';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+  listSoftenVariants,
+  contentRevealVariants,
+  cardExitVariants,
+  zeroResultsVariants,
+} from 'apps/ppd/utils/motionVariants';
 import styles from './services.module.css';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
 import { DELETE_PPD_SERVICE, GET_PPD_SERVICES, TOGGLE_PPD_SERVICE_STATUS } from './service-queries';
@@ -14,6 +23,7 @@ import { DELETE_PPD_SERVICE, GET_PPD_SERVICES, TOGGLE_PPD_SERVICE_STATUS } from 
 const ServicesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | 'active' | 'inactive'>('');
+  const [hasFetched, setHasFetched] = useState(false);
   const router = useRouter();
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -24,6 +34,7 @@ const ServicesPage = () => {
   const { data, loading, refetch } = useQuery(GET_PPD_SERVICES, {
     variables: { page: 1, limit: 10, status: statusVariable },
     fetchPolicy: 'network-only',
+    onCompleted: () => setHasFetched(true),
   });
   const [deleteService] = useMutation(DELETE_PPD_SERVICE);
   const [toggleServiceStatus] = useMutation(TOGGLE_PPD_SERVICE_STATUS);
@@ -53,6 +64,9 @@ const ServicesPage = () => {
       );
     });
   }, [searchTerm, services]);
+
+  const isSoftening = loading && filteredServices.length > 0;
+  const noResults = !loading && hasFetched && filteredServices.length === 0;
 
   const handleDeleteService = async () => {
     if (!activeService) return;
@@ -114,16 +128,21 @@ const ServicesPage = () => {
   };
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        <header className={styles.header}>
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <h2 className={styles.pageTitle}>Services</h2>
           <p className={styles.pageSubtitle}>
             Manage your service offerings and capabilities.
           </p>
-        </header>
+        </motion.header>
 
-        <div className={styles.toolbar}>
+        <motion.div className={styles.toolbar} variants={pageChildVariants}>
           <div className={styles.searchField}>
             <span className={styles.searchIcon}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -159,25 +178,59 @@ const ServicesPage = () => {
             <span>+</span>
             Create Service
           </button>
-        </div>
+        </motion.div>
 
-        <div className={styles.resultsRow}>
+        <motion.div className={styles.resultsRow} variants={pageChildVariants}>
           <div className={styles.resultsCount}>
             {filteredServices.length} Records Found
           </div>
-        </div>
+        </motion.div>
 
-        {loading ? (
-          <div className={styles.emptyState}>Loading services...</div>
-        ) : filteredServices.length === 0 ? (
-          <div className={styles.emptyState}>
-            No services match your search.
-          </div>
-        ) : (
-          <div className={styles.cardGrid}>
-            {filteredServices.map((service) => (
-              <ServiceCard
+        <motion.div variants={pageChildVariants}>
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {loading && !hasFetched ? (
+              <motion.div
+                key="services-loading"
+                variants={contentRevealVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+              >
+                <div className={styles.emptyState}>Loading services...</div>
+              </motion.div>
+            ) : noResults ? (
+              <motion.div
+                key="services-empty"
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <div className={styles.emptyState}>
+                  No services match your search.
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div key="services-grid">
+              <div className={styles.cardGrid}>
+            {filteredServices.map((service, index) => (
+              <motion.div
                 key={service.id}
+                custom={index}
+                variants={cardExitVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                layoutId={service.id}
+                style={{ willChange: 'transform, opacity' }}
+              >
+              <ServiceCard
                 title={service.title}
                 description={service.shortDescription}
                 imageUrl={service.thumbnailUrl || globalImageOne.src}
@@ -231,9 +284,14 @@ const ServicesPage = () => {
                   },
                 ]}
               />
+              </motion.div>
             ))}
-          </div>
-        )}
+              </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+        </motion.div>
       </div>
 
       <ShareLinkModal
@@ -276,7 +334,7 @@ const ServicesPage = () => {
           </div>
         </div>
       </Modal>
-    </section>
+    </motion.section>
   );
 };
 

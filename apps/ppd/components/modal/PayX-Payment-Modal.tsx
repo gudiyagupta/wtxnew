@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PaymentFailed from '../../assets/paymentFailed.gif';
 import paypaymentModal from '../../assets/paypaymentModal.png';
 import { RefreshCw, X } from 'lucide-react';
@@ -21,6 +21,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   animation,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState('');
+  // 'orderPurchased' arrives twice on CRB (pay-in + escrow); accept the order only once.
+  const acceptFiredRef = useRef(false);
 
   useEffect(() => {
     if (payxResponse?.status === 'pending') {
@@ -37,18 +39,27 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     if (paymentStatus === 'PENDING') {
       closeTimer = setTimeout(() => {
         animation && setIsComponentVisible?.(true);
-        if (payxResponse?.plaidTransactionId && acceptOrder) {
-          setTimeout(
-            () => acceptOrder(payxResponse.plaidTransactionId),
-            animation ? 6000 : 2500
-          );
+        // CRB has no plaidTransactionId (engine sends crbLeg1PaymentId); fall back to
+        // paymentId so the CRB rail can proceed. Fire exactly once.
+        const acceptId =
+          payxResponse?.plaidTransactionId ?? payxResponse?.paymentId;
+        if (acceptId && acceptOrder && !acceptFiredRef.current) {
+          acceptFiredRef.current = true;
+          setTimeout(() => acceptOrder(acceptId), animation ? 6000 : 2500);
         }
         onClose();
       }, 2000);
     }
 
     return () => clearTimeout(closeTimer);
-  }, [paymentStatus, payxResponse, acceptOrder, setIsComponentVisible, onClose, animation]);
+  }, [
+    paymentStatus,
+    payxResponse,
+    acceptOrder,
+    setIsComponentVisible,
+    onClose,
+    animation,
+  ]);
 
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
@@ -74,9 +85,15 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
             <>
               <div
                 className="position-relative px-3 py-3"
-                style={{ background: '#eef5ff', borderBottom: '1px solid #d9e6ff' }}
+                style={{
+                  background: '#eef5ff',
+                  borderBottom: '1px solid #d9e6ff',
+                }}
               >
-                <div className="text-start text-dark" style={{ fontSize: '15px' }}>
+                <div
+                  className="text-start text-dark"
+                  style={{ fontSize: '15px' }}
+                >
                   <strong>Note:</strong> Please do not press the back button or
                   close the screen until the payment is complete.
                 </div>
@@ -98,7 +115,10 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
               </div>
 
               <div className="px-4 pt-4 pb-4">
-                <h5 className="text-center fw-semibold mb-4" style={{ color: '#333' }}>
+                <h5
+                  className="text-center fw-semibold mb-4"
+                  style={{ color: '#333' }}
+                >
                   Complete your payment
                 </h5>
 
@@ -121,11 +141,13 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                           border: '2px solid #1f2937',
                         }}
                       />
-                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
+                      <div
+                        style={{ width: 2, height: 28, background: '#d1d5db' }}
+                      />
                     </div>
                     <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
-                      Go to PayX linked mobile app or click the notification from
-                      your PayX app.
+                      Go to PayX linked mobile app or click the notification
+                      from your PayX app.
                     </p>
                   </div>
                   <div className="d-flex align-items-start mb-4">
@@ -139,7 +161,9 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                           background: '#f9fafb',
                         }}
                       />
-                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
+                      <div
+                        style={{ width: 2, height: 28, background: '#d1d5db' }}
+                      />
                     </div>
                     <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
                       Check pending transactions.
@@ -158,7 +182,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                       />
                     </div>
                     <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
-                      Complete the payment by selecting the bank and entering your PIN.
+                      Complete the payment by selecting the bank and entering
+                      your PIN.
                     </p>
                   </div>
                 </div>
@@ -181,7 +206,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
             </>
           )}
 
-          {paymentStatus === 'PENDING' && (
+          {/* {paymentStatus === 'PENDING' && (
             <div className="d-flex flex-column align-items-center gap-6 mt-4">
               <img
                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
@@ -192,7 +217,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
               />
               <h4 className="modal-title mb-2 fs-2">Order Payment completed</h4>
             </div>
-          )}
+          )} */}
 
           {paymentStatus === 'failed' && (
             <div className="d-flex flex-column align-items-center gap-6 mt-4">

@@ -1,4 +1,5 @@
 'use client';
+import './message.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
@@ -1229,7 +1230,11 @@ const Message = () => {
                       )}
 
                       {selectedUser && (
-                        <div className="col-12 chat chat-fixed-height">
+                        <div className={`col-12 chat chat-fixed-height${isGroupChat ? ' has-order-banner' : ''}`}>
+                          <div
+                            key={selectedUser?.groupChatId || selectedUser?.id || 'chat'}
+                            className="chat-conversation-enter"
+                          >
                           <ChatHeader
                             selectedUser={selectedUser}
                             userName={userName}
@@ -1299,6 +1304,7 @@ const Message = () => {
                               groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
                             />
                             )}
+                          </div>
                           </div>
                         </div>
                       )}

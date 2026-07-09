@@ -24,6 +24,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
 import { TRACK_AUTH_SIGNUP } from 'apps/seller/constants';
 import AuthLayout from '../components/AuthLayout';
+import LanguageDropdown from 'apps/seller/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
 // api
@@ -504,7 +505,7 @@ export default function RegisterControl() {
   return (
     <>
       {fcmCalled && <FcmTokenComp />}
-      <AuthLayout>
+      <AuthLayout topRightContent={<LanguageDropdown />}>
         {!showVerification ? (
           <>
             {/* Page Title */}
@@ -540,7 +541,8 @@ export default function RegisterControl() {
                 dirty,
               }) => (
                 <form onSubmit={handleSubmit}>
-                    {!isSocial?.social && (
+                  {/* USDA Sign Up Button */}
+                  {!isSocial?.social && (
                     <div className="mb-4">
                       <button
                         type="button"
@@ -979,23 +981,21 @@ export default function RegisterControl() {
                       {/* USDA Sign Up Button */}
                     </>
                   )}
-
-                  {/* Sign In Link */}
-                  <div className="text-center">
-                    <p className="mb-0 auth-footer-text">
-                      I have an account?{' '}
-                      <span
-                        onClick={() => router.push('/login')}
-                        className="auth-footer-link"
-                        style={{ cursor: 'pointer' }}
-                      >
-                        Sign in
-                      </span>
-                    </p>
-                  </div>
                 </form>
               )}
             </Formik>
+            <p
+              className="text-center auth-footer-text mb-0"
+              style={{ fontSize: '14px', marginTop: '24px' }}
+            >
+              I have an account?{' '}
+              <span
+                className="auth-footer-link"
+                onClick={() => router.push('/login')}
+              >
+                Sign In
+              </span>
+            </p>
           </>
         ) : (
           <OtpPage

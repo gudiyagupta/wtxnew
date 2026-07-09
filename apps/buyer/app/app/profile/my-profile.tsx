@@ -1,11 +1,12 @@
 'use client';
 // third party
-import { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants } from '../../../utils/motionVariants';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import ReactCountryFlag from 'react-country-flag';
-import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
 import { useSearchParams } from 'next/navigation';
 // Static
@@ -13,11 +14,11 @@ import {
   profileStyles,
   ProfileCard,
   ProfileInfoGrid,
-  Spinner,
 } from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
-import BankListModal from '../../../components/modal/bank-list-modal';
+import CrbBankModal from '../../../components/modal/CrbBankModal';
+import CrbRelinkBanner from '../../../components/CrbRelinkBanner';
 import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 import {
   clearAllCookies,
@@ -38,12 +39,7 @@ import {
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/buyer/graphql/mutation/payx';
-import {
-  GET_PROFILE_INFO,
-  GET_LINK_TOKEN,
-  FETCH_BANK_LIST,
-} from '../../../graphql/queries';
-import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
+import { GET_PROFILE_INFO } from '../../../graphql/queries';
 import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq/new-rfq';
 // css
 import 'react-toastify/dist/ReactToastify.css';
@@ -68,12 +64,9 @@ const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
   const [buyerToken, setbuyerToken] = useState('');
+  const [hasFetched, setHasFetched] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [addbankModal, setAddBankModal] = useState(false);
-  const [fetchToken, setFetchToken] = useState('');
-  const [existingModal, setExistingModal] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
-  const [bankList, setBankList] = useState([]);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
@@ -108,6 +101,8 @@ const BuyerProfile = () => {
       getBuyerId: buyerId,
     },
     skip: !buyerId,
+    onCompleted: () => setHasFetched(true),
+    onError: () => setHasFetched(true),
   });
 
   const [imgUrl, setImgUrl] = useState('');
@@ -125,38 +120,9 @@ const BuyerProfile = () => {
     setBuyerId(userID);
     setbuyerToken(token);
   };
-  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
   const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
     context: { clientName: 'gdpr' },
   });
-  const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_BANK_LIST, {
-    variables: {
-      userType: 'BUYER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  const {
-    loading: linkTokenLoader,
-    data: linkTokenData,
-    refetch,
-  } = useQuery(GET_LINK_TOKEN, {
-    variables: {
-      userType: 'BUYER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  useEffect(() => {
-    if (linkTokenData?.getLinkToken?.token)
-      setFetchToken(linkTokenData?.getLinkToken?.token);
-  }, [linkTokenData]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -172,11 +138,6 @@ const BuyerProfile = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
-
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts)
-      setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  }, [bankListData]);
 
   useEffect(() => {
     if (searchParams.get('openBankDetails') === 'true') {
@@ -216,37 +177,6 @@ const BuyerProfile = () => {
     }
     setIsLoading(false)
   };
-  // Plaid logic starts here
-
-  const config = {
-    token: fetchToken,
-    onSuccess: async (public_token: any, metadata: any) => {
-      setFetchToken('');
-      refetch();
-      try {
-        const { data } = await storePlaidCreds({
-          variables: {
-            publicToken: metadata?.public_token,
-            userType: 'BUYER',
-          },
-        });
-        if (data?.storePlaidCredentials?.success) {
-          toast.success('Bank account added successfully!');
-          refetchBankList();
-        } else {
-          toast.error(data?.storePlaidCredentials?.message);
-        }
-      } catch (err: any) {
-        console.log(err.message);
-      }
-    },
-    onExit: (error: any, metadata: any) => {
-      existingModal && setBankListOpen(true);
-    },
-  };
-
-  const { open: openPlaid, ready } = usePlaidLink(config);
-
   useEffect(() => {
     getBuyerID();
 
@@ -587,9 +517,99 @@ const BuyerProfile = () => {
 
   const loginFields = [{ label: 'Password', value: '************' }];
 
+  if (!hasFetched) {
+    const shimmer: React.CSSProperties = {
+      background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+      backgroundSize: '1200px 100%',
+      animation: 'buyerProfileShimmer 1.4s ease-in-out infinite',
+      borderRadius: 8,
+      display: 'block',
+    };
+    const bone = (w: string, h: string, extra?: React.CSSProperties): React.CSSProperties => ({
+      ...shimmer, width: w, height: h, ...extra,
+    });
+
+    return (
+      <>
+        <style>{`@keyframes buyerProfileShimmer{0%{background-position:-1200px 0}100%{background-position:1200px 0}}`}</style>
+        <motion.section
+          className={clsx('container', profileStyles.page)}
+          style={{ paddingTop: '10px' }}
+          variants={pageEnterVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {/* ProfileCard skeleton */}
+          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px', marginBottom: 20 }}>
+            {/* Card header row */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+              <span style={bone('100px', '22px', { borderRadius: 6 })} />
+              <div style={{ display: 'flex', gap: 10 }}>
+                <span style={bone('130px', '36px', { borderRadius: 8 })} />
+                <span style={bone('36px', '36px', { borderRadius: 8 })} />
+              </div>
+            </div>
+            {/* Avatar + summary row */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20 }}>
+              <span style={bone('88px', '88px', { borderRadius: '50%', flexShrink: 0 })} />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 8 }}>
+                <span style={bone('200px', '20px', { borderRadius: 6 })} />
+                <span style={bone('130px', '14px', { borderRadius: 6 })} />
+                <span style={bone('160px', '14px', { borderRadius: 6 })} />
+                <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                  <span style={bone('70px', '24px', { borderRadius: 20 })} />
+                  <span style={bone('90px', '24px', { borderRadius: 20 })} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section grid skeleton */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Paired card skeleton: Personal Details + Contact Information */}
+            <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px', display: 'flex', gap: 0 }}>
+              {[0, 1].map((col) => (
+                <div key={col} style={{ flex: 1, padding: '0 20px', borderLeft: col === 1 ? '1px solid #e5e7eb' : undefined }}>
+                  <span style={bone('120px', '16px', { borderRadius: 6, marginBottom: 20, display: 'block' })} />
+                  {[1, 0.9, 0.8, 1, 0.75].map((w, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #f3f4f6' }}>
+                      <span style={bone(`${Math.round(w * 90)}px`, '13px', { borderRadius: 4 })} />
+                      <span style={bone('120px', '13px', { borderRadius: 4 })} />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Company + Login card skeleton */}
+            <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px', display: 'flex', gap: 0 }}>
+              {[0, 1].map((col) => (
+                <div key={col} style={{ flex: 1, padding: '0 20px', borderLeft: col === 1 ? '1px solid #e5e7eb' : undefined }}>
+                  <span style={bone('140px', '16px', { borderRadius: 6, marginBottom: 20, display: 'block' })} />
+                  {[1, 0.85, 0.9, 0.7, 0.8, 0.6].map((w, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #f3f4f6', opacity: 1 - i * 0.08 }}>
+                      <span style={bone(`${Math.round(w * 110)}px`, '13px', { borderRadius: 4 })} />
+                      <span style={bone('140px', '13px', { borderRadius: 4 })} />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.section>
+      </>
+    );
+  }
+
   return (
-    <Spinner show={loading}>
-      <div className={clsx('container', profileStyles.page)}>
+    <>
+      <motion.section
+        className={clsx('container', profileStyles.page)}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={pageChildVariants}>
         <ProfileCard
           title="Profile"
           actions={
@@ -623,6 +643,14 @@ const BuyerProfile = () => {
                       onClick={() => handleMenuSelection(handleEditProfile)}
                     >
                       Edit Profile
+                    </button>
+                    {/* CRB bank: register / verify (micro-deposit) / manage */}
+                    <button
+                      type="button"
+                      className={profileStyles.menuItem}
+                      onClick={() => handleMenuSelection(() => setopenplaid(true))}
+                    >
+                      Bank Accounts (CRB)
                     </button>
                     {getKycStatus(buyerData?.kyc) === false && (
                       <button
@@ -732,8 +760,9 @@ const BuyerProfile = () => {
             </div>
           </div>
         </ProfileCard>
+        </motion.div>
   {!buyerData?.onboardedStatus && (
-          <div className={profileStyles.onboardingNotice}>
+          <motion.div variants={pageChildVariants} className={profileStyles.onboardingNotice}>
             <div>
               <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
               <p className={profileStyles.noticeText}>
@@ -749,9 +778,9 @@ const BuyerProfile = () => {
             >
               Complete Onboarding
             </button>
-          </div>
+          </motion.div>
         )}
-        <div className={profileStyles.sectionGrid}>
+        <motion.div variants={pageChildVariants} className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
@@ -810,8 +839,8 @@ const BuyerProfile = () => {
               <ProfileInfoGrid fields={loginFields} columns={1} layout="inline" />
             </div>
           </ProfileCard>
-        </div>
-      </div>
+        </motion.div>
+      </motion.section>
       {open && (
         <UpdateEmailModal
           onClose={() => setOpen(false)}
@@ -865,24 +894,10 @@ const BuyerProfile = () => {
       )}
 
       {openplaid && (
-        <BankListModal
-          banks={bankList}
-          loading={bankLoader}
-          addBank={() => {
-            setopenplaid(false);
-            setExistingModal(true);
-            ready && fetchToken.length && openPlaid();
-          }}
-          onClose={() => {
-            setopenplaid(false);
-            setExistingModal(false);
-          }}
-          successHandler={() => {
-            refetchBankList();
-            setopenplaid(false);
-          }}
-          selectedBank={selectedBank}
-          setSelectedBank={setSelectedBank}
+        <CrbBankModal
+          userType="BUYER"
+          onChanged={getprofile}
+          onClose={() => setopenplaid(false)}
         />
       )}
       {openChangePassword && (
@@ -932,7 +947,7 @@ const BuyerProfile = () => {
           }
         }}
       />
-    </Spinner>
+    </>
   );
 };
 
