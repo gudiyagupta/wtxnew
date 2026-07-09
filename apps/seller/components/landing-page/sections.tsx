@@ -59,11 +59,6 @@ export function NarrativeIntro() {
         </Stagger>
         <Reveal delay={0.1} className="mt-10 space-y-5 text-lg leading-relaxed text-muted-foreground">
           <p>
-            Because what I’m about to show you is how the producers who broke free finally
-            earned the respect, and the prices, their work was worth all along. The ones whose
-            legacy their kids walk into, instead of away from.
-          </p>
-          <p>
             And how you too can build the prices, the relationships, and become the first
             producer buyers around the world look for when they search for what you grow,
             without compromising what you believe in, without selling out to the corporation,
@@ -140,8 +135,7 @@ export function PatternSection() {
         <Reveal delay={0.15}>
           <div className="mt-10 rounded-3xl border border-white/10 bg-gradient-to-r from-brand/30 to-emerald/20 p-8 md:p-10">
             <p className="text-xl font-semibold leading-relaxed md:text-2xl">
-              <span className="text-emerald">World TradeX</span> is the marketplace doing this for
-              global food trade, and right now, buyers are arriving faster than verified sellers.
+              <span className="text-emerald">World TradeX</span> is for the global food supply chain, and right now, buyers are arriving faster than verified sellers.
             </p>
           </div>
         </Reveal>
