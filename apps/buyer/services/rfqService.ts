@@ -1,6 +1,17 @@
 import { useLazyQuery } from '@apollo/client';
 import { useCallback } from 'react';
 import { GET_ALL_RFQS_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_DM_PROFILE_QUOTES_RFQS } from 'apps/buyer/graphql/queries/new-rfq/dm-profile-quotes-rfq';
+
+// BusinessRole enum accepted by getDMProfileQuotesRFQs. GOX and TRANSX both return TranX RFQs.
+export type DMProfileBusinessRole = 'PPD' | 'TRANSX' | 'GOX' | 'SELLER';
+
+export interface GetDMProfileQuotesRFQsInput {
+  role: DMProfileBusinessRole;
+  page?: number;
+  limit?: number;
+  search?: string | null;
+}
 
 export interface GetAllRFQsInput {
   buyerId: string;
@@ -99,4 +110,70 @@ export const useGetAllRFQs = () => {
       };
     },
   };
+};
+
+// DM Profile → Quotes tab data source. Fetches a buyer's RFQs for a given business role
+// through GraphQL (replaces the previous direct Elasticsearch call). The returned items are
+// normalised so the existing Quotes UI keeps working unchanged: `createdFor` is derived from
+// the API's `businessType` because the view-details routing keys off `createdFor`.
+export const useGetDMProfileQuotesRFQs = () => {
+  const [getDMProfileQuotesRFQs] = useLazyQuery(GET_DM_PROFILE_QUOTES_RFQS, {
+    fetchPolicy: 'network-only',
+  });
+
+  const fetchDMProfileQuotesRFQs = useCallback(
+    async (input: GetDMProfileQuotesRFQsInput) => {
+      try {
+        const result = await getDMProfileQuotesRFQs({
+          variables: { input },
+        });
+
+        if (result.error) {
+          console.error('GraphQL Error:', result.error);
+        }
+
+        const response = result.data?.getDMProfileQuotesRFQs;
+        if (response) {
+          const items = (response.items || []).map((item: any) => ({
+            ...item,
+            // Preserve the existing routing contract in the Quotes UI, which reads `createdFor`.
+            createdFor: item.businessType,
+          }));
+
+          return {
+            total: response.total || 0,
+            page: response.page || input.page || 1,
+            limit: response.limit || input.limit || 10,
+            hasMore: response.hasMore || false,
+            success: response.success || false,
+            message: response.message || '',
+            items,
+          };
+        }
+
+        return {
+          total: 0,
+          page: input.page || 1,
+          limit: input.limit || 10,
+          hasMore: false,
+          success: false,
+          message: 'No Data Found',
+          items: [],
+        };
+      } catch (err) {
+        return {
+          total: 0,
+          page: input.page || 1,
+          limit: input.limit || 10,
+          hasMore: false,
+          success: false,
+          message: err instanceof Error ? err.message : 'Unknown error',
+          items: [],
+        };
+      }
+    },
+    [getDMProfileQuotesRFQs]
+  );
+
+  return { fetchDMProfileQuotesRFQs };
 };

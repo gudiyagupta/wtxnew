@@ -39,58 +39,39 @@ export const elasticSearchRequest = async (
 export const getAutocompleteSuggestions = async (query: string) => {
   if (!query || query.length < 3) return { suggestions: [], recentSearches: [] };
 
-  const autocompleteQuery = {
-    suggest: {
-      "product-suggest": {
-        prefix: query,
-        completion: {
-          field: "searchableName.suggest",
-          skip_duplicates: true,
-          size: 5
-        }
-      }
-    }
-  };
-
   try {
-    const response = await elasticSearchRequest(autocompleteQuery);
-    const suggestions = response.suggest?.["product-suggest"]?.[0]?.options || [];
+    // Autocomplete now sources product names from the searchProductsElastic GraphQL API
+    // instead of hitting Elasticsearch directly. A larger size is fetched so that after the
+    // prefix filter below we still have enough to fill the 5-item dropdown.
+    const { products } = await searchProducts(query, { size: 10 });
 
-    console.log('Raw autocomplete response:', {
-      query,
-      suggestions: suggestions.map((s: any) => s.text)
-    });
-
-    // Remove duplicate suggestions based on text and ensure we have valid product names
-    const uniqueSuggestions = suggestions.reduce((acc: any[], current: any) => {
-      const existing = acc.find(item => item.text === current.text);
-      if (!existing && current.text && current.text.trim()) {
-        acc.push(current);
+    // Build suggestion objects from product names, removing duplicates by text.
+    const uniqueSuggestions = (products || []).reduce((acc: any[], current: any) => {
+      const text = current?.name;
+      const existing = acc.find((item) => item.text === text);
+      if (!existing && text && text.trim()) {
+        acc.push({
+          text,
+          score: current?._score,
+          source: current,
+          id: current?.id || current?._id,
+        });
       }
       return acc;
     }, []);
 
-    // Filter out suggestions that don't start with the search query (case insensitive)
+    // Filter out suggestions that don't start with the search query (case insensitive) so the
+    // dropdown's prefix highlight (text.substring(0, query.length)) stays correct.
     const filteredSuggestions = uniqueSuggestions.filter((option: any) => {
       return option.text.toLowerCase().startsWith(query.toLowerCase());
-    });
-
-    console.log('Filtered suggestions:', {
-      query,
-      filtered: filteredSuggestions.map((s: any) => s.text)
     });
 
     // Get recent searches from localStorage
     const recentSearches = getRecentSearches(query);
 
     return {
-      suggestions: filteredSuggestions.slice(0, 5).map((option: any) => ({
-        text: option.text,
-        score: option._score,
-        source: option._source,
-        id: option._id
-      })),
-      recentSearches
+      suggestions: filteredSuggestions.slice(0, 5),
+      recentSearches,
     };
   } catch (error) {
     console.error('Autocomplete error:', error);

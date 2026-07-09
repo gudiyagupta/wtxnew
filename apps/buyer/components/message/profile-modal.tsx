@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
 import { formatDate, slugify } from 'apps/buyer/utils/functions';
-import { rfqProfileQuery, ChatUser } from 'apps/buyer/utils/rfqProfileQuery';
+import { useGetDMProfileQuotesRFQs, DMProfileBusinessRole } from 'apps/buyer/services/rfqService';
 import { debounce } from 'apps/buyer/utils/elasticsearch';
 import CommonInfoCard from '../cards/common-info-card';
 import CustomPagination from '../pagination/CustomPagination';
@@ -34,6 +34,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
   // Search states
   const [rfqSearchTerm, setRfqSearchTerm] = useState('');
   const [ordersSearchTerm, setOrdersSearchTerm] = useState('');
+
+  // GraphQL data source for the Quote tab (replaces the direct Elasticsearch RFQ query)
+  const { fetchDMProfileQuotesRFQs } = useGetDMProfileQuotesRFQs();
   
   // console.log('userdata', userData);
   
@@ -66,55 +69,37 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
 
   const fetchRFQs = async (searchOverride?: string) => {
     if (!userData?.chatUser) return;
-    
+
     setRfqsLoading(true);
     try {
-      // Fetch RFQs for all user types in this chat
-      const promises = [];
-      
-      // If there's a seller, fetch seller RFQs
-      if (userData.chatUser.sellerId) {
-        promises.push(rfqProfileQuery.fetchRFQs({
-          chatUser: userData.chatUser,
-          tabType: 'seller',
-          pageSize: pageSize,
-          currentPage: rfqCurrentPage,
-          searchTerm: searchOverride !== undefined ? searchOverride : rfqSearchTerm
-        }));
-      }
-      
-      // If there's a PPD, fetch PPD RFQs
-      if (userData.chatUser.ppdId) {
-        promises.push(rfqProfileQuery.fetchRFQs({
-          chatUser: userData.chatUser,
-          tabType: 'ppd',
-          pageSize: pageSize,
-          currentPage: rfqCurrentPage,
-          searchTerm: searchOverride !== undefined ? searchOverride : rfqSearchTerm
-        }));
-      }
-      
-      // If there's a GoX/Transx, fetch transx RFQs
-      if (userData.chatUser.transxId) {
-        promises.push(rfqProfileQuery.fetchRFQs({
-          chatUser: userData.chatUser,
-          tabType: 'transx',
-          pageSize: pageSize,
-          currentPage: rfqCurrentPage,
-          searchTerm: searchOverride !== undefined ? searchOverride : rfqSearchTerm
-        }));
-      }
-      
+      // Fetch RFQs for every business role present in this chat. The GraphQL API takes a
+      // BusinessRole enum, so map each counterpart id to its role token.
+      const search = searchOverride !== undefined ? searchOverride : rfqSearchTerm;
+      const roles: DMProfileBusinessRole[] = [];
+      if (userData.chatUser.sellerId) roles.push('SELLER');
+      if (userData.chatUser.ppdId) roles.push('PPD');
+      if (userData.chatUser.transxId) roles.push('TRANSX');
+
+      const promises = roles.map((role) =>
+        fetchDMProfileQuotesRFQs({
+          role,
+          // API paging is 1-based; the modal tracks pages 0-based.
+          page: rfqCurrentPage + 1,
+          limit: pageSize,
+          search: search || null,
+        })
+      );
+
       const results = await Promise.all(promises);
       const allRFQs = results
-        .filter(result => result.success)
-        .flatMap(result => result.data);
-      
+        .filter((result) => result.success)
+        .flatMap((result) => result.items);
+
       // Calculate total items from all results
       const totalItems = results
-        .filter(result => result.success)
+        .filter((result) => result.success)
         .reduce((sum, result) => sum + (result.total || 0), 0);
-      
+
       setRfqsData(allRFQs);
       setRfqTotalItems(totalItems);
     } catch (error) {
@@ -547,7 +532,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              // Determine user type from createdFor field in Elasticsearch response
+              // Determine user type from the createdFor field (mapped from the API businessType)
               const currentUserType = rfq.createdFor?.toLowerCase();
               const isOpenRFQ = rfq.__typename === 'OpenRFQ';
               const rfqType = isOpenRFQ ? 'open' : 'invited';
