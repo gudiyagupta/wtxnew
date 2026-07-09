@@ -235,11 +235,14 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             sellerId: rfq?.sellerId,
             name: rfq?.sellerName,
           };
+          // No counterparty assigned yet (open RFQ not picked up by anyone) - nothing to select.
+          const hasCounterparty = !!(rfq?.sellerId || rfq?.ppdId || rfq?.transxId);
 
           return {
             title: 'RFQ ID:',
             title_value: rfq.id,
             subtitle1: rfq.productName || rfq.title || 'N/A',
+            disabled: !hasCounterparty,
             items: [
               {
                 key: 'Quantity: ',
@@ -261,6 +264,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                 type: 'outlined',
                 name: 'Select',
                 handler: () => {
+                  if (!hasCounterparty) return;
                   onSelect({
                     type: 'rfq',
                     data: {
@@ -492,6 +496,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                         onViewDetails={item.actions?.[0]?.handler}
                         viewButtonLabel="Select"
                         showViewButton={true}
+                        disabled={item.disabled}
                       />
                     </div>
                   ))}

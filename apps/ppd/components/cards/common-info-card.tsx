@@ -19,6 +19,7 @@ interface CommonInfoCardProps {
   onViewDetails?: () => void;
   viewButtonLabel?: string;
   showViewButton?: boolean;
+  disabled?: boolean;
 }
 
 const CommonInfoCard: React.FC<CommonInfoCardProps> = ({
@@ -29,6 +30,7 @@ const CommonInfoCard: React.FC<CommonInfoCardProps> = ({
   onViewDetails,
   viewButtonLabel = 'View Details',
   showViewButton = true,
+  disabled = false,
 }) => {
   const getBadgeClass = (variant?: string) => {
     switch (variant) {
@@ -72,7 +74,8 @@ const CommonInfoCard: React.FC<CommonInfoCardProps> = ({
         {showViewButton && onViewDetails && (
           <button
             className="card-view-button"
-            onClick={onViewDetails}
+            onClick={disabled ? undefined : onViewDetails}
+            disabled={disabled}
             type="button"
           >
             {viewButtonLabel}

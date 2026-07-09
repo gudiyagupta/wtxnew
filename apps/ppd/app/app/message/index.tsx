@@ -99,17 +99,7 @@ const Message = () => {
       po.groups.push({ ...group, groupName: group.groupName || `${group.executionDirection || 'Inbound'} · ${group.primaryCounterparty || ''} – ${group.goxPartner || ''}`, orderStatus: group.orderStatus, participants: group.participants || [] });
     });
 
-    // Sort groups within each PO, and the POs themselves, newest activity first
-    const getActivityTime = (group: any) =>
-      new Date(group?.lastMessage?.createdAt || group?.updatedAt || group?.createdAt || 0).getTime();
-
-    const pos = Array.from(poMap.values());
-    pos.forEach((po: any) => {
-      po.groups.sort((a: any, b: any) => getActivityTime(b) - getActivityTime(a));
-    });
-    pos.sort((a: any, b: any) => getActivityTime(b.groups[0]) - getActivityTime(a.groups[0]));
-
-    return pos;
+    return Array.from(poMap.values());
   };
   const groupsByPO = organizeGroupsByPO(groupChats);
 
@@ -698,14 +688,19 @@ const Message = () => {
   };
 
   const handleBackToList = () => {
-    if (Messagesocket && selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+    const isGroupSelection = !!selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat);
+    if (Messagesocket && isGroupSelection) {
       Messagesocket.emit('groupChat:leave', { groupId: selectedUser.groupChatId || selectedUser.id });
       leaveGroupRoomRef.current = null;
     }
+    const shouldRefreshDirectChats = activeTab === 'direct' && !!selectedUser && !isGroupSelection;
     selectedUserIdRef.current = null;
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
+    if (shouldRefreshDirectChats) {
+      fetchDirectChatsFromAPI(1, searchChat);
+    }
   };
 
   // Handle Message Response

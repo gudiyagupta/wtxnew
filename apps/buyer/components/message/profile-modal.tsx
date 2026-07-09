@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { formatDate, slugify } from 'apps/buyer/utils/functions';
 import { rfqProfileQuery, ChatUser } from 'apps/buyer/utils/rfqProfileQuery';
@@ -18,6 +19,7 @@ interface ProfileModalProps {
 }
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, loading = false }) => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'basic' | 'rfqs' | 'orders'>('basic');
   const [rfqsData, setRfqsData] = useState<any[]>([]);
   const [rfqsLoading, setRfqsLoading] = useState(false);
@@ -549,46 +551,25 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             handler: () => {
               // Determine user type from createdFor field in Elasticsearch response
               const currentUserType = rfq.createdFor?.toLowerCase();
-              const isOpenRFQ = rfq.__typename === 'OpenRFQ';
+              const isOpenRFQ = rfq.openRFQ === true || rfq.__typename === 'OpenRFQ';
               const rfqType = isOpenRFQ ? 'open' : 'invited';
-              
-              // Route based on user type and status
-              if (currentUserType === 'seller') {
-                // SELLER routes
-                if (rfq.status === 'Raised') {
-                  window.location.href = `/app/rfq/view-details/raised/${rfqType}/${rfq.id}`;
-                } else if (rfq.status === 'Ongoing_Discussion') {
-                  window.location.href = `/app/rfq/view-details/ongoing/${rfqType}/${rfq.id}`;
-                } else if (rfq.status === 'Accepted') {
-                  window.location.href = `/app/rfq/view-details/accepted/seller/${rfq.id}`;
-                } else {
-                  window.location.href = `/app/rfq/view-details/ongoing/${rfqType}/${rfq.id}`;
-                }
-              } else if (currentUserType === 'ppd') {
-                // PPD routes
-                if (rfq.status === 'Raised') {
-                  window.location.href = `/app/rfq/raise-rfq-ppd?id=${rfq.id}`;
-                } else if (rfq.status === 'Ongoing_Discussion') {
-                  window.location.href = `/app/rfq/view-details/ppd/quotes/${rfq.id}`;
-                } else if (rfq.status === 'Accepted') {
-                  window.location.href = `/app/rfq/view-details/accepted/ppd/received/${rfq.id}`;
-                } else {
-                  window.location.href = `/app/rfq/view-details/ppd/quotes/${rfq.id}`;
-                }
-              } else if (currentUserType === 'transx' || currentUserType === 'gox') {
-                // TRANSX/GOX routes
-                if (rfq.status === 'Raised') {
-                  window.location.href = `/app/rfq/raise-rfq-transx?id=${rfq.id}`;
-                } else if (rfq.status === 'Ongoing_Discussion') {
-                  window.location.href = `/app/rfq/view-details/transx/quotes/${rfq.id}`;
-                } else if (rfq.status === 'Accepted') {
-                  window.location.href = `/app/rfq/view-details/accepted/transx/${rfq.id}`;
-                } else {
-                  window.location.href = `/app/rfq/view-details/transx/quotes/${rfq.id}`;
-                }
+
+              // Map role to the "typename" the new unified RFQ pages key off of
+              const typenameMap: { [key: string]: string } = {
+                seller: 'SellerRFQ',
+                ppd: 'PpdrRFQ',
+                transx: 'TransxRFQ',
+                gox: 'TransxRFQ',
+              };
+              const typename = typenameMap[currentUserType || ''] || '';
+
+              // New RFQ UI: Ongoing_Discussion goes to the quote-comparison page,
+              // every other status (Raised/Accepted/...) goes to the unified detail page.
+              if (rfq.status === 'Ongoing_Discussion') {
+                router.push(`/app/new-rfq/ongoing-rfq/open?id=${rfq.id}&sourcing=${typename}&type=${rfqType}`);
               } else {
-                // Fallback for unknown user types
-                window.location.href = `/app/rfq/view-details/ongoing/${rfqType}/${rfq.id}`;
+                const extra = `&rfqStatus=${encodeURIComponent(rfq.status || '')}&poId=${encodeURIComponent(rfq.poId || '')}`;
+                router.push(`/app/new-rfq/detail?rfqId=${rfq.id}&typename=${encodeURIComponent(typename)}&type=${rfqType}${extra}`);
               }
             }
           }
@@ -725,10 +706,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             
             // Redirect to order details page with PoType parameter
             if (poType) {
-              window.location.href = `/app/orders/${order.id}?PoType=${poType}`;
+              router.push(`/app/active-order/${order.id}?PoType=${poType}`);
             } else {
               // Fallback without PoType if type cannot be determined
-              window.location.href = `/app/orders/${order.id}`;
+              router.push(`/app/active-order/${order.id}`);
             }
           },
         },
