@@ -2,9 +2,9 @@ import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
 import {
-  ELASTIC_SEARCH_PRODUCT_URL,
-  ELASTIC_USER_NAME,
-  ELASTIC_USER_PASSWORD,
+  // ELASTIC_SEARCH_PRODUCT_URL, // no longer used — elasticSearchRequest replaced by searchProductsElastic GraphQL
+  // ELASTIC_USER_NAME,
+  // ELASTIC_USER_PASSWORD,
   FEDEX_TRACKING_URL,
 } from '../constants/env';
 import toast from 'react-hot-toast';
@@ -567,26 +567,28 @@ export const formatmesssageDate = (dateValue: any): string => {
 };
 
 // Function to make elastic search request
-export const elasticSearchRequest = async (body: any) => {
-  const elasticToken = Buffer.from(
-    `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
-    'utf8'
-  ).toString('base64');
-
-  const elasticConfig = {
-    headers: {
-      Authorization: `Basic ${elasticToken}`,
-      'Content-Type': 'application/json',
-    },
-  };
-
-  const response = await axios.post(
-    `${ELASTIC_SEARCH_PRODUCT_URL}`,
-    body,
-    elasticConfig
-  );
-  return response.data;
-};
+// Replaced by the searchProductsElastic GraphQL API and no longer used; kept commented for
+// reference. (Only consumer was the new-arrivals page, now migrated to searchProducts().)
+// export const elasticSearchRequest = async (body: any) => {
+//   const elasticToken = Buffer.from(
+//     `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
+//     'utf8'
+//   ).toString('base64');
+//
+//   const elasticConfig = {
+//     headers: {
+//       Authorization: `Basic ${elasticToken}`,
+//       'Content-Type': 'application/json',
+//     },
+//   };
+//
+//   const response = await axios.post(
+//     `${ELASTIC_SEARCH_PRODUCT_URL}`,
+//     body,
+//     elasticConfig
+//   );
+//   return response.data;
+// };
 export const clearAllCookies = () => {
   const cookies = document.cookie.split(';');
 

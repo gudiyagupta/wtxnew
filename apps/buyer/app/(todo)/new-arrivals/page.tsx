@@ -1,6 +1,6 @@
 'use client';
 // third-party
-import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 // graphql queries
@@ -10,7 +10,7 @@ import Tabs from '../../../components/custom-tab/index';
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { ProductCard1 } from '../../../components/cards/product-card-1';
-import { elasticSearchRequest } from 'apps/buyer/utils/functions';
+import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 
 interface Product {
@@ -54,51 +54,30 @@ export default function TopRanking(props: any) {
       },
     }
   );
-  const shouldClause = useMemo(() => {
-    const search = debouncedSubcategorySearch?.trim();
-    if (!search) return [];
-
-    return [
-      {
-        query_string: {
-          query: `*${search}*`,
-          fields: ['name', 'id'],
-          default_operator: 'AND',
-        },
-      },
-    ];
-  }, [debouncedSubcategorySearch]);
-
   const fetchProducts = async (reset = false) => {
     setLoading(true);
     try {
-      const mustConditions: any[] = [{ match: { active: true } }];
+      const limit = props?.limit || 10;
 
-      if (selectedCategory) {
-        mustConditions.push({ match: { productCategoryId: selectedCategory } });
-      }
+      // Direct Elasticsearch call replaced by the searchProductsElastic GraphQL API. The
+      // subcategory search box maps to the GraphQL searchQuery; pagination and the resulting
+      // item shape ({ key, ...product }) are preserved so ProductCard1 renders unchanged.
+      // NOTE: searchProductsElastic cannot filter by a specific category id, so the category
+      // tabs no longer narrow the results (accepted trade-off of this migration).
+      const { products } = await searchProducts(
+        debouncedSubcategorySearch?.trim() || '',
+        {
+          from: reset ? 0 : page * limit,
+          size: limit,
+        }
+      );
 
-      const body: any = {
-        query: {
-          bool: {
-            must: mustConditions,
-            ...(shouldClause.length > 0 && {
-              should: shouldClause,
-              minimum_should_match: 1,
-            }),
-          },
-        },
-        from: reset ? 0 : page * (props?.limit || 10),
-        size: props?.limit || 10,
-        sort: [{ createdAt: { order: 'desc' } }],
-      };
-
-      const res = await elasticSearchRequest(body);
-      const hits = res?.hits?.hits || [];
-      const newItems = hits.map((h: any) => ({ key: h._id, ...h._source }));
+      const newItems = (products || []).map(
+        (p: { id?: string; _id?: string }) => ({ key: p?.id || p?._id, ...p })
+      );
 
       setListData((prev) => (reset ? newItems : [...prev, ...newItems]));
-      setHasMore(hits.length === (props?.limit || 10));
+      setHasMore(newItems.length === limit);
     } catch (err) {
       console.error(err);
     } finally {
