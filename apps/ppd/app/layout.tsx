@@ -424,6 +424,30 @@ export default function RootLayout({
     <html lang="en"> 
       <head>
         <>
+          {!isStorefront && (
+            <>
+              <link
+                href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+                rel="stylesheet"
+              />
+              <link
+                rel="stylesheet"
+                href="https://cdn.worldtradex.com/css/theme.min.css"
+              />
+              <link
+                rel="stylesheet"
+                href="https://cdn.worldtradex.com/css/custom.css"
+              />
+              <link
+                rel="stylesheet"
+                href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              />
+              <link
+                rel="stylesheet"
+                href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
+              />
+            </>
+          )}
           <meta
             name="description"
             content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
@@ -472,7 +496,7 @@ export default function RootLayout({
               />
             </>
           )}
-          {/* <link 
+          {/* <link
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"

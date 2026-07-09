@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_HISTORY } from 'apps/ppd/graphql/queries';
 import './profile-modal.css';
@@ -19,6 +20,7 @@ interface ProfileModalProps {
 }
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, loading = false }) => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'basic' | 'rfqs' | 'orders'>('basic');
   const [rfqsData, setRfqsData] = useState<any[]>([]);
   const [rfqsLoading, setRfqsLoading] = useState(false);
@@ -584,13 +586,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              // Route based on status
-              if (rfq.status === 'Accepted') {
-                // Accepted status - go to applied route
-                window.location.href = `/app/rfq-details/applied-${rfq.id}`;
+              // New RFQ UI: Raised (not yet quoted) submits a quote via new-rfq-details;
+              // Ongoing_Discussion and Accepted both view the quote via onGoing-rfq-view-quote.
+              if (rfq.status === 'Raised') {
+                router.push(`/app/new-rfq-details/${rfq.id}`);
               } else {
-                // All other statuses - go to invited route
-                window.location.href = `/app/rfq-details/invited-${rfq.id}`;
+                router.push(`/app/onGoing-rfq-view-quote/${rfq.id}`);
               }
             }
           }
@@ -705,18 +706,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           value: formatDate(order.createdAt, 'D-MMM-YY, HH:mm'),
           index: 2,
         },
-        {
-          key: 'Service Type: ',
-          value: order.serviceType || 'N/A',
-          index: 3,
-        },
       ],
       actions: [
         {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            window.location.href = `/app/order-history/${order.id}?ppd-poID=${order.id}`;
+            router.push(`/app/active-order/${order.id}`);
           },
         },
       ],

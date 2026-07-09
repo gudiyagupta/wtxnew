@@ -144,6 +144,7 @@ import { HelpProvider } from '../contexts/HelpContext';
 import HelpModal from '../components/help/HelpModal';
 import DraggableHelpButton from '../components/help/DraggableHelpButton';
 import { ModulePassword } from '@wtx/shared/ui';
+import { SkeletonGrid } from '../components/skeletons/SkeletonCard';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -234,6 +235,16 @@ export default function RootLayout({
   ]);
   const currentSegment = pathname?.split('/')?.[1] || '';
   const isAuthRoute = authSegments.has(currentSegment);
+  // Every route skips the artificial full-page spinner delay so the whole-page
+  // loader never flashes over them; a content skeleton is shown instead.
+  const skipInitialLoader = true;
+  // Content skeleton shown while redux-persist rehydrates on skip routes, so the
+  // user sees loading placeholders instead of a blank white page or a spinner.
+  const contentSkeleton = (
+    <div style={{ width: '100%', padding: '2rem 1.5rem' }}>
+      <SkeletonGrid count={6} />
+    </div>
+  );
 
   useEffect(() => {
     setHide(platform === 'flutter');
@@ -424,12 +435,17 @@ export default function RootLayout({
           <PersistGate
             persistor={persistor}
             loading={
-              <div
-                className="d-flex justify-content-center align-items-lg-center"
-                style={{ height: '30rem' }}
-              >
-                <div className="spinner-border primary" role="status"></div>
-              </div>
+              // Routes that render their own skeleton/loading UI show a content
+              // skeleton instead of the full-page rehydration spinner, so the
+              // whole-page loader never blocks them and no blank page flashes.
+              skipInitialLoader ? contentSkeleton : (
+                <div
+                  className="d-flex justify-content-center align-items-lg-center"
+                  style={{ height: '30rem' }}
+                >
+                  <div className="spinner-border primary" role="status"></div>
+                </div>
+              )
             }
           >
             <ApolloProvider client={client}>
@@ -451,7 +467,7 @@ export default function RootLayout({
                     />
                   ) : (
                     <>
-                      {!initialDelayDone ? (
+                      {!initialDelayDone && !skipInitialLoader ? (
                         <div
                           className="d-flex justify-content-center align-items-lg-center"
                           style={{ height: '30rem' }}

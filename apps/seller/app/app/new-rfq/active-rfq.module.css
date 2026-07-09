@@ -68,6 +68,7 @@
   width: 100%;
   padding: 10px 14px 10px 42px;
   height: 45px;
+  box-sizing: border-box;
   border-radius: 10px;
   border: 1px solid #d7d7d7;
   background-color: #ffffff;
@@ -87,6 +88,7 @@
 }
 
 .selectWrapper {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -101,8 +103,12 @@
 
 .select {
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 40px 10px 14px;
   height: 45px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border: 1px solid #d7d7d7;
   background-color: #ffffff;
   color: #101828;

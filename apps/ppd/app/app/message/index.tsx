@@ -99,6 +99,7 @@ const Message = () => {
       const po = poMap.get(poId);
       po.groups.push({ ...group, groupName: group.groupName || `${group.executionDirection || 'Inbound'} · ${group.primaryCounterparty || ''} – ${group.goxPartner || ''}`, orderStatus: group.orderStatus, participants: group.participants || [] });
     });
+
     return Array.from(poMap.values());
   };
   const groupsByPO = organizeGroupsByPO(groupChats);
@@ -688,14 +689,19 @@ const Message = () => {
   };
 
   const handleBackToList = () => {
-    if (Messagesocket && selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+    const isGroupSelection = !!selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat);
+    if (Messagesocket && isGroupSelection) {
       Messagesocket.emit('groupChat:leave', { groupId: selectedUser.groupChatId || selectedUser.id });
       leaveGroupRoomRef.current = null;
     }
+    const shouldRefreshDirectChats = activeTab === 'direct' && !!selectedUser && !isGroupSelection;
     selectedUserIdRef.current = null;
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
+    if (shouldRefreshDirectChats) {
+      fetchDirectChatsFromAPI(1, searchChat);
+    }
   };
 
   // Handle Message Response

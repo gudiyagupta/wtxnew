@@ -133,10 +133,10 @@ const Message = () => {
         ],
       });
     });
-    
+
     return Array.from(poMap.values());
   };
-  
+
   const groupsByPO = organizeGroupsByPO(groupChats);
   const filteredGroupsByPO = useMemo(() => {
     const query = groupSearch.trim().toLowerCase();
@@ -1755,10 +1755,94 @@ const Message = () => {
     // TODO: Implement logic to create new chat with selected RFQ/PO and user type
     // This will involve calling your backend API to create a new conversation
     toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO.id}`);
-    
+
     // Close modals
     setShowUserTypeModal(false);
     setSelectedRFQPO(null);
+  };
+
+  // Handle chat selection from the order participants modal
+  const handleChatSelect = async (userData: any) => {
+    try {
+      const { userId, userName, userType, userImage, isOnline } = userData;
+
+      if (!userId) {
+        toast.error('Missing user information');
+        return;
+      }
+
+      const currentBuyerId = Cookies.get('userId');
+
+      // Close modal immediately
+      handleCloseModals();
+      setmesssageLoading(true);
+
+      const userTypeMapping: Record<string, string> = {
+        Seller: 'sellerId',
+        PPD: 'ppdId',
+        GoX: 'transxId',
+        seller: 'sellerId',
+        ppd: 'ppdId',
+        transx: 'transxId',
+      };
+      const userTypeField = userTypeMapping[userType] || 'sellerId';
+
+      const createdChat = await new Promise<any>((resolve, reject) => {
+        const CreateChatBody: any = {
+          buyerId: currentBuyerId,
+          [userTypeField]: userId,
+        };
+
+        const successHandler = (data: any) => {
+          if (data?.success && data?.data) {
+            resolve(data.data);
+          } else {
+            reject(new Error(data?.message || 'Failed to create chat'));
+          }
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+        };
+
+        const errorHandler = (err: any) => {
+          console.error('[handleChatSelect] Received error:', err);
+          reject(new Error(err?.message || 'Failed to create chat'));
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+        };
+
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+      });
+
+      const chatWithName = {
+        ...createdChat,
+        receiverUser: {
+          ...createdChat.receiverUser,
+          fullName: userName,
+          image: userImage || createdChat.receiverUser?.image,
+          isOnline: isOnline !== undefined ? isOnline : createdChat.receiverUser?.isOnline,
+        }
+      };
+
+      setChatList((prev: any[]) => {
+        const exists = prev.some((chat: any) => chat.id === chatWithName.id);
+        if (exists) return prev;
+        return [chatWithName, ...prev];
+      });
+
+      setSelectedUser(chatWithName);
+      setActiveChatIndex(0);
+      setUserName({ name: userName, index: 0 });
+      setIsChatOpen(true);
+      setMessageList([]);
+      toast.success(`Chat started with ${userName || 'user'}`);
+    } catch (error: any) {
+      console.error('Failed to create chat:', error);
+      toast.error(error.message || 'Failed to create chat');
+    } finally {
+      setmesssageLoading(false);
+    }
   };
 
   const handleBackToRFQOrders = () => {
@@ -2130,6 +2214,7 @@ const Message = () => {
         onClose={handleCloseModals}
         onSelect={handleRFQOrdersSelect}
         onBack={() => {}}
+        onChatSelect={handleChatSelect}
       />
       <UserTypeSelectionModal
         isOpen={showUserTypeModal}
