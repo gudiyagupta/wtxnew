@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_LIST } from 'apps/ppd/graphql/queries/new-rfq';
-import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
+import OngoingRfqSkeletonCard from 'apps/ppd/components/spinner/OngoingRfqSkeletonCard';
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { FilterToolbar, SortKey, FilterOption } from '../../../components/active-order';
@@ -182,6 +182,10 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
 const CancelDisputeOrderPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  // Tracks whether the first fetch has settled. Until it has, we keep showing
+  // the skeleton so the "No cancelled or disputed orders" empty state never
+  // flashes before the first response is processed.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -235,6 +239,10 @@ const CancelDisputeOrderPage = () => {
       if (data?.getOrderHistory?.data) {
         setOrders(data.getOrderHistory.data);
       }
+      setHasLoadedOnce(true);
+    },
+    onError: () => {
+      setHasLoadedOnce(true);
     },
   });
 
@@ -275,11 +283,25 @@ const CancelDisputeOrderPage = () => {
     window.location.href = `/app/cancel-dispute-order/${orderId}?PoType=${poType || ''}`;
   };
 
-  if (loading && orders.length === 0) {
+  // Number of items in the latest response — keeps the skeleton visible during
+  // the brief window where data has arrived but the effect hasn't yet copied it
+  // into `orders`, so the empty state never flashes.
+  const fetchedItemCount = data?.getOrderHistory?.data?.length ?? 0;
+
+  // Show the content skeleton (not a whole-page loader) while fetching, before
+  // the first fetch settles, or before fetched items sync into `orders`.
+  if (
+    orders.length === 0 &&
+    (loading || !hasLoadedOnce || fetchedItemCount > 0)
+  ) {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
-          <CenteredLoader />
+          <div className={styles.orderList}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <OngoingRfqSkeletonCard key={i} />
+            ))}
+          </div>
         </div>
       </section>
     );

@@ -484,36 +484,6 @@ const OngoingRfqPage = () => {
             sortValue={sortBy}
             onSortChange={handleSortChange}
             sortOptions={sortOptions}
-            extraFilter={
-              <>
-                <div className={styles.rfqGrid}>
-                  {rfqs.map((rfq) => (
-                    <OngoingRfqCard
-                      key={rfq.id}
-                      rfq={rfq}
-                      showMoreOptions={true}
-                      showTitleMessageButton={false}
-                      notificationCount={rfq.unreadChangeRequestCount || 0}
-                      hideIntegrityTrackerForHeadUnit
-                      onCancelOrder={(rfqId) => {
-                        const quoteId = rfq.quoteId || rfqId;
-                        setCancelQuoteId(quoteId);
-                        setOpenConfirmation(true);
-                      }}
-                      onMessageClick={handleMessageClick}
-                    />
-                  ))}
-                </div>
-                {totalItems > pageSize && (
-                  <CustomPaginationSeller
-                    totalItems={totalItems}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                  />
-                )}
-              </>
-            }
           />
         </motion.div>
 

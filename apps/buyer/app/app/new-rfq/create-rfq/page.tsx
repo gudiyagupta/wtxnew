@@ -99,7 +99,7 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 const sanitizeAddress = (
   address: DeliveryAddress
 ): Record<string, string | undefined> => {
-  const allowed = ['addressLine1', 'addressLine2', 'city', 'state', 'country', 'zipCode'] as const;
+  const allowed = ['addressLine1', 'addressLine2', 'city', 'state', 'country', 'zipCode', 'addressLableName', 'contactName', 'email', 'phoneNumber', 'contactPhone'] as const;
   const result: Record<string, string | undefined> = {};
   for (const key of allowed) {
     const value = address[key];

@@ -135,6 +135,10 @@ const formatCountLabel = (count: number) => {
 const ActiveOrderPage = () => {
   const [userId, setUserId] = useState<string>('');
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  // Tracks whether the first fetch has settled. Until it has, we keep showing
+  // the skeleton so the "No Active Orders" empty state never flashes during the
+  // gap between userId resolving and the query starting.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
   const [openMessageDropdownId, setOpenMessageDropdownId] = useState<string | null>(null);
@@ -225,6 +229,10 @@ const ActiveOrderPage = () => {
       if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
         window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
       }
+      setHasLoadedOnce(true);
+    },
+    onError: () => {
+      setHasLoadedOnce(true);
     },
   });
 
@@ -393,8 +401,10 @@ const ActiveOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, isSearchTransitioning]);
 
-  // True initial load — nothing to show yet, show skeletons
-  if (loading && orders.length === 0) {
+  // True initial load — nothing to show yet, show skeletons. Also covers the
+  // window before userId resolves / the first fetch settles, so the empty state
+  // never flashes.
+  if ((!userId || loading || !hasLoadedOnce) && orders.length === 0) {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>

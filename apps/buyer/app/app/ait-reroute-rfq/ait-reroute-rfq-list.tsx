@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@apollo/client';
-import { CenteredLoader } from 'apps/buyer/components';
+import { SkeletonGrid } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import AiRerouteRfqCard, {
@@ -183,7 +183,7 @@ const AitRerouteRfqList = () => {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
-          <CenteredLoader />
+          <SkeletonGrid count={6} />
         </div>
       </section>
     );
