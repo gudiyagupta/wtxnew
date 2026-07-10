@@ -372,7 +372,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <div className="reply-indicator mb-3 position-relative">
                 <div className="reply-bubble">
                   <div className="reply-header">
-                    <span className="reply-sender-name">
+                    <span className="reply-sender-name" translate="no">
                       {replyToMessage.sender === 'seller' ? 'You' : selectedUser?.receiverUser?.fullName || 'User'}
                     </span>
                     <span className="reply-timestamp">
@@ -571,7 +571,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                   onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f8f9fa'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                 >
-                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59' }}>{participant.businessName}</div>
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59' }} translate="no">{participant.businessName}</div>
                   <div style={{ fontSize: '12px', color: '#6c757d' }}>{participant.role}</div>
                 </div>
               ))}

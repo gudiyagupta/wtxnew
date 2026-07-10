@@ -808,7 +808,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
 
                           <div className="flex-grow-1">
                             <div className="d-flex align-items-center mb-1">
-                              <h6 className="mb-0 me-2" style={{ fontSize: '16px', fontWeight: '500' }}>
+                              <h6 className="mb-0 me-2" translate="no" style={{ fontSize: '16px', fontWeight: '500' }}>
                                 {fullName}
                               </h6>
                               <span

@@ -860,11 +860,16 @@ const Message = () => {
       setmesssageLoading(false);
 
       const derivedIsBlockedByMe = data?.blocked
-        ? !!(data.blocked.buyer || data.blocked.ppd || data.blocked.transx)
+        ? !!data.blocked.seller
         : data?.isBlockedByMe;
+      const derivedIsBlockedByOther = data?.blocked
+        ? !!(data.blocked.buyer || data.blocked.ppd || data.blocked.transx)
+        : data?.isBlockedByOther;
       if (derivedIsBlockedByMe !== undefined) {
         setSelectedUser((prev: any) =>
-          prev ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe } : prev
+          prev
+            ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe, isBlockedByOther: !!derivedIsBlockedByOther }
+            : prev
         );
       }
     };
@@ -1091,12 +1096,14 @@ const Message = () => {
     };
     Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, onBlockAck);
     Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, onBlockAck);
+    // `blocked[role]` marks the role that initiated the block. As the seller,
+    // we set our own flag (blockSeller) so the block is visible to every client.
     Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, {
       chatId: selectedUser?.id,
-      blockBuyer: selectedUser?.buyerId ? block : false,
-      blockPpd: selectedUser?.ppdId ? block : false,
-      blockTransx: selectedUser?.transxId ? block : false,
-      blockSeller: false,
+      blockSeller: block,
+      blockBuyer: false,
+      blockPpd: false,
+      blockTransx: false,
     });
     setSelectedUser((prev: any) =>
       prev ? { ...prev, isBlockedByMe: block } : prev
@@ -1540,6 +1547,12 @@ const Message = () => {
                           <div>
                             {selectedUser?.isBlockedByMe ? (
                               <BlockedUserBanner onUnblock={() => blockUnblockChatHandler(false)} />
+                            ) : selectedUser?.isBlockedByOther ? (
+                              <BlockedUserBanner
+                                showAction={false}
+                                title="You are blocked by this user"
+                                description="You can't send or receive messages in this chat."
+                              />
                             ) : (
                               <ChatBox
                                 media={media}

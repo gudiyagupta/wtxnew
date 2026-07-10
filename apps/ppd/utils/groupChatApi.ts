@@ -315,6 +315,7 @@ export interface TransformedDirectChat {
   unreadCount: { buyer: number; seller: number; ppd: number; transx: number };
   muted: { buyer: boolean; seller: boolean; ppd: boolean; transx: boolean };
   isBlockedByMe: boolean;
+  isBlockedByOther: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -395,9 +396,14 @@ export const transformDirectChatData = (apiChat: DirectChatItem): TransformedDir
       ppd: apiChat.muted?.ppd || false,
       transx: apiChat.muted?.transx || false,
     },
+    // "Have I (PPD) blocked the counterparty" = my own role flag.
     isBlockedByMe: apiChat.blocked
-      ? !!(apiChat.blocked.buyer || apiChat.blocked.seller || apiChat.blocked.transx)
+      ? !!apiChat.blocked.ppd
       : (apiChat.isBlockedByMe ?? false),
+    // "Has the counterparty blocked me" = any of the other roles' flags.
+    isBlockedByOther: apiChat.blocked
+      ? !!(apiChat.blocked.buyer || apiChat.blocked.seller || apiChat.blocked.transx)
+      : false,
     createdAt: apiChat.createdAt || '',
     updatedAt: apiChat.updatedAt || '',
   };

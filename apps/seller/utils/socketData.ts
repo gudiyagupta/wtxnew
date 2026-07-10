@@ -78,8 +78,11 @@ export const MessageSocketListener = (
       .map((chat: any) => ({
         ...chat,
         isBlockedByMe: chat.blocked
-          ? !!(chat.blocked.buyer || chat.blocked.ppd || chat.blocked.transx)
+          ? !!chat.blocked.seller
           : (chat.isBlockedByMe ?? false),
+        isBlockedByOther: chat.blocked
+          ? !!(chat.blocked.buyer || chat.blocked.ppd || chat.blocked.transx)
+          : (chat.isBlockedByOther ?? false),
       }))
       .sort((a: any, b: any) => {
         const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();

@@ -1,10 +1,13 @@
 import React from 'react';
 
 export interface BlockedUserBannerProps {
-  onUnblock: () => void;
+  onUnblock?: () => void;
   title?: string;
   description?: string;
   buttonLabel?: string;
+  // When false, the banner is informational only (e.g. the other user blocked
+  // you) and the Unblock action is hidden.
+  showAction?: boolean;
 }
 
 export const BlockedUserBanner: React.FC<BlockedUserBannerProps> = ({
@@ -12,6 +15,7 @@ export const BlockedUserBanner: React.FC<BlockedUserBannerProps> = ({
   title = 'You blocked this user',
   description = "You can't send or receive messages until you unblock them.",
   buttonLabel = 'Unblock',
+  showAction = true,
 }) => {
   return (
     <div
@@ -49,6 +53,7 @@ export const BlockedUserBanner: React.FC<BlockedUserBannerProps> = ({
           </p>
         </div>
       </div>
+      {showAction && (
       <button
         onClick={onUnblock}
         style={{
@@ -69,6 +74,7 @@ export const BlockedUserBanner: React.FC<BlockedUserBannerProps> = ({
         <i className="bi bi-shield-check"></i>
         {buttonLabel}
       </button>
+      )}
     </div>
   );
 };

@@ -271,7 +271,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             <div className="online header-online"></div>
           )} */}
           <div>
-            <h3 className="fs-5 mb-0">
+            <h3 className="fs-5 mb-0" translate="no">
               {getGroupChatName()}
             </h3>
             <small className="text-muted">
