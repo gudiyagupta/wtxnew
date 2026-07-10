@@ -99,13 +99,31 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 const sanitizeAddress = (
   address: DeliveryAddress
 ): Record<string, string | undefined> => {
-  const allowed = ['addressLine1', 'addressLine2', 'city', 'state', 'country', 'zipCode', 'addressLableName', 'contactName', 'email', 'phoneNumber', 'contactPhone'] as const;
+  // Map DeliveryAddress fields to the keys expected by RFQAddressInput.
+  // `addressLableName` -> `addressLabel`, and `contactPhone` falls back into
+  // `phoneNumber` since RFQAddressInput has no `contactPhone` field.
+  const fieldMap: Record<string, keyof DeliveryAddress> = {
+    addressLine1: 'addressLine1',
+    addressLine2: 'addressLine2',
+    city: 'city',
+    state: 'state',
+    country: 'country',
+    zipCode: 'zipCode',
+    addressLabel: 'addressLableName',
+    contactName: 'contactName',
+    email: 'email',
+    phoneNumber: 'phoneNumber',
+  };
   const result: Record<string, string | undefined> = {};
-  for (const key of allowed) {
-    const value = address[key];
+  for (const [outputKey, sourceKey] of Object.entries(fieldMap)) {
+    const value = address[sourceKey];
     if (value !== undefined && value !== null && value !== '') {
-      result[key] = value;
+      result[outputKey] = value as string;
     }
+  }
+  // Ensure phoneNumber is populated from contactPhone when phoneNumber is absent.
+  if (!result.phoneNumber && address.contactPhone) {
+    result.phoneNumber = address.contactPhone;
   }
   return result;
 };
