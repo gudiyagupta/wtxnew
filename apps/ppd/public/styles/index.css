@@ -201,6 +201,11 @@
   padding-right: 0 !important;
   padding-left: 0 !important;
 }
+/*Restore Bootstrap's default card-body padding for the shared platform-lock
+   password screen (.card.shadow-sm), matching the seller/buyer appearance. */
+.card.shadow-sm .card-body.p-4 {
+  padding: 1.5rem !important;
+}
 .mobile-card-body {
   padding: 1rem !important;
 }
@@ -1090,7 +1095,7 @@
   }
 
   .rfq-title1 {
-    /* color: black; */
+    /*color: black;*/
     font-size: 11px !important;
     font-weight: 400;
   }
