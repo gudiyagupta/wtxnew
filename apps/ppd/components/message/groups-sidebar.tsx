@@ -145,7 +145,7 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                         </div>
                         <div className="chat-info flex-grow-1 overflow-hidden">
                           <div className="d-flex justify-content-between align-items-start mb-1">
-                            <h6 className="chat-user-name mb-0">{groupName}</h6>
+                            <h6 className="chat-user-name mb-0" translate="no">{groupName}</h6>
                             <span className="chat-time">{formattedTime}</span>
                           </div>
                           {orderStatus && (

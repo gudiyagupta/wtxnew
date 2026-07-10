@@ -356,7 +356,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <div className="reply-indicator mb-3 position-relative">
                 <div className="reply-bubble">
                   <div className="reply-header">
-                    <span className="reply-sender-name">
+                    <span className="reply-sender-name" translate="no">
                       {replyToMessage.sender === 'ppd' ? 'You' : selectedUser?.receiverUser?.fullName || 'User'}
                     </span>
                     <span className="reply-timestamp">
@@ -526,7 +526,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <div style={{ padding: '8px 12px', fontSize: '12px', color: '#6c757d', borderBottom: '1px solid #e0e0e0', fontWeight: 500 }}>Mention someone...</div>
               {filteredParticipants.map((participant, index) => (
                 <div key={index} onClick={() => handleMentionSelect(participant.businessName)} style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: index < filteredParticipants.length - 1 ? '1px solid #f0f0f0' : 'none' }} onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f8f9fa'; }} onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}>
-                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59' }}>{participant.businessName}</div>
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59' }} translate="no">{participant.businessName}</div>
                   <div style={{ fontSize: '12px', color: '#6c757d' }}>{participant.role}</div>
                 </div>
               ))}

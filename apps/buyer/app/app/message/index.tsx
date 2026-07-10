@@ -1418,11 +1418,16 @@ const Message = () => {
       // Sync block state from the userMessages response.
       // Prefer the `blocked` object (more reliable) over the `isBlockedByMe` flag.
       const derivedIsBlockedByMe = data?.blocked
-        ? !!(data.blocked.seller || data.blocked.ppd || data.blocked.transx)
+        ? !!data.blocked.buyer
         : data?.isBlockedByMe;
+      const derivedIsBlockedByOther = data?.blocked
+        ? !!(data.blocked.seller || data.blocked.ppd || data.blocked.transx)
+        : data?.isBlockedByOther;
       if (derivedIsBlockedByMe !== undefined) {
         setSelectedUser((prev: Record<string, unknown> | null) =>
-          prev ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe } : prev
+          prev
+            ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe, isBlockedByOther: !!derivedIsBlockedByOther }
+            : prev
         );
       }
 
@@ -1951,12 +1956,15 @@ const Message = () => {
   // Block/Unblock chat socket emit
   const blockUnblockChatHandler = async (block: boolean) => {
     try {
+      // `blocked[role]` marks the role that initiated the block. As the buyer,
+      // we set our own flag (blockBuyer) so the block is visible to every
+      // client, including the Flutter app and the server's isBlockedByMe.
       const payload = {
         chatId: selectedUser?.id,
-        blockSeller: selectedUser?.sellerId ? block : false,
-        blockBuyer: false,
-        blockPPD: selectedUser?.ppdId ? block : false,
-        blockTransx: selectedUser?.transxId ? block : false,
+        blockBuyer: block,
+        blockSeller: false,
+        blockPPD: false,
+        blockTransx: false,
       };
       // One-shot ack listener, removed by reference so pending listeners from
       // other flows (send message, mute, create chat) are left untouched.
@@ -2445,6 +2453,12 @@ const Message = () => {
                           <div>
                             {selectedUser?.isBlockedByMe ? (
                               <BlockedUserBanner onUnblock={() => blockUnblockChatHandler(false)} />
+                            ) : selectedUser?.isBlockedByOther ? (
+                              <BlockedUserBanner
+                                showAction={false}
+                                title="You are blocked by this user"
+                                description="You can't send or receive messages in this chat."
+                              />
                             ) : (
                             <ChatBox
                               media={media}

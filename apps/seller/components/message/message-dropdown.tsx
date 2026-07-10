@@ -294,7 +294,7 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
                     
                     <div className="flex-grow-1">
                       <div className="d-flex align-items-center mb-1">
-                        <h6 className="mb-0 me-2" style={{ fontSize: '14px', fontWeight: '500' }}>
+                        <h6 className="mb-0 me-2" translate="no" style={{ fontSize: '14px', fontWeight: '500' }}>
                           {user.name}
                         </h6>
                         <span 

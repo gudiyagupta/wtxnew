@@ -371,7 +371,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <div className="reply-indicator mb-3 position-relative">
                 <div className="reply-bubble">
                   <div className="reply-header">
-                    <span className="reply-sender-name">
+                    <span className="reply-sender-name" translate="no">
                       {replyToMessage?.senderName || 'User'}
                     </span>
                     <span className="reply-timestamp">
@@ -631,7 +631,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                     e.currentTarget.style.backgroundColor = 'transparent';
                   }}
                 >
-                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59', marginBottom: '2px' }}>
+                  <div translate="no" style={{ fontWeight: 600, fontSize: '14px', color: '#183B59', marginBottom: '2px' }}>
                     {participant.businessName}
                   </div>
                   <div style={{ fontSize: '12px', color: '#6c757d' }}>

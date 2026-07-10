@@ -248,7 +248,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             <div className="integrated-reply-bubble">
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
-                                <span className="replied-sender-name">
+                                <span className="replied-sender-name" translate="no">
                                   {message.replyMessage.sender === 'ppd' ? 'You' : 
                                    message.replyMessage.sender === 'buyer' ? 'Buyer' :
                                    message.replyMessage.sender === 'seller' ? 'Seller' :
@@ -382,7 +382,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               </div>
                             )}
                             {getSenderDisplayName(message) && (
-                              <span style={{ fontSize: '13px', fontWeight: 600, color: '#495057' }}>{getSenderDisplayName(message)}</span>
+                              <span style={{ fontSize: '13px', fontWeight: 600, color: '#495057' }} translate="no">{getSenderDisplayName(message)}</span>
                             )}
                           </div>
                         )}
