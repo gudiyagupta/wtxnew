@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Spinner } from '@wtx/shared/ui';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import moment from 'moment';
@@ -22,6 +21,7 @@ import {
   BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST,
 } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
+import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { RfqCard } from '../../../components/new-rfq/new-rfq-card/rfq-card';
 import { RfqItem, RfqStatus } from '../../../components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
@@ -629,7 +629,11 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
               />
             </div>
           </div>
-          <Spinner show={isLoading}>
+          {isLoading ? (
+            <div className="card-body p-0 pb-4">
+              <SkeletonVendorList count={4} />
+            </div>
+          ) : (
             <div className="card-body p-0 pb-4">
               {activeTab === 'listed' ? (
                 // Listed Orders Tab
@@ -758,7 +762,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                 )
               )}
             </div>
-          </Spinner>
+          )}
         </div>
       </div>
     </>

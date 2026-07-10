@@ -5,7 +5,8 @@ import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
+import { CustomPagination } from 'apps/buyer/components';
+import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
@@ -142,6 +143,10 @@ interface ExpandedOrders {
 const CancelDisputeOrderPage = () => {
   const [userId] = useState<string>(() => Cookies.get('userId') || '');
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  // Tracks whether the first fetch has settled. Until it has, we keep showing
+  // the skeleton so the "No Cancelled / Disputed Orders" empty state never
+  // flashes before the first response is processed.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
 
@@ -204,6 +209,12 @@ const CancelDisputeOrderPage = () => {
     },
     fetchPolicy: 'network-only',
     skip: !userId,
+    onCompleted: () => {
+      setHasLoadedOnce(true);
+    },
+    onError: () => {
+      setHasLoadedOnce(true);
+    },
   });
 
   const totalCount = data?.searchOrders?.pagination?.totalCount || 0;
@@ -339,11 +350,21 @@ const CancelDisputeOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, expandedOrders, subOrdersData]);
 
-  if (loading && orders.length === 0) {
+  // Number of items in the latest response — used to keep the skeleton visible
+  // during the brief window where data has arrived but the effect hasn't yet
+  // copied it into `orders`, so the empty state never flashes.
+  const fetchedItemCount = data?.searchOrders?.items?.length ?? 0;
+
+  // Show the content skeleton (not a whole-page loader) while initialising,
+  // fetching, before the first fetch settles, or before fetched items sync in.
+  if (
+    orders.length === 0 &&
+    (!userId || loading || !hasLoadedOnce || fetchedItemCount > 0)
+  ) {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
-          <CenteredLoader />
+          <SkeletonVendorList count={4} />
         </div>
       </section>
     );
