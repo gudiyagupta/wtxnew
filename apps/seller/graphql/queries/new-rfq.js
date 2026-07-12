@@ -461,6 +461,13 @@ export const GET_ORDER_LIST = gql`
       hasUnreadOrderNotifications
     }
     lastKey
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      totalPages
+      hasMore
+      page
+    }
     success
     message
   }
