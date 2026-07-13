@@ -1,3 +1,5 @@
+import { normalizeUnitType } from '@wtx/helper';
+
 type ProductTypeOption = {
   label: string;
   value: string;
@@ -71,7 +73,7 @@ export const mapAiDataToFormData = ({
     minQuantity: res?.min_quantity,
     unit: res?.unitPrice,
     description: res?.product_description || res?.description,
-    unitType: res?.units,
+    unitType: normalizeUnitType(res?.units),
     availableQuantity: res?.available_quantity,
     actualPrice: res?.actual_price,
     discountedPrice: res?.discounted_price,
