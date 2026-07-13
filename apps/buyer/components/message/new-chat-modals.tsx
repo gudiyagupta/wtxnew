@@ -231,12 +231,32 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
         const allRFQs = result.data;
 
         const transformedRFQs = allRFQs.map((rfq: any) => {
+          // An RFQ's counterparty can be a seller, a PPD, or GoX (transx) — not
+          // always a seller. Pick whichever id is actually present so the chat
+          // opens with the correct user instead of defaulting to a wrong one.
+          let counterpartyType: 'seller' | 'ppd' | 'transx' | null = null;
+          let counterpartyId: string | null = null;
+          if (rfq?.sellerId) {
+            counterpartyType = 'seller';
+            counterpartyId = rfq.sellerId;
+          } else if (rfq?.ppdId) {
+            counterpartyType = 'ppd';
+            counterpartyId = rfq.ppdId;
+          } else if (rfq?.transxId) {
+            counterpartyType = 'transx';
+            counterpartyId = rfq.transxId;
+          }
+
           const userInfo = {
             sellerId: rfq?.sellerId,
+            ppdId: rfq?.ppdId,
+            transxId: rfq?.transxId,
             name: rfq?.sellerName,
           };
           // No counterparty assigned yet (open RFQ not picked up by anyone) - nothing to select.
-          const hasCounterparty = !!(rfq?.sellerId || rfq?.ppdId || rfq?.transxId);
+          const hasCounterparty = !!counterpartyId;
+          console.log("1 counterpartyType", counterpartyType);
+          console.log("1 counterpartyId", counterpartyId);
 
           return {
             title: 'RFQ ID:',
@@ -264,13 +284,13 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                 type: 'outlined',
                 name: 'Select',
                 handler: () => {
-                  if (!hasCounterparty) return;
+                  if (!hasCounterparty || !counterpartyType) return;
                   onSelect({
                     type: 'rfq',
                     data: {
                       ...rfq,
-                      userType: 'seller',
-                      userId: userInfo?.sellerId,
+                      userType: counterpartyType,
+                      userId: counterpartyId,
                       userName: userInfo?.name,
                       userImage: null,
                       userInfo

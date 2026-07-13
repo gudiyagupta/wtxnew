@@ -81,6 +81,14 @@ export const formatDate = (dateValue: any, format?: any) => {
   return dateValue ? moment.utc(dateValue).format(dateFormat) : 'N/A';
 };
 
+// Same as formatDate but converts the stored UTC value to the user's device
+// time zone before formatting. Use this for timestamps that should reflect the
+// viewer's local time (e.g. chat message times).
+export const formatLocalDate = (dateValue: any, format?: any) => {
+  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
+  return dateValue ? moment.utc(dateValue).local().format(dateFormat) : 'N/A';
+};
+
 // format message date
 export const formatmesssageDate = (dateValue: any): string => {
   if (!dateValue) return 'N/A';

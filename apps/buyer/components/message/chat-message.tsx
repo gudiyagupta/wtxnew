@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
-import { findCommonDates, formatDate } from 'apps/buyer/utils/functions';
+import { findCommonDates, formatDate, formatLocalDate } from 'apps/buyer/utils/functions';
 import { Spinner, ReportMessageModal } from '@wtx/shared/ui';
 import { DOC_ICON, PDF_ICON } from 'apps/buyer/assets';
 import { reportUser } from 'apps/buyer/utils/groupChatApi';
@@ -82,7 +82,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     const messagesByDate: any = {};
     const list = searchMessage?.length ? searchMessageList : messageList;
     list?.forEach((message: any) => {
-      const updatedAtDate = message?.updatedAt?.split('T')[0];
+      // Group by the message's local calendar date so the day header matches
+      // the locally displayed time (a late-night message can be next-day UTC).
+      const updatedAtDate = message?.updatedAt
+        ? moment.utc(message.updatedAt).local().format('YYYY-MM-DD')
+        : undefined;
       if (!messagesByDate[updatedAtDate]) {
         messagesByDate[updatedAtDate] = [];
       }
@@ -545,7 +549,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
 
                         <div className="d-flex align-items-center justify-content-between">
                           <small className="pt-0 me-1">
-                            {formatDate(message?.updatedAt, 'h:mm A')}
+                            {formatLocalDate(message?.updatedAt, 'h:mm A')}
                           </small>
                           <MessageStatusComponent 
                             status={message?.status} 

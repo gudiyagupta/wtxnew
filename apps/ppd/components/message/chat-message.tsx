@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { findCommonDates } from 'apps/ppd/utils/functions';
 import { Spinner, ReportMessageModal } from '@wtx/shared/ui';
 import { reportUser } from 'apps/ppd/utils/groupChatApi';
-import { formatDate } from 'apps/ppd/utils';
+import { formatDate, formatLocalDate } from 'apps/ppd/utils';
 import { DOC_ICON, PDF_ICON } from 'apps/ppd/assets';
 import AttachmentViewer from './attachment-viewer';
 import './chat-message.css';
@@ -136,7 +136,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     const messagesByDate: any = {};
     const list = searchMessage?.length ? searchMessageList : messageList;
     list?.forEach((message: any) => {
-      const updatedAtDate = message?.updatedAt?.split('T')[0];
+      // Group by the message's local calendar date so the day header matches
+      // the locally displayed time (a late-night message can be next-day UTC).
+      const updatedAtDate = message?.updatedAt
+        ? moment.utc(message.updatedAt).local().format('YYYY-MM-DD')
+        : undefined;
       if (!messagesByDate[updatedAtDate]) {
         messagesByDate[updatedAtDate] = [];
       }
@@ -395,7 +399,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         )}
 
                         <small className="d-block pt-0 me-1 d-flex align-items-center gap-1">
-                          {formatDate(message?.updatedAt, 'h:mm A')}
+                          {formatLocalDate(message?.updatedAt, 'h:mm A')}
                           {message?.sender === 'ppd' && (
                             <span className="message-status-icon">
                               {message?.status === 'read' ? (
