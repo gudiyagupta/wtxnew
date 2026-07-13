@@ -134,7 +134,7 @@ export function WTXAboutSections() {
       </section>
 
       {/* TRUST LAYER */}
-      <section id="trust" className="py-24 bg-ink text-white">
+      <section id="trust" className="py-24">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -145,7 +145,7 @@ export function WTXAboutSections() {
             <span className="text-xs uppercase tracking-[0.2em] text-accent-green font-semibold">
               The trust layer
             </span>
-            <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
+            <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight text-ink">
               That makes it real.
             </h2>
           </motion.div>
@@ -833,7 +833,7 @@ function TrustArchitectureStack() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.8 }}
-      className="mt-14 relative rounded-3xl overflow-hidden border border-white/10"
+      className="mt-14 relative rounded-3xl overflow-hidden border border-white/10 text-white"
       style={{
         backgroundImage:
           'radial-gradient(80% 60% at 50% 0%, rgba(3,65,137,0.45) 0%, transparent 70%), linear-gradient(180deg, #04122B 0%, #020814 100%)',
