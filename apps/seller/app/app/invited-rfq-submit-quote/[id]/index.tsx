@@ -1782,12 +1782,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               }}
                               trackerDetailsError={trackerDetailsError}
                               onGetTotalCost={handleGetTotalCost}
-                              tooltipContent={
+                              /* tooltipContent={
                                 <Tooltip>
                                   At least one tracker is required for each
                                   individual pallet.
                                 </Tooltip>
-                              }
+                              } */
                             />
                           )}
 

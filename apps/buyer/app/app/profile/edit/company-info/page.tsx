@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
-import { Spinner, DynamicInput, DynamicSelect, DynamicTextarea } from '@wtx/shared/ui';
+import { DynamicInput, DynamicSelect, DynamicTextarea } from '@wtx/shared/ui';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -24,13 +24,16 @@ export default function RegisterControl() {
   const router = useRouter();
   // List out of all categories api call
 
-  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
-    variables: {
-      input: {
-        // limit: 100,
+  const { data: productCategories, loading: categoriesLoading } = useQuery(
+    LIST_PRODUCT_CATEGORIES,
+    {
+      variables: {
+        input: {
+          // limit: 100,
+        },
       },
-    },
-  });
+    }
+  );
   const categories = productCategories?.listProductCategories?.items || [];
   const markets = [
     'North America',
@@ -475,9 +478,131 @@ export default function RegisterControl() {
     }
   };
 
+  // Skeleton shimmer helpers (used while profile / categories data loads)
+  const skeletonShimmer: React.CSSProperties = {
+    background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+    backgroundSize: '1200px 100%',
+    animation: 'buyerEditProfileShimmer 1.4s ease-in-out infinite',
+    borderRadius: 8,
+    display: 'block',
+  };
+  const bone = (
+    w: string | number,
+    h: string | number,
+    extra?: React.CSSProperties
+  ): React.CSSProperties => ({
+    ...skeletonShimmer,
+    width: w,
+    height: h,
+    ...extra,
+  });
+
+  const formSkeleton = (
+    <div className={styles.form}>
+      {/* Profile */}
+      <section className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <span style={bone(80, 20, { borderRadius: 6 })} />
+        </div>
+        <div className={styles.profileBlock}>
+          <span style={bone(88, 88, { borderRadius: '50%' })} />
+        </div>
+      </section>
+
+      {/* Personal Details */}
+      <section className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <span style={bone(130, 20, { borderRadius: 6 })} />
+        </div>
+        <div className={clsx(styles.fieldGrid, styles.personalDetailsGrid)}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={styles.fieldGroup}>
+              <span style={bone(90, 14, { borderRadius: 4 })} />
+              <span style={bone('100%', 46, { borderRadius: 12 })} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Company Information */}
+      <section className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <span style={bone(170, 20, { borderRadius: 6 })} />
+        </div>
+        <div className={styles.fieldGrid}>
+          <div className={styles.fieldGroup}>
+            <span style={bone(110, 14, { borderRadius: 4 })} />
+            <span style={bone('100%', 46, { borderRadius: 12 })} />
+          </div>
+          <div className={clsx(styles.fieldGroup, styles.fieldGroupWide)}>
+            <span style={bone(170, 14, { borderRadius: 4 })} />
+            <span style={bone('100%', 120, { borderRadius: 12 })} />
+          </div>
+        </div>
+      </section>
+
+      {/* Business Address */}
+      <section className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <span style={bone(150, 20, { borderRadius: 6 })} />
+        </div>
+        <div className={styles.fieldGrid}>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div
+              key={i}
+              className={clsx(
+                styles.fieldGroup,
+                i < 2 && styles.fieldGroupWide
+              )}
+            >
+              <span style={bone(100, 14, { borderRadius: 4 })} />
+              <span style={bone('100%', 46, { borderRadius: 12 })} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Business Additional Details */}
+      <section className={styles.sectionCard}>
+        <div className={styles.sectionHeader}>
+          <span style={bone(200, 20, { borderRadius: 6 })} />
+        </div>
+        <div className={styles.fieldGrid}>
+          <div className={styles.fieldGroup}>
+            <span style={bone(80, 14, { borderRadius: 4 })} />
+            <span style={bone('100%', 46, { borderRadius: 12 })} />
+          </div>
+        </div>
+        <div className={styles.fieldGroup}>
+          <span style={bone(160, 14, { borderRadius: 4, margin: '0 20px' })} />
+          <div className={styles.tagGroup}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span
+                key={i}
+                style={bone(90 + (i % 3) * 25, 34, { borderRadius: 999 })}
+              />
+            ))}
+          </div>
+        </div>
+        <div className={styles.fieldGroup}>
+          <span style={bone(110, 14, { borderRadius: 4, margin: '0 20px' })} />
+          <div className={styles.tagGroup}>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span
+                key={i}
+                style={bone(100 + (i % 3) * 30, 34, { borderRadius: 999 })}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+
   return (
     <>
-      <Spinner show={getProfileLoader}>
+      <style>{`@keyframes buyerEditProfileShimmer{0%{background-position:-1200px 0}100%{background-position:1200px 0}}`}</style>
+      <div>
         <div className={styles.page}>
           <header className={styles.pageHeader}>
             <div className={styles.headerContent}>
@@ -497,6 +622,9 @@ export default function RegisterControl() {
               </div>
             </div>
           </header>
+          {getProfileLoader ? (
+            formSkeleton
+          ) : (
           <Formik
             initialValues={initialValues}
             enableReinitialize
@@ -814,7 +942,16 @@ export default function RegisterControl() {
                       Categories of Interest
                     </label>
                     <div className={styles.tagGroup}>
-                      {categories?.map((category: any, index: any) => {
+                      {categoriesLoading
+                        ? Array.from({ length: 8 }).map((_, i) => (
+                            <span
+                              key={i}
+                              style={bone(90 + (i % 3) * 25, 34, {
+                                borderRadius: 999,
+                              })}
+                            />
+                          ))
+                        : categories?.map((category: any, index: any) => {
                         const selected = values.categories.includes(
                           category?.id
                         );
@@ -910,9 +1047,10 @@ export default function RegisterControl() {
               </form>
             )}
           </Formik>
+          )}
         </div>
         <Toaster />
-      </Spinner>
+      </div>
     </>
   );
 }
