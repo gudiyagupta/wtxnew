@@ -240,6 +240,11 @@ export default function RootLayout({
   ]);
   const currentSegment = pathname?.split('/')?.[1] || '';
   const isAuthRoute = authSegments.has(currentSegment);
+  // Public static pages that must open directly without the platform password.
+  const publicStaticRoutes = ['/privacy-policy', '/terms'];
+  const isPublicStaticRoute = publicStaticRoutes.some((route) =>
+    pathname?.startsWith(route)
+  );
   // Every route skips the artificial full-page spinner delay so the whole-page
   // loader never flashes over them; a content skeleton is shown instead.
   const skipInitialLoader = true;
@@ -456,7 +461,9 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <CurrencyProvider>
                 <HelpProvider appType="BUYER" platform="WEB_APP">
-                  {isVerified === false && platform !== 'flutter' ? (
+                  {isVerified === false &&
+                  platform !== 'flutter' &&
+                  !isPublicStaticRoute ? (
                     <ModulePassword
                       cookieName="wtxRedirectToDashboard"
                       expectedPassword={BUYER_MODULE_PASSWORD || ''}

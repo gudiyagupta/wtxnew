@@ -308,8 +308,12 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
     },
   });
 
-  // Calculate total count - estimate based on current page and data length
+  // Use real pagination metadata from API; fall back to estimate if absent
   const totalCount = useMemo(() => {
+    const pagination = data?.getOrderListBySellerId?.pagination;
+    if (pagination?.totalCount != null) {
+      return pagination.totalCount;
+    }
     if (!data?.getOrderListBySellerId?.data) return 0;
     const dataLength = data.getOrderListBySellerId.data.length;
     if (dataLength < pageSize) {

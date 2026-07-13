@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { formatDate, slugify } from 'apps/buyer/utils/functions';
-import { useGetDMProfileQuotesRFQs, DMProfileBusinessRole } from 'apps/buyer/services/rfqService';
+import { useGetDMProfileQuotesRFQs } from 'apps/buyer/services/rfqService';
 import { debounce } from 'apps/buyer/utils/elasticsearch';
 import CommonInfoCard from '../cards/common-info-card';
 import CustomPagination from '../pagination/CustomPagination';
@@ -74,17 +74,17 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
 
     setRfqsLoading(true);
     try {
-      // Fetch RFQs for every business role present in this chat. The GraphQL API takes a
-      // BusinessRole enum, so map each counterpart id to its role token.
+      // Fetch RFQs for every counterpart present in this chat. The GraphQL API takes the
+      // chat user's id (the Seller / PPD / GoX company whose DM/profile is open).
       const search = searchOverride !== undefined ? searchOverride : rfqSearchTerm;
-      const roles: DMProfileBusinessRole[] = [];
-      if (userData.chatUser.sellerId) roles.push('SELLER');
-      if (userData.chatUser.ppdId) roles.push('PPD');
-      if (userData.chatUser.transxId) roles.push('TRANSX');
+      const userIds: string[] = [];
+      if (userData.chatUser.sellerId) userIds.push(userData.chatUser.sellerId);
+      if (userData.chatUser.ppdId) userIds.push(userData.chatUser.ppdId);
+      if (userData.chatUser.transxId) userIds.push(userData.chatUser.transxId);
 
-      const promises = roles.map((role) =>
+      const promises = userIds.map((userId) =>
         fetchDMProfileQuotesRFQs({
-          role,
+          userId,
           // API paging is 1-based; the modal tracks pages 0-based.
           page: rfqCurrentPage + 1,
           limit: pageSize,
