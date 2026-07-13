@@ -12,6 +12,7 @@ import {
   mapServiceToPublicViewBase,
 } from 'apps/ppd/components/service-public-view-mapper';
 import type { ApiService } from 'apps/ppd/types/ppd-services';
+import { ServiceDetailSkeleton } from 'apps/ppd/components/skeletons/service-detail-skeleton';
 
 const ServiceDetailPage = () => {
   const params = useParams();
@@ -156,7 +157,7 @@ const ServiceDetailPage = () => {
   }
 
   if (loading) {
-    return <div className="error-message">Loading service...</div>;
+    return <ServiceDetailSkeleton />;
   }
 
   if (error || !service) {

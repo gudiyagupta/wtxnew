@@ -43,6 +43,10 @@ export const EMPTY_STATE_MESSAGES = {
     description:
       "We couldn't find any products matching your current criteria. Products will appear here when available."
   },
+  services: {
+    description:
+      "You haven't added any services yet. Create a service to start offering your capabilities to buyers."
+  },
   aitReroute: {
     description:
       "We couldn't find any AIT reroute requests matching your current criteria. Reroute requests will appear here when available."

@@ -23,8 +23,11 @@ import {
   PostedTimePreset,
   PostedTimeRange,
   RfqCard,
-  Spinner,
+  SkeletonBone,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
 } from '@wtx/shared/ui';
+import { RfqCardSkeletonList } from 'apps/ppd/components/skeletons/rfq-card-skeleton';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import {
   GET_COMBINED_RFQS,
@@ -602,6 +605,20 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   // Show no results if: not loading, no data, or there's an error (excludes country-filter empty)
   const noResults = !loading && (rfqs.length === 0 || error) && !isCountryFilterEmpty;
   const isSoftening = loading && rfqs.length > 0;
+  const isInitialLoading = loading && !hasFetched;
+  const isFiltered =
+    searchTerm.trim().length > 0 ||
+    postedTimePreset !== 'all' ||
+    !!minAmount ||
+    !!maxAmount;
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setPostedTimePreset('all');
+    setPostedTimeRange({ startDate: null, endDate: null });
+    setMinAmount('');
+    setMaxAmount('');
+  };
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -637,7 +654,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       <div className={styles.inner}>
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
+            <h3 className={styles.pageTitle}>
+              {isInitialLoading ? (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  New Requests for Quotation
+                </>
+              ) : (
+                formatCountLabel(totalItems)
+              )}
+            </h3>
           </div>
         </motion.header>
 
@@ -962,15 +993,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         {loading && !propRfqs && (
           <motion.div
             key="active-rfq-loading"
-            className={styles.loadingContainer}
             variants={contentRevealVariants}
             initial="hidden"
             animate="visible"
             exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
           >
-            <Spinner show={loading}>
-              <div className={styles.loadingText}>Loading RFQs...</div>
-            </Spinner>
+            <RfqCardSkeletonList />
           </motion.div>
         )}
 
@@ -1047,9 +1075,25 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 </p>
               </div>
             ) : (
-              <div className={styles.emptyResult}>
-                <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
-              </div>
+              <EmptyState
+                message={isFiltered ? 'No matching RFQs' : 'No active RFQ'}
+                description={
+                  isFiltered
+                    ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                    : EMPTY_STATE_MESSAGES.newRfq.description
+                }
+                cta={
+                  isFiltered ? (
+                    <button
+                      type="button"
+                      className={styles.clearButton}
+                      onClick={clearFilters}
+                    >
+                      Clear search
+                    </button>
+                  ) : undefined
+                }
+              />
             )}
 
             {otherAvailableRFQs.length > 0 && (

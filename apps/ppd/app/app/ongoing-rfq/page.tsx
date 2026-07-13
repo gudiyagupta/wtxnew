@@ -17,7 +17,9 @@ import {
   PostedTimeFilter,
   PostedTimePreset,
   PostedTimeRange,
-  Spinner,
+  SkeletonBone,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
 } from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
@@ -433,6 +435,19 @@ const OngoingRfqPage = () => {
   const hasRfqData = rfqs.length > 0;
   const noResults = !loading && hasFetched && rfqs.length === 0;
   const isSoftening = loading && rfqs.length > 0;
+  const isFiltered =
+    searchTerm.trim().length > 0 ||
+    postedTimePreset !== 'all' ||
+    !!minAmount ||
+    !!maxAmount;
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setPostedTimePreset('all');
+    setPostedTimeRange({ startDate: null, endDate: null });
+    setMinAmount('');
+    setMaxAmount('');
+  };
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -528,30 +543,23 @@ const OngoingRfqPage = () => {
         {/* 1. Page Title — first in reveal hierarchy */}
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            {hasFetched ? (
-              <h3 className={styles.pageTitle}>
-                {formatCountLabel(totalItems || rfqs.length)}
-              </h3>
-            ) : (
-              <div
-                style={{
-                  width: 220,
-                  height: 28,
-                  borderRadius: 6,
-                  background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)',
-                  backgroundSize: '200% 100%',
-                  animation: 'ongoingRfqTitleShimmer 1.4s ease-in-out infinite',
-                }}
-              />
-            )}
+            <h3 className={styles.pageTitle}>
+              {hasFetched ? (
+                formatCountLabel(totalItems || rfqs.length)
+              ) : (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  Ongoing Discussions
+                </>
+              )}
+            </h3>
           </div>
         </motion.header>
-        <style>{`
-          @keyframes ongoingRfqTitleShimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-          }
-        `}</style>
 
         {/* 2. Filter toolbar — second in reveal hierarchy */}
         <motion.div variants={pageChildVariants}>
@@ -624,9 +632,25 @@ const OngoingRfqPage = () => {
                 animate="visible"
                 exit="exit"
               >
-                <div className={styles.emptyResult}>
-                  <h2 className={styles.emptyResultTitle}>No Ongoing RFQs</h2>
-                </div>
+                <EmptyState
+                  message={isFiltered ? 'No matching RFQs' : 'No Ongoing RFQs'}
+                  description={
+                    isFiltered
+                      ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                      : EMPTY_STATE_MESSAGES.ongoingRfq.description
+                  }
+                  cta={
+                    isFiltered ? (
+                      <button
+                        type="button"
+                        className={styles.clearButton}
+                        onClick={clearFilters}
+                      >
+                        Clear search
+                      </button>
+                    ) : undefined
+                  }
+                />
               </motion.div>
             ) : (
               /* Filter recomposition: cards reposition naturally, removed exit, new enter gracefully */

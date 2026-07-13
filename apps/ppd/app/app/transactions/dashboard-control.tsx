@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SkeletonBone, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 
 // Static imports
 import { GET_TRANSACTION_DATA } from 'apps/ppd/graphql/queries';
@@ -42,7 +43,7 @@ const RFQ = () => {
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10);
 
-  const { data } = useQuery(GET_TRANSACTION_DATA, {
+  const { data, loading } = useQuery(GET_TRANSACTION_DATA, {
     variables: selectValue.length
       ? {
           transactionStatus: selectValue,
@@ -109,9 +110,13 @@ const RFQ = () => {
           <div className="transactions-heading__title">
             <h3>Transactions</h3>
             <p className="payment-records">
-              {totalRecords
-                ? `${totalRecords} Records Found`
-                : 'No Records Available'}
+              {loading ? (
+                <SkeletonBone width={120} height={14} radius={6} />
+              ) : totalRecords ? (
+                `${totalRecords} Records Found`
+              ) : (
+                'No Records Available'
+              )}
             </p>
           </div>
           <div className="transactions-heading__actions">
@@ -194,7 +199,19 @@ const RFQ = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentItems?.length ? (
+                  {loading ? (
+                    Array.from({ length: 6 }).map((_, rowIndex) => (
+                      <tr key={`skeleton-${rowIndex}`}>
+                        {(transactionData?.tableColumn ?? Array.from({ length: 6 })).map(
+                          (_col: any, colIndex: number) => (
+                            <td key={colIndex}>
+                              <SkeletonBone width="70%" height={14} radius={6} />
+                            </td>
+                          )
+                        )}
+                      </tr>
+                    ))
+                  ) : currentItems?.length ? (
                     currentItems?.map((transaction: any, index: number) => (
                       <motion.tr
                         key={transaction?.id ?? index}
@@ -248,7 +265,18 @@ const RFQ = () => {
                         }
                         className="text-center"
                       >
-                        <p className="payment-empty">No Transactions Available</p>
+                        <EmptyState
+                          message={
+                            selectValue.length
+                              ? 'No matching transactions'
+                              : 'No Transactions Available'
+                          }
+                          description={
+                            selectValue.length
+                              ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                              : EMPTY_STATE_MESSAGES.transactions.description
+                          }
+                        />
                       </td>
                     </tr>
                   )}
