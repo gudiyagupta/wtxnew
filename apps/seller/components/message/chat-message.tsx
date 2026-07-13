@@ -5,7 +5,7 @@ import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 // custom
-import { findCommonDates, formatDate } from 'apps/seller/utils';
+import { findCommonDates, formatDate, formatLocalDate } from 'apps/seller/utils';
 import { Spinner, ReportMessageModal } from '@wtx/shared/ui';
 import { reportUser } from 'apps/seller/utils/groupChatApi';
 import { DOC_ICON, PDF_ICON } from 'apps/seller/assets';
@@ -153,7 +153,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     const messagesByDate: any = {};
     const list = searchMessage?.length ? searchMessageList : messageList;
     list?.forEach((message: any) => {
-      const updatedAtDate = message?.updatedAt?.split('T')[0];
+      // Group by the message's local calendar date so the day header matches
+      // the locally displayed time (a late-night message can be next-day UTC).
+      const updatedAtDate = message?.updatedAt
+        ? moment.utc(message.updatedAt).local().format('YYYY-MM-DD')
+        : undefined;
       if (!messagesByDate[updatedAtDate]) {
         messagesByDate[updatedAtDate] = [];
       }
@@ -498,7 +502,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         )}
 
                         <small className="d-block pt-0 me-1 d-flex align-items-center gap-1">
-                          {formatDate(message?.updatedAt, 'h:mm A')}
+                          {formatLocalDate(message?.updatedAt, 'h:mm A')}
                           {message?.sender === 'seller' && (
                             <span className="message-status-icon">
                               {message?.status === 'read' ? (
