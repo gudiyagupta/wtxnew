@@ -82,8 +82,8 @@ const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
                       />
                     </div>
                     <div className="participant-info">
-                      <div className="participant-business-name">{participant.businessName}</div>
-                      {participant.individualName && <div className="participant-individual-name">{participant.individualName}</div>}
+                      <div className="participant-business-name" translate="no">{participant.businessName}</div>
+                      {participant.individualName && <div className="participant-individual-name" translate="no">{participant.individualName}</div>}
                     </div>
                   </div>
                 ))}
@@ -104,8 +104,8 @@ const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
                       />
                     </div>
                     <div className="participant-info">
-                      <div className="participant-business-name">{participant.businessName}</div>
-                      {participant.individualName && <div className="participant-individual-name">{participant.individualName}</div>}
+                      <div className="participant-business-name" translate="no">{participant.businessName}</div>
+                      {participant.individualName && <div className="participant-individual-name" translate="no">{participant.individualName}</div>}
                     </div>
                   </div>
                 ))}
@@ -126,8 +126,8 @@ const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
                       />
                     </div>
                     <div className="participant-info">
-                      <div className="participant-business-name">{participant.businessName}</div>
-                      {participant.individualName && <div className="participant-individual-name">{participant.individualName}</div>}
+                      <div className="participant-business-name" translate="no">{participant.businessName}</div>
+                      {participant.individualName && <div className="participant-individual-name" translate="no">{participant.individualName}</div>}
                     </div>
                   </div>
                 ))}
@@ -148,8 +148,8 @@ const GroupDetailsModal: React.FC<GroupDetailsModalProps> = ({
                       />
                     </div>
                     <div className="participant-info">
-                      <div className="participant-business-name">{participant.businessName}</div>
-                      {participant.individualName && <div className="participant-individual-name">{participant.individualName}</div>}
+                      <div className="participant-business-name" translate="no">{participant.businessName}</div>
+                      {participant.individualName && <div className="participant-individual-name" translate="no">{participant.individualName}</div>}
                     </div>
                   </div>
                 ))}

@@ -328,7 +328,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
               )}
             </div>
             <div>
-              <h5 className="mb-0" style={{ fontSize: '1rem', fontWeight: '500', color: '#495057' }}>
+              <h5 className="mb-0" translate="no" style={{ fontSize: '1rem', fontWeight: '500', color: '#495057' }}>
                 {userInfo.companyName || userInfo.name || 'Unknown User'}
               </h5>
             </div>

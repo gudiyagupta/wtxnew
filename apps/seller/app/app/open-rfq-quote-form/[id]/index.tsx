@@ -1018,6 +1018,9 @@ const RfqOpenSendQuote = (props: any) => {
       return { packageType };
     });
 
+    // Currently selected pickup address (used to enrich the pickUpAddress payload)
+    const selectedPickupAddress = addresses.find((addr) => addr.id === selectedAddressId);
+
     const input: any = {
       productId: productId,
       categoryId: selectedCategoryId,
@@ -1033,6 +1036,11 @@ const RfqOpenSendQuote = (props: any) => {
         city: values.city,
         addressLine2: values.addressLine2,
         addressLine1: values.addressLine1,
+        addressLableName: selectedPickupAddress?.addressLableName || '',
+        contactName: selectedPickupAddress?.contactName || '',
+        email: selectedPickupAddress?.email || '',
+        phoneNumber: selectedPickupAddress?.phone || '',
+        contactPhone: selectedPickupAddress?.phone || '',
       },
       additionalNotes: values.additionalNotes,
       furtherNegotiationPossible:

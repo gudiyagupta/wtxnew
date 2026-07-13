@@ -149,6 +149,10 @@ interface ExpandedOrders {
 const CancelDisputeOrderPage = () => {
   const [userId, setUserId] = useState<string>('');
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  // Tracks whether the first fetch has settled. Until it has, we keep showing
+  // the skeleton so the "No Cancelled / Disputed Orders" empty state never
+  // flashes before the first response is processed.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
 
@@ -215,6 +219,12 @@ const CancelDisputeOrderPage = () => {
     },
     fetchPolicy: 'network-only',
     skip: !userId,
+    onCompleted: () => {
+      setHasLoadedOnce(true);
+    },
+    onError: () => {
+      setHasLoadedOnce(true);
+    },
   });
 
   const totalCount = data?.searchOrders?.pagination?.totalCount || 0;
@@ -373,7 +383,9 @@ const CancelDisputeOrderPage = () => {
 
   // True initial load — no data yet. Header + filters stay mounted; only the
   // list area swaps to skeletons, so there is no layout shift.
-  const isInitialLoading = loading && orders.length === 0;
+  const fetchedItemCount = data?.searchOrders?.items?.length ?? 0;
+  const isInitialLoading = orders.length === 0 &&
+    (!userId || loading || !hasLoadedOnce || fetchedItemCount > 0);
 
   return (
     <section className={styles.container}>

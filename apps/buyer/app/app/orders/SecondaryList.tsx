@@ -24,6 +24,7 @@ import {
   BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST,
 } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
+import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { RfqCard } from '../../../components/new-rfq/new-rfq-card/rfq-card';
 import { RfqCardSkeletonList } from '../../../components/new-rfq/new-rfq-card/rfq-card-skeleton';
 import { RfqItem, RfqStatus } from '../../../components/new-rfq/types';

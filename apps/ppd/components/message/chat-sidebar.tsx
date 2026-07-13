@@ -31,6 +31,7 @@ interface ChatUser {
   ppdId?: string;
   transxId?: string;
   isBlockedByMe?: boolean;
+  isBlockedByOther?: boolean;
 }
 
 interface ChatListProps {
@@ -79,7 +80,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   return (
     <div className="chat-sidebar-list">
       {mainChatList.map((user, index) => {
-        const { id, receiverUser, lastMessage, muted, unreadCount, isBlockedByMe } = user;
+        const { id, receiverUser, lastMessage, muted, unreadCount, isBlockedByMe, isBlockedByOther } = user;
         const { image, fullName, isOnline } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
@@ -136,13 +137,18 @@ const ChatSidebar: React.FC<ChatListProps> = ({
               {/* Chat Info */}
               <div className="chat-info flex-grow-1 overflow-hidden">
                 <div className="d-flex justify-content-between align-items-start mb-1">
-                  <h6 className="chat-user-name mb-0">{fullName || 'N/A'}</h6>
+                  <h6 className="chat-user-name mb-0" translate="no">{fullName || 'N/A'}</h6>
                   <span className="chat-time">{formattedTime}</span>
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
-                  <p className="chat-last-message mb-0" style={isBlockedByMe ? { color: '#dc3545' } : undefined}>
+                  <p className="chat-last-message mb-0" style={(isBlockedByMe || isBlockedByOther) ? { color: '#dc3545' } : undefined}>
                     {isBlockedByMe ? (
                       'You blocked this user'
+                    ) : isBlockedByOther ? (
+                      <>
+                        <i className="bi bi-slash-circle me-1"></i>
+                        You are blocked by this user
+                      </>
                     ) : (
                       <>
                         {sender === 'ppd' && 'You: '}

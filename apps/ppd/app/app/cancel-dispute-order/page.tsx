@@ -183,6 +183,10 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 const CancelDisputeOrderPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [hasFetched, setHasFetched] = useState(false);
+  // Tracks whether the first fetch has settled. Until it has, we keep showing
+  // the skeleton so the "No cancelled or disputed orders" empty state never
+  // flashes before the first response is processed.
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -237,6 +241,10 @@ const CancelDisputeOrderPage = () => {
       if (data?.getOrderHistory?.data) {
         setOrders(data.getOrderHistory.data);
       }
+      setHasLoadedOnce(true);
+    },
+    onError: () => {
+      setHasLoadedOnce(true);
     },
   });
 

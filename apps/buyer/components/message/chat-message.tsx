@@ -365,6 +365,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                   )}
                                   {senderName && (
                                     <span
+                                      translate="no"
                                       style={{
                                         fontSize: '13px',
                                         fontWeight: 600,
@@ -484,7 +485,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               title="Click to view original message"
                             >
                               <div className="replied-message-header">
-                                <span className="replied-sender-name">
+                                <span className="replied-sender-name" translate="no">
                                   {message.replyMessageId.sender === 'buyer' ? 'You' : 
                                    message.replyMessageId.sender === 'seller' ? 'Seller' :
                                    message.replyMessageId.sender === 'ppd' ? 'PPD' :
