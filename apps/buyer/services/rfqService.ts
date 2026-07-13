@@ -7,7 +7,8 @@ import { GET_DM_PROFILE_QUOTES_RFQS } from 'apps/buyer/graphql/queries/new-rfq/d
 export type DMProfileBusinessRole = 'PPD' | 'TRANSX' | 'GOX' | 'SELLER';
 
 export interface GetDMProfileQuotesRFQsInput {
-  role: DMProfileBusinessRole;
+  // The chat user's id = the Seller / PPD / GoX company whose DM/profile is open.
+  userId: string;
   page?: number;
   limit?: number;
   search?: string | null;
