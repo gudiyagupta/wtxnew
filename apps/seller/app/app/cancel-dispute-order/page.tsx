@@ -263,7 +263,7 @@ const CancelDisputeOrderPage = () => {
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>
+            <h3 className={styles.pageTitle} translate="no">
               {isInitialLoading ? (
                 <>
                   <SkeletonBone
