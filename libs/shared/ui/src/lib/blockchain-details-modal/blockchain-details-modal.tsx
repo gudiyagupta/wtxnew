@@ -1,9 +1,10 @@
 'use client';
 
-const EXPLORER_FALLBACK_BASE_URL = 'https://sepolia.basescan.org/tx';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const EXPLORER_BASE_URL = String(
-  process.env.NEXT_PUBLIC_BASE_URL_EXPOLOER || EXPLORER_FALLBACK_BASE_URL
+  process.env.NEXT_PUBLIC_BASE_URL_TXN_EXPLORER || ''
 ).trim();
 
 const STATUS_DOT_COLOR: Record<string, string> = {
@@ -42,7 +43,7 @@ const formatDateTime = (isoString: string) => {
 
 const getExplorerUrl = (txHash: string) => {
   if (!txHash) return '';
-  return `${EXPLORER_BASE_URL.replace(/\/+$/, '')}/${txHash}`;
+  return `${EXPLORER_BASE_URL.replace(/\/+$/, '')}/?tab=transactions&transId=${txHash}`;
 };
 
 export interface BlockchainApiLog {
@@ -88,13 +89,33 @@ export function BlockchainDetailsModal({
 }: BlockchainDetailsModalProps) {
   const rows: NormalizedRow[] = logs && logs.length > 0 ? normalizeApiLogs(logs) : [];
 
-  return (
+  const [portalRoot, setPortalRoot] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let root = document.querySelector(
+      '[data-blockchain-details-modal-root="true"]'
+    ) as HTMLDivElement | null;
+
+    if (!root) {
+      root = document.createElement('div');
+      root.setAttribute('data-blockchain-details-modal-root', 'true');
+      document.body.appendChild(root);
+    }
+
+    setPortalRoot(root);
+  }, []);
+
+  if (!portalRoot) {
+    return null;
+  }
+
+  return createPortal(
     <div
       style={{
         position: 'fixed',
         inset: 0,
         background: 'rgba(0,0,0,0.5)',
-        zIndex: 1050,
+        zIndex: 1000001,
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
@@ -368,7 +389,8 @@ export function BlockchainDetailsModal({
           All transactions are recorded on-chain and immutable. Data shown is for display purposes.
         </div>
       </div>
-    </div>
+    </div>,
+    portalRoot
   );
 }
 
