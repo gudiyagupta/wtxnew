@@ -1,3 +1,5 @@
+import { normalizeUnitType } from '@wtx/helper';
+
 type AttributeItem = {
   label: string;
   value: any;
@@ -111,7 +113,7 @@ export const buildCreateProductInput = ({
     : parseInt(formData?.availableQuantity);
   const tradeUnitType = isLivestockSelected
     ? 'head'
-    : String(formData?.unitType || '');
+    : normalizeUnitType(formData?.unitType);
   const nonLivestockMinPickup = Number.parseInt(formData?.minDuration, 10);
   const nonLivestockMaxPickup = Number.parseInt(formData?.maxDuration, 10);
   const tradePickupTime = isLivestockSelected
@@ -163,7 +165,7 @@ export const buildCreateProductInput = ({
         samplePricePerPiece: Number(
           parseFloat(formData?.samplePricePerPiece)?.toFixed(2)
         ),
-        sampleUnit: formData?.sampleUnit,
+        sampleUnit: normalizeUnitType(formData?.sampleUnit),
         sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
         sampleDescription: formData?.sampleDescription,
       }),

@@ -6,21 +6,17 @@ import {
   TXT_ICON,
   XLS_ICON,
 } from '../assets';
+import { UNIT_OPTIONS } from '@wtx/helper';
 
 export const weightDropdownOption = [
   { label: 'KG', value: 'kg' },
   { label: 'LBS', value: 'lbs' },
 ];
 
-export const unitsDropdownOption = [
-  { label: 'Tons', value: 'tons' },
-  { label: 'Kilograms', value: 'kilograms' },
-  { label: 'Meters', value: 'meters' },
-  { label: 'Units', value: 'units' },
-  { label: 'Count', value: 'count' },
-  { label: 'Liters', value: 'liters' },
-  // { label: 'Litres', value: 'litres' },
-];
+// Sample unit must be a valid UnitTypeEnum value. Reuse the canonical option
+// list (same as the main product unit dropdown) instead of the old lowercase
+// values ('tons', 'kilograms', …) which the backend enum rejects.
+export const unitsDropdownOption = UNIT_OPTIONS;
 
 // file icons used to render uploaded media
 export const FILE_ICONS: Record<string, string> = {

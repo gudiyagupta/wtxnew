@@ -1,3 +1,5 @@
+import { normalizeUnitType } from '@wtx/helper';
+
 type ProductTypeOption = {
   label: string;
   value: string;
@@ -182,7 +184,7 @@ export const mapProductDetailsToFormData = ({
     unit: res?.unitPrice,
     imageVideos: res?.images ? res.images : [],
     description: res?.description,
-    unitType: res?.unitType,
+    unitType: normalizeUnitType(res?.unitType),
     availableQuantity: res?.stock,
     actualPrice: res?.unitPrice,
     discountedPrice: res?.discountedPrice,
@@ -191,7 +193,7 @@ export const mapProductDetailsToFormData = ({
     maxDuration: res?.pickupTime?.maximum,
     sampleAvailability: res?.sampleAvailability || false,
     samplePricePerPiece: res?.samplePricePerPiece || '',
-    sampleUnit: res?.sampleUnit || '',
+    sampleUnit: normalizeUnitType(res?.sampleUnit),
     sampleQuantityMax: res?.sampleQuantityMax || '',
     sampleDescription: res?.sampleDescription || '',
     listingType: res?.isFutureHarvest ? 'future' : 'current',

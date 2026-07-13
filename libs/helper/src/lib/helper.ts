@@ -36,3 +36,19 @@ export const UNIT_OPTIONS = [
   { value: 'Feet', label: 'Feet' },
   { value: 'head', label: 'Head' },
 ] as const;
+
+// Validates a unit string against UNIT_OPTIONS — the single source of truth for
+// the values the backend UnitTypeEnum accepts. A matching value is returned in
+// its canonical casing; anything else (legacy values like "kg"/"tons", empty,
+// or unknown) returns '' so the required-field validation re-prompts the user
+// for a valid unit instead of the mutation failing with a BAD_USER_INPUT enum
+// error. Matching is case-insensitive.
+export const normalizeUnitType = (unit: string | undefined | null): string => {
+  if (!unit) return '';
+  const value = String(unit).trim();
+  if (!value) return '';
+  const match = UNIT_OPTIONS.find(
+    (option) => option.value.toLowerCase() === value.toLowerCase()
+  );
+  return match ? match.value : '';
+};
