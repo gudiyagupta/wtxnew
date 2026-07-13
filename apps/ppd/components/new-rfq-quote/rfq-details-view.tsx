@@ -16,7 +16,8 @@ import {
   TransportDetailsCard,
   AdditionalNotesSummaryCard,
   ChangeRequestCard,
-  Spinner,
+  PageHeaderSkeleton,
+  DetailCardSkeleton,
 } from '@wtx/shared/ui';
 import BuyerProfileModal from './components/BuyerProfileModal';
 import CancelQuoteModal from '../modal/cancel-quote-modal';
@@ -274,11 +275,11 @@ const RfqDetailsView: React.FC = () => {
     return (
       <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
         <div className={styles.inner}>
-          <Spinner show={loading}>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-              <div>Loading...</div>
-            </div>
-          </Spinner>
+          <PageHeaderSkeleton badges={3} actions={[36, 120]} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 20 }}>
+            <DetailCardSkeleton rows={6} />
+            <DetailCardSkeleton rows={4} showAddresses={false} />
+          </div>
         </div>
       </div>
     );

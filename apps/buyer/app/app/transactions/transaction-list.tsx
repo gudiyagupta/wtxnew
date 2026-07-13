@@ -4,6 +4,7 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { motion, AnimatePresence } from 'framer-motion';
 import { zeroResultsVariants } from 'apps/buyer/utils/motionVariants';
+import { EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import CustomPagination from 'apps/buyer/components/pagination/CustomPagination';
@@ -79,6 +80,15 @@ const TransactionList = () => {
 
   const handlePageChange = useCallback((selectedPage: number) => {
     setCurrentPage(selectedPage);
+  }, []);
+
+  // Whether the user has narrowed the list via search/filter — drives the
+  // "no results" empty variant vs the true-empty variant.
+  const hasUserInteracted = debouncedSearchId.trim() !== '' || !!selectFilter;
+
+  const clearFilters = useCallback(() => {
+    setSearchId('');
+    setSelectFilter('');
   }, []);
 
   const getTransactionStatus = (value: any) => {
@@ -232,11 +242,35 @@ const TransactionList = () => {
       transition={{ duration: 0.24, ease: [0.0, 0.0, 0.2, 1] }}
     >
       <td colSpan={columns.length}>
-        <div style={{ padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: '1.6rem', opacity: 0.3 }}>📋</span>
-          <p style={{ margin: 0, fontWeight: 600, color: '#4b5563', fontSize: '0.9375rem' }}>No Transactions Available</p>
-          <p style={{ margin: 0, color: '#9ca3af', fontSize: '0.875rem' }}>Transactions will appear here once orders are placed.</p>
-        </div>
+        <EmptyState
+          message={hasUserInteracted ? 'No matching transactions' : 'No Transactions Available'}
+          description={
+            hasUserInteracted
+              ? EMPTY_STATE_MESSAGES.noSearchResults.description
+              : EMPTY_STATE_MESSAGES.transactions.description
+          }
+          cta={
+            hasUserInteracted ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                style={{
+                  appearance: 'none',
+                  border: '1px solid #d0d5dd',
+                  background: '#ffffff',
+                  color: '#101828',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  padding: '10px 18px',
+                  borderRadius: 10,
+                  cursor: 'pointer',
+                }}
+              >
+                Clear search
+              </button>
+            ) : undefined
+          }
+        />
       </td>
     </motion.tr>
   );

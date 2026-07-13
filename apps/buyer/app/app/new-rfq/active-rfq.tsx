@@ -5,18 +5,17 @@ import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
-import { EmptyState } from 'apps/buyer/components/new-rfq/ui component/empty-rfq';
+import { EmptyState, EMPTY_STATE_MESSAGES, SkeletonBone } from '@wtx/shared/ui';
 import {
   FilterOption,
   RfqToolbar,
 } from 'apps/buyer/components/new-rfq/common/rfq-toolbar';
 import { RfqCard } from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-card';
+import { RfqCardSkeletonList } from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-card-skeleton';
 import { RfqItem, RfqStatus } from 'apps/buyer/components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { CustomPagination } from 'apps/buyer/components';
-import { SkeletonGrid } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { isPastCalendarDate } from '@wtx/helper';
 import { useQuery } from '@apollo/client';
@@ -293,6 +292,11 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     setSortBy(event.target.value as SortKey);
   }, []);
 
+  const clearFilters = useCallback(() => {
+    setSearchTerm('');
+    setStatusFilter('all');
+  }, []);
+
   const handleCreateRequirement = useCallback(() => {
     router.push('/app/new-rfq/rfq-selection');
   }, [router]);
@@ -312,8 +316,36 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   if (showLoading) {
     return (
       <section className={styles.container}>
+        {/* Heading kept in place (count as a shimmer) so there is no layout
+            shift when the real title resolves. */}
+        <div className="top-header-section">
+          <div className="top-header-title">
+            <SkeletonBone
+              width={28}
+              height={22}
+              radius={6}
+              style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+            />
+            Request for Quotation
+          </div>
+        </div>
         <div className={styles.inner}>
-          <SkeletonGrid count={6} />
+          <RfqToolbar
+            placeholder="Search by RFQ ID or Name"
+            searchValue={searchTerm}
+            showStatusFilter={true}
+            showSortFilter={true}
+            onSearchChange={handleSearchChange}
+            statusValue={statusFilter}
+            onStatusChange={handleStatusChange}
+            statusOptions={statusOptions}
+            sortValue={sortBy}
+            onSortChange={handleSortChange}
+            sortOptions={sortOptions}
+            actionButton={true}
+            buyerData={buyerData}
+          />
+          <RfqCardSkeletonList count={3} />
         </div>
       </section>
     );
@@ -327,13 +359,28 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
           title="0 RFQs found"
           backoption={false}
         />
-        <div>
-          <EmptyState
-            onCreate={handleCreateRequirement}
-            onBrowse={handleBrowse}
-            buyerData={buyerData}
-          />
-        </div>
+        <EmptyState
+          message="There are no active RFQs found"
+          description={EMPTY_STATE_MESSAGES.newRfq.description}
+          cta={
+            <div className={styles.emptyCtaRow}>
+              <button
+                type="button"
+                className={styles.emptyCtaPrimary}
+                onClick={handleCreateRequirement}
+              >
+                Post Requirement
+              </button>
+              <button
+                type="button"
+                className={styles.emptyCtaSecondary}
+                onClick={handleBrowse}
+              >
+                Browse Products
+              </button>
+            </div>
+          }
+        />
       </section>
     );
   }
@@ -393,7 +440,19 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
                   animate="visible"
                   exit={{ opacity: 0, transition: { duration: 0.12 } }}
                 >
-                  <NoResult title="No RFQs Found" />
+                  <EmptyState
+                    message="No matching RFQs"
+                    description={EMPTY_STATE_MESSAGES.noSearchResults.description}
+                    cta={
+                      <button
+                        type="button"
+                        className={styles.emptyCtaSecondary}
+                        onClick={clearFilters}
+                      >
+                        Clear search
+                      </button>
+                    }
+                  />
                 </motion.div>
               ) : (
                 rfqs.map((rfq, index) => (

@@ -6,13 +6,12 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/ppd/graphql/queries/new-rfq';
-import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 import OngoingRfqSkeletonCard from 'apps/ppd/components/spinner/OngoingRfqSkeletonCard';
 import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/ppd/utils/motionVariants';
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
-import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import { OngoingRfqCard, RfqItem, RfqStatus, SkeletonBone, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import styles from '../active-order/active-order.module.css';
 import { formatUnit } from '@wtx/helper';
 
@@ -525,6 +524,20 @@ const ActiveOrderPage = () => {
   // Show no results only after a real fetch has completed
   const noResults = !loading && hasFetched && filteredOrders?.length === 0;
   const isSoftening = loading && filteredOrders?.length > 0;
+  const isFiltered =
+    searchTerm.trim().length > 0 ||
+    statusFilter !== 'all' ||
+    amountSort !== 'all' ||
+    ratingFilter !== 'all' ||
+    datePreset !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAmountSort('all');
+    setRatingFilter('all');
+    setDatePreset('all');
+  };
 
   return (
     <motion.section
@@ -537,30 +550,23 @@ const ActiveOrderPage = () => {
         {/* 1. Page Title — first in reveal hierarchy */}
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            {hasFetched ? (
-              <h3 className={styles.pageTitle}>
-                {formatCountLabel(totalCount)}
-              </h3>
-            ) : (
-              <div
-                style={{
-                  width: 220,
-                  height: 28,
-                  borderRadius: 6,
-                  background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)',
-                  backgroundSize: '200% 100%',
-                  animation: 'completedOrderTitleShimmer 1.4s ease-in-out infinite',
-                }}
-              />
-            )}
+            <h3 className={styles.pageTitle}>
+              {hasFetched ? (
+                formatCountLabel(totalCount)
+              ) : (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  Completed Orders
+                </>
+              )}
+            </h3>
           </div>
         </motion.header>
-        <style>{`
-          @keyframes completedOrderTitleShimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-          }
-        `}</style>
 
         {/* 2. Filter toolbar — second in reveal hierarchy */}
         <motion.div variants={pageChildVariants}>
@@ -628,9 +634,25 @@ const ActiveOrderPage = () => {
                 animate="visible"
                 exit="exit"
               >
-                <div className={styles.emptyResult}>
-                  <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
-                </div>
+                <EmptyState
+                  message={isFiltered ? 'No matching orders' : 'No Completed Orders Found'}
+                  description={
+                    isFiltered
+                      ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                      : EMPTY_STATE_MESSAGES.completedOrder.description
+                  }
+                  cta={
+                    isFiltered ? (
+                      <button
+                        type="button"
+                        className={styles.clearButton}
+                        onClick={clearFilters}
+                      >
+                        Clear search
+                      </button>
+                    ) : undefined
+                  }
+                />
               </motion.div>
             ) : (
               /* Filter recomposition: cards reposition naturally, removed exit, new enter gracefully */

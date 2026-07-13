@@ -41,6 +41,48 @@
   margin-bottom: 10px;
 }
 
+.emptyCtaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.emptyCtaPrimary {
+  appearance: none;
+  border: none;
+  background: #404040;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.emptyCtaPrimary:hover {
+  background: #2d2d2d;
+}
+
+.emptyCtaSecondary {
+  appearance: none;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.emptyCtaSecondary:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
 .emptyResult {
   background: #ffffff;
   border-radius: 16px;

@@ -17,7 +17,11 @@ import {
   RfqCard,
   RfqItem,
   RfqStatus,
+  SkeletonBone,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
 } from '@wtx/shared/ui';
+import { RfqCardSkeletonList } from 'apps/seller/components/new-rfq/rfq-card-skeleton';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import { SET_SELLER_SERVICE_LOCATION } from 'apps/seller/graphql/mutation/rfq';
 import Cookies from 'js-cookie';
@@ -683,6 +687,24 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const noResults = !!currentSeller && !loading && hasFetched && (rfqs.length === 0 || !!error);
   // Soften (dim) existing cards during refetch instead of replacing with skeleton
   const isSoftening = loading && hasRfqData;
+  // Header count shimmers until the first fetch resolves (noun stays visible)
+  const isInitialLoading = (isInitialising || loading) && !hasFetched;
+  // Whether the user has narrowed the list via search/filters (drives search-aware empty state)
+  const hasUserInteracted =
+    searchTerm.trim() !== '' ||
+    statusFilter !== 'all' ||
+    postedTimePreset !== 'all' ||
+    minAmount !== '' ||
+    maxAmount !== '';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setPostedTimePreset('all');
+    setPostedTimeRange({ startDate: null, endDate: null });
+    setMinAmount('');
+    setMaxAmount('');
+  };
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -820,7 +842,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         {/* 1. Page Title — first in reveal hierarchy */}
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
+            <h3 className={styles.pageTitle}>
+              {isInitialLoading ? (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  New Request for Quotation
+                </>
+              ) : (
+                formatCountLabel(totalItems)
+              )}
+            </h3>
           </div>
         </motion.header>
 
@@ -1057,36 +1093,15 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         >
           <AnimatePresence mode="popLayout" initial={false}>
             {(isInitialising || loading) && !hasFetched ? (
-              /* Skeleton hydration: staggered blur-to-clear reveal — only on true first load */
+              /* Skeleton hydration: blur-to-clear reveal — only on true first load */
               <motion.div
                 key="seller-rfq-skeleton"
-                className={styles.rfqGrid}
                 variants={contentRevealVariants}
                 initial="hidden"
                 animate="visible"
                 exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
               >
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <motion.div
-                    key={i}
-                    className={styles.rfqCard}
-                    initial={{ opacity: 0, y: 12, scale: 0.99 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ minHeight: 120 }}
-                  >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      <div style={{ height: 14, width: '40%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite' }} />
-                      <div style={{ height: 18, width: '65%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite 0.06s' }} />
-                      <div style={{ height: 11, width: '85%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite 0.12s' }} />
-                      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                        {[0, 1, 2].map((j) => (
-                          <div key={j} style={{ height: 26, width: 70, borderRadius: 8, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: `rfqShimmer 1.6s ease-in-out infinite ${0.06 * (j + 2)}s` }} />
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
+                <RfqCardSkeletonList count={6} />
               </motion.div>
             ) : aiRecommended ? (
               <motion.div
@@ -1173,9 +1188,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       </p>
                     </div>
                   ) : (
-                    <div className={styles.emptyResult}>
-                      <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
-                    </div>
+                    <EmptyState
+                      message="No active RFQ"
+                      description={EMPTY_STATE_MESSAGES.newRfq.description}
+                    />
                   )
                 )}
               </motion.div>
@@ -1256,9 +1272,25 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                         </p>
                       </div>
                     ) : (
-                      <div className={styles.emptyResult}>
-                        <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
-                      </div>
+                      <EmptyState
+                        message={hasUserInteracted ? 'No matching RFQs' : 'No active RFQ'}
+                        description={
+                          hasUserInteracted
+                            ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                            : EMPTY_STATE_MESSAGES.newRfq.description
+                        }
+                        cta={
+                          hasUserInteracted ? (
+                            <button
+                              type="button"
+                              className={styles.clearButton}
+                              onClick={clearFilters}
+                            >
+                              Clear search
+                            </button>
+                          ) : undefined
+                        }
+                      />
                     )}
                     {otherAvailableRFQs.length > 0 && (
                       <div>

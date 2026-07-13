@@ -5,19 +5,27 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { ArrowLeft } from 'lucide-react';
+import { motion } from 'framer-motion';
 import {
   QuoteCard,
   QuoteCardData,
 } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
+import { QuoteCardSkeletonList } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card-skeleton';
 import { RfqToolbar } from 'apps/buyer/components/new-rfq/common/rfq-toolbar';
 import RfqDetailsCard from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-details-card';
-import { CenteredLoader } from 'apps/buyer/components';
+import {
+  PageHeaderSkeleton,
+  DetailCardSkeleton,
+  SkeletonBone,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
+} from '@wtx/shared/ui';
 import { GET_ALL_OPEN_QUOTE } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { TopStatusSection } from 'apps/buyer/components/new-rfq/common/top-status-section';
-import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import { getMatchBreakdownTooltip } from 'apps/buyer/utils/functions';
+import { gridContainerVariants, cardVariants } from 'apps/buyer/utils/motionVariants';
 import { getCalendarDayDifference } from '@wtx/helper';
 
 type StatusValue = 'all' | 'active' | 'pending' | 'closed';
@@ -352,6 +360,13 @@ export default function OpenRfqPage() {
     });
   };
 
+  const clearFilters = () => {
+    setSearchValue('');
+    setStatusValue('all');
+    setMinRating(null);
+    setFilterInput((prev: any) => ({ ...prev, minRating: null }));
+  };
+
   const statusOptions = [
     { label: 'All Status', value: 'all' },
     { label: 'Active', value: 'active' },
@@ -397,7 +412,40 @@ export default function OpenRfqPage() {
   return (
     <div className={styles.container}>
       {quotesLoading ? (
-        <CenteredLoader />
+        <>
+          <PageHeaderSkeleton showBack badges={0} />
+          <div className={styles.inner}>
+            {/* TopStatusSection: status pills + expiry pill */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+              }}
+            >
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                {[80, 100, 92, 140].map((w, i) => (
+                  <SkeletonBone key={i} width={w} height={38} radius={8} />
+                ))}
+              </div>
+              <SkeletonBone width={130} height={38} radius={8} />
+            </div>
+
+            {/* RFQ details card */}
+            <DetailCardSkeleton rows={6} showAddresses />
+
+            {/* Toolbar: search + filters */}
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <SkeletonBone height={44} radius={10} style={{ flex: 1, minWidth: 200 }} />
+              <SkeletonBone width={140} height={44} radius={10} />
+              <SkeletonBone width={140} height={44} radius={10} />
+            </div>
+
+            {/* Quote cards */}
+            <QuoteCardSkeletonList count={3} />
+          </div>
+        </>
       ) : (
         <>
           <TopHeader title={rfqDetails?.productName} backoption={true} />
@@ -461,28 +509,65 @@ export default function OpenRfqPage() {
             </div>
             {/* Supplier Cards Grid */}
 
-            <div className={styles.suppliersGrid}>
-              {filteredSuppliers.length > 0 ? (
-                filteredSuppliers.map((supplier) => (
-                  <QuoteCard
+            {filteredSuppliers.length > 0 ? (
+              <motion.div
+                className={styles.suppliersGrid}
+                variants={gridContainerVariants}
+                initial="hidden"
+                animate="visible"
+              >
+                {filteredSuppliers.map((supplier, index) => (
+                  <motion.div
                     key={supplier.id}
-                    quote={supplier}
-                    showAllTopButtons={true}
-                    sourcing={sourcing}
-                    handlequoteclick={handlequoteclick}
-                    onPayClick={handlequoteclick}
-                    onViewProduct={handleViewProduct}
-                    handleMore={handleMore}
-                    showpay={true}
-                    showAiMatch={type !== 'invited'}
-                    isExpired={expiryStatus?.isExpired ?? false}
-                  />
-                ))
-              ) : (
-                <NoResult title="No Quotes Found" />
-
-              )}
-            </div>
+                    custom={index}
+                    variants={cardVariants}
+                  >
+                    <QuoteCard
+                      quote={supplier}
+                      showAllTopButtons={true}
+                      sourcing={sourcing}
+                      handlequoteclick={handlequoteclick}
+                      onPayClick={handlequoteclick}
+                      onViewProduct={handleViewProduct}
+                      handleMore={handleMore}
+                      showpay={true}
+                      showAiMatch={type !== 'invited'}
+                      isExpired={expiryStatus?.isExpired ?? false}
+                    />
+                  </motion.div>
+                ))}
+              </motion.div>
+            ) : (
+              <EmptyState
+                message={mappedQuotes.length === 0 ? 'No quotes yet' : 'No matching quotes'}
+                description={
+                  mappedQuotes.length === 0
+                    ? EMPTY_STATE_MESSAGES.quotations.description
+                    : EMPTY_STATE_MESSAGES.noSearchResults.description
+                }
+                cta={
+                  mappedQuotes.length === 0 ? undefined : (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      style={{
+                        appearance: 'none',
+                        border: '1px solid #d0d5dd',
+                        background: '#ffffff',
+                        color: '#101828',
+                        fontSize: 14,
+                        fontWeight: 600,
+                        padding: '10px 18px',
+                        borderRadius: 10,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Clear search
+                    </button>
+                  )
+                }
+              />
+            )}
           </div>
         </>
       )}

@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import moment from 'moment';
@@ -11,6 +13,7 @@ import FilterToolbar from 'apps/buyer/components/table-header/filter-toolbar';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { ProductListingCard } from '../../../components/cards/ProductListingCard';
+import { ProductListingCardSkeletonList } from '../../../components/cards/ProductListingCardSkeleton';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
@@ -23,9 +26,11 @@ import {
 import Cookies from 'js-cookie';
 import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { RfqCard } from '../../../components/new-rfq/new-rfq-card/rfq-card';
+import { RfqCardSkeletonList } from '../../../components/new-rfq/new-rfq-card/rfq-card-skeleton';
 import { RfqItem, RfqStatus } from '../../../components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { SegmentedTabs } from '../../../components/tabs/SegmentedTabs';
+import { gridContainerVariants, cardVariants } from 'apps/buyer/utils/motionVariants';
 
 type SecondaryFilterState = {
   asc: boolean;
@@ -579,6 +584,20 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     ? (listedFilter.asc ? 'asc' : 'desc')
     : (readyFilter.asc ? 'asc' : 'desc');
   const searchValue = activeTab === 'listed' ? listedSearchValue : readySearchValue;
+  const listedHasInteracted = listedSearchValue.trim() !== '';
+  const readyHasInteracted = readySearchValue.trim() !== '';
+  const clearSearch = () => handleSearchChange('');
+  const emptyClearButtonStyle = {
+    appearance: 'none' as const,
+    border: '1px solid #d0d5dd',
+    background: '#ffffff',
+    color: '#101828',
+    fontSize: 14,
+    fontWeight: 600,
+    padding: '10px 18px',
+    borderRadius: 10,
+    cursor: 'pointer',
+  };
 
   const sortOptions = useMemo(
     () => [
@@ -629,25 +648,49 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
               />
             </div>
           </div>
-          {isLoading ? (
-            <div className="card-body p-0 pb-4">
-              <SkeletonVendorList count={4} />
-            </div>
-          ) : (
-            <div className="card-body p-0 pb-4">
-              {activeTab === 'listed' ? (
+          <div className="card-body p-0 pb-4">
+              {isLoading ? (
+                activeTab === 'listed' ? (
+                  <ProductListingCardSkeletonList
+                    count={4}
+                    variant={isInTransitMarketplace ? 'in-transit' : 'default'}
+                  />
+                ) : (
+                  <RfqCardSkeletonList
+                    count={4}
+                    showPostButton={!isInTransitMarketplace}
+                    detailRows={isInTransitMarketplace ? 5 : 0}
+                  />
+                )
+              ) : activeTab === 'listed' ? (
                 // Listed Orders Tab
                 secondaryOrders.length === 0 ? (
-                  <div className="text-center py-5">
-                    <h3 className="m-0 text-muted py-4">
-                      <i className="fa fa-warning me-2" />
-                      No Orders Available
-                    </h3>
-                  </div>
+                  <EmptyState
+                    message={listedHasInteracted ? 'No matching orders' : 'No Orders Available'}
+                    description={
+                      listedHasInteracted
+                        ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                        : isInTransitMarketplace
+                          ? EMPTY_STATE_MESSAGES.livestockInTransit.description
+                          : EMPTY_STATE_MESSAGES.orders.description
+                    }
+                    cta={
+                      listedHasInteracted ? (
+                        <button type="button" onClick={clearSearch} style={emptyClearButtonStyle}>
+                          Clear search
+                        </button>
+                      ) : undefined
+                    }
+                  />
                 ) : (
                   <>
-                    <div className="d-flex flex-column gap-3 mb-4">
-                      {secondaryOrders.map((order: any) => {
+                    <motion.div
+                      className="d-flex flex-column gap-3 mb-4"
+                      variants={gridContainerVariants}
+                      initial="hidden"
+                      animate="visible"
+                    >
+                      {secondaryOrders.map((order: any, index: number) => {
                         const isCreatedByUser = order?.createdBy === userId;
                         const badgeText = isCreatedByUser ? 'Sell' : 'Buy';
                         const listedPriceValue =
@@ -659,8 +702,12 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                         }${unitLabel ? ` / ${unitLabel}` : ''}`;
 
                         return (
-                          <ProductListingCard
+                          <motion.div
                             key={order?.id ?? order?.orderId ?? ''}
+                            custom={index}
+                            variants={cardVariants}
+                          >
+                          <ProductListingCard
                             id={order?.id ?? order?.orderId ?? ''}
                             productName={order?.productName || 'N/A'}
                             productId={order?.orderId}
@@ -708,9 +755,10 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                               // Handle menu click if needed
                             }}
                           />
+                          </motion.div>
                         );
                       })}
-                    </div>
+                    </motion.div>
                     {listedTotalCount > itemsPerPage && (
                       <CustomPagination
                         totalItems={listedTotalCount}
@@ -724,18 +772,32 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
               ) : (
                 // Ready to List Tab
                 readyToListRfqs.length === 0 ? (
-                  <div className="text-center py-5">
-                    <h3 className="m-0 text-muted py-4">
-                      <i className="fa fa-warning me-2" />
-                      No Orders Ready to List
-                    </h3>
-                  </div>
+                  <EmptyState
+                    message={readyHasInteracted ? 'No matching orders' : 'No Orders Ready to List'}
+                    description={
+                      readyHasInteracted
+                        ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                        : EMPTY_STATE_MESSAGES.orders.description
+                    }
+                    cta={
+                      readyHasInteracted ? (
+                        <button type="button" onClick={clearSearch} style={emptyClearButtonStyle}>
+                          Clear search
+                        </button>
+                      ) : undefined
+                    }
+                  />
                 ) : (
                   <>
-                    <div className="d-flex flex-column gap-3 mb-4">
-                      {readyToListRfqs.map((rfq: RfqItem) => (
+                    <motion.div
+                      className="d-flex flex-column gap-3 mb-4"
+                      variants={gridContainerVariants}
+                      initial="hidden"
+                      animate="visible"
+                    >
+                      {readyToListRfqs.map((rfq: RfqItem, index: number) => (
+                        <motion.div key={rfq.id} custom={index} variants={cardVariants}>
                         <RfqCard
-                          key={rfq.id}
                           rfq={rfq}
                           showPostButton={true}
                           hideViewAndQuotationBadges={true}
@@ -748,8 +810,9 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             window.location.href = `/app/active-order/${rfqId}`;
                           }}
                         />
+                        </motion.div>
                       ))}
-                    </div>
+                    </motion.div>
                     {readyTotalCount > itemsPerPage && (
                       <CustomPagination
                         totalItems={readyTotalCount}
@@ -762,7 +825,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                 )
               )}
             </div>
-          )}
         </div>
       </div>
     </>

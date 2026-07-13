@@ -7,11 +7,18 @@ import { useQuery, useMutation } from '@apollo/client';
 import moment from 'moment';
 import { ArrowLeft, MoreVertical } from 'lucide-react';
 import printIcon from 'apps/buyer/assets/print-icon.png';
+import { motion } from 'framer-motion';
 import {
   QuoteCard,
   QuoteCardData,
 } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
-import { CenteredLoader } from 'apps/buyer/components';
+import { QuoteCardSkeleton } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card-skeleton';
+import {
+  PageHeaderSkeleton,
+  DetailCardSkeleton,
+  SkeletonBone,
+} from '@wtx/shared/ui';
+import { pageEnterVariants } from 'apps/buyer/utils/motionVariants';
 import { GET_RFQ_QUOTE_DETAIL, GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import PaymentSection from 'apps/buyer/components/rfq-components/payment-section';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
@@ -961,7 +968,16 @@ export default function QuoteDetailPage({
   if (isRfqDetailLoading) {
     return (
       <div className={styles.container} translate="no">
-        <CenteredLoader />
+        <div className={styles.inner}>
+          <PageHeaderSkeleton showBack badges={0} />
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <SkeletonBone width={90} height={38} radius={8} />
+            <SkeletonBone width={120} height={38} radius={8} />
+            <SkeletonBone width={110} height={38} radius={8} />
+          </div>
+          <QuoteCardSkeleton />
+          <DetailCardSkeleton rows={6} showAddresses />
+        </div>
       </div>
     );
   }
@@ -978,7 +994,12 @@ export default function QuoteDetailPage({
   return (
     <>
       <div className={styles.container} translate="no">
-        <div className={styles.inner}>
+        <motion.div
+          className={styles.inner}
+          variants={pageEnterVariants}
+          initial="hidden"
+          animate="visible"
+        >
           <div className='d-flex justify-content-between align-items-center'>
 
             <TopHeader
@@ -1490,7 +1511,7 @@ export default function QuoteDetailPage({
 
 
           <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} />
-        </div >
+        </motion.div>
       </div >
 
       {/* Modals */}

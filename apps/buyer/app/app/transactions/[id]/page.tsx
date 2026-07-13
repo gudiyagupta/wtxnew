@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
-import { Spinner } from '@wtx/shared/ui';
+import { SkeletonBone, DetailCardSkeleton } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import {
@@ -178,8 +178,62 @@ export default function TransactionDetailPage({ params }: Props) {
   // Render
   // ============================================================================
 
+  if (transactionLoader) {
+    return (
+      <div className={styles.pageWrapper}>
+        <header className={styles.header}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => router.back()}
+          >
+            <span className={styles.backIcon} aria-hidden="true">
+              ←
+            </span>
+            <span className={styles.headerText}>
+              Transaction Detail
+              <span className={styles.poId}>
+                <SkeletonBone width={120} height={13} />
+              </span>
+            </span>
+          </button>
+        </header>
+
+        {/* Status timeline placeholder */}
+        <div style={{ display: 'flex', alignItems: 'center', padding: '20px 0' }}>
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              style={{ display: 'flex', alignItems: 'center', flex: i < 3 ? 1 : '0 0 auto' }}
+            >
+              <SkeletonBone width={36} circle />
+              {i < 3 && (
+                <SkeletonBone
+                  height={4}
+                  radius={2}
+                  style={{ flex: 1, marginLeft: 12, marginRight: 12 }}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.mainContent}>
+          <div className={styles.leftColumn}>
+            <DetailCardSkeleton rows={6} showAddresses={false} />
+          </div>
+          <div className={styles.rightColumn}>
+            <DetailCardSkeleton rows={3} showAddresses={false} />
+            <DetailCardSkeleton rows={4} showAddresses={false} />
+          </div>
+        </div>
+
+        <DetailCardSkeleton rows={2} showAddresses={false} />
+      </div>
+    );
+  }
+
   return (
-    <Spinner show={transactionLoader}>
       <div className={styles.pageWrapper}>
         <header className={styles.header}>
           <button
@@ -228,6 +282,5 @@ export default function TransactionDetailPage({ params }: Props) {
           downloadingIndex={downloadingIndex}
         />
       </div>
-    </Spinner>
   );
 }

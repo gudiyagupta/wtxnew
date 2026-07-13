@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
-import { Spinner } from '@wtx/shared/ui';
+import { SkeletonBone, PageHeaderSkeleton, DetailCardSkeleton } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import {
@@ -166,8 +166,39 @@ export default function PPDTransactionDetailPage({ params }: Props) {
   // Render
   // ============================================================================
 
+  if (transactionLoader) {
+    return (
+      <div className={styles.pageWrapper}>
+        <PageHeaderSkeleton showBack badges={0} actions={[]} />
+        <div style={{ display: 'flex', gap: 12, margin: '20px 0' }}>
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1 }}
+            >
+              <SkeletonBone width={32} circle />
+              {i < 3 && <SkeletonBone width="100%" height={3} radius={2} />}
+            </div>
+          ))}
+        </div>
+        <div className={styles.mainContent}>
+          <div className={styles.leftColumn}>
+            <DetailCardSkeleton rows={6} />
+          </div>
+          <div className={styles.rightColumn}>
+            <DetailCardSkeleton rows={3} showAddresses={false} />
+            <DetailCardSkeleton rows={3} showAddresses={false} />
+          </div>
+        </div>
+        <div style={{ marginTop: 20 }}>
+          <DetailCardSkeleton rows={2} showAddresses={false} />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Spinner show={transactionLoader}>
+    <>
       <div className={styles.pageWrapper}>
         <header className={styles.header}>
           <button
@@ -218,6 +249,6 @@ export default function PPDTransactionDetailPage({ params }: Props) {
           downloadingIndex={downloadingIndex}
         />
       </div>
-    </Spinner>
+    </>
   );
 }

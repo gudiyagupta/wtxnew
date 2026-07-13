@@ -1,5 +1,6 @@
 'use client';
 import { BACK_ICON } from 'libs/shared/new-rfq/assets';
+import { SkeletonBone } from '@wtx/shared/ui';
 import './common.css';
 import { useRouter } from 'next/navigation';
 
@@ -7,10 +8,13 @@ export const TopHeader = ({
   title,
   count,
   backoption,
+  loading = false,
 }: {
   title?: string;
   count?: number;
   backoption?: boolean;
+  /** While true, the count is shown as a shimmer placeholder (no layout shift). */
+  loading?: boolean;
 }) => {
   const router = useRouter();
   return (
@@ -31,7 +35,21 @@ export const TopHeader = ({
         //   )
         // )
       )}
-      <div className="top-header-title">{count ? count : ''} {title}</div>
+      <div className="top-header-title">
+        {loading ? (
+          <>
+            <SkeletonBone
+              width={28}
+              height={22}
+              radius={6}
+              style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+            />
+            {title}
+          </>
+        ) : (
+          <>{count ? count : ''} {title}</>
+        )}
+      </div>
 
     </div>
   );

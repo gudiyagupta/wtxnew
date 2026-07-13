@@ -16,6 +16,9 @@ import {
   PostedTimeFilter,
   PostedTimePreset,
   PostedTimeRange,
+  SkeletonBone,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
 } from '@wtx/shared/ui';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
@@ -363,6 +366,24 @@ const OngoingRfqPage = () => {
   const noResults = !!currentSeller && !loading && hasFetched && (hasError || rfqs.length === 0);
   // Soften existing cards during refetch — no skeleton flash on search
   const isSoftening = loading && hasRfqData;
+  // Header count shimmers until the first fetch resolves (noun stays visible)
+  const isInitialLoading = (isInitializing || loading) && !hasFetched;
+  // Whether the user has narrowed the list via search/filters (drives search-aware empty state)
+  const hasUserInteracted =
+    searchTerm.trim() !== '' ||
+    statusFilter !== 'all' ||
+    postedTimePreset !== 'all' ||
+    minAmount !== '' ||
+    maxAmount !== '';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setPostedTimePreset('all');
+    setPostedTimeRange({ startDate: null, endDate: null });
+    setMinAmount('');
+    setMaxAmount('');
+  };
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -461,12 +482,20 @@ const OngoingRfqPage = () => {
         {/* 1. Page Title — first in reveal hierarchy */}
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            <h3
-              className={`${styles.pageTitle} ${
-                (isInitializing || loading) && !hasFetched ? styles.pageTitleHidden : styles.pageTitleVisible
-              }`}
-            >
-              {formatCountLabel(totalItems || rfqs.length)}
+            <h3 className={styles.pageTitle}>
+              {isInitialLoading ? (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  Ongoing Discussions
+                </>
+              ) : (
+                formatCountLabel(totalItems || rfqs.length)
+              )}
             </h3>
           </div>
         </motion.header>
@@ -524,9 +553,25 @@ const OngoingRfqPage = () => {
                   animate="visible"
                   exit="exit"
                 >
-                  <div className={styles.emptyResult}>
-                    <h2 className={styles.emptyResultTitle}>No Ongoing RFQs Found</h2>
-                  </div>
+                  <EmptyState
+                    message={hasUserInteracted ? 'No matching RFQs' : 'No Ongoing RFQs Found'}
+                    description={
+                      hasUserInteracted
+                        ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                        : EMPTY_STATE_MESSAGES.ongoingRfq.description
+                    }
+                    cta={
+                      hasUserInteracted ? (
+                        <button
+                          type="button"
+                          className={styles.clearButton}
+                          onClick={clearFilters}
+                        >
+                          Clear search
+                        </button>
+                      ) : undefined
+                    }
+                  />
                 </motion.div>
               ) : (
                 /* Filter recomposition: removed cards exit, survivors reposition, new ones enter */

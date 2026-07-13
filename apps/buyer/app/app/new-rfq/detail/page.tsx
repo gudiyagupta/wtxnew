@@ -5,10 +5,16 @@ import { useQuery } from '@apollo/client';
 import { useCallback, useMemo, useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { Files } from 'lucide-react';
-import { PageHeader, Badge } from '@wtx/shared/ui';
+import { motion } from 'framer-motion';
+import {
+  PageHeader,
+  Badge,
+  PageHeaderSkeleton,
+  DetailCardSkeleton,
+} from '@wtx/shared/ui';
 import type { RFQDetailsData, AttachmentItem, BusinessAddress } from '@wtx/shared/ui';
 import RfqDetailsCard from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-details-card';
-import { CenteredLoader } from 'apps/buyer/components';
+import { pageEnterVariants, pageChildVariants } from 'apps/buyer/utils/motionVariants';
 import {
   GET_RFQ_QUOTE_DETAIL,
   GET_PPDRFQ_DETAILS,
@@ -525,15 +531,23 @@ export default function RFQDetailPage() {
 
   if (loading) {
     return (
-      <div style={{ padding: '24px' }}>
-        <PageHeader title="RFQ Details" onBack={handleBack} />
-        <CenteredLoader />
+      <div className={styles.pageContainer}>
+        <PageHeaderSkeleton badges={4} />
+        <div className={styles.rfqDetailsWrapper}>
+          <DetailCardSkeleton rows={6} showAddresses />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={styles.pageContainer}>
+    <motion.div
+      className={styles.pageContainer}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div variants={pageChildVariants}>
       <PageHeader
         title={rfqDetails?.productName || 'RFQ Details'}
         onBack={handleBack}
@@ -561,7 +575,8 @@ export default function RFQDetailPage() {
             ) : null
         }
       />
-      <div className={styles.rfqDetailsWrapper}>
+      </motion.div>
+      <motion.div variants={pageChildVariants} className={styles.rfqDetailsWrapper}>
         <RfqDetailsCard
           rfqDetails={{
             ...rfqDetails,
@@ -580,14 +595,14 @@ export default function RFQDetailPage() {
           }}
           sourcing={typename}
         />
-         
-      </div>
+
+      </motion.div>
         {metrics.quotations === 0 && !isAccepted && (
-        <div className={styles.reviewedQuotesPlaceholder}>
+        <motion.div variants={pageChildVariants} className={styles.reviewedQuotesPlaceholder}>
           <Files size={56} strokeWidth={1.6} className={styles.reviewedQuotesIcon} />
           <p className={styles.reviewedQuotesText}>Received Quotes will appear here</p>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

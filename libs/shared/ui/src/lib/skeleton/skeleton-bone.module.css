@@ -1,0 +1,39 @@
+@keyframes wtxSkeletonShimmer {
+  0% {
+    background-position: 120% 0;
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    background-position: -120% 0;
+    opacity: 0.9;
+  }
+}
+
+.bone {
+  display: block;
+  background-color: #eceef1;
+  background-image: linear-gradient(
+    90deg,
+    #eceef1 0%,
+    #f3f4f6 38%,
+    #f7f8fa 50%,
+    #f3f4f6 62%,
+    #eceef1 100%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  /* Sinusoidal curve: natural deceleration at both ends of the travel */
+  animation: wtxSkeletonShimmer 2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+    background-image: none;
+    background-color: #eceef1;
+    opacity: 1;
+  }
+}

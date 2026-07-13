@@ -15,7 +15,6 @@ import { Storage } from 'aws-amplify';
 import AttachmentViewer from 'apps/ppd/components/message/attachment-viewer';
 import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
-import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 import {
   ActivityLogDrawer,
   DownloadDocumentsPopover,
@@ -34,7 +33,7 @@ import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportM
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
 import ShowQRPickupModal, { type PickupDetails } from 'apps/ppd/components/modal/ShowQRPickupModal';
-import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard, TrackerRequirementSummaryCard } from '@wtx/shared/ui';
+import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard, TrackerRequirementSummaryCard, PageHeaderSkeleton, DetailCardSkeleton } from '@wtx/shared/ui';
 import { formatDate } from 'apps/ppd/utils/utils';
 import styles from './page.module.css';
 import NftSentCard from 'apps/ppd/app/nft-card/nft-sent/page';
@@ -1025,7 +1024,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   if (loading && !orderData) {
     return (
       <div className={styles.container}>
-        <CenteredLoader />
+        <div className={styles.inner}>
+          <PageHeaderSkeleton badges={2} actions={[40, 40, 120, 120, 120]} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 20 }}>
+            <DetailCardSkeleton rows={6} />
+            <DetailCardSkeleton rows={4} showAddresses={false} />
+          </div>
+        </div>
       </div>
     );
   }

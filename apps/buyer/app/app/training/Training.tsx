@@ -1,7 +1,7 @@
 'use client';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import { TableHeader } from '@wtx/shared/ui';
+import { TableHeader, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GET_TRAINING_LIST } from 'apps/buyer/graphql/queries';
 import { cardVariants, gridContainerVariants, zeroResultsVariants } from 'apps/buyer/utils/motionVariants';
@@ -170,27 +170,27 @@ const Training = () => {
               initial="hidden"
               animate="visible"
             >
-              <span className="training-empty__icon">📚</span>
-              <p className="training-empty__title">
-                {searchParam ? 'No results for your search' : 'No training resources yet'}
-              </p>
-              <p className="training-empty__sub">
-                {searchParam
-                  ? 'Try a different keyword or clear the search to browse all available resources.'
-                  : 'Training materials will appear here once they are published. Check back soon.'}
-              </p>
-              {searchParam && (
-                <motion.button
-                  className="training-empty__action"
-                  type="button"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, delay: 0.12, ease: [0.0, 0.0, 0.2, 1] }}
-                  onClick={() => setSearchParam('')}
-                >
-                  Clear search
-                </motion.button>
-              )}
+              <EmptyState
+                message={
+                  searchParam ? 'No results for your search' : 'No training resources yet'
+                }
+                description={
+                  searchParam
+                    ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                    : EMPTY_STATE_MESSAGES.training.description
+                }
+                cta={
+                  searchParam ? (
+                    <button
+                      className="training-empty__action"
+                      type="button"
+                      onClick={() => setSearchParam('')}
+                    >
+                      Clear search
+                    </button>
+                  ) : undefined
+                }
+              />
             </motion.div>
           )}
         </AnimatePresence>

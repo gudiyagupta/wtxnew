@@ -10,7 +10,7 @@ import { formatDate } from 'apps/ppd/utils';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
-import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
+import { BlockedUserBanner } from '@wtx/shared/ui';
 import 'yet-another-react-lightbox/styles.css';
 import {
   Messagesocket,
@@ -1179,8 +1179,36 @@ const Message = () => {
   };
 
    return (
-    <Spinner show={loading}>
-      {!loading && (chatList?.length > 0 || activeTab === 'groups') ? (
+    <>
+      {loading ? (
+        <div className="msg-shell-skeleton" aria-hidden="true">
+          <div className="msg-shell-sidebar">
+            <div className="msg-shell-header">
+              <div className="msg-shell-search-bar" />
+              <div className="msg-shell-tab-row">
+                <div className="msg-shell-tab msg-shell-tab--wide" />
+                <div className="msg-shell-tab msg-shell-tab--narrow" />
+              </div>
+            </div>
+            <div className="msg-shell-list">
+              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="chat-skeleton-item">
+                  <div className="chat-skeleton-avatar" />
+                  <div className="chat-skeleton-lines">
+                    <div className="chat-skeleton-line chat-skeleton-line--name" />
+                    <div className="chat-skeleton-line chat-skeleton-line--msg" />
+                  </div>
+                </div>
+              ))}
+              <div className="chat-dot-loader" style={{ marginTop: 6 }}>
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (chatList?.length > 0 || activeTab === 'groups') ? (
         <div className="container-fluid">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">
@@ -1373,7 +1401,7 @@ const Message = () => {
         participants={getGroupParticipants()}
         associatedOrder={getAssociatedOrder()}
       />
-    </Spinner>
+    </>
   );
 };
 

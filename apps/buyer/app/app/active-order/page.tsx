@@ -6,7 +6,6 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { CustomPagination } from 'apps/buyer/components';
-import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   listSoftenVariants,
@@ -18,7 +17,12 @@ import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from './active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { NewActiveOrderCard } from '@wtx/shared/ui';
+import {
+  NewActiveOrderCard,
+  ActiveOrderCardSkeletonList,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
+} from '@wtx/shared/ui';
 import MessageDropdown from 'apps/buyer/components/message/message-dropdown';
 
 type StatusFilter = 'all' | string;
@@ -354,6 +358,27 @@ const ActiveOrderPage = () => {
     window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
   };
 
+  // Whether the user has narrowed the list via search/filter — drives the
+  // "no results" empty variant vs the true-empty variant.
+  const hasUserInteracted =
+    searchTerm.trim() !== '' ||
+    statusFilter !== 'all' ||
+    amountSort !== 'all' ||
+    ratingFilter !== 'all' ||
+    datePreset !== 'all' ||
+    updateDatePreset !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAmountSort('all');
+    setRatingFilter('all');
+    setDatePreset('all');
+    setUpdateDatePreset('all');
+    setCustomDateRange({ startDate: null, endDate: null });
+    setCustomUpdateDateRange({ startDate: null, endDate: null });
+  };
+
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
     setDatePreset(preset);
     if (customRange) {
@@ -401,18 +426,9 @@ const ActiveOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, isSearchTransitioning]);
 
-  // True initial load — nothing to show yet, show skeletons. Also covers the
-  // window before userId resolves / the first fetch settles, so the empty state
-  // never flashes.
-  if ((!userId || loading || !hasLoadedOnce) && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <SkeletonVendorList count={4} />
-        </div>
-      </section>
-    );
-  }
+  // True initial load — no data yet. Header + filters stay mounted; only the
+  // list area swaps to skeletons, so there is no layout shift.
+  const isInitialLoading = (!userId || loading || !hasLoadedOnce) && orders.length === 0;
 
   // isSoftening: user changed a filter/search but the previous results are
   // still mounted — Step 1 (soften) + Step 2 (exits) happen here via layout.
@@ -421,7 +437,7 @@ const ActiveOrderPage = () => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-        <TopHeader title="Active Orders" count={totalCount} backoption={false} />
+        <TopHeader title="Active Orders" count={totalCount} loading={isInitialLoading} backoption={false} />
 
         <FilterToolbar
           searchValue={searchTerm}
@@ -452,74 +468,105 @@ const ActiveOrderPage = () => {
           Step 3: layout prop lets remaining cards reposition with spring physics.
           Step 4: Incoming cards emerge progressively once data settles.
         */}
-        <motion.div
-          variants={listSoftenVariants}
-          animate={isSoftening ? 'transitioning' : 'idle'}
-          style={{ willChange: 'opacity' }}
-        >
-          <AnimatePresence mode="popLayout" initial={false}>
-            {orders.length === 0 && !loading && !isSearchTransitioning ? (
-              <motion.div
-                key="empty-active"
-                className={styles.emptyResult}
-                variants={zeroResultsVariants}
-                initial="hidden"
-                animate="visible"
-                exit={{ opacity: 0, transition: { duration: 0.12 } }}
-              >
-                <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
-              </motion.div>
-            ) : (
-              orders.map((order, index) => {
-                const orderKey = order?.id || `order-${index}`;
-                const isExpanded = expandedOrders[orderKey];
-                const subOrders = subOrdersData[orderKey] || [];
+        <AnimatePresence mode="wait">
+          {isInitialLoading ? (
+            <motion.div
+              key="skeleton-loader"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ActiveOrderCardSkeletonList count={4} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="orders-container"
+              variants={listSoftenVariants}
+              animate={isSoftening ? 'transitioning' : 'idle'}
+              style={{ willChange: 'opacity' }}
+            >
+              {orders.length === 0 && !loading && !isSearchTransitioning ? (
+                <motion.div
+                  key="empty-active"
+                  variants={zeroResultsVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                >
+                  <EmptyState
+                    message={hasUserInteracted ? 'No matching orders' : 'No Active Orders'}
+                    description={
+                      hasUserInteracted
+                        ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                        : EMPTY_STATE_MESSAGES.activeOrder.description
+                    }
+                    cta={
+                      hasUserInteracted ? (
+                        <button
+                          type="button"
+                          className={styles.clearButton}
+                          onClick={clearFilters}
+                        >
+                          Clear search
+                        </button>
+                      ) : undefined
+                    }
+                  />
+                </motion.div>
+              ) : (
+                <div>
+                  {orders.map((order, index) => {
+                    const orderKey = order?.id || `order-${index}`;
+                    const isExpanded = expandedOrders[orderKey];
+                    const subOrders = subOrdersData[orderKey] || [];
 
-                return (
-                  <motion.div
-                    key={orderKey}
-                    custom={index}
-                    variants={cardExitVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    layout
-                    layoutId={orderKey}
-                    style={{ willChange: 'transform, opacity' }}
-                    className={styles.orderCardWrapper}
-                  >
-                    <NewActiveOrderCard
-                      order={order}
-                      isExpanded={isExpanded}
-                      subOrders={subOrders}
-                      isLoadingSubs={false}
-                      onToggleSubOrders={() => toggleSubOrders(order)}
-                      onViewOrder={handleViewOrder}
-                      showMoreOptions={false}
-                      showHeaderMessageButton={true}
-                      onMessageClick={() => setOpenMessageDropdownId(openMessageDropdownId === orderKey ? null : orderKey)}
-                      notificationCount={order.unreadNotificationCount || 0}
-                    />
-                    {openMessageDropdownId === orderKey && (
-                      <div className={styles.messageDropdownContainer}>
-                        <MessageDropdown
-                          orderId={orderKey}
-                          orderDetails={order}
-                          className={styles.messageDropdown}
-                          isOpen={true}
-                          onToggle={(isOpen) => {
-                            if (!isOpen) setOpenMessageDropdownId(null);
-                          }}
-                          hideButton={true}
+                    return (
+                      <motion.div
+                        key={orderKey}
+                        custom={index}
+                        variants={cardExitVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        layout
+                        style={{ willChange: 'transform, opacity' }}
+                        className={styles.orderCardWrapper}
+                      >
+                        <NewActiveOrderCard
+                          order={order}
+                          isExpanded={isExpanded}
+                          subOrders={subOrders}
+                          isLoadingSubs={false}
+                          onToggleSubOrders={() => toggleSubOrders(order)}
+                          onViewOrder={handleViewOrder}
+                          showMoreOptions={false}
+                          showHeaderMessageButton={true}
+                          onMessageClick={() => setOpenMessageDropdownId(openMessageDropdownId === orderKey ? null : orderKey)}
+                          notificationCount={order.unreadNotificationCount || 0}
                         />
-                      </div>
-                    )}
-                  </motion.div>
-                );
-              })
-            )}
-          </AnimatePresence>
-        </motion.div>
+                        {openMessageDropdownId === orderKey && (
+                          <div className={styles.messageDropdownContainer}>
+                            <MessageDropdown
+                              orderId={orderKey}
+                              orderDetails={order}
+                              className={styles.messageDropdown}
+                              isOpen={true}
+                              onToggle={(isOpen) => {
+                                if (!isOpen) setOpenMessageDropdownId(null);
+                              }}
+                              hideButton={true}
+                            />
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Step 4 continuation: new cards entering after data settled */}
         {!isSoftening && orders.length > 0 && (

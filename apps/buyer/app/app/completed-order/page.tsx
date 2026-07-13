@@ -6,7 +6,6 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { CustomPagination } from 'apps/buyer/components';
-import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   listSoftenVariants,
@@ -18,7 +17,12 @@ import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from '../active-order/active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { NewActiveOrderCard } from '@wtx/shared/ui';
+import {
+  NewActiveOrderCard,
+  ActiveOrderCardSkeletonList,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
+} from '@wtx/shared/ui';
 
 type StatusFilter = 'all' | string;
 
@@ -341,6 +345,27 @@ const ActiveOrderPage = () => {
     window.location.href = `/app/completed-order/${orderId}?PoType=${poType || ''}`;
   };
 
+  // Whether the user has narrowed the list via search/filter — drives the
+  // "no results" empty variant vs the true-empty variant.
+  const hasUserInteracted =
+    searchTerm.trim() !== '' ||
+    statusFilter !== 'all' ||
+    amountSort !== 'all' ||
+    ratingFilter !== 'all' ||
+    datePreset !== 'all' ||
+    updateDatePreset !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAmountSort('all');
+    setRatingFilter('all');
+    setDatePreset('all');
+    setUpdateDatePreset('all');
+    setCustomDateRange({ startDate: null, endDate: null });
+    setCustomUpdateDateRange({ startDate: null, endDate: null });
+  };
+
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
     setDatePreset(preset);
     if (customRange) {
@@ -383,18 +408,9 @@ const ActiveOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, expandedOrders, subOrdersData]);
 
-  // True initial load — nothing mounted yet, show skeletons. Also covers the
-  // window before userId resolves / the first fetch settles, so the empty state
-  // never flashes.
-  if ((!userId || loading || !hasLoadedOnce) && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <SkeletonVendorList count={4} />
-        </div>
-      </section>
-    );
-  }
+  // True initial load — no data yet. Header + filters stay mounted; only the
+  // list area swaps to skeletons, so there is no layout shift.
+  const isInitialLoading = (!userId || loading || !hasLoadedOnce) && orders.length === 0;
 
   // Step 1 trigger: soften while any fetch is in-flight over existing results
   const isSoftening = loading || isSearchTransitioning;
@@ -402,7 +418,7 @@ const ActiveOrderPage = () => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-        <TopHeader title="Completed Orders" count={totalCount} backoption={false} />
+        <TopHeader title="Completed Orders" count={totalCount} loading={isInitialLoading} backoption={false} />
 
         <FilterToolbar
           searchValue={searchTerm}
@@ -434,6 +450,9 @@ const ActiveOrderPage = () => {
           Step 3: Surviving cards reposition with spring physics via layout + layoutId.
           Step 4: Incoming cards emerge progressively (220ms, staggered) once data settles.
         */}
+        {isInitialLoading ? (
+          <ActiveOrderCardSkeletonList count={4} />
+        ) : (
         <motion.div
           variants={listSoftenVariants}
           animate={isSoftening ? 'transitioning' : 'idle'}
@@ -443,13 +462,30 @@ const ActiveOrderPage = () => {
             {orders.length === 0 && !loading && !isSearchTransitioning ? (
               <motion.div
                 key="empty-completed"
-                className={styles.emptyResult}
                 variants={zeroResultsVariants}
                 initial="hidden"
                 animate="visible"
                 exit={{ opacity: 0, transition: { duration: 0.12 } }}
               >
-                <h2 className={styles.emptyResultTitle}>No Completed Orders</h2>
+                <EmptyState
+                  message={hasUserInteracted ? 'No matching orders' : 'No Completed Orders'}
+                  description={
+                    hasUserInteracted
+                      ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                      : EMPTY_STATE_MESSAGES.completedOrder.description
+                  }
+                  cta={
+                    hasUserInteracted ? (
+                      <button
+                        type="button"
+                        className={styles.clearButton}
+                        onClick={clearFilters}
+                      >
+                        Clear search
+                      </button>
+                    ) : undefined
+                  }
+                />
               </motion.div>
             ) : (
               orders.map((order, index) => {
@@ -483,6 +519,7 @@ const ActiveOrderPage = () => {
             )}
           </AnimatePresence>
         </motion.div>
+        )}
 
         {!isSoftening && orders.length > 0 && (
           <AnimatePresence>

@@ -3,7 +3,15 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Modal, ServiceCard, ShareLinkModal } from '@wtx/shared/ui';
+import {
+  Modal,
+  ServiceCard,
+  ShareLinkModal,
+  SkeletonBone,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
+} from '@wtx/shared/ui';
+import { ServiceCardSkeletonGrid } from 'apps/ppd/components/skeletons/service-card-skeleton';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
@@ -67,6 +75,13 @@ const ServicesPage = () => {
 
   const isSoftening = loading && filteredServices.length > 0;
   const noResults = !loading && hasFetched && filteredServices.length === 0;
+  const isInitialLoading = loading && !hasFetched;
+  const isFiltered = searchTerm.trim().length > 0 || statusFilter !== '';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('');
+  };
 
   const handleDeleteService = async () => {
     if (!activeService) return;
@@ -182,7 +197,19 @@ const ServicesPage = () => {
 
         <motion.div className={styles.resultsRow} variants={pageChildVariants}>
           <div className={styles.resultsCount}>
-            {filteredServices.length} Records Found
+            {isInitialLoading ? (
+              <>
+                <SkeletonBone
+                  width={28}
+                  height={18}
+                  radius={6}
+                  style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }}
+                />
+                Records Found
+              </>
+            ) : (
+              `${filteredServices.length} Records Found`
+            )}
           </div>
         </motion.div>
 
@@ -201,7 +228,7 @@ const ServicesPage = () => {
                 animate="visible"
                 exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
               >
-                <div className={styles.emptyState}>Loading services...</div>
+                <ServiceCardSkeletonGrid className={styles.cardGrid} />
               </motion.div>
             ) : noResults ? (
               <motion.div
@@ -211,9 +238,25 @@ const ServicesPage = () => {
                 animate="visible"
                 exit="exit"
               >
-                <div className={styles.emptyState}>
-                  No services match your search.
-                </div>
+                <EmptyState
+                  message={isFiltered ? 'No matching services' : 'No services yet'}
+                  description={
+                    isFiltered
+                      ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                      : EMPTY_STATE_MESSAGES.services.description
+                  }
+                  cta={
+                    isFiltered ? (
+                      <button
+                        type="button"
+                        className={styles.clearButton}
+                        onClick={clearFilters}
+                      >
+                        Clear search
+                      </button>
+                    ) : undefined
+                  }
+                />
               </motion.div>
             ) : (
               <motion.div key="services-grid">

@@ -3,13 +3,15 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@apollo/client';
-import { SkeletonGrid } from 'apps/buyer/components/skeletons/SkeletonCard';
+import { motion } from 'framer-motion';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import AiRerouteRfqCard, {
   AiRerouteRfqCardItem,
 } from 'apps/buyer/components/new-rfq/ai-reroute-rfq/ai-reroute-rfq-card';
+import { AitRerouteCardSkeletonList } from 'apps/buyer/components/new-rfq/ai-reroute-rfq/ai-reroute-rfq-card-skeleton';
+import { EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import { GET_MY_AIT_REROUTE_REQUESTS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { gridContainerVariants, cardVariants } from 'apps/buyer/utils/motionVariants';
 import styles from '../new-rfq/active-rfq.module.css';
 
 interface AitRerouteRequest {
@@ -182,8 +184,9 @@ const AitRerouteRfqList = () => {
   if (loading && records.length === 0) {
     return (
       <section className={styles.container}>
+        <TopHeader title="AIT reroute rfq" backoption={false} />
         <div className={styles.inner}>
-          <SkeletonGrid count={6} />
+          <AitRerouteCardSkeletonList count={5} />
         </div>
       </section>
     );
@@ -194,7 +197,10 @@ const AitRerouteRfqList = () => {
       <section className={styles.container}>
         <TopHeader title="AIT reroute rfq" backoption={false} />
         <div className={styles.inner}>
-          <NoResult title="Unable to load AIT reroute requests" />
+          <EmptyState
+            message="Unable to load AIT reroute requests"
+            description="Something went wrong while loading. Please refresh and try again."
+          />
         </div>
       </section>
     );
@@ -205,7 +211,10 @@ const AitRerouteRfqList = () => {
       <section className={styles.container}>
         <TopHeader title="AIT reroute rfq" backoption={false} />
         <div className={styles.inner}>
-          <NoResult title={response.message || 'No AIT reroute requests found'} />
+          <EmptyState
+            message={response.message || 'No AIT reroute requests found'}
+            description={EMPTY_STATE_MESSAGES.aitReroute.description}
+          />
         </div>
       </section>
     );
@@ -216,7 +225,10 @@ const AitRerouteRfqList = () => {
       <section className={styles.container}>
         <TopHeader title="AIT reroute rfq" backoption={false} />
         <div className={styles.inner}>
-          <NoResult title="No AIT reroute requests found" />
+          <EmptyState
+            message="No AIT reroute requests found"
+            description={EMPTY_STATE_MESSAGES.aitReroute.description}
+          />
         </div>
       </section>
     );
@@ -226,18 +238,24 @@ const AitRerouteRfqList = () => {
     <section className={styles.container}>
       <TopHeader title="AIT reroute rfq" backoption={false} />
       <div className={styles.inner}>
-        <div className={styles.rfqGrid}>
-          {records.map((item) => (
-            <Link
-              key={item.routeId}
-              href={`/app/ait-reroute-rfq/${item.routeId}`}
-              className="text-decoration-none"
-              style={{ color: 'inherit', display: 'block' }}
-            >
-              <AiRerouteRfqCard item={item.card} />
-            </Link>
+        <motion.div
+          className={styles.rfqGrid}
+          variants={gridContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {records.map((item, index) => (
+            <motion.div key={item.routeId} custom={index} variants={cardVariants}>
+              <Link
+                href={`/app/ait-reroute-rfq/${item.routeId}`}
+                className="text-decoration-none"
+                style={{ color: 'inherit', display: 'block' }}
+              >
+                <AiRerouteRfqCard item={item.card} />
+              </Link>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

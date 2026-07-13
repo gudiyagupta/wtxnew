@@ -7,7 +7,7 @@ import OngoingRfqSkeletonCard from 'apps/ppd/components/spinner/OngoingRfqSkelet
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { FilterToolbar, SortKey, FilterOption } from '../../../components/active-order';
-import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import { OngoingRfqCard, RfqItem, RfqStatus, SkeletonBone, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import styles from '../active-order/active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -182,6 +182,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
 const CancelDisputeOrderPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [hasFetched, setHasFetched] = useState(false);
   // Tracks whether the first fetch has settled. Until it has, we keep showing
   // the skeleton so the "No cancelled or disputed orders" empty state never
   // flashes before the first response is processed.
@@ -236,6 +237,7 @@ const CancelDisputeOrderPage = () => {
     variables: productInput,
     fetchPolicy: 'network-only',
     onCompleted: (data) => {
+      setHasFetched(true);
       if (data?.getOrderHistory?.data) {
         setOrders(data.getOrderHistory.data);
       }
@@ -283,36 +285,41 @@ const CancelDisputeOrderPage = () => {
     window.location.href = `/app/cancel-dispute-order/${orderId}?PoType=${poType || ''}`;
   };
 
-  // Number of items in the latest response — keeps the skeleton visible during
-  // the brief window where data has arrived but the effect hasn't yet copied it
-  // into `orders`, so the empty state never flashes.
-  const fetchedItemCount = data?.getOrderHistory?.data?.length ?? 0;
+  const isInitialLoading = loading && !hasFetched;
+  const noResults = !loading && hasFetched && orders.length === 0;
+  const isFiltered =
+    searchTerm.trim().length > 0 ||
+    statusFilter !== 'all' ||
+    amountSort !== 'all' ||
+    ratingFilter !== 'all';
 
-  // Show the content skeleton (not a whole-page loader) while fetching, before
-  // the first fetch settles, or before fetched items sync into `orders`.
-  if (
-    orders.length === 0 &&
-    (loading || !hasLoadedOnce || fetchedItemCount > 0)
-  ) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <div className={styles.orderList}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <OngoingRfqSkeletonCard key={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAmountSort('all');
+    setRatingFilter('all');
+  };
 
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>{formatCountLabel(totalCount)}</h3>
+            <h3 className={styles.pageTitle}>
+              {hasFetched ? (
+                formatCountLabel(totalCount)
+              ) : (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  Cancelled &amp; Disputed Orders
+                </>
+              )}
+            </h3>
           </div>
         </header>
 
@@ -336,12 +343,36 @@ const CancelDisputeOrderPage = () => {
           showUpdateTimeFilter={false}
         />
 
-        {!loading && orders.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>
-              No cancelled or disputed orders found.
-            </h2>
+        {isInitialLoading && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <OngoingRfqSkeletonCard key={i} />
+            ))}
           </div>
+        )}
+
+        {noResults && (
+          <EmptyState
+            message={
+              isFiltered ? 'No matching orders' : 'No cancelled or disputed orders found'
+            }
+            description={
+              isFiltered
+                ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                : EMPTY_STATE_MESSAGES.disputedOrders.description
+            }
+            cta={
+              isFiltered ? (
+                <button
+                  type="button"
+                  className={styles.clearButton}
+                  onClick={clearFilters}
+                >
+                  Clear search
+                </button>
+              ) : undefined
+            }
+          />
         )}
 
         {orders.length > 0 && (
