@@ -10,7 +10,7 @@ import OngoingRfqSkeletonCard from 'apps/seller/components/spinner/OngoingRfqSke
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
-import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import { OngoingRfqCard, RfqItem, RfqStatus, SkeletonBone, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import { formatUnit } from '@wtx/helper';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
@@ -419,6 +419,27 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
   // Show no results only after a real fetch has completed (sellerId present = query was not skipped)
   const noResults = !!sellerId && !loading && hasFetched && orders.length === 0;
   const isSoftening = loading && orders.length > 0;
+  // Header count shimmers until the first fetch resolves (noun stays visible)
+  const isInitialLoading = (isInitialising || loading) && !hasFetched;
+  // Whether the user has narrowed the list via search/filters (drives search-aware empty state)
+  const hasUserInteracted =
+    searchTerm.trim() !== '' ||
+    statusFilter !== 'all' ||
+    amountSort !== 'all' ||
+    ratingFilter !== 'all' ||
+    datePreset !== 'all' ||
+    updateDatePreset !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAmountSort('all');
+    setRatingFilter('all');
+    setDatePreset('all');
+    setUpdateDatePreset('all');
+    setCustomDateRange({ startDate: null, endDate: null });
+    setCustomUpdateDateRange({ startDate: null, endDate: null });
+  };
 
   return (
     <motion.section
@@ -431,30 +452,23 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
         {/* 1. Page Title — first in reveal hierarchy */}
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            {hasFetched ? (
-              <h3 className={styles.pageTitle}>
-                {formatCountLabel(totalCount)}
-              </h3>
-            ) : (
-              <div
-                style={{
-                  width: 180,
-                  height: 28,
-                  borderRadius: 6,
-                  background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)',
-                  backgroundSize: '200% 100%',
-                  animation: 'activeOrderTitleShimmer 1.4s ease-in-out infinite',
-                }}
-              />
-            )}
+            <h3 className={styles.pageTitle}>
+              {isInitialLoading ? (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  Active Orders
+                </>
+              ) : (
+                formatCountLabel(totalCount)
+              )}
+            </h3>
           </div>
         </motion.header>
-        <style>{`
-          @keyframes activeOrderTitleShimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-          }
-        `}</style>
 
         {/* 2. Filter toolbar — second in reveal hierarchy */}
         <motion.div variants={pageChildVariants}>
@@ -500,9 +514,25 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
                 animate="visible"
                 exit="exit"
               >
-                <div className={styles.emptyResult}>
-                  <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
-                </div>
+                <EmptyState
+                  message={hasUserInteracted ? 'No matching orders' : 'No Active Orders'}
+                  description={
+                    hasUserInteracted
+                      ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                      : EMPTY_STATE_MESSAGES.activeOrder.description
+                  }
+                  cta={
+                    hasUserInteracted ? (
+                      <button
+                        type="button"
+                        className={styles.clearButton}
+                        onClick={clearFilters}
+                      >
+                        Clear search
+                      </button>
+                    ) : undefined
+                  }
+                />
               </motion.div>
             ) : (
               /* Filter recomposition: cards reposition naturally, new ones enter gracefully */

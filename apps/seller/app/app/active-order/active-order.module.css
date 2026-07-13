@@ -192,6 +192,25 @@
   color: #101828;
 }
 
+/* EmptyState "Clear search" CTA */
+.clearButton {
+  appearance: none;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.clearButton:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
 .orderList {
   display: flex;
   flex-direction: column;

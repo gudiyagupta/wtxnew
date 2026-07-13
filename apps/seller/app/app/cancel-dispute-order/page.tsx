@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import OngoingRfqSkeletonCard from 'apps/seller/components/spinner/OngoingRfqSkeletonCard';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, SortKey, FilterOption } from '../../../components/active-order';
-import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import { OngoingRfqCard, RfqItem, RfqStatus, SkeletonBone, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
 import styles from '../active-order/active-order.module.css';
 
@@ -239,22 +239,37 @@ const CancelDisputeOrderPage = () => {
     window.location.href = `/app/cancel-dispute-order/${orderId}?PoType=${poType || ''}`;
   };
 
-  if (loading && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <CenteredLoader />
-        </div>
-      </section>
-    );
-  }
+  // True initial load — no data yet. Header + filters stay mounted; only the
+  // list area swaps to skeletons, so there is no layout shift.
+  const isInitialLoading = loading && orders.length === 0;
+  // Whether the user has narrowed the list via search/filters (drives search-aware empty state)
+  const hasUserInteracted = searchTerm.trim() !== '' || statusFilter !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+  };
 
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>{formatCountLabel(totalCount)}</h3>
+            <h3 className={styles.pageTitle}>
+              {isInitialLoading ? (
+                <>
+                  <SkeletonBone
+                    width={28}
+                    height={22}
+                    radius={6}
+                    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+                  />
+                  Cancelled &amp; Disputed Orders
+                </>
+              ) : (
+                formatCountLabel(totalCount)
+              )}
+            </h3>
           </div>
         </header>
 
@@ -270,12 +285,34 @@ const CancelDisputeOrderPage = () => {
           statusOptions={STATUS_OPTIONS}
         />
 
-        {!loading && orders.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>
-              No cancelled or disputed orders found.
-            </h2>
+        {isInitialLoading && (
+          <div className={styles.orderList}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <OngoingRfqSkeletonCard key={i} />
+            ))}
           </div>
+        )}
+
+        {!loading && orders.length === 0 && (
+          <EmptyState
+            message={hasUserInteracted ? 'No matching orders' : 'No Cancelled / Disputed Orders'}
+            description={
+              hasUserInteracted
+                ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                : EMPTY_STATE_MESSAGES.disputedOrders.description
+            }
+            cta={
+              hasUserInteracted ? (
+                <button
+                  type="button"
+                  className={styles.clearButton}
+                  onClick={clearFilters}
+                >
+                  Clear search
+                </button>
+              ) : undefined
+            }
+          />
         )}
 
         {orders.length > 0 && (
