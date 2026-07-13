@@ -35,20 +35,35 @@ export const TopHeader = ({
         //   )
         // )
       )}
+      {/*
+        Two stable sibling spans that are NEVER swapped out. The title lives in
+        its own span that React mounts once and never reconciles again (its prop
+        is constant), so Google Translate is free to rewrite its text node
+        without React later trying to remove/re-add it. Because the translate DOM
+        guard turns those removals into no-ops, reconciling a translated title
+        would otherwise leave the old node behind next to a fresh one — the
+        "Active OrdersActive Orders" duplicate. Only the count slot toggles
+        between skeleton / number / empty; the count is marked translate="no"
+        since numbers don't need translating.
+      */}
       <div className="top-header-title">
-        {loading ? (
-          <>
+        <span
+          className="top-header-count"
+          translate="no"
+          style={{ marginRight: loading || count ? 8 : 0 }}
+        >
+          {loading ? (
             <SkeletonBone
               width={28}
               height={22}
               radius={6}
-              style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8 }}
+              style={{ display: 'inline-block', verticalAlign: 'middle' }}
             />
-            {title}
-          </>
-        ) : (
-          <>{count ? count : ''} {title}</>
-        )}
+          ) : (
+            count || null
+          )}
+        </span>
+        <span>{title}</span>
       </div>
 
     </div>

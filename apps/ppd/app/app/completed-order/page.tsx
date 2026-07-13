@@ -550,7 +550,7 @@ const ActiveOrderPage = () => {
         {/* 1. Page Title — first in reveal hierarchy */}
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            <h3 className={styles.pageTitle}>
+            <h3 className={styles.pageTitle} translate="no">
               {hasFetched ? (
                 formatCountLabel(totalCount)
               ) : (

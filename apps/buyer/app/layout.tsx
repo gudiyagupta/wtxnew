@@ -1,6 +1,11 @@
 /* eslint-disable @next/next/no-sync-scripts */
 'use client';
 
+// MUST be first: patches Node.insertBefore/removeChild to survive Google
+// Translate detaching React-owned text nodes. Installs on import, before any
+// component renders. See utils/googleTranslateDomGuard.ts.
+import '../utils/googleTranslateDomGuard';
+
 import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Amplify } from 'aws-amplify';

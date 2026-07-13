@@ -654,7 +654,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       <div className={styles.inner}>
         <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
-            <h3 className={styles.pageTitle}>
+            <h3 className={styles.pageTitle} translate="no">
               {isInitialLoading ? (
                 <>
                   <SkeletonBone
