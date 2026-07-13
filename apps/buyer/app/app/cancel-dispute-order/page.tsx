@@ -5,13 +5,20 @@ import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
+import { CustomPagination } from 'apps/buyer/components';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from '../active-order/active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { NewActiveOrderCard } from '@wtx/shared/ui';
+import {
+  NewActiveOrderCard,
+  ActiveOrderCardSkeletonList,
+  EmptyState,
+  EMPTY_STATE_MESSAGES,
+} from '@wtx/shared/ui';
+import { gridContainerVariants, cardVariants } from 'apps/buyer/utils/motionVariants';
 
 type StatusFilter = 'all' | string;
 
@@ -140,7 +147,7 @@ interface ExpandedOrders {
 }
 
 const CancelDisputeOrderPage = () => {
-  const [userId] = useState<string>(() => Cookies.get('userId') || '');
+  const [userId, setUserId] = useState<string>('');
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
@@ -166,6 +173,10 @@ const CancelDisputeOrderPage = () => {
   });
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
+
+  useEffect(() => {
+    setUserId(Cookies.get('userId') || '');
+  }, []);
 
   const orderFilter = useMemo(() => {
     let dateFilter: { startDate: string; endDate: string } | null = null;
@@ -230,6 +241,27 @@ const CancelDisputeOrderPage = () => {
 
   const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
+  };
+
+  // Whether the user has narrowed the list via search/filter — drives the
+  // "no results" empty variant vs the true-empty variant.
+  const hasUserInteracted =
+    searchTerm.trim() !== '' ||
+    statusFilter !== 'all' ||
+    amountSort !== 'all' ||
+    ratingFilter !== 'all' ||
+    datePreset !== 'all' ||
+    updateDatePreset !== 'all';
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setAmountSort('all');
+    setRatingFilter('all');
+    setDatePreset('all');
+    setUpdateDatePreset('all');
+    setCustomDateRange({ startDate: null, endDate: null });
+    setCustomUpdateDateRange({ startDate: null, endDate: null });
   };
 
   const normalizeTransxOrders = (orders: any[] = []) => {
@@ -339,20 +371,14 @@ const CancelDisputeOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, expandedOrders, subOrdersData]);
 
-  if (loading && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <CenteredLoader />
-        </div>
-      </section>
-    );
-  }
+  // True initial load — no data yet. Header + filters stay mounted; only the
+  // list area swaps to skeletons, so there is no layout shift.
+  const isInitialLoading = loading && orders.length === 0;
 
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-        <TopHeader title="Cancel / Dispute Orders" count={totalCount} backoption={false} />
+        <TopHeader title="Cancel / Dispute Orders" count={totalCount} loading={isInitialLoading} backoption={false} />
 
         <FilterToolbar
           searchValue={searchTerm}
@@ -377,46 +403,93 @@ const CancelDisputeOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && orders.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Cancelled / Disputed Orders</h2>
-          </div>
-        )}
-
-        {orders.length > 0 && (
-          <>
-            <div className={styles.orderList + ' cursor-pointer'}>
-              {orders.map((order) => {
+        {isInitialLoading ? (
+          <motion.div
+            key="skeleton-loader"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <ActiveOrderCardSkeletonList count={4} />
+          </motion.div>
+        ) : orders.length === 0 ? (
+          <motion.div
+            key="empty-state"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <EmptyState
+              message={hasUserInteracted ? 'No matching orders' : 'No Cancelled / Disputed Orders'}
+              description={
+                hasUserInteracted
+                  ? EMPTY_STATE_MESSAGES.noSearchResults.description
+                  : EMPTY_STATE_MESSAGES.disputedOrders.description
+              }
+              cta={
+                hasUserInteracted ? (
+                  <button
+                    type="button"
+                    className={styles.clearButton}
+                    onClick={clearFilters}
+                  >
+                    Clear search
+                  </button>
+                ) : undefined
+              }
+            />
+          </motion.div>
+        ) : (
+          <div>
+            <motion.div
+              className={styles.orderList}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+            >
+              {orders.map((order, index) => {
                 const isExpanded = expandedOrders[order.id];
                 const subOrders = subOrdersData[order.id] || [];
-                const isLoadingSubs = false;
 
                 return (
-                  <NewActiveOrderCard
+                  <motion.div
                     key={order.id}
-                    order={order}
-                    isExpanded={isExpanded}
-                    subOrders={subOrders}
-                    isLoadingSubs={isLoadingSubs}
-                    onToggleSubOrders={() => toggleSubOrders(order)}
-                    onViewOrder={handleViewOrder}
-                    showMoreOptions={false}
-                  />
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <NewActiveOrderCard
+                      order={order}
+                      isExpanded={isExpanded}
+                      subOrders={subOrders}
+                      isLoadingSubs={false}
+                      onToggleSubOrders={() => toggleSubOrders(order)}
+                      onViewOrder={handleViewOrder}
+                      showMoreOptions={false}
+                    />
+                  </motion.div>
                 );
               })}
-            </div>
+            </motion.div>
 
             {totalCount > pageSize && (
-              <div className={styles.paginationWrapper}>
+              <motion.div
+                className={styles.paginationWrapper}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: 0.1 }}
+              >
                 <CustomPagination
                   totalItems={totalCount}
                   currentPage={currentPage}
                   pageSize={pageSize}
                   onPageChange={handlePageChange}
                 />
-              </div>
+              </motion.div>
             )}
-          </>
+          </div>
         )}
       </div>
     </section>

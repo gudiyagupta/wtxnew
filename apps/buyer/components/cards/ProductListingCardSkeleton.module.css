@@ -1,0 +1,67 @@
+/* Mirrors ProductListingCard.module.css: image section + details column. */
+
+.card {
+  display: flex;
+  background: #ffffff;
+  border: 1px solid #e6e6e8;
+  border-radius: 15px;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.imageSection {
+  flex-shrink: 0;
+  padding: 16px;
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 16px 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tagRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metrics {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .card {
+    flex-direction: column;
+  }
+
+  .details {
+    padding: 0 16px 16px;
+  }
+}

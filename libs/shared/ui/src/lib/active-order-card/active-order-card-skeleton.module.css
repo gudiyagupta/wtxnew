@@ -1,0 +1,111 @@
+/* Mirrors new-active-order-card.module.css so the skeleton lines up with the
+   real NewActiveOrderCard while data loads. */
+
+.card {
+  background: #ffffff;
+  border-radius: 15px;
+  border: 1px solid #e6e6e8;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.headerLeft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headerRight {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Two-column details */
+.detailsSection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #e6e6e8;
+  min-width: 0;
+}
+
+.productSection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 20px;
+  min-width: 0;
+}
+
+.productInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vendorSection {
+  display: flex;
+  padding: 14px 20px;
+  border-top: 1px solid #e6e6e8;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.transactionDetails {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .detailsSection {
+    grid-template-columns: 1fr;
+  }
+
+  .leftColumn {
+    border-right: none;
+    border-bottom: 1px solid #e6e6e8;
+  }
+
+  .productSection {
+    padding: 14px;
+  }
+
+  .vendorSection,
+  .transactionDetails {
+    padding: 12px 14px;
+  }
+}

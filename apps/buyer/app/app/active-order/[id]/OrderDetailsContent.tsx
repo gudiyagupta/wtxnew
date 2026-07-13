@@ -11,12 +11,21 @@ import {
   CONNECTED_PPD_ORDERS,
   GET_CONNECTED_ORDERS,
 } from '../../../../graphql/queries/new-rfq/new-rfq';
-import { CenteredLoader } from 'apps/buyer/components';
+import { motion } from 'framer-motion';
 import { QuoteCardData } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import toast from 'react-hot-toast';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
-import { ActivityLogDrawer, type OrderUpdatesCardItem } from '@wtx/shared/ui';
+import {
+  ActivityLogDrawer,
+  type OrderUpdatesCardItem,
+  PageHeaderSkeleton,
+  DetailCardSkeleton,
+  OrderOverviewSkeleton,
+  SkeletonBone,
+  EmptyState,
+} from '@wtx/shared/ui';
+import { pageEnterVariants } from 'apps/buyer/utils/motionVariants';
 import {
   fetchOrderActionLog,
   markOrderActionLogAsRead,
@@ -923,7 +932,47 @@ export function OrderDetailsContent({ params, hideWorkflowSection }: OrderDetail
   if (loading && !orderData) {
     return (
       <div className={styles.container}>
-        <CenteredLoader />
+        <div
+          className={styles.inner}
+          style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+        >
+          {/* Page header: title + status badges + action buttons
+              (Chat, Print, Download, View DSR, Chain Log) */}
+          <PageHeaderSkeleton showBack badges={3} actions={[40, 40, 120, 120, 120]} />
+
+          {/* Order-updates card */}
+          <DetailCardSkeleton rows={2} showAddresses={false} />
+
+          {/* Workflow section: PO heading + status stepper */}
+          {!hideWorkflowSection && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <SkeletonBone width={180} height={20} />
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    style={{ display: 'flex', alignItems: 'center', flex: i < 4 ? 1 : '0 0 auto' }}
+                  >
+                    <SkeletonBone width={32} circle />
+                    {i < 4 && (
+                      <SkeletonBone
+                        height={4}
+                        radius={2}
+                        style={{ flex: 1, marginLeft: 8, marginRight: 8 }}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Order overview (product header + identifiers + pricing) */}
+          <OrderOverviewSkeleton />
+
+          {/* Additional notes */}
+          <DetailCardSkeleton rows={2} showAddresses={false} />
+        </div>
       </div>
     );
   }
@@ -931,7 +980,12 @@ export function OrderDetailsContent({ params, hideWorkflowSection }: OrderDetail
   if (!orderData) {
     return (
       <div className={styles.container}>
-        <div className={styles.errorMessage}>Order not found</div>
+        <div className={styles.inner}>
+          <EmptyState
+            message="Order not found"
+            description="We couldn't load this order. It may have been removed, or the link is no longer valid."
+          />
+        </div>
       </div>
     );
   }
@@ -1054,6 +1108,7 @@ export function OrderDetailsContent({ params, hideWorkflowSection }: OrderDetail
     <div className={styles.container}>
       <div className={styles.inner}>
         {/* Order Type Specific Components - Render all UI */}
+        <motion.div variants={pageEnterVariants} initial="hidden" animate="visible">
         {poType === 'Seller' && (
           <SellerOrder
             orderData={orderData}
@@ -1185,6 +1240,7 @@ export function OrderDetailsContent({ params, hideWorkflowSection }: OrderDetail
             hideWorkflowSection={hideWorkflowSection}
           />
         )}
+        </motion.div>
 
         <ActivityLogDrawer
           open={isActivityLogOpen}

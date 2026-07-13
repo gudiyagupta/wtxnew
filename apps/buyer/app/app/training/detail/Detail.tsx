@@ -1,6 +1,6 @@
 'use client';
 import { useQuery } from '@apollo/client';
-import { Spinner } from '@wtx/shared/ui';
+import { SkeletonBone } from '@wtx/shared/ui';
 import parse from 'html-react-parser';
 import { GET_TUTORIAL_BY_ID } from 'apps/buyer/graphql/queries';
 import { BACK_ARROW_ICON } from 'apps/buyer/assets';
@@ -100,8 +100,42 @@ const Detail = () => {
     return null;
   };
 
+  if (loading) {
+    return (
+      <div className="training-detail-page">
+        <div className="training-detail-wrapper">
+          <div className="training-detail-header">
+            <button
+              type="button"
+              aria-label="Back to Training Resources"
+              className="training-detail-back-button"
+              onClick={() => router.push('/app/training')}
+            >
+              <img src={BACK_ARROW_ICON.src ?? BACK_ARROW_ICON} alt="Back" />
+            </button>
+            <h2 className="training-detail-heading">
+              Training Resources Detail
+            </h2>
+          </div>
+
+          <div className="training-detail-card training-detail-card--main">
+            <div className="training-detail-card-head">
+              <SkeletonBone width="55%" height={26} radius={8} />
+              <div className="training-detail-divider" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
+                <SkeletonBone width={120} height={14} />
+                <SkeletonBone width="100%" height={13} />
+                <SkeletonBone width="94%" height={13} />
+                <SkeletonBone width="80%" height={13} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <Spinner show={loading}>
       <div className="training-detail-page">
         <div className="training-detail-wrapper">
           <div className="training-detail-header">
@@ -159,7 +193,6 @@ const Detail = () => {
           )}
         </div>
       </div>
-    </Spinner>
   );
 };
 
