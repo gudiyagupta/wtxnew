@@ -155,9 +155,10 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     list?.forEach((message: any) => {
       // Group by the message's local calendar date so the day header matches
       // the locally displayed time (a late-night message can be next-day UTC).
-      const updatedAtDate = message?.updatedAt
-        ? moment.utc(message.updatedAt).local().format('YYYY-MM-DD')
-        : undefined;
+      if (!message?.updatedAt) {
+        return;
+      }
+      const updatedAtDate = moment.utc(message.updatedAt).local().format('YYYY-MM-DD');
       if (!messagesByDate[updatedAtDate]) {
         messagesByDate[updatedAtDate] = [];
       }
