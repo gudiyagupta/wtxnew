@@ -9,6 +9,7 @@ import {
   ATTACH_FEDEX_POST_DOCUMENT,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
+import { ShipmentBadge } from 'apps/buyer/components/common/shipment-badge';
 
 function normalizeDocType(apiType: string): string {
   const lower = (apiType ?? '').toLowerCase();
@@ -34,12 +35,16 @@ interface FedexChildTradeDocSectionProps {
   childOrderId: string;
   orderStatus: string;
   trackingNumber: string | null;
+  pickupAddress?: any;
+  deliveryAddress?: any;
 }
 
 export function FedexChildTradeDocSection({
   childOrderId,
   orderStatus,
   trackingNumber,
+  pickupAddress,
+  deliveryAddress,
 }: FedexChildTradeDocSectionProps) {
   const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
 
@@ -102,13 +107,16 @@ export function FedexChildTradeDocSection({
     .includes(orderStatus);
 
   return (
-    <TradeDocumentsSection
-      orderStatus={orderStatus}
-      documents={documents}
-      canUpload={canUpload}
-      onUpload={canUpload ? handleUpload : undefined}
-      AttachmentViewer={AttachmentViewer}
-      orderType="thirdParty"
-    />
+    <>
+      <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
+      <TradeDocumentsSection
+        orderStatus={orderStatus}
+        documents={documents}
+        canUpload={canUpload}
+        onUpload={canUpload ? handleUpload : undefined}
+        AttachmentViewer={AttachmentViewer}
+        orderType="thirdParty"
+      />
+    </>
   );
 }

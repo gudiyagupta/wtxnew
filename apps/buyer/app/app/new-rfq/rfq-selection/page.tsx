@@ -76,7 +76,7 @@ const RfqSelectionPage = () => {
   const [kycLoading, setKycLoading] = useState<boolean>(false);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
-  const { data, refetch } = useQuery(GET_PROFILE_INFO, {
+  const { data, loading: profileLoading, refetch } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
@@ -84,6 +84,9 @@ const RfqSelectionPage = () => {
   });
 
   const buyerData = data?.getBuyer?.data;
+  // True until the profile query actually resolves at least once — used to
+  // avoid treating "not loaded yet" as "onboarding/KYC incomplete".
+  const isProfileReady = !!buyerId && !profileLoading && !!data;
 
   useEffect(() => {
     const id = Cookies.get('userId') || '';
@@ -91,6 +94,12 @@ const RfqSelectionPage = () => {
   }, []);
 
   const handleSelectClick = (optionId: string, href: string) => {
+    // Profile query hasn't resolved yet — bail out instead of judging
+    // onboarding/KYC off of not-yet-loaded data (would false-positive as incomplete).
+    if (!isProfileReady) {
+      return;
+    }
+
     // Check onboarding status first
     const isOnboardingComplete = buyerData && buyerData?.onboardedStatus;
 
@@ -218,6 +227,7 @@ const RfqSelectionPage = () => {
                       <button
                         className={styles.actionButton}
                         onClick={() => handleSelectClick (option.id, option.href)}
+                        disabled={!isProfileReady}
                       >
                         Select
                       </button>

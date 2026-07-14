@@ -11,6 +11,7 @@ import { GET_TRADE_DOCUMENTS_LIST } from 'apps/buyer/graphql/queries/new-rfq/new
 import { TradeDocumentsSection, TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import { Storage } from 'aws-amplify';
 import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
+import { ShipmentBadge } from 'apps/buyer/components/common/shipment-badge';
 import ThirdPartyPaymentSection from 'apps/buyer/components/third-party-flow/ThirdPartyPaymentSection';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
@@ -872,14 +873,17 @@ export default function ConfirmBookingPage() {
 
               {/* Trade Documents Section - only for international shipments */}
               {order?.isInternational && (
-                <TradeDocumentsSection
-                  orderStatus={order?.orderStatus ?? ''}
-                  documents={preTradeDocuments}
-                  canUpload={true}
-                  onUpload={handlePreDocUpload}
-                  forceVisible={true}
-                  AttachmentViewer={AttachmentViewer}
-                />
+                <>
+                  <ShipmentBadge pickupAddress={order?.pickupAddress} deliveryAddress={order?.deliveryAddress} />
+                  <TradeDocumentsSection
+                    orderStatus={order?.orderStatus ?? ''}
+                    documents={preTradeDocuments}
+                    canUpload={true}
+                    onUpload={handlePreDocUpload}
+                    forceVisible={true}
+                    AttachmentViewer={AttachmentViewer}
+                  />
+                </>
               )}
 
               {/* Delivery Details */}
