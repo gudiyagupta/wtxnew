@@ -22,7 +22,7 @@ const breakdown = [
 
 const comparison = [
   { name: 'Traditional wire', days: 4, received: 71 },
-  { name: 'WTX Payments', days: 0.1, received: 100 },
+  { name: 'WtX PayX', days: 0.1, received: 100 },
 ];
 
 export function WireProblemSection() {
