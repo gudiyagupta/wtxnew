@@ -994,9 +994,6 @@ export default function ShipmentTrackingCard({
                     isAllItemsAdded &&
                     onGenerateQR && (
                       <div className={styles.qrWrapper}>
-                        <p className={styles.qrHintTag}>
-                          Please generate the QR to show for pickup or swipe card
-                        </p>
                         <button
                           className={styles.generateQRButton}
                           onClick={onGenerateQR}
