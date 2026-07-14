@@ -288,7 +288,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   ]);
 
   // Fetch RFQs from GraphQL
-  const { data, loading, error, startPolling, stopPolling } = useQuery(
+  const { data, loading, error, startPolling, stopPolling, refetch: refetchRfqs } = useQuery(
     GET_COMBINED_RFQS,
     {
       variables: {
@@ -497,6 +497,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       })
         .then(() => {
           refetchUserData();
+          // queryInput's quickFilter only encodes the filter *type*
+          // (NEAR_ME/SAME_STATE/SAME_COUNTRY), not the actual location — so
+          // re-applying the same category with a different country/state
+          // leaves the Apollo variables unchanged and it silently skips the
+          // network call. Force it explicitly once the new location is saved.
+          refetchRfqs();
         })
         .catch(() => {});
     }

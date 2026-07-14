@@ -1020,6 +1020,8 @@ export default function GoxOrder({
               childOrderId={child.childOrderId}
               orderStatus={orderData?.orderStatus ?? ''}
               trackingNumber={childTrackingNumber}
+              pickupAddress={matchedFedexOrder?.pickupAddress ?? orderData?.pickupAddress}
+              deliveryAddress={matchedFedexOrder?.deliveryAddress ?? orderData?.deliveryAddress}
             />
           );
         })}

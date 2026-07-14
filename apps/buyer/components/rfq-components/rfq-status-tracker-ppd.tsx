@@ -558,6 +558,13 @@ export default function RFQStatusTrackerPpd({
           </p>
         </div>
       )}
+      {statusToUse === 'PROCESSING' && !orderData?.pickupDate && orderData?.transportedBy === 'PPD' && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            Ready for pickup date is not yet specified by the PPD
+          </p>
+        </div>
+      )}
       {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD' || statusToUse === 'PROCESS') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>

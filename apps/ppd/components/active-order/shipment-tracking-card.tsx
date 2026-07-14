@@ -217,16 +217,19 @@ export default function ShipmentTrackingCard({
   );
   const hasBuyerProvider = arpProviderSet.has('Buyer');
 
-  // When Buyer (or Buyer + PPD) supplies materials, the ready-for-pickup date
-  // is already set on the PO — pre-fill the message from it instead of asking again.
+  // The PO may already have a ready-for-pickup date confirmed on the server
+  // (from an earlier session) — reflect that immediately instead of
+  // re-prompting on every reload, regardless of who supplies the materials.
   useEffect(() => {
-    if (hasBuyerProvider && pickupDate && !selectedDate) {
+    if (pickupDate && !selectedDate) {
       const parsedPickupDate = new Date(pickupDate);
       if (!isNaN(parsedPickupDate.getTime())) {
         setSelectedDate(parsedPickupDate);
+        setIsDateConfirmed(true);
+        setShowDatePicker(false);
       }
     }
-  }, [hasBuyerProvider, pickupDate, selectedDate]);
+  }, [pickupDate, selectedDate]);
   // API: Get Current Order Status by RFQ ID
   const rfqId = transxPo?.rfqId;
   const { data: orderStatusData, refetch: refetchOrderStatus } = useQuery(

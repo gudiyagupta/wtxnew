@@ -182,6 +182,21 @@ export default function RFQStatusTrackerGox({
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
 
+  // Shipment badge + trade docs (bottomContent) only make sense once the
+  // order has actually entered the Delivery Stage (On Hold onward) — before
+  // that, no pickup/delivery has been arranged yet.
+  const preDeliveryStatuses = [
+    'ACCEPTED',
+    'COMMISSIONING_STAGE',
+    'PAYMENT_INITIATED',
+    'PAYMENT_PROCESSING',
+    'PAYMENT_VERIFIED',
+    'PAYMENT_FAILED',
+  ];
+  const isBeforeOnHold = preDeliveryStatuses.includes(
+    String(statusToUse || '').toUpperCase()
+  );
+
   useEffect(() => {
     const isPickupVerified =
       statusToUse === 'IN_TRANSIT' ||
@@ -406,7 +421,7 @@ export default function RFQStatusTrackerGox({
           bottomContent={bottomContent}
         />
       )}
-      {!(statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && bottomContent && (
+      {!(statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && !isBeforeOnHold && bottomContent && (
         <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
           {bottomContent}
         </div>

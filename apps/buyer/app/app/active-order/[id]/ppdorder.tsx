@@ -680,6 +680,8 @@ export default function PpdOrder({
                       childOrderId={child.childOrderId}
                       orderStatus={safeOrderData?.orderStatus ?? ''}
                       trackingNumber={childTrackingNumber}
+                      pickupAddress={matchedFedexOrder?.pickupAddress ?? safeOrderData?.pickupAddress}
+                      deliveryAddress={matchedFedexOrder?.deliveryAddress ?? safeOrderData?.deliveryAddress}
                     />
                   );
                 })
