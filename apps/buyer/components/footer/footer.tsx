@@ -93,7 +93,7 @@ function Footer() {
               </span>
               <span className="footer-para">
                 <strong>
-                  Buyer · Seller · PPD · GoX · WTX Payments · LaborX.
+                  Buyer · Seller · PPD · GoX · World TradeX PayX · LaborX.
                 </strong>{' '}
                 One ecosystem.
               </span>

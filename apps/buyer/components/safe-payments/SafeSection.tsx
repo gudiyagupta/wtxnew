@@ -45,7 +45,7 @@ export function SafeSection() {
               Every dollar tied to an order, held by a regulated bank.
             </h2>
             <p className="mt-5 text-lg text-muted-foreground">
-              The World TradeX Payment App is the payments layer underneath
+              The World TradeX PayX App is the payments layer underneath
               every WTX transaction, built so funds are safe at every step, from
               deposit to milestone-gated release.
             </p>

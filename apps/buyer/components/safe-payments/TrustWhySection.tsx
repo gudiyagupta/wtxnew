@@ -132,7 +132,7 @@ export function TrustWhySection() {
             </Reveal>
           </div>
           <p className="mt-10 text-center text-sm text-muted-foreground">
-            World TradeX Payment App — payments infrastructure for global food
+            World TradeX PayX App — payments infrastructure for global food
             trade.
           </p>
         </div>
