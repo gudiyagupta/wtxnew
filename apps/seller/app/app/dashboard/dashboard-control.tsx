@@ -11,6 +11,7 @@ import {
   DashboardDateFilterIsoRange,
   DashboardDateFilterPreset,
   getDashboardDatePresetRange,
+  getDashboardDateInterval,
 } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
@@ -176,7 +177,7 @@ const DashboardControl = () => {
   const [newStockQuantity, setNewStockQuantity] = useState(0);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
   const [dashboardDatePreset, setDashboardDatePreset] =
-    useState<DashboardDateFilterPreset>('month');
+    useState<DashboardDateFilterPreset>('all');
   const [dashboardCustomRange, setDashboardCustomRange] =
     useState<DashboardDateFilterCustomRange>({
       startDate: null,
@@ -184,7 +185,7 @@ const DashboardControl = () => {
     });
   const [dashboardDateRange, setDashboardDateRange] =
     useState<DashboardDateFilterIsoRange>(() =>
-      getDashboardDatePresetRange('month')
+      getDashboardDatePresetRange('all')
     );
 
   const [currentStockPage, setCurrentStockPage] = useState(1);
@@ -217,6 +218,7 @@ const DashboardControl = () => {
       sellerId: currentSeller,
       startDate: dashboardDateRange.startDate,
       endDate: dashboardDateRange.endDate,
+      interval: getDashboardDateInterval(dashboardDatePreset),
     },
     skip: !currentSeller,
   });
