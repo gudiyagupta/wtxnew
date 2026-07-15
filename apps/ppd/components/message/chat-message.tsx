@@ -94,6 +94,21 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     if (message?.sender === 'transx' || message?.sender === 'gox') return 'GoX';
     return null;
   };
+  // Resolve the display name shown in a reply preview header.
+  // Own messages show "You"; in a direct chat the other party is always the
+  // conversation counterpart, so use their real name instead of a role label.
+  const getReplySenderLabel = (replyMsg: any) => {
+    if (!replyMsg) return 'User';
+    if (replyMsg.sender === 'ppd') return 'You';
+    if (!isGroupChat && selectedUser?.receiverUser?.fullName) {
+      return selectedUser.receiverUser.fullName;
+    }
+    if (replyMsg.senderName) return replyMsg.senderName;
+    if (replyMsg.sender === 'buyer') return 'Buyer';
+    if (replyMsg.sender === 'seller') return 'Seller';
+    if (replyMsg.sender === 'transx' || replyMsg.sender === 'gox') return 'TransX';
+    return 'User';
+  };
   const getSenderAvatar = (message: any) => (isGroupChat && message?.sender !== 'ppd' ? (message?.senderAvatar ?? null) : null);
   const getInitials = (name: string) => (!name ? 'NA' : name.trim().split(' ').length === 1 ? name.trim().substring(0, 2).toUpperCase() : (name.trim().split(' ')[0][0] + name.trim().split(' ').pop()![0]).toUpperCase());
   const getAvatarColor = (name: string) => {
@@ -254,10 +269,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
                                 <span className="replied-sender-name" translate="no">
-                                  {message.replyMessage.sender === 'ppd' ? 'You' : 
-                                   message.replyMessage.sender === 'buyer' ? 'Buyer' :
-                                   message.replyMessage.sender === 'seller' ? 'Seller' :
-                                   message.replyMessage.sender === 'transx' ? 'TransX' : 'User'}
+                                  {getReplySenderLabel(message.replyMessage)}
                                 </span>
                                 <span className="replied-timestamp">
                                   {message.replyMessage.updatedAt ? 

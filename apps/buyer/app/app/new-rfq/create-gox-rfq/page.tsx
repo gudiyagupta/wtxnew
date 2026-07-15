@@ -48,6 +48,74 @@ import {
 } from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
 import { formatCalendarDateTimeUtcForApi } from '@wtx/helper';
 
+// Small "?" badge that reveals a helper tooltip on hover.
+const HelpBadge = ({ text }: { text: string }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+
+  return (
+    <span
+      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+      onMouseEnter={() => setShowTooltip(true)}
+      onMouseLeave={() => setShowTooltip(false)}
+    >
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '18px',
+          height: '18px',
+          borderRadius: '50%',
+          backgroundColor: '#000000',
+          color: '#ffffff',
+          fontSize: '12px',
+          fontWeight: 'bold',
+          flexShrink: 0,
+          lineHeight: 1,
+          marginLeft: '4px',
+          cursor: 'help',
+        }}
+      >
+        ?
+      </span>
+      {showTooltip && (
+        <span
+          role="tooltip"
+          style={{
+            position: 'absolute',
+            bottom: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            marginBottom: '6px',
+            backgroundColor: '#333',
+            color: '#fff',
+            padding: '8px 12px',
+            borderRadius: '4px',
+            fontSize: '12px',
+            fontWeight: 'normal',
+            lineHeight: 1.4,
+            width: '220px',
+            textAlign: 'center',
+            zIndex: 1000,
+          }}
+        >
+          {text}
+          <span
+            style={{
+              position: 'absolute',
+              top: '100%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              border: '5px solid transparent',
+              borderTopColor: '#333',
+            }}
+          />
+        </span>
+      )}
+    </span>
+  );
+};
+
 interface Document {
   id?: string | null;
   name: string | null;
@@ -2473,25 +2541,7 @@ const CreateGoxPage = () => {
                           <span className={styles.specifyLabelInline}>
                             Prefer Transport type
                           </span>
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: '18px',
-                              height: '18px',
-                              borderRadius: '50%',
-                              backgroundColor: '#000000',
-                              color: '#ffffff',
-                              fontSize: '12px',
-                              fontWeight: 'bold',
-                              flexShrink: 0,
-                              lineHeight: 1,
-                              marginLeft: '4px',
-                            }}
-                          >
-                            ?
-                          </span>
+                          <HelpBadge text="Select the transport mode for this shipment to receive relevant quotes." />
                         </div>
                         <select
                           className={styles.specifySelectInline}

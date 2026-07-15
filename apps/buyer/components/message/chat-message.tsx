@@ -172,6 +172,22 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     return null;
   };
 
+  // Resolve the display name shown in a reply preview header.
+  // Own messages show "You"; in a direct chat the other party is always the
+  // conversation counterpart, so use their real name instead of a role label.
+  const getReplySenderLabel = (replyMsg: any) => {
+    if (!replyMsg) return 'User';
+    if (replyMsg.sender === 'buyer') return 'You';
+    if (!isGroupChat && selectedUser?.receiverUser?.fullName) {
+      return selectedUser.receiverUser.fullName;
+    }
+    if (replyMsg.senderName) return replyMsg.senderName;
+    if (replyMsg.sender === 'seller') return 'Seller';
+    if (replyMsg.sender === 'ppd') return 'PPD';
+    if (replyMsg.sender === 'transx' || replyMsg.sender === 'gox') return 'TransX';
+    return 'User';
+  };
+
   // Get sender avatar for group chats
   const getSenderAvatar = (message: any) => {
     if (!isGroupChat || message?.sender === 'buyer') return null;
@@ -491,10 +507,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             >
                               <div className="replied-message-header">
                                 <span className="replied-sender-name" translate="no">
-                                  {message.replyMessageId.sender === 'buyer' ? 'You' : 
-                                   message.replyMessageId.sender === 'seller' ? 'Seller' :
-                                   message.replyMessageId.sender === 'ppd' ? 'PPD' :
-                                   message.replyMessageId.sender === 'transx' ? 'TransX' : 'User'}
+                                  {getReplySenderLabel(message.replyMessageId)}
                                 </span>
                                 <span className="replied-timestamp">
                                   {message.replyMessageId.updatedAt ? 

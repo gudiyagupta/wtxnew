@@ -101,6 +101,21 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     if (message?.sender === 'transx' || message?.sender === 'gox') return 'GoX';
     return null;
   };
+  // Resolve the display name shown in a reply preview header.
+  // Own messages show "You"; in a direct chat the other party is always the
+  // conversation counterpart, so use their real name instead of a role label.
+  const getReplySenderLabel = (replyMsg: any) => {
+    if (!replyMsg) return 'User';
+    if (replyMsg.sender === 'seller') return 'You';
+    if (!isGroupChat && selectedUser?.receiverUser?.fullName) {
+      return selectedUser.receiverUser.fullName;
+    }
+    if (replyMsg.senderName) return replyMsg.senderName;
+    if (replyMsg.sender === 'buyer') return 'Buyer';
+    if (replyMsg.sender === 'ppd') return 'PPD';
+    if (replyMsg.sender === 'transx' || replyMsg.sender === 'gox') return 'TransX';
+    return 'User';
+  };
   const getSenderAvatar = (message: any) => {
     if (!isGroupChat || message?.sender === 'seller') return null;
     return message?.senderAvatar ?? null;
@@ -325,10 +340,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
                                 <span className="replied-sender-name" translate="no">
-                                  {message.replyMessage.sender === 'seller' ? 'You' : 
-                                   message.replyMessage.sender === 'buyer' ? 'Buyer' :
-                                   message.replyMessage.sender === 'ppd' ? 'PPD' :
-                                   message.replyMessage.sender === 'transx' ? 'TransX' : 'User'}
+                                  {getReplySenderLabel(message.replyMessage)}
                                 </span>
                                 <span className="replied-timestamp">
                                   {message.replyMessage.updatedAt ? 
