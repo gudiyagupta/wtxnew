@@ -17,6 +17,7 @@ import {
   DashboardDateFilterIsoRange,
   DashboardDateFilterPreset,
   getDashboardDatePresetRange,
+  getDashboardDateInterval,
 } from '@wtx/shared/ui';
 import {
   PPD_DASHBOARD_VIEW,
@@ -149,11 +150,11 @@ const Dashboard = () => {
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [orderReceivedPreset, setOrderReceivedPreset] =
-    useState<DashboardDateFilterPreset>('month');
+    useState<DashboardDateFilterPreset>('all');
   const [orderReceivedCustomRange, setOrderReceivedCustomRange] =
     useState<DashboardDateFilterCustomRange>({ startDate: null, endDate: null });
   const [orderReceivedRange, setOrderReceivedRange] =
-    useState<DashboardDateFilterIsoRange>(() => getDashboardDatePresetRange('month'));
+    useState<DashboardDateFilterIsoRange>(() => getDashboardDatePresetRange('all'));
 
   const validateAuth = () => Cookies.get('accessToken');
 
@@ -167,6 +168,7 @@ const Dashboard = () => {
     variables: {
       startDate: orderReceivedRange.startDate,
       endDate: orderReceivedRange.endDate,
+      interval: getDashboardDateInterval(orderReceivedPreset),
     },
   });
   const { data: userData, loading: userLoader } = useQuery(GET_USER_DATA, {

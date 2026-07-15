@@ -7,6 +7,7 @@ import { IoCalendarOutline, IoChevronDownOutline } from 'react-icons/io5';
 import styles from './dashboard-date-filter.module.css';
 
 export type DashboardDateFilterPreset =
+  | 'all'
   | 'day'
   | 'week'
   | 'month'
@@ -105,10 +106,35 @@ const toIsoRange = (
   endDate: range.endDate ? endOfDay(range.endDate).toISOString() : null,
 });
 
+// Maps a preset to the interval enum string expected by the dashboard APIs.
+export const getDashboardDateInterval = (
+  preset: DashboardDateFilterPreset
+): string => {
+  switch (preset) {
+    case 'day':
+      return 'DAY';
+    case 'week':
+      return 'WEEK';
+    case 'month':
+      return 'MONTH';
+    case 'year':
+      return 'YEAR';
+    case 'custom':
+      return 'CUSTOM';
+    case 'all':
+    default:
+      return 'AllTIME';
+  }
+};
+
 export const getDashboardDatePresetRange = (
   preset: DashboardDateFilterPreset,
   customRange: DashboardDateFilterCustomRange = EMPTY_RANGE
 ): DashboardDateFilterIsoRange => {
+  if (preset === 'all') {
+    return { startDate: null, endDate: null };
+  }
+
   if (preset === 'day') {
     return toIsoRange(getDayRange());
   }
@@ -200,6 +226,7 @@ export const DashboardDateFilter = ({
   }, []);
 
   const triggerText = useMemo(() => {
+    if (selectedPreset === 'all') return 'All time';
     if (selectedPreset === 'day') return 'Daily';
     if (selectedPreset === 'week') return 'Weekly';
     if (selectedPreset === 'month') return 'Monthly';
@@ -254,6 +281,16 @@ export const DashboardDateFilter = ({
       {isOpen && (
         <div className={styles.panel} role="dialog" aria-label="Dashboard date filter">
           <div className={styles.options}>
+            <label className={styles.option}>
+              <input
+                type="radio"
+                name={radioName}
+                checked={selectedPreset === 'all'}
+                onChange={() => handlePresetSelect('all')}
+              />
+              <span className={styles.optionText}>All time</span>
+            </label>
+
             <label className={styles.option}>
               <input
                 type="radio"

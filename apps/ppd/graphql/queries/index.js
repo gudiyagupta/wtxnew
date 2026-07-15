@@ -1836,8 +1836,8 @@ export const GET_MIGRATION_STATUS = gql`
 `;
 
 export const GET_DASHBOARD_STATS = gql`
-  query GetDashboardData($startDate: String, $endDate: String) {
-    getDashboardData(startDate: $startDate, endDate: $endDate) {
+  query GetDashboardData($startDate: String, $endDate: String, $interval: String) {
+    getDashboardData(startDate: $startDate, endDate: $endDate, interval: $interval) {
       data {
         totalEarnings
         poReceived
