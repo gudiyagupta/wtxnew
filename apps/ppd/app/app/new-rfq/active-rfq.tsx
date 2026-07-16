@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
 import {
@@ -34,6 +34,7 @@ import {
   SET_PPD_SERVICE_LOCATION,
 } from 'apps/ppd/graphql/queries/rfq';
 import { GET_USER_DATA, FETCH_BANK_LIST } from 'apps/ppd/graphql/queries/index';
+import { FETCH_PAYMENT_DETAILS } from 'apps/ppd/graphql/queries/new-rfq';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import InlineAlertBanner from 'apps/ppd/components/modal/InlineAlertBanner';
@@ -320,6 +321,30 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   });
 
   const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
+
+  // Pre-payment readiness check (sender-only: backend derives sender from token).
+  // Wire-only for now: fetch + log, no gating of the quotation flow yet.
+  const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    fetchPolicy: 'network-only',
+  });
+
+  const handleSubmitQuotation = async (rfqId: string) => {
+    if (!isBankAccountAdded) {
+      setPendingRfqId(rfqId);
+      setShowBankAlert(true);
+      return;
+    }
+    // Pre-payment readiness check before entering the quotation flow.
+    // Sender-only: empty input, backend derives the sender from the token.
+    // Wire-only for now: we await + log, then navigate regardless.
+    try {
+      const { data } = await fetchPaymentDetails({ variables: { input: {} } });
+      console.log('[fetchPaymentDetails] ppd', data?.fetchPaymentDetails || null);
+    } catch (err) {
+      console.error('[fetchPaymentDetails] ppd error', err);
+    }
+    window.location.href = `/app/new-rfq-details/${rfqId}`;
+  };
 
   useEffect(() => {
     fetch('https://countriesnow.space/api/v0.1/countries/states')
@@ -1039,14 +1064,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       verificationStatus={verificationStatus}
                       showMoreOptions={false}
                       onUnverified={() => setShowOnboardingAlert(true)}
-                      onSubmitQuotation={(rfqId) => {
-                        if (!isBankAccountAdded) {
-                          setPendingRfqId(rfqId);
-                          setShowBankAlert(true);
-                          return;
-                        }
-                        window.location.href = `/app/new-rfq-details/${rfqId}`;
-                      }}
+                      onSubmitQuotation={handleSubmitQuotation}
                       onMenuClick={(rfqId, e) => {
                         e.stopPropagation();
                       }}
@@ -1118,14 +1136,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       verificationStatus={verificationStatus}
                       showMoreOptions={false}
                       onUnverified={() => setShowOnboardingAlert(true)}
-                      onSubmitQuotation={(rfqId) => {
-                        if (!isBankAccountAdded) {
-                          setPendingRfqId(rfqId);
-                          setShowBankAlert(true);
-                          return;
-                        }
-                        window.location.href = `/app/new-rfq-details/${rfqId}`;
-                      }}
+                      onSubmitQuotation={handleSubmitQuotation}
                       onMenuClick={(rfqId, e) => {
                         e.stopPropagation();
                       }}
@@ -1181,15 +1192,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                   verificationStatus={verificationStatus}
                   showMoreOptions={false}
                   onUnverified={() => setShowOnboardingAlert(true)}
-                  onSubmitQuotation={(rfqId) => {
-                    if (!isBankAccountAdded) {
-                      setPendingRfqId(rfqId);
-                      setShowBankAlert(true);
-                      return;
-                    }
-
-                    window.location.href = `/app/new-rfq-details/${rfqId}`;
-                  }}
+                  onSubmitQuotation={handleSubmitQuotation}
                   onMenuClick={(rfqId, e) => {
                     e.stopPropagation();
                     // TODO: Implement menu dropdown functionality

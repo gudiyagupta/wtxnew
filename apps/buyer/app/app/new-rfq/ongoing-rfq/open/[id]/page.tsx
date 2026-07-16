@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import moment from 'moment';
 import { ArrowLeft, MoreVertical } from 'lucide-react';
 import printIcon from 'apps/buyer/assets/print-icon.png';
@@ -19,7 +19,7 @@ import {
   SkeletonBone,
 } from '@wtx/shared/ui';
 import { pageEnterVariants } from 'apps/buyer/utils/motionVariants';
-import { GET_RFQ_QUOTE_DETAIL, GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_RFQ_QUOTE_DETAIL, GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK, FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import PaymentSection from 'apps/buyer/components/rfq-components/payment-section';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
@@ -239,6 +239,7 @@ export default function QuoteDetailPage({
   const [platformfeeamount, setplatformamount] = useState('');
   const [payxResponse, setPayxResponse] = useState<any>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
+  const [paymentDetails, setPaymentDetails] = useState<any>(null);
   const [showPaymentSection, setShowPaymentSection] = useState(false);
   const [showPayButton, setShowPayButton] = useState(true);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -267,6 +268,10 @@ export default function QuoteDetailPage({
   const [unselectPayment] = useMutation(UNSELECT_PAYMENT_CLICK);
 
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
+
+  const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    fetchPolicy: 'network-only',
+  });
 
   let toastId: any;
 
@@ -366,6 +371,46 @@ export default function QuoteDetailPage({
   }, [rfqData, connectedPpdServicesFromRoot]);
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
+
+  // Pre-payment readiness check. Wire-only for now: we fetch, store and log the
+  // per-rail flags/messages but do NOT gate the payment flow yet (gating TBD).
+  const runFetchPaymentDetails = useCallback(async () => {
+    const senderId = Cookies.get('userId') || '';
+    // Receiver (counterparty) is derived dynamically from the RFQ sourcing.
+    const receiverId =
+      sourcing === 'TransxRFQ'
+        ? quoteData?.transxId
+        : sourcing === 'PpdrRFQ'
+          ? quoteData?.ppdId
+          : quoteData?.sellerId;
+    const receiverUserType =
+      sourcing === 'TransxRFQ'
+        ? 'TRANSX'
+        : sourcing === 'PpdrRFQ'
+          ? 'PPD'
+          : 'SELLER';
+
+    try {
+      const { data } = await fetchPaymentDetails({
+        variables: {
+          input: {
+            senderId,
+            senderUserType: 'BUYER',
+            receiverId,
+            receiverUserType,
+          },
+        },
+      });
+      const details = data?.fetchPaymentDetails || null;
+      setPaymentDetails(details);
+      console.log('[fetchPaymentDetails] buyer', details);
+      return details;
+    } catch (err) {
+      console.error('[fetchPaymentDetails] buyer error', err);
+      return null;
+    }
+  }, [fetchPaymentDetails, sourcing, quoteData?.transxId, quoteData?.ppdId, quoteData?.sellerId]);
+
   useEffect(() => {
     const userId =
       sourcing === 'TransxRFQ'
@@ -1229,11 +1274,8 @@ export default function QuoteDetailPage({
                   currency="$"
                   showPayButton={showPayButton && !showPaymentSection}
                   onPayButtonClick={() => {
-                    if (!Rfq_Quote_Detail?.isBankAdded) {
-                      handleMissingBankAccount();
-                      return;
-                    }
-                    // Hide Pay button and show payment section below
+                    // Validation intentionally removed for now: clicking simply
+                    // initiates the next step (reveals the payment/rail section).
                     setShowPayButton(false);
                     setShowPaymentSection(true);
                   }}
@@ -1261,6 +1303,11 @@ export default function QuoteDetailPage({
                 onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
                 selectedPaymentMode={selectedPaymentMode}
                 setDirectOpen={(open: boolean) => {
+                  if (open) {
+                    // Bank rail chosen + Pay clicked: run the pre-payment readiness
+                    // check (wire-only; result stored/logged, does not gate yet).
+                    runFetchPaymentDetails();
+                  }
                   if (open && !Rfq_Quote_Detail?.isBankAdded) {
                     handleMissingBankAccount();
                     return;
@@ -1268,6 +1315,9 @@ export default function QuoteDetailPage({
                   setDirectOpen(open);
                 }}
                 onPayClick={(paymentMode: 'bank' | 'payx') => {
+                  // Pre-payment readiness check once a rail is chosen (wire-only:
+                  // result is stored/logged, does not gate the flow yet).
+                  runFetchPaymentDetails();
                   if (paymentMode === 'bank') {
                     if (!Rfq_Quote_Detail?.isBankAdded) {
                       handleMissingBankAccount();

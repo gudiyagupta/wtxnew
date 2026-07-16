@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
@@ -27,6 +27,7 @@ import { SET_SELLER_SERVICE_LOCATION } from 'apps/seller/graphql/mutation/rfq';
 import Cookies from 'js-cookie';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { FETCH_PAYMENT_DETAILS } from 'apps/seller/graphql/queries/new-rfq';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
@@ -413,6 +414,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const [setSellerServiceLocation] = useMutation(SET_SELLER_SERVICE_LOCATION);
 
+  // Pre-payment readiness check (sender-only: backend derives sender from token).
+  // Wire-only for now: fetch + log, no gating of the quotation flow yet.
+  const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    fetchPolicy: 'network-only',
+  });
+
   const sellerLocation: LocationState | null = useMemo(() => {
     // Prefer saved serviceLocation over registrationInformation/address
     const svc = SellerDetail?.serviceLocation;
@@ -797,12 +804,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   };
 
 
-  const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
+  const handleSubmitQuotation = async (rfqId: string, type: 'open' | 'invited') => {
     console.log("type", type);
     console.log("rfqId", rfqId);
     if (rfqId) {
      const isAllowed: boolean = validateBeforeSubmit();
       if (isAllowed) {
+        // Pre-payment readiness check before entering the quotation flow.
+        // Sender-only: empty input, backend derives the sender from the token.
+        // Wire-only for now: we await + log, then navigate regardless.
+        try {
+          const { data } = await fetchPaymentDetails({ variables: { input: {} } });
+          console.log('[fetchPaymentDetails] seller', data?.fetchPaymentDetails || null);
+        } catch (err) {
+          console.error('[fetchPaymentDetails] seller error', err);
+        }
         if (type === 'invited') {
           window.location.href = `/app/invited-rfq-submit-quote/${rfqId}`;
         } else {
