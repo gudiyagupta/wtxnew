@@ -78,9 +78,12 @@ const Message = () => {
   const [directChatsCurrentPage, setDirectChatsCurrentPage] = useState<number>(0);
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
-  const [value, setValue] = useState<string>('');
+  // NOTE: the message draft text lives inside <ChatBox /> (local state) so that
+  // typing does not re-render this whole page on every keystroke. The text is
+  // handed back to sendMessageHandler(text) only when a message is actually sent.
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
+  console.log("🚀 ~ Message ~ messageList:", messageList)
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
   const [isCreatingChat, setIsCreatingChat] = useState(false);
@@ -1356,7 +1359,7 @@ const Message = () => {
     selectChat(user, index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
-    setValue('');
+    // Draft text clears automatically: ChatBox remounts when selectedUser changes.
   };
 
   // Handle back button click - return to chat list
@@ -1528,10 +1531,15 @@ const Message = () => {
 
   // Reply functionality
   const handleReply = (message: any) => {
-    // Add sender name to the message if not already present
+    // The buyer's own messages show "You" in the reply preview (WhatsApp-style);
+    // otherwise fall back to the counterpart's / sender's name.
+    const senderName =
+      message?.sender === 'buyer'
+        ? 'You'
+        : message?.senderName || selectedUser?.receiverUser?.fullName || userName?.name || 'User';
     const messageWithSenderName = {
       ...message,
-      senderName: message?.senderName || selectedUser?.receiverUser?.fullName || userName?.name || 'User'
+      senderName,
     };
     setReplyToMessage(messageWithSenderName);
     // Scroll to chat input
@@ -2034,12 +2042,12 @@ const Message = () => {
   };
 
   // Create Message Socket Emit
-  const createMessageHandler = async (Id?: any) => {
+  const createMessageHandler = async (Id?: any, text = '') => {
     const CreateMessageBody = {
       chatId: Id ? Id : selectedUser?.id,
-      ...(value?.length && {
+      ...(text?.length && {
         content: {
-          text: value,
+          text,
           type: 'text',
         },
       }),
@@ -2050,8 +2058,11 @@ const Message = () => {
       ...(mentionedRfqList?.length > 0 && {
         mentionedRFQs: mentionedRfqList,
       }),
-      ...(replyToMessage?._id && {
-        replyMessageId: replyToMessage._id,
+      // Server-loaded messages expose a top-level `id` (UUID) but no `_id`, so
+      // fall back to `id` — otherwise direct-chat replies were sent without the
+      // reply reference. Mirrors the group-chat path (sendGroupMessage).
+      ...((replyToMessage?._id || replyToMessage?.id) && {
+        replyMessageId: replyToMessage?._id || replyToMessage?.id,
       }),
       ...(taggedProduct && {
         productData: {
@@ -2066,72 +2077,68 @@ const Message = () => {
         }
       }),
     };
-    const tempMessage = {
-      sender: 'buyer', // Assuming sender is buyer, update as needed
-      __typename: 'Message',
-      content: CreateMessageBody.content || null,
-      mentionedRFQs: CreateMessageBody.mentionedRFQs || null,
-      mentionedPOs: CreateMessageBody.mentionedPOs || null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      id: crypto.randomUUID(), // Temporary ID before server response
-      chatId: CreateMessageBody.chatId,
-      media: CreateMessageBody.media || null,
-      productData: CreateMessageBody.productData || null, // Include product data
-      status: createMessageStatus({ messageDeliveryStatus: 'SENT', updatedAt: new Date().toISOString() }), // Initial status
-    };
-
     try {
-      // Server rejected the message (e.g. the chat is blocked): remove the
-      // optimistic temp message so the UI matches what was actually persisted.
+      // No optimistic message. A client-side temp used `crypto.randomUUID()` with
+      // no `_id`; because the create ack does not reliably return the saved
+      // message, that random id persisted until refresh, and replying to it sent
+      // a reply reference the server could not resolve. Instead we depend on the
+      // socket: once the server has the message we re-request the thread
+      // (joinGroup -> userMessages), and the USER_MESSAGE listener replaces the
+      // list with real server data (correct id/_id).
+      let resynced = false;
+      const resyncThread = () => {
+        if (resynced) return;
+        resynced = true;
+        if (CreateMessageBody.chatId) {
+          Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
+            chatId: CreateMessageBody.chatId,
+          });
+        }
+      };
+
+      // Server rejected the message (e.g. blocked chat): surface it and block the
+      // safety-net resync since nothing was persisted.
       const handleCreateMessageError = (response: any) => {
-        setMessageList((prevMessages: any) =>
-          prevMessages.filter((msg: any) => msg.id !== tempMessage.id)
-        );
+        resynced = true;
         handleMessageResponse(response);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
       };
 
-      const handleCreateMessageSuccess = (serverMessage: any) => {
-        if (serverMessage?.success && serverMessage?.data) {
-          // Replace temp message with actual server message
-          setMessageList((prevMessages: any) => {
-            const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
-            const finalMessage = {
-              ...serverMessage.data,
-              status: createMessageStatus(serverMessage.data),
-              replyMessage: serverMessage.data.replyMessageId || null
-            };
-            return [...filteredMessages, finalMessage];
-          });
-        }
+      // On ack, resync immediately (fast path).
+      const handleCreateMessageSuccess = () => {
+        resyncThread();
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
       };
 
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
       Messagesocket.emit(
         SOCKET_MESSAGE_EVENTS.CREATE_MESSAGE,
         CreateMessageBody
       );
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
 
-      // Add temp message immediately for optimistic UI
-      setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
+      // Safety net: the create ack is unreliable for this event, so resync shortly
+      // after emitting so the message still appears (with real ids) even if no ack
+      // arrives. The `resynced` guard prevents a duplicate reload when the ack does.
+      setTimeout(resyncThread, 700);
     } catch (err: any) {
       console.log(err.message);
     }
   };
   // Create Message & Create Chat socket emit function call based on chat Id Existence
-  const sendMessageHandler = async () => {
+  // Returns true when the message was accepted/sent so ChatBox can clear its
+  // own draft input. `text` is supplied by ChatBox (it owns the draft state).
+  const sendMessageHandler = async (text = ''): Promise<boolean> => {
     try {
       // Use group chat API for group chats
       if (isGroupChat && selectedUser?.groupChatId) {
+
         const groupChatId = selectedUser.groupChatId || selectedUser.id;
-        
-        if (!value.trim() && media.length === 0) {
-          return; // Don't send empty messages
+
+        if (!text.trim() && media.length === 0) {
+          return false; // Don't send empty messages
         }
 
         // Stop typing when sending (per GROUP_CHAT_API: groupChat:typing)
@@ -2141,7 +2148,7 @@ const Message = () => {
 
         const message = await sendGroupMessage(
           groupChatId,
-          value,
+          text,
           media.length > 0 ? media : undefined,
           replyToMessage?._id || replyToMessage?.id,
           mentionedRfqList?.length ? mentionedRfqList.map((r: any) => ({ id: r.id || r, type: r.type || 'RFQ' })) : undefined,
@@ -2160,14 +2167,13 @@ const Message = () => {
         }
 
         // Clear input fields
-        setValue('');
         setMedia([]);
         setMentionedPoList([]);
         setMentionedRfqList([]);
         setReplyToMessage(null);
         setTaggedProduct(null);
         localStorage.removeItem('productDetails');
-        return;
+        return true;
       }
 
       // Use socket for direct chats
@@ -2180,10 +2186,9 @@ const Message = () => {
         Messagesocket.emit('typing', { chatId: chatId || selectedUser?.id, type: 'stopTyping' });
       } catch {}
       if (chatId?.length) {
-        await createMessageHandler(chatId);
+        await createMessageHandler(chatId, text);
         // refetch();
         setActiveChatIndex(0);
-        setValue('');
         setMedia([]);
         setMentionedPoList([]);
         setMentionedRfqList([]);
@@ -2193,9 +2198,12 @@ const Message = () => {
         if (messageId) {
           setMessageId('');
         }
+        return true;
       }
+      return false;
     } catch {
       console.log('error');
+      return false;
     }
   };
 
@@ -2466,8 +2474,6 @@ const Message = () => {
                               mentionedRfqList={mentionedRfqList}
                               taggedProduct={taggedProduct}
                               onRemoveProduct={() => setTaggedProduct(null)}
-                              value={value}
-                              setValue={setValue}
                               sendMessageHandler={sendMessageHandler}
                               setOpenMessageOrder={setOpenMessageOrder}
                               setOpenRFD={setOpenRFD}
