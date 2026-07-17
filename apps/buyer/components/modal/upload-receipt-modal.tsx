@@ -45,7 +45,10 @@ const UploadReceiptModal: React.FC<UploadReceiptModalProps> = ({
   };
 
   return (
-    <div className="modal show d-block" style={{ background: '#00000080' }}>
+    <div
+      className="modal show d-block"
+      style={{ background: '#00000080', zIndex: 100000 }}
+    >
       <div className="modal-dialog modal-dialog-centered" role="document">
         <div className="modal-content position-relative p-4 text-center">
           <div

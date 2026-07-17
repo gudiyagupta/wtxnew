@@ -6,7 +6,7 @@
 // component renders. See utils/googleTranslateDomGuard.ts.
 import '../utils/googleTranslateDomGuard';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
@@ -299,7 +299,7 @@ export default function RootLayout({
       for (const { extensions } of graphQLErrors) {
         // Handle unauthenticated session
         if (extensions?.code === 'UNAUTHENTICATED') {
-          if (!pathname.includes('/product')) {
+          if (!window.location.pathname.includes('/product')) {
             logout();
             break;
           }
@@ -317,12 +317,21 @@ export default function RootLayout({
   //   }
   // }, []);
 
-  const client = new ApolloClient({
-    link: ApolloLink.from([errorLink, authLink, link]),
-    cache: new InMemoryCache({
-      addTypename: false,
-    }),
-  });
+  // Create the Apollo client once for the app's lifetime. Previously it was
+  // recreated on every RootLayout re-render (route change / state updates),
+  // which replaced the cache and forced all mounted queries to refetch —
+  // causing detail pages to load/refresh twice.
+  const client = useMemo(
+    () =>
+      new ApolloClient({
+        link: ApolloLink.from([errorLink, authLink, link]),
+        cache: new InMemoryCache({
+          addTypename: false,
+        }),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
   useEffect(() => {
     if (typeof window !== 'undefined') {
       // Set width once on mount only — no resize listener, so no re-renders/API re-calls on resize
