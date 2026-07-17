@@ -34,6 +34,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [isUploading, setIsUploading] = useState(false);
+  const [transactionIdValue, setTransactionIdValue] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getUserCountry = () => {
@@ -92,7 +93,8 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
     }
   };
 
-  const step = showReceipt ? 1 : 0;
+  const isTransactionIdFilled = transactionIdValue.trim().length > 0;
+  const isReceiptUploaded = Boolean(receiptUrl);
 
   return (
     <div
@@ -100,7 +102,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
         position: 'fixed',
         inset: 0,
         background: 'rgba(0,0,0,0.6)',
-        zIndex: 1055,
+        zIndex: 100000,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -123,14 +125,16 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
             {/* Step progress bar — always visible */}
             <div className={styles.stepBar}>
               <div className={styles.stepItem}>
-                <div className={`${styles.stepDot} ${!startWithReceipt && step === 0 ? styles.stepDotActive : styles.stepDotDone}`}>
-                  {(startWithReceipt || step > 0) ? '✓' : '1'}
+                <div className={`${styles.stepDot} ${isTransactionIdFilled ? styles.stepDotDone : styles.stepDotActive}`}>
+                  {isTransactionIdFilled ? '✓' : '1'}
                 </div>
-                <span className={`${styles.stepLabel} ${!startWithReceipt && step === 0 ? styles.stepLabelActive : ''}`}>Instructions</span>
+                <span className={`${styles.stepLabel} ${styles.stepLabelActive}`}>Instructions</span>
               </div>
               <div className={`${styles.stepLine} ${styles.stepLineActive}`} />
               <div className={styles.stepItem}>
-                <div className={`${styles.stepDot} ${styles.stepDotActive}`}>2</div>
+                <div className={`${styles.stepDot} ${isReceiptUploaded ? styles.stepDotDone : styles.stepDotActive}`}>
+                  {isReceiptUploaded ? '✓' : '2'}
+                </div>
                 <span className={`${styles.stepLabel} ${styles.stepLabelActive}`}>Upload Receipt</span>
               </div>
             </div>
@@ -205,11 +209,19 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                       <label className={styles.formLabel}>
                         Transaction ID <span className={styles.required}>*</span>
                       </label>
-                      <Field
-                        name="transactionId"
-                        className={styles.formInput}
-                        placeholder="Enter transaction ID"
-                      />
+                      <Field name="transactionId">
+                        {({ field }: any) => (
+                          <input
+                            {...field}
+                            className={styles.formInput}
+                            placeholder="Enter transaction ID"
+                            onChange={(e) => {
+                              field.onChange(e);
+                              setTransactionIdValue(e.target.value);
+                            }}
+                          />
+                        )}
+                      </Field>
                       <div className={styles.errorText}>
                         <ErrorMessage name="transactionId" />
                       </div>

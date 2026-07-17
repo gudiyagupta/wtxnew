@@ -381,7 +381,7 @@ export default function OpenRfqPage() {
   ];
 
   const handlequoteclick = (quote: QuoteCardData) => {
-    window.location.href = `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}&sourcing=${sourcing}&type=${type}`;
+    router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}&sourcing=${sourcing}&type=${type}`);
   };
 
   const getExpiryStatus = () => {

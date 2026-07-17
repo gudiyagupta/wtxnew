@@ -78,7 +78,7 @@
 /* Close button */
 .closeBtn {
   position: absolute;
-  top: 14px; right: 14px;
+  top: 23px; right: 14px;
   width: 26px;
   height: 26px;
   background: #f1f5f9;
@@ -106,6 +106,7 @@
 .stepBar {
   display: flex;
   align-items: center;
+  padding-right: 38px;
   animation: fadeIn 320ms ease forwards;
 }
 .stepItem {
