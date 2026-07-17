@@ -458,10 +458,25 @@ export default function ConfirmBookingPage() {
       : null;
   }, [storedPickupData]);
 
+  // fedexChildOrderMeta accumulates one entry per FedEx child order ever created for
+  // this PO — [0] is always the FIRST one. Once a second pickup exists, that becomes
+  // stale for this page (which is showing/paying for the *latest* pickup just created
+  // via ArrangeTransport), so match the entry for the child we're actually confirming
+  // (childPoId), falling back to the most recent entry rather than the first.
+  const currentFedexChildMeta = useMemo(() => {
+    const metas = order?.fedexChildOrderMeta;
+    if (!Array.isArray(metas) || metas.length === 0) return null;
+    if (childPoId) {
+      const matched = metas.find((m: any) => m?.childOrderId === childPoId);
+      if (matched) return matched;
+    }
+    return metas[metas.length - 1];
+  }, [order?.fedexChildOrderMeta, childPoId]);
+
   // Per-package box count actually allocated to this FedEx split shipment,
   // keyed by packageIndex - falls back to the package's total boxCount when no split exists.
   const splitBoxCountByPackageIndex = useMemo(() => {
-    const allocations = order?.fedexChildOrderMeta?.[0]?.splitPackageAllocations;
+    const allocations = currentFedexChildMeta?.splitPackageAllocations;
     if (!Array.isArray(allocations)) return {};
     return allocations.reduce((acc: Record<number, number>, alloc: any) => {
       if (alloc?.packageIndex !== undefined && alloc?.packageIndex !== null) {
@@ -469,7 +484,7 @@ export default function ConfirmBookingPage() {
       }
       return acc;
     }, {} as Record<number, number>);
-  }, [order?.fedexChildOrderMeta]);
+  }, [currentFedexChildMeta]);
 
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
@@ -801,13 +816,25 @@ export default function ConfirmBookingPage() {
                     const dimensionUnit = pkg.dimensionUnit || pkg.measurementUnit || 'CM';
                     const weightUnit = pkg.unit || 'KG';
                     const displayBoxCount = splitBoxCountByPackageIndex[index] ?? pkg.boxCount ?? 0;
+                    const packageType = pkg.packageType || 'Box';
+                    const isBag = packageType === 'Bag';
+                    const isBarrel = packageType === 'Barrel';
+                    const isContainer = packageType === 'Container';
+                    // order.packageDimensions has no diameter field for Barrel packages —
+                    // borrow it from packageDetails (per-unit list, matched by packageType).
+                    const packageDetail = Array.isArray(order?.packageDetails)
+                      ? order.packageDetails.find((p: any) => p?.packageType === packageType)
+                      : undefined;
+                    const diameter = packageDetail?.diameter ?? packageDetail?.barrelDimensions?.diameter;
+                    const weightLabel = isBag ? 'Weight (Per Bag):' : isBarrel ? 'Weight (Per Barrel):' : isContainer ? 'Weight (Per Container):' : 'Weight (Per Box):';
+                    const countLabel = isBag ? 'No. of Bags:' : isBarrel ? 'No. of Barrels:' : isContainer ? 'No. of Containers:' : 'No. of Boxes:';
                     return (
                       <div key={index} className={styles.packageItem}>
                         <button
                           className={styles.packageHeader}
                           onClick={() => togglePackage(index)}
                         >
-                          <span className={styles.packageTitle}>Package {index + 1}</span>
+                          <span className={styles.packageTitle}>Package {index + 1} ({packageType})</span>
                           <span className={isOpen ? styles.minusIcon : styles.plusIcon}>
                             {isOpen ? '−' : '+'}
                           </span>
@@ -817,39 +844,58 @@ export default function ConfirmBookingPage() {
                             <div className={styles.packageSubsection}>
                               <h4 className={styles.packageSubsectionTitle}>Package dimension/weight</h4>
                               <div className={styles.packageDetails}>
+                                {isBarrel ? (
+                                  <>
+                                    <div className={styles.packageRow}>
+                                      <span className={styles.packageLabel}>Diameter:</span>
+                                      <span className={styles.packageValue}>
+                                        {diameter ?? 'N/A'} {dimensionUnit}
+                                      </span>
+                                    </div>
+                                    <div className={styles.packageRow}>
+                                      <span className={styles.packageLabel}>Height:</span>
+                                      <span className={styles.packageValue}>
+                                        {pkg.height} {pkg.measurementUnit || dimensionUnit}
+                                      </span>
+                                    </div>
+                                  </>
+                                ) : !isBag ? (
+                                  <>
+                                    <div className={styles.packageRow}>
+                                      <span className={styles.packageLabel}>Length:</span>
+                                      <span className={styles.packageValue}>
+                                        {pkg.length} {dimensionUnit}
+                                      </span>
+                                    </div>
+                                    <div className={styles.packageRow}>
+                                      <span className={styles.packageLabel}>Width:</span>
+                                      <span className={styles.packageValue}>
+                                        {pkg.width} {dimensionUnit}
+                                      </span>
+                                    </div>
+                                    <div className={styles.packageRow}>
+                                      <span className={styles.packageLabel}>Height:</span>
+                                      <span className={styles.packageValue}>
+                                        {pkg.height} {pkg.measurementUnit || dimensionUnit}
+                                      </span>
+                                    </div>
+                                  </>
+                                ) : null}
                                 <div className={styles.packageRow}>
-                                  <span className={styles.packageLabel}>Length:</span>
-                                  <span className={styles.packageValue}>
-                                    {pkg.length} {dimensionUnit}
-                                  </span>
-                                </div>
-                                <div className={styles.packageRow}>
-                                  <span className={styles.packageLabel}>Width:</span>
-                                  <span className={styles.packageValue}>
-                                    {pkg.width} {dimensionUnit}
-                                  </span>
-                                </div>
-                                <div className={styles.packageRow}>
-                                  <span className={styles.packageLabel}>Height:</span>
-                                  <span className={styles.packageValue}>
-                                    {pkg.height} {pkg.measurementUnit || dimensionUnit}
-                                  </span>
-                                </div>
-                                <div className={styles.packageRow}>
-                                  <span className={styles.packageLabel}>Weight (Per Box):</span>
+                                  <span className={styles.packageLabel}>{weightLabel}</span>
                                   <span className={styles.packageValue}>
                                     {pkg.weight} {weightUnit}
                                   </span>
                                 </div>
                                 <div className={styles.packageRow}>
-                                  <span className={styles.packageLabel}>No. of Boxes:</span>
+                                  <span className={styles.packageLabel}>{countLabel}</span>
                                   <span className={styles.packageValue}>
                                     {String(displayBoxCount || 0).padStart(2, '0')}
                                   </span>
                                 </div>
                               </div>
                             </div>
-                            
+
                             {/* Add Shipment Details Button - Show if international */}
                             {isInternationalShipment && (
                               <div className={styles.packageActions}>

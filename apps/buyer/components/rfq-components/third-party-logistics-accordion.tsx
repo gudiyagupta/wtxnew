@@ -10,6 +10,7 @@ import styles from './third-party-logistics-accordion.module.css';
 import arrangeTransportStyles from '../third-party-flow/ArrangeTransport.module.css';
 import { ChevronDown, Info } from 'lucide-react';
 import { CANCEL_ORDER, CANCEL_PICKUP, RESCHEDULE_PICKUP } from '../../graphql/queries/new-rfq/third-party';
+import { PackageDimensionRows, PackageDimensionsShape } from '@wtx/shared/ui';
 import DatePickerField from '../third-party-flow/DatePickerField';
 import TimePickerField from '../third-party-flow/TimePickerField';
 
@@ -98,12 +99,93 @@ export default function ThirdPartyLogisticsAccordion({
           ? childOrder.deliveryData
           : [];
         const firstDelivery = childDeliveryData[0] || null;
+        // FedEx child orders split each original package into its own delivery entry,
+        // but that entry's PackageDimesions carries no packageType or real dimensions.
+        // deliveryData[i] and splitPackageAllocations[i] are written together by the
+        // same save call, so they line up positionally WITHIN this one child order —
+        // but a purchase order can have several fedexTranxOrder children, each
+        // covering a different subset/order of the original packages, so we must key
+        // off allocation.packageIndex (the real index into the order-level
+        // packageDimensions) rather than assuming deliveryIndex === packageIndex.
+        const splitAllocations = Array.isArray(childOrder?.fedexShipmentSaves)
+          ? childOrder.fedexShipmentSaves.flatMap((save: any) =>
+              Array.isArray(save?.splitPackageAllocations) ? save.splitPackageAllocations : []
+            )
+          : [];
         const packageDimensions = childDeliveryData.length > 0
           ? childDeliveryData
-              .map((delivery: any) => delivery?.PackageDimesions)
+              .map((delivery: any, deliveryIndex: number) => {
+                const dims = delivery?.PackageDimesions;
+                if (!dims) return null;
+                const allocation = splitAllocations[deliveryIndex];
+                // allocation.packageType has been observed unreliable for some child
+                // orders (e.g. every entry coming back as "Box") — trust it only for
+                // the index, and always resolve the actual type from the order-level
+                // packageDimensions, which has been consistently correct.
+                const packageIndex = allocation?.packageIndex ?? deliveryIndex;
+                const canonicalPkg = orderData?.packageDimensions?.[packageIndex];
+                const packageType =
+                  canonicalPkg?.packageType || dims?.packageType || allocation?.packageType;
+                if (!packageType) return dims;
+                // The FedEx delivery's own PackageDimesions only reliably carries
+                // length/weight/boxCount — width/height/diameter come back null there.
+                // Prefer packageDetails (per-unit list, fully populated incl. diameter)
+                // over packageDimensions (leaner — no nested *Dimensions sub-objects,
+                // no diameter at all in some responses) as the source to borrow from.
+                const basePkg =
+                  (Array.isArray(orderData?.packageDetails)
+                    ? orderData.packageDetails.find(
+                        (p: any) => p?.packageType === packageType
+                      )
+                    : undefined) ||
+                  canonicalPkg;
+                const nestedDimsKey =
+                  packageType === 'Bag' ? 'bagDimensions' :
+                  packageType === 'Barrel' ? 'barrelDimensions' :
+                  packageType === 'Container' ? 'containerDimensions' :
+                  packageType === 'Box' ? 'boxDimensions' :
+                  null;
+                // The nested dims object's numberOfBoxes/numberOfBags/etc. reflects the
+                // TOTAL original quantity for that package type across the whole order,
+                // not what this specific FedEx delivery carries — PackageDimensionRows'
+                // count falls back to boxCount only when that field is nullish, so it
+                // must be excluded here or it silently overrides this delivery's own
+                // (correct) boxCount with the order-wide total.
+                const countFieldKey =
+                  packageType === 'Bag' ? 'numberOfBags' :
+                  packageType === 'Barrel' ? 'numberOfBarrels' :
+                  packageType === 'Container' ? 'numberOfContainers' :
+                  packageType === 'Box' ? 'numberOfBoxes' :
+                  null;
+                return {
+                  ...dims,
+                  packageType,
+                  ...(nestedDimsKey && basePkg?.[nestedDimsKey]
+                    ? {
+                        [nestedDimsKey]: {
+                          ...basePkg[nestedDimsKey],
+                          ...(countFieldKey ? { [countFieldKey]: undefined } : {}),
+                        },
+                      }
+                    : {}),
+                };
+              })
               .filter(Boolean)
           : Array.isArray(childOrder?.packageDimensions)
-            ? childOrder.packageDimensions.filter(Boolean)
+            ? childOrder.packageDimensions.filter(Boolean).map((pkg: any) => {
+                // This child's own deliveryData isn't populated yet — packageDimensions
+                // here is a snapshot taken at split time, and its boxCount reflects the
+                // ORIGINAL/total quantity for that package type, not the amount actually
+                // allocated to this specific child. Override it from this child's own
+                // splitPackageAllocations (matched by packageType) so the count shown
+                // matches what was actually selected for this shipment.
+                const allocation = splitAllocations.find(
+                  (a: any) => a?.packageType === pkg?.packageType
+                );
+                return allocation?.boxCount != null
+                  ? { ...pkg, boxCount: allocation.boxCount }
+                  : pkg;
+              })
             : [];
 
         return {
@@ -158,6 +240,11 @@ export default function ThirdPartyLogisticsAccordion({
           pickupAddress: childOrder?.pickupAddress || orderData?.pickupAddress,
           buyer: childOrder?.buyer || orderData?.buyer,
           seller: childOrder?.seller || orderData?.seller,
+          // Root-level field on each fedexTranxOrder entry — undefined for
+          // orders that don't carry it, which correctly keeps Pay Now/Cancel
+          // Pickup hidden for those rather than showing them by accident.
+          isPaymentDone: childOrder?.isPaymentDone,
+          childOrderId: childOrder?.id || childOrder?.childPoId || childOrder?.poId,
         };
       });
     }
@@ -319,18 +406,78 @@ export default function ThirdPartyLogisticsAccordion({
     }));
 
     try {
+      if (action === 'payNow') {
+        const ppdPoId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
+        if (!ppdPoId) {
+          toast.error('Order ID is missing');
+          return;
+        }
+        window.location.href = `/app/active-order/arrange-transport?ppdPoId=${ppdPoId}`;
+        return;
+      }
       if (action === 'cancelOrder') {
+        const currentShipment = shipments[shipmentIndex];
+
+        if (currentShipment?.isPaymentDone === false) {
+          // Payment hasn't been made yet for this FedEx child order — there's no
+          // paid order to cancel via cancelOrder, so cancel the pickup request instead.
+          const fedexChildId = currentShipment?.childOrderId || null;
+          const mainOrderId = orderData?.id || orderData?.poId || orderData?.ppdPo?.poId || null;
+          const pickupDate = currentShipment?.pickupDate || orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
+          // Get pickupConfirmationCode from order data first, fallback to localStorage
+          let pickupConfirmationCode = orderData?.pickupConfirmationCode || null;
+          if (!pickupConfirmationCode && fedexChildId) {
+            const pickupData = getPickupDataFromStorage(fedexChildId);
+            pickupConfirmationCode = pickupData?.pickupConfirmationCode || null;
+          }
+
+          if (!fedexChildId) {
+            toast.error('Order ID is missing');
+            return;
+          }
+
+          const toastId = toast.loading('Cancelling pickup...');
+
+          const { data } = await cancelPickup({
+            variables: {
+              input: {
+                mainOrderId,
+                poId: fedexChildId,
+                pickupDate: normalizeDateForAPI(pickupDate),
+                pickupConfirmationCode,
+              },
+            },
+          });
+
+          if (data?.cancelPickup?.success) {
+            toast.dismiss(toastId);
+            const message = data.cancelPickup.message || 'Pickup cancelled successfully';
+            const cancellationFee = data.cancelPickup.cancellationFee;
+
+            if (cancellationFee) {
+              toast.success(`${message}. Cancellation fee: ${cancellationFee}`);
+            } else {
+              toast.success(message);
+            }
+            window.location.reload();
+          } else {
+            toast.dismiss(toastId);
+            toast.error(data?.cancelPickup?.message || 'Failed to cancel pickup');
+          }
+          return;
+        }
+
         const poId = orderData?.ppdPo?.poId || orderData?.poId || null;
         const storedPickupData = poId ? getPickupDataFromStorage(poId) : null;
         const orderId = orderData?.childPoId || storedPickupData?.childPoId || orderData?.id || null;
-        
+
         if (!orderId) {
           toast.error('Order ID is missing');
           return;
         }
 
         const toastId = toast.loading('Cancelling order...');
-        
+
         const { data } = await cancelOrder({
           variables: {
             orderId: orderId,
@@ -346,50 +493,6 @@ export default function ThirdPartyLogisticsAccordion({
           toast.dismiss(toastId);
           toast.error(data?.cancelOrder?.message || 'Failed to cancel order');
         }
-      // } else if (action === 'cancelPickup') {
-      //   const poId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
-      //   const pickupDate = orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
-      //   // Get pickupConfirmationCode from order data first, fallback to localStorage
-      //   let pickupConfirmationCode = orderData?.pickupConfirmationCode || null;
-      //   if (!pickupConfirmationCode && poId) {
-      //     const pickupData = getPickupDataFromStorage(poId);
-      //     pickupConfirmationCode = pickupData?.pickupConfirmationCode || null;
-      //   }
-      //
-      //   if (!poId) {
-      //     toast.error('Order ID is missing');
-      //     return;
-      //   }
-      //
-      //   const toastId = toast.loading('Cancelling pickup...');
-      //
-      //   const { data } = await cancelPickup({
-      //     variables: {
-      //       input: {
-      //         poId: poId,
-      //         pickupDate: normalizeDateForAPI(pickupDate),
-      //         pickupConfirmationCode: pickupConfirmationCode,
-      //       },
-      //     },
-      //   });
-      //
-      //   if (data?.cancelPickup?.success) {
-      //     toast.dismiss(toastId);
-      //     const message = data.cancelPickup.message || 'Pickup cancelled successfully';
-      //     const cancellationFee = data.cancelPickup.cancellationFee;
-      //
-      //     if (cancellationFee) {
-      //       toast.success(`${message}. Cancellation fee: ${cancellationFee}`);
-      //     } else {
-      //       toast.success(message);
-      //     }
-      //     // Optionally refresh the page or update the UI
-      //     window.location.reload();
-      //   } else {
-      //     toast.dismiss(toastId);
-      //     toast.error(data?.cancelPickup?.message || 'Failed to cancel pickup');
-      //   }
-      // } else if (action === 'reschedule') {
       } else if (action === 'reschedule') {
         // Ensure accordion is expanded when showing reschedule form
         setExpandedShipments((prev) => ({
@@ -707,6 +810,18 @@ export default function ThirdPartyLogisticsAccordion({
                       </button>
                       {openActionDropdown[shipmentIndex] && (
                         <div className={styles.actionDropdownMenu}>
+                          {shipment?.isPaymentDone === false && (
+                            <button
+                              className={styles.actionDropdownItem}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleActionOptionClick(shipmentIndex, 'payNow');
+                              }}
+                              disabled={cancelOrderLoading || cancelPickupLoading}
+                            >
+                              Pay Now
+                            </button>
+                          )}
                           <button
                             className={styles.actionDropdownItem}
                             onClick={(e) => {
@@ -717,20 +832,15 @@ export default function ThirdPartyLogisticsAccordion({
                           >
                             Re-schedule
                           </button>
-                          {/* <button
-                            className={styles.actionDropdownItem}
-                            onClick={() => handleActionOptionClick(shipmentIndex, 'cancelPickup')}
-                            disabled={cancelOrderLoading || cancelPickupLoading}
-                          >
-                            {cancelPickupLoading ? 'Cancelling...' : 'Cancel Pickup'}
-                          </button> */}
-                          <button
-                            className={styles.actionDropdownItem}
-                            onClick={() => handleActionOptionClick(shipmentIndex, 'cancelOrder')}
-                            disabled={cancelOrderLoading || cancelPickupLoading}
-                          >
-                            {cancelOrderLoading ? 'Cancelling...' : 'Cancel Order'}
-                          </button>
+                          {shipment?.isPaymentDone !== true && (
+                            <button
+                              className={styles.actionDropdownItem}
+                              onClick={() => handleActionOptionClick(shipmentIndex, 'cancelOrder')}
+                              disabled={cancelOrderLoading || cancelPickupLoading}
+                            >
+                              {(cancelOrderLoading || cancelPickupLoading) ? 'Cancelling...' : 'Cancel Order'}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -962,9 +1072,6 @@ export default function ThirdPartyLogisticsAccordion({
                           {shipment.packageDimensions.map((pkg: any, packageIndex: number) => {
                             const packageKey = `${shipmentIndex}-${packageIndex}`;
                             const isPackageExpanded = expandedPackages[packageKey] || false;
-                            const dimensionUnit = pkg.measurementUnit || pkg.dimensionUnit || 'IN';
-                            const weightUnit = pkg.unit || 'KG';
-                            const measurementUnit = pkg.measurementUnit || dimensionUnit;
 
                             return (
                               <div key={packageIndex} className={styles.packageItem}>
@@ -973,7 +1080,7 @@ export default function ThirdPartyLogisticsAccordion({
                                   onClick={() => togglePackage(shipmentIndex, packageIndex)}
                                 >
                                   <span className={styles.packageTitle}>
-                                    Package {packageIndex + 1}
+                                    Package {packageIndex + 1}{pkg.packageType ? ` (${pkg.packageType})` : ''}
                                   </span>
                                   <span className={isPackageExpanded ? styles.minusIcon : styles.plusIcon}>
                                     {isPackageExpanded ? '−' : '+'}
@@ -985,40 +1092,14 @@ export default function ThirdPartyLogisticsAccordion({
                                       Package dimension/weight
                                     </h4>
                                     <div className={styles.packageDetails}>
-                                      <div className={styles.packageRow}>
-                                        <span className={styles.packageLabel}>Length:</span>
-                                        <span className={styles.packageValue}>
-                                          {pkg.length} {dimensionUnit}
-                                        </span>
-                                      </div>
-                                      <div className={styles.packageRow}>
-                                        <span className={styles.packageLabel}>Width:</span>
-                                        <span className={styles.packageValue}>
-                                          {pkg.width} {dimensionUnit}
-                                        </span>
-                                      </div>
-                                      <div className={styles.packageRow}>
-                                        <span className={styles.packageLabel}>Height:</span>
-                                        <span className={styles.packageValue}>
-                                          {pkg.height} {measurementUnit}
-                                        </span>
-                                      </div>
-                                      <div className={styles.packageRow}>
-                                        <span className={styles.packageLabel}>
-                                          Weight (Per Box):
-                                        </span>
-                                        <span className={styles.packageValue}>
-                                          {pkg.weight} {weightUnit}
-                                        </span>
-                                      </div>
-                                      <div className={styles.packageRow}>
-                                        <span className={styles.packageLabel}>
-                                          No. of Boxes:
-                                        </span>
-                                        <span className={styles.packageValue}>
-                                          {String(pkg.boxCount || 0).padStart(2, '0')}
-                                        </span>
-                                      </div>
+                                      <PackageDimensionRows
+                                        pkg={pkg as PackageDimensionsShape}
+                                        stylesMap={{
+                                          detailItem: styles.packageRow,
+                                          detailLabel: styles.packageLabel,
+                                          detailValue: styles.packageValue,
+                                        }}
+                                      />
                                     </div>
                                   </div>
                                 )}

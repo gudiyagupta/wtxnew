@@ -540,11 +540,16 @@ export default function ShipmentTrackingCard({
   const hasTransportDetails = Array.isArray(transxOrderDetails)
     ? transxOrderDetails.length > 0
     : Boolean(transxOrderDetails);
+  const hasFedexConnection =
+    orderDetailsData?.logisticsBy === 'ThirdParty' ||
+    (Array.isArray(orderDetailsData?.fedexChildOrderMeta) &&
+      orderDetailsData.fedexChildOrderMeta.length > 0);
   const shouldShowBuyerTransportWaitingText =
-    (showBuyerTransportWaitingMessage && !isAllItemsAdded) ||
-    (!isHeaderOnly &&
-      (statusToUse === 'READY_FOR_PICKUP_PPD' || statusToUse === 'READY_FOR_PICKUP') &&
-      !hasTransportDetails);
+    !hasFedexConnection &&
+    ((showBuyerTransportWaitingMessage && !isAllItemsAdded) ||
+      (!isHeaderOnly &&
+        (statusToUse === 'READY_FOR_PICKUP_PPD' || statusToUse === 'READY_FOR_PICKUP') &&
+        !hasTransportDetails));
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -616,11 +621,12 @@ export default function ShipmentTrackingCard({
                   </div>
                 );
               })()}
-              {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+              {hasFedexConnection && (
                 <DynamicThirdPartyLogisticsAccordion
                   orderData={orderDetailsData}
                   currentStatus={statusToUse}
                   tradeDocsSections={tradeDocsSections}
+                  hideHeader
                 />
               )}
             </>

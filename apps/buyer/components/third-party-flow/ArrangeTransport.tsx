@@ -35,6 +35,7 @@ interface Package {
   width: number;
   height: number;
   weight: number;
+  diameter?: number;
   quantity: number;
   unit?: string;
   measurementUnit?: string;
@@ -548,32 +549,49 @@ const ArrangeTransport: React.FC = () => {
           }
         }
 
-        // Map package dimensions - only show packages with remaining boxes
+        // Map package dimensions - only show packages with remaining boxes.
+        // Map first (so packageIndex is the true position in order.packageDimensions),
+        // then filter — filtering first would re-number packageIndex to the filtered
+        // list's position, which is wrong once an earlier package type (e.g. Bag,
+        // Barrel) is fully allocated and drops out: a later package (e.g. Container)
+        // would be sent to FedEx under the wrong, shifted-down packageIndex.
         if (Array.isArray(order.packageDimensions)) {
+          // order.packageDimensions has no diameter field for Barrel packages —
+          // borrow it from packageDetails (per-unit list, matched by packageType),
+          // the same source used to fill in Barrel diameter elsewhere.
+          const packageDetailsList: any[] = Array.isArray(order.packageDetails)
+            ? order.packageDetails
+            : [];
           const filteredPackages = order.packageDimensions
-            .filter((pkg: any) => (pkg.remainingBoxCount || 0) > 0)
-            .map((pkg: any, index: number) => ({
-              id: `pkg-${index}`,
-              length: pkg.length || 0,
-              width: pkg.width || 0,
-              height: pkg.height || 0,
-              weight: pkg.weight || 0,
-              quantity: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
-              unit: pkg.measurementUnit || pkg.dimensionUnit || 'IN',
-              measurementUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
-              dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'IN',
-              weightUnit: pkg.unit || 'KG',
-              packageIndex: index,
-              packageType: pkg.packageType || 'Box',
-              remainingBoxCount: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
-              allocatedBoxCount:
-                Number(pkg.allocatedBoxCount) ||
-                Math.max(
-                  Number(pkg.boxCount ?? 0) - Number(pkg.remainingBoxCount ?? 0),
-                  0
-                ),
-              boxCount: Math.max(0, Number(pkg.boxCount ?? 0)),
-            }));
+            .map((pkg: any, index: number) => {
+              const detail = packageDetailsList.find(
+                (p: any) => p?.packageType === (pkg.packageType || 'Box')
+              );
+              return {
+                id: `pkg-${index}`,
+                length: pkg.length || 0,
+                width: pkg.width || 0,
+                height: pkg.height || 0,
+                weight: pkg.weight || 0,
+                diameter: detail?.diameter || detail?.barrelDimensions?.diameter || 0,
+                quantity: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
+                unit: pkg.measurementUnit || pkg.dimensionUnit || 'IN',
+                measurementUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
+                dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'IN',
+                weightUnit: pkg.unit || 'KG',
+                packageIndex: index, // true index into order.packageDimensions
+                packageType: pkg.packageType || 'Box',
+                remainingBoxCount: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
+                allocatedBoxCount:
+                  Number(pkg.allocatedBoxCount) ||
+                  Math.max(
+                    Number(pkg.boxCount ?? 0) - Number(pkg.remainingBoxCount ?? 0),
+                    0
+                  ),
+                boxCount: Math.max(0, Number(pkg.boxCount ?? 0)),
+              };
+            })
+            .filter((pkg) => pkg.remainingBoxCount > 0);
           setPackages(filteredPackages);
         }
       },
@@ -1274,17 +1292,23 @@ const ArrangeTransport: React.FC = () => {
           county: (selectedDeliveryAddress?.country || primaryDeliveryAddress?.country || null),
         }
       : null;
-    const requestedPackageLineItems: RequestedPackageLineItemInput[] = packages
-      .filter((pkg) => pkg.quantity > 0)
-      .map((pkg) => ({
-        weight: {
-          units: normalizeWeightUnit(pkg?.weightUnit),
-          value: String(pkg?.weight ?? 0),
-        },
-        length: pkg?.length || 0,
-        width: pkg?.width || 0,
-        height: pkg?.height || 0,
-      }));
+    // Must mirror the FULL, original order.packageDimensions array — same length,
+    // same order — not just the selected/remaining packages. packageQuantities
+    // below references entries here by their original packageIndex, and
+    // createPickup/saveShipment resolve that same index against
+    // order.packageDimensions directly. Filtering this array desyncs the indices
+    // and getRates rejects the request ("Invalid packageQuantities provided").
+    const requestedPackageLineItems: RequestedPackageLineItemInput[] = (
+      orderData?.packageDimensions ?? []
+    ).map((pkg) => ({
+      weight: {
+        units: normalizeWeightUnit(pkg?.unit),
+        value: String(pkg?.weight ?? 0),
+      },
+      length: pkg?.length || 0,
+      width: pkg?.width || 0,
+      height: pkg?.height || 0,
+    }));
 
     if (packageQuantities.length === 0) {
       toast.error('Please select at least one package');
@@ -1600,13 +1624,28 @@ const ArrangeTransport: React.FC = () => {
               packages.map((pkg, index) => (
               <div key={pkg.id} className={styles.packageItem}>
                 <div className={styles.packageDetails}>
-                  <div className={styles.packageName}>Package {index + 1}</div>
+                  <div className={styles.packageName}>
+                    Package {index + 1} ({pkg.packageType || 'Box'})
+                  </div>
                   <div className={styles.packageSpecs}>
-                    Length {pkg.length}
-                    {pkg.measurementUnit}, Width {pkg.width}
-                    {pkg.measurementUnit}, Height {pkg.height}
-                    {pkg.measurementUnit}, Weight {pkg.weight}
-                    {pkg.weightUnit} Per box
+                    {pkg.packageType === 'Bag' ? (
+                      <>Weight {pkg.weight}{pkg.weightUnit} Per bag</>
+                    ) : pkg.packageType === 'Barrel' ? (
+                      <>
+                        Diameter {pkg.diameter}
+                        {pkg.measurementUnit}, Height {pkg.height}
+                        {pkg.measurementUnit}, Weight {pkg.weight}
+                        {pkg.weightUnit} Per barrel
+                      </>
+                    ) : (
+                      <>
+                        Length {pkg.length}
+                        {pkg.measurementUnit}, Width {pkg.width}
+                        {pkg.measurementUnit}, Height {pkg.height}
+                        {pkg.measurementUnit}, Weight {pkg.weight}
+                        {pkg.weightUnit} Per {pkg.packageType === 'Container' ? 'container' : 'box'}
+                      </>
+                    )}
                   </div>
                 </div>
                 <PackageQuantityControl
