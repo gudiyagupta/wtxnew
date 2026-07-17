@@ -82,6 +82,7 @@ const Message = () => {
   // handed back to sendMessageHandler(text) only when a message is actually sent.
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
+  console.log("🚀 ~ Message ~ messageList:", messageList)
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
   const [taggedProduct, setTaggedProduct] = useState<any>(null);
@@ -583,6 +584,7 @@ const Message = () => {
     if (!Messagesocket || !isGroupChat) return;
     const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
     const handleGroupMessage = (payload: any) => {
+      console.log("🚀 ~ Message ~ group socket message (raw):", payload);
       const { data, groupId, unreadCount } = payload || {};
       if (!data || !groupId) return;
       if (groupId === currentGroupId) {
@@ -713,9 +715,10 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
+        console.log("🚀 ~ Message ~ group message list (raw):", messages);
         const sortedMessages = [...messages].sort(
           (a: any, b: any) =>
-            new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+            new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
         );
         setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
       } catch {
@@ -743,7 +746,7 @@ const Message = () => {
         .then((messages: any[]) => {
           const sortedMessages = [...messages].sort(
             (a: any, b: any) =>
-              new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+              new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
           );
           setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
         })
@@ -851,12 +854,14 @@ const Message = () => {
       const updatedList = [...(data?.items || [])]
         ?.sort(
           (a: any, b: any) =>
-            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+            new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
         )
         .map((message: any) => ({
           ...message,
           status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-          replyMessageId: message.replyMessageId || null,
+          // UI renders the quote from `replyMessage`; server sends the reply
+          // object as `replyMessageId`, so expose it under the field the UI reads.
+          replyMessage: message.replyMessageId || null,
         }));
       setMessageList(updatedList || []);
       setmesssageLoading(false);
@@ -943,7 +948,7 @@ const Message = () => {
       setmesssageLoading(true);
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
         const updatedList = [...(data?.items || [])]
-          ?.sort((a: any, b: any) => new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime())
+          ?.sort((a: any, b: any) => new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime())
           .map((message: any) => ({
             ...message,
             status: message.messageDeliveryStatus?.toLowerCase() || 'sent',

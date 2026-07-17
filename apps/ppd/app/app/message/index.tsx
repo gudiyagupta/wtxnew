@@ -509,6 +509,7 @@ const Message = () => {
     if (!Messagesocket || !isGroupChat) return;
     const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
     const handleGroupMessage = (payload: any) => {
+      console.log("🚀 ~ Message ~ group socket message (raw):", payload);
       const { data, groupId, unreadCount } = payload || {};
       if (!data || !groupId) return;
       if (groupId === currentGroupId) {
@@ -611,7 +612,14 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        setMessageList(messages.map((msg: any) => transformMessageData(msg)));
+        console.log("🚀 ~ Message ~ group message list (raw):", messages);
+        // Order chronologically by createdAt (raw arrives newest-first, so this is
+        // its inverse). createdAt not updatedAt: read receipts bump updatedAt.
+        setMessageList(
+          messages
+            .map((msg: any) => transformMessageData(msg))
+            .sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+        );
       } catch { setMessageList([]); }
       setmesssageLoading(false);
     } else {
@@ -630,7 +638,7 @@ const Message = () => {
     if (isGroup) {
       setmesssageLoading(true);
       const groupChatId = user.groupChatId || user.id;
-      getGroupMessages(groupChatId).then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg)))).catch(() => setMessageList([])).finally(() => setmesssageLoading(false));
+      getGroupMessages(groupChatId).then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg)).sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))).catch(() => setMessageList([])).finally(() => setmesssageLoading(false));
     } else {
       joinGroupHandler(user.id);
     }
@@ -724,14 +732,21 @@ const Message = () => {
     if (!Messagesocket) return;
 
     const handleUserMessage = (data: any) => {
+      console.log("🚀 ~ Message ~ socket userMessages (raw):", data?.items);
+      // Order by createdAt (immutable send time), NOT updatedAt: read/delivery
+      // status updates bump updatedAt (a bulk read-receipt can stamp many
+      // messages with the same updatedAt), which scrambles the conversation order.
       const updatedList = [...(data?.items || [])]?.sort(
         (a: any, b: any) =>
-          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+          new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
       )
       .map((message: any) => ({
         ...message,
         status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-        replyMessageId: message.replyMessageId || null,
+        // The UI renders the reply quote from `replyMessage`, but the server
+        // sends the replied-to object as `replyMessageId`. Expose it under the
+        // field the UI reads so loaded replies render as replies (not plain).
+        replyMessage: message.replyMessageId || null,
       }));
       setMessageList(updatedList || []);
 
@@ -812,7 +827,7 @@ const Message = () => {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, { chatId: selectedUser?.id });
       setmesssageLoading(true);
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
-        const updatedList = [...(data?.items || [])]?.sort((a: any, b: any) => new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()).map((message: any) => ({ ...message, status: message.messageDeliveryStatus?.toLowerCase() || 'sent', replyMessage: message.replyMessageId || null }));
+        const updatedList = [...(data?.items || [])]?.sort((a: any, b: any) => new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()).map((message: any) => ({ ...message, status: message.messageDeliveryStatus?.toLowerCase() || 'sent', replyMessage: message.replyMessageId || null }));
         setMessageList(updatedList || []);
         setmesssageLoading(false);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);

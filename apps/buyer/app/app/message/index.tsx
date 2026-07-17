@@ -555,6 +555,7 @@ const Message = () => {
     if (!Messagesocket || !isGroupChat) return;
 
     const handleGroupMessage = (payload: any) => {
+      console.log("🚀 ~ Message ~ group socket message (raw):", payload);
       const { data, groupId, unreadCount } = payload || {};
       
       if (!data || !groupId) return;
@@ -934,6 +935,7 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
+        console.log("🚀 ~ Message ~ group message list (raw):", messages);
         const transformedMessages = messages
           .map((msg: any) => transformMessageData(msg))
           .sort((a: any, b: any) => new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
@@ -1406,7 +1408,7 @@ const Message = () => {
     const handleUserMessage = (data: any) => {
       const updatedList = [...(data?.items || [])]?.sort(
         (a: any, b: any) =>
-          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+          new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
       );
 
       // Add status from backend data and handle reply messages
@@ -1510,7 +1512,7 @@ const Message = () => {
         if (!isMountedRef.current) return;
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
-            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+            new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
         );
         setMessageList(updatedList || []);
         setmesssageLoading(false);

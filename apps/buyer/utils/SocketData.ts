@@ -266,11 +266,14 @@ export const MessageSocketListener = (
       }
     });
     if (setMessageList && openChatId === newMsg?.chatId) {
-      setMessageList((prev: any[]) => [...prev, {
-        ...newMsg,
-        status: newMsg.messageDeliveryStatus?.toLowerCase() || 'sent',
-        replyMessage: newMsg.replyMessageId || null,
-      }]);
+      // The socket `newMessage` payload carries the server `id` (UUID) but NOT the
+      // Mongo `_id`, and the reply endpoint keys `replyMessageId` on `_id`. So do
+      // NOT append the id-only payload (replying to it sends a bad id the server
+      // rejects); refetch the thread (joinGroup -> userMessages) so the message
+      // enters the list WITH its `_id`.
+      if (newMsg?.chatId) {
+        socket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, { chatId: newMsg.chatId });
+      }
     }
   };
   // Attach listeners
