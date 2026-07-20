@@ -98,7 +98,7 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 
 const sanitizeAddress = (
   address: DeliveryAddress
-): Record<string, string | undefined> => {
+): Record<string, string | boolean | null | undefined> => {
   // Map DeliveryAddress fields to the keys expected by RFQAddressInput.
   // `addressLableName` -> `addressLabel`, and `contactPhone` falls back into
   // `phoneNumber` since RFQAddressInput has no `contactPhone` field.
@@ -114,7 +114,7 @@ const sanitizeAddress = (
     email: 'email',
     phoneNumber: 'phoneNumber',
   };
-  const result: Record<string, string | undefined> = {};
+  const result: Record<string, string | boolean | null | undefined> = {};
   for (const [outputKey, sourceKey] of Object.entries(fieldMap)) {
     const value = address[sourceKey];
     if (value !== undefined && value !== null && value !== '') {
@@ -125,6 +125,9 @@ const sanitizeAddress = (
   if (!result.phoneNumber && address.contactPhone) {
     result.phoneNumber = address.contactPhone;
   }
+  // Always include isDefault so the address payload carries the default flag.
+  result.isDefault =
+    typeof address.isDefault === 'boolean' ? address.isDefault : null;
   return result;
 };
 

@@ -634,6 +634,11 @@ query GetOrderDetailsById($orderId: String!) {
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       deliveryDate
       deliveryTotal
@@ -731,6 +736,11 @@ query GetOrderDetailsById($orderId: String!) {
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       pickupDate
       poType
