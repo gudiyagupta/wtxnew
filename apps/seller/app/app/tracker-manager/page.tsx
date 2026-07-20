@@ -18,6 +18,7 @@ import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrac
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
 import PayXPaymentModal from '../../../components/modal/PayX-Payment-Modal';
 import AlertWarningModal from '../../../components/modal/AlertWarningModal';
+import BankConfirmationModal from '../../../components/integrityTracker/bankConfirmationModal';
 import BankDetailsModal from '../../../components/modal/BankDetailModal';
 import PayXLoginModal from '../../../components/modal/PayXLoginModal';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
@@ -67,8 +68,8 @@ const TrackerManagerPage = () => {
   // Pre-payment readiness check (fetchPaymentDetails) state.
   const [paymentDetails, setPaymentDetails] = useState<any>(null);
   const [payActionLoading, setPayActionLoading] = useState(false);
-  // Direct: no bank account -> add-bank prompt -> BankDetailModal.
-  const [showBankAddAlert, setShowBankAddAlert] = useState(false);
+  // Direct: no bank account -> BankConfirmationModal -> BankDetailModal.
+  const [showBankConfirmation, setShowBankConfirmation] = useState(false);
   const [showBankDetailModal, setShowBankDetailModal] = useState(false);
   const [countriesList, setCountriesList] = useState<any[]>([]);
   // PayX: not linked -> Yes/No prompt -> PayXLoginModal.
@@ -302,17 +303,14 @@ const TrackerManagerPage = () => {
     }
   };
 
-  const makeDirectTransferApiCall = async ({
-    transactionId,
-    receiptUrl,
-  }: {
-    transactionId: string;
-    receiptUrl: string;
-  }) => {
-    if (!orderData) return;
+  // Direct-rail "Pay" click gate: run the pre-payment readiness check before
+  // advancing to the bank instructions/upload step. Prompt to add a bank
+  // account when the sender has no manual bank account (opens
+  // BankConfirmationModal -> BankDetailModal); otherwise gate on the direct
+  // message. Resolves true only when the sender is ready to proceed.
+  const handleDirectPayReady = async (): Promise<boolean> => {
+    if (!orderData || payActionLoading) return false;
 
-    // Pre-payment readiness check: prompt to add a bank account when the sender
-    // has no manual bank account; otherwise gate on the direct message.
     setPayActionLoading(true);
     try {
       const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
@@ -321,16 +319,31 @@ const TrackerManagerPage = () => {
       const direct = details?.direct;
       if (direct?.isSenderManual === false) {
         setShowDirectBankModal(false);
-        setShowBankAddAlert(true);
-        return;
+        setShowBankConfirmation(true);
+        return false;
       }
       if (direct?.message) {
         toast.error(direct.message);
-        return;
+        return false;
       }
+      return true;
+    } catch (err: any) {
+      console.error(err?.message);
+      toast.error(err?.message || 'Unable to verify payment details');
+      return false;
     } finally {
       setPayActionLoading(false);
     }
+  };
+
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    if (!orderData) return;
 
     const toastId = toast.loading('Creating order...');
     try {
@@ -416,9 +429,9 @@ const TrackerManagerPage = () => {
     setShowPayxLoginModal(true);
   };
 
-  // "Proceed" on the add-bank prompt -> open the bank-add modal.
+  // "Yes" on the bank confirmation prompt -> open the bank-add modal.
   const handleConfirmBankAdd = () => {
-    setShowBankAddAlert(false);
+    setShowBankConfirmation(false);
     setShowBankDetailModal(true);
   };
 
@@ -1010,6 +1023,8 @@ const TrackerManagerPage = () => {
           }}
           onSubmit={makeDirectTransferApiCall}
           onPayx={handlePayxClick}
+          onDirectPay={handleDirectPayReady}
+          payLoading={payActionLoading}
           trackerCount={orderData.quantity}
           trackerCost={trackerBaseAmount}
           platformFeePercent={platformFeePercent}
@@ -1018,20 +1033,15 @@ const TrackerManagerPage = () => {
         />
       )}
 
-      {/* Add-bank prompt (direct rail, sender has no manual bank account) */}
-      {showBankAddAlert && (
-        <AlertWarningModal
-          variant="default"
-          title="Add Bank Account"
-          textLine1={
+      {/* Add-bank confirmation (direct rail, sender has no manual bank account) */}
+      {showBankConfirmation && (
+        <BankConfirmationModal
+          content={
             paymentDetails?.direct?.message ||
             'Please add your bank account before making this payment.'
           }
-          textLine2="Would you like to add it now?"
-          primaryCtaLabel="Proceed"
-          secondaryCtaLabel="No"
-          handleAlert={handleConfirmBankAdd}
-          handleClose={() => setShowBankAddAlert(false)}
+          onClose={() => setShowBankConfirmation(false)}
+          onProceed={handleConfirmBankAdd}
         />
       )}
 
