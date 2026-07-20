@@ -19,9 +19,7 @@ interface ChatBoxProps {
   media: MediaItem[];
   mentionedPoList: { id: string }[];
   mentionedRfqList: { id: string }[];
-  value: string;
-  setValue: (value: string) => void;
-  sendMessageHandler: () => void;
+  sendMessageHandler: (text: string) => Promise<boolean> | boolean | void;
   setOpenMessageOrder: (open: boolean) => void;
   setOpenRFD: (open: boolean) => void;
   setMedia: React.Dispatch<React.SetStateAction<MediaItem[]>>;
@@ -39,8 +37,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   media = [],
   mentionedPoList = [],
   mentionedRfqList = [],
-  value,
-  setValue,
   sendMessageHandler,
   setOpenMessageOrder,
   setOpenRFD,
@@ -54,6 +50,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   groupParticipants = [],
   isBlockedByMe = false,
 }) => {
+  // Draft text is owned locally so typing only re-renders ChatBox, not the
+  // whole message page. It resets naturally because the parent remounts ChatBox
+  // (its wrapper div is keyed by the selected chat id) when the chat changes.
+  const [value, setValue] = useState('');
   const typingTimeoutRef = useRef<any>(null);
   const isTypingRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -162,20 +162,23 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     }
   };
 
-  // Handle send message
-  const handleSend = () => {
+  // Handle send message. Clear the local draft only when the parent confirms
+  // the message was actually sent (mirrors the old success-path setValue('')).
+  const handleSend = async () => {
+    if (isDisabled) return;
     // Emit stopTyping before sending
     if (emitTyping && isTypingRef.current) {
       emitTyping('stopTyping');
       isTypingRef.current = false;
     }
-    
+
     // Clear timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-    
-    sendMessageHandler();
+
+    const sent = await sendMessageHandler(value);
+    if (sent) setValue('');
   };
 
   const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>) => {

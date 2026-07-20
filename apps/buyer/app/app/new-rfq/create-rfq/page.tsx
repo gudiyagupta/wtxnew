@@ -879,11 +879,13 @@ const ViewRaisedDetails = () => {
 
   const handleExpectedPriceChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    setFieldValue: (field: string, value: any) => void
+    setFieldValue: (field: string, value: any, shouldValidate?: boolean) => void
   ) => {
     const value = e.target.value;
     setExpectedPrice(value);
-    setFieldValue('expectedPrice', value);
+    // validateOnChange is off form-wide; validate here so the required-field
+    // error clears the moment a valid price is entered (not on next blur).
+    setFieldValue('expectedPrice', value, true);
   };
 
   // Showing the status of kyc/kyb to user
@@ -1495,7 +1497,11 @@ const ViewRaisedDetails = () => {
                                     (parseInt(inputValue, 10) >= 1 &&
                                       parseInt(inputValue, 10) <= 9999999999)
                                   ) {
-                                    setFieldValue('quantity', inputValue);
+                                    // validateOnChange is disabled form-wide, so pass
+                                    // shouldValidate=true here to re-run validation against
+                                    // the new value and clear the error the moment a valid
+                                    // quantity is entered (instead of waiting for a blur).
+                                    setFieldValue('quantity', inputValue, true);
                                   }
                                 }}
                                 onBlur={() => {
@@ -1545,8 +1551,11 @@ const ViewRaisedDetails = () => {
                                         className={`${styles.customDropdownItem} ${values.unit === opt.value ? styles.customDropdownItemSelected : ''}`}
                                         onMouseDown={e => e.preventDefault()}
                                         onClick={() => {
-                                          setFieldValue('unit', opt.value);
-                                          setFieldTouched('unit', true);
+                                          // Validate against the newly-selected value and mark
+                                          // touched without a stale re-validate (see quantity/
+                                          // integrityTracker) so the error clears immediately.
+                                          setFieldValue('unit', opt.value, true);
+                                          setFieldTouched('unit', true, false);
                                           setUnitDropdownOpen(false);
                                         }}
                                       >
@@ -1644,8 +1653,13 @@ const ViewRaisedDetails = () => {
                                         className={`${styles.customDropdownItem} ${values.integrityTracker === opt ? styles.customDropdownItemSelected : ''}`}
                                         onMouseDown={e => e.preventDefault()}
                                         onClick={() => {
-                                          setFieldValue('integrityTracker', opt);
-                                          setFieldTouched('integrityTracker', true);
+                                          // Validate against the NEW value here (shouldValidate=true).
+                                          // Mark touched WITHOUT re-validating (shouldValidate=false):
+                                          // setFieldTouched's own validation runs against the stale
+                                          // (pre-selection) value, which left the error on screen until
+                                          // another field was touched.
+                                          setFieldValue('integrityTracker', opt, true);
+                                          setFieldTouched('integrityTracker', true, false);
                                           setOpenTracker(opt === 'No');
                                           setIntegrityDropdownOpen(false);
                                         }}
@@ -1685,7 +1699,9 @@ const ViewRaisedDetails = () => {
                                       : null
                                   }
                                   onChange={(date) => {
-                                    setFieldValue('expectedDeliveryDate', date);
+                                    // validateOnChange is off form-wide; validate here so the
+                                    // error clears as soon as a date is picked (not on next blur).
+                                    setFieldValue('expectedDeliveryDate', date, true);
                                   }}
                                   onBlur={() => {
                                     setFieldTouched('expectedDeliveryDate', true);

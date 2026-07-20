@@ -1,6 +1,7 @@
 'use client';
 import React, { useMemo, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
 import { EXTRACT_QUOTE_FROM_DOCUMENT } from 'apps/seller/graphql/mutation/rfq';
 import ExtractedDetailsTable from './ExtractedDetailsTable';
 import type {
@@ -17,6 +18,9 @@ type SmartFillState = 'idle' | 'uploading' | 'success' | 'error' | 'applied';
 function toUserWarning(w: string): string | null {
   const truncMatch = w.match(/^truncated_to_(\d+)_pages$/);
   if (truncMatch) return `Only the first ${truncMatch[1]} pages were analyzed.`;
+  // Human-readable warnings (containing whitespace) are surfaced as-is;
+  // unknown snake_case codes are internal and hidden from users.
+  if (/\s/.test(w.trim())) return w.trim();
   return null;
 }
 
@@ -90,6 +94,13 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
       const attrs = result.data?.tradeAttributes || {};
       setEditedAttrs(flattenTradeAttrValues(attrs));
       setState('success');
+
+      const userWarnings = (result.warnings ?? [])
+        .map(toUserWarning)
+        .filter((msg): msg is string => Boolean(msg));
+      userWarnings.forEach((msg) =>
+        toast(msg, { icon: '⚠️', duration: 5000 })
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '';
       setErrorMessage(msg || 'AI extraction unavailable. Please fill manually.');
@@ -275,16 +286,6 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
                 <TierChip tier="manual_required" count={tierSummary.manualRequired} />
               </div>
             )}
-
-            {(() => {
-              const userWarnings = (extracted.warnings ?? []).map(toUserWarning).filter(Boolean);
-              if (!userWarnings.length) return null;
-              return (
-                <div className="alert alert-warning py-2 px-2 mb-2 small">
-                  {userWarnings.map((msg, i) => <div key={i}>⚠ {msg}</div>)}
-                </div>
-              );
-            })()}
 
             <hr className="my-2" />
 
