@@ -644,14 +644,17 @@ const BuyerProfile = () => {
                     >
                       Edit Profile
                     </button>
-                    {/* CRB bank: register / verify (micro-deposit) / manage */}
-                    <button
-                      type="button"
-                      className={profileStyles.menuItem}
-                      onClick={() => handleMenuSelection(() => setopenplaid(true))}
-                    >
-                      Bank Accounts (CRB)
-                    </button>
+                    {/* CRB bank: register / verify (micro-deposit) / manage.
+                        Only available once KYC/KYB is verified (getKycStatus === false). */}
+                    {getKycStatus(buyerData?.kyc) === false && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() => handleMenuSelection(() => setopenplaid(true))}
+                      >
+                        Bank Accounts (CRB)
+                      </button>
+                    )}
                     {getKycStatus(buyerData?.kyc) === false && (
                       <button
                         type="button"
@@ -679,13 +682,16 @@ const BuyerProfile = () => {
                     >
                       Change Password
                     </button>
-                    <button
-                      type="button"
-                      className={profileStyles.menuItem}
-                      onClick={() => handleMenuSelection(handleManageAddress)}
-                    >
-                      Manage Address
-                    </button>
+                    {/* Manage Address: only available once KYC/KYB is verified. */}
+                    {getKycStatus(buyerData?.kyc) === false && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() => handleMenuSelection(handleManageAddress)}
+                      >
+                        Manage Address
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

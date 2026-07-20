@@ -287,12 +287,14 @@ export const RfqCard = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className={styles.badge}>{rfq.rfqStatus === 'Ongoing_Discussion' ? 'Ongoing Discussion' : rfq.rfqStatus}</span>
                 </div>
-                <span className={styles.badge}>
-                  <span>
-                    {rfq?.metrics?.views}
+                {!hideViewAndQuotationBadges && (
+                  <span className={styles.badge}>
+                    <span>
+                      {rfq?.metrics?.views}
+                    </span>
+                    Viewed
                   </span>
-                  Viewed
-                </span>
+                )}
 
                 {rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
                   <span className={styles.badge}>
