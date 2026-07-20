@@ -990,6 +990,10 @@ const ArrangeTransport: React.FC = () => {
         ppdPoId: childPoId || finalPoId.trim(),
         quantity: shipmentQuantity,
         splitPackageAllocations,
+        // Persisted on the child order so confirm-booking can show the correct FedEx
+        // charge later (e.g. via "Pay Now" from Active Orders) without depending on
+        // localStorage, which may have been overwritten by a later booking by then.
+        totalNetFedExCharge,
         deliveryData: selectedPackages.map((pkg) => ({
           deliveryAddress: {
             streetLines: getStreetLines(deliveryAddressSource),
