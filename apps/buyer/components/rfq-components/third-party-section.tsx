@@ -123,7 +123,7 @@ export const ThirdPartySection = ({
           {isLivestockOrder
             ? "Let's arrange transport for this Livestock Order"
             : `${orderData?.remainingBoxes ?? readyItems ?? 0} ${
-                (orderData?.remainingBoxes ?? readyItems ?? 0) === 1 ? 'Box' : 'Boxes'
+                (orderData?.remainingBoxes ?? readyItems ?? 0) === 1 ? 'Unit' : 'Units'
               } Ready for transport lets arrange transport`}
         </h2>
       </div>
