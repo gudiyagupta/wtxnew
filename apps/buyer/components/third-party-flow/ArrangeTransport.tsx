@@ -591,7 +591,7 @@ const ArrangeTransport: React.FC = () => {
                 boxCount: Math.max(0, Number(pkg.boxCount ?? 0)),
               };
             })
-            .filter((pkg) => pkg.remainingBoxCount > 0);
+            .filter((pkg:any) => pkg.remainingBoxCount > 0);
           setPackages(filteredPackages);
         }
       },
