@@ -507,6 +507,13 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: st
             response?.data?.source === 'dynamodb'
           ? response?.data?.response
           : response.data?.response,
+      // For elasticsearch results `response` above is the hits array — this carries
+      // the API's own text message (e.g. "no products found"), which would
+      // otherwise be discarded since both fields share the same name upstream.
+      message:
+        response?.data?.source === 'elasticsearch'
+          ? response?.data?.response
+          : undefined,
       source: response?.data?.source,
       SessionId: response?.data?.sessionId,
       intent: response?.data?.intent,
@@ -516,6 +523,7 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: st
       extract_text: response?.data?.extract_text,
       prompts: response?.data?.prompts,
       navigation: response?.data?.navigation,
+      zendesk: response?.data?.zendesk,
     };
     if (authToken) {
       dispatch({
