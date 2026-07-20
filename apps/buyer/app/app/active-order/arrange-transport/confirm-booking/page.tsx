@@ -149,12 +149,75 @@ export default function ConfirmBookingPage() {
 
   const childPoId = useMemo(() => {
     return (
+      searchParams?.get('childPoId') ||
       order?.childPoId ||
       storedPickupData?.childPoId ||
       order?.fedexChildOrderMeta?.[0]?.childOrderId ||
       null
     );
-  }, [order?.childPoId, order?.fedexChildOrderMeta, storedPickupData]);
+  }, [searchParams, order?.childPoId, order?.fedexChildOrderMeta, storedPickupData]);
+
+  // fedexChildOrderMeta / fedexShipmentSaves have both been found to carry stale or
+  // duplicated data once an order has multiple FedEx splits (the same allocation
+  // list ends up attached to every child). order.fedexTranxOrder[].splitPackageAllocations
+  // — read directly off the specific child order, matched by childPoId — is the
+  // reliable source: it lists exactly which package types, and how many of each,
+  // are actually in the shipment this page is confirming payment for. Note this
+  // requires poId to always be the PARENT order's id — getOrder's OrderData type
+  // has no splitPackageAllocations/splitBoxCount fields of its own, so querying by
+  // a child's own id can't return this data at all (the child id is instead passed
+  // separately as ?childPoId= to identify which entry in fedexTranxOrder to use).
+  const currentFedexChild = useMemo(() => {
+    const children = order?.fedexTranxOrder;
+    if (!Array.isArray(children) || children.length === 0) return null;
+    if (childPoId) {
+      const matched = children.find(
+        (c: any) => (c?.id || c?.childPoId || c?.poId) === childPoId
+      );
+      if (matched) return matched;
+    }
+    return children[children.length - 1];
+  }, [order, order?.fedexTranxOrder, childPoId]);
+
+  const currentAllocations = useMemo(() => {
+    return Array.isArray(currentFedexChild?.splitPackageAllocations)
+      ? currentFedexChild.splitPackageAllocations
+      : [];
+  }, [currentFedexChild]);
+
+  // The packages to actually render for this shipment — driven by currentAllocations
+  // when available (showing only what's actually in this specific booking, with its
+  // own boxCount), falling back to the full order-level list if that data isn't
+  // ready yet (e.g. right after this child was just created).
+  const packagesToRender = useMemo(() => {
+    if (currentAllocations.length > 0) {
+      return currentAllocations
+        .map((allocation: any) => {
+          const packageType = allocation?.packageType;
+          if (!packageType) return null;
+          const canonicalPkg = order?.packageDimensions?.[allocation?.packageIndex];
+          if (!canonicalPkg) return null;
+          return {
+            ...canonicalPkg,
+            packageType,
+            boxCount: allocation?.boxCount ?? canonicalPkg?.boxCount,
+            // True position in order.packageDimensions — packageDetailsData (the
+            // international customs-details form) and handleOpenPackageModal key
+            // off this, not this array's own (shorter, shipment-scoped) position.
+            packageIndex: allocation?.packageIndex,
+          };
+        })
+        .filter(Boolean);
+    }
+    return order?.packageDimensions ?? [];
+  }, [currentAllocations, order?.packageDimensions]);
+
+  // Calculate total boxes — prefer the child's own splitBoxCount (the backend's
+  // authoritative total for this specific shipment) over summing packagesToRender.
+  const totalBoxes = useMemo(() => {
+    if (currentFedexChild?.splitBoxCount != null) return currentFedexChild.splitBoxCount;
+    return packagesToRender?.reduce((sum: number, pkg: any) => sum + (pkg.boxCount || 0), 0) || 0;
+  }, [currentFedexChild, packagesToRender]);
 
   // Get Platform Fee
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -314,11 +377,6 @@ export default function ConfirmBookingPage() {
     return moment(date).format('DD MMM YYYY');
   }, []);
 
-  // Calculate total boxes
-  const totalBoxes = useMemo(() => {
-    return order?.packageDimensions?.reduce((sum: number, pkg: any) => sum + (pkg.boxCount || 0), 0) || 0;
-  }, [order?.packageDimensions]);
-
   // Check if international shipment
   const isInternationalShipment = useMemo(() => {
     const pickupCountry = order?.pickupAddress?.country;
@@ -413,22 +471,22 @@ export default function ConfirmBookingPage() {
   ] as const;
 
   const checkAdditionalData = useCallback(() => {
-    if (!isInternationalShipment || !order?.packageDimensions) return true;
-    
+    if (!isInternationalShipment || !packagesToRender?.length) return true;
+
     try {
-      for (let index = 0; index < order.packageDimensions.length; index++) {
-        const packageIndex = String(index);
-        const packageDetails = packageDetailsData?.[packageIndex];
-        
+      for (let position = 0; position < packagesToRender.length; position++) {
+        const originalIndex = packagesToRender[position]?.packageIndex ?? position;
+        const packageDetails = packageDetailsData?.[String(originalIndex)];
+
         if (!packageDetails) {
-          toast.error(`Package details for Package ${index + 1} are missing.`);
+          toast.error(`Package details for Package ${position + 1} are missing.`);
           return false;
         }
-        
+
         for (const field of REQUIRED_PACKAGE_FIELDS) {
           const value = packageDetails[field];
           if (value === undefined || value === '') {
-            toast.error(`Missing field "${field}" in package details for Package ${index + 1}.`);
+            toast.error(`Missing field "${field}" in package details for Package ${position + 1}.`);
             return false;
           }
         }
@@ -438,7 +496,7 @@ export default function ConfirmBookingPage() {
       console.error(error?.message);
       return false;
     }
-  }, [isInternationalShipment, order?.packageDimensions, packageDetailsData]);
+  }, [isInternationalShipment, packagesToRender, packageDetailsData]);
 
   // Get Pickup Confirmation Code - prioritize from order data
   const pickupConfirmationCode = useMemo(() => {
@@ -458,51 +516,23 @@ export default function ConfirmBookingPage() {
       : null;
   }, [storedPickupData]);
 
-  // fedexChildOrderMeta accumulates one entry per FedEx child order ever created for
-  // this PO — [0] is always the FIRST one. Once a second pickup exists, that becomes
-  // stale for this page (which is showing/paying for the *latest* pickup just created
-  // via ArrangeTransport), so match the entry for the child we're actually confirming
-  // (childPoId), falling back to the most recent entry rather than the first.
-  const currentFedexChildMeta = useMemo(() => {
-    const metas = order?.fedexChildOrderMeta;
-    if (!Array.isArray(metas) || metas.length === 0) return null;
-    if (childPoId) {
-      const matched = metas.find((m: any) => m?.childOrderId === childPoId);
-      if (matched) return matched;
-    }
-    return metas[metas.length - 1];
-  }, [order?.fedexChildOrderMeta, childPoId]);
-
-  // Per-package box count actually allocated to this FedEx split shipment,
-  // keyed by packageIndex - falls back to the package's total boxCount when no split exists.
-  const splitBoxCountByPackageIndex = useMemo(() => {
-    const allocations = currentFedexChildMeta?.splitPackageAllocations;
-    if (!Array.isArray(allocations)) return {};
-    return allocations.reduce((acc: Record<number, number>, alloc: any) => {
-      if (alloc?.packageIndex !== undefined && alloc?.packageIndex !== null) {
-        acc[alloc.packageIndex] = alloc.boxCount;
-      }
-      return acc;
-    }, {} as Record<number, number>);
-  }, [currentFedexChildMeta]);
-
-  // Build DeliveryData from order.packageDimensions
+  // Build DeliveryData from the packages actually in this shipment (not every
+  // canonical package type on the order) so what's submitted matches what's shown.
   useEffect(() => {
-    const packageDimensions = order?.packageDimensions;
-    if (!packageDimensions?.length) {
+    if (!packagesToRender?.length) {
       setDeliveryDataInput([]);
       return;
     }
 
     const serviceType = selectedPickupServiceType;
-    
-    const deliveryData = packageDimensions.map((pkg: any, index: number) => {
-      const packageIndex = String(index);
-      const packageDetails = packageDetailsData?.[packageIndex];
-      
+
+    const deliveryData = packagesToRender.map((pkg: any, index: number) => {
+      const originalIndex = pkg.packageIndex ?? index;
+      const packageDetails = packageDetailsData?.[String(originalIndex)];
+
       const deliveryItem: any = {
-        index: packageIndex,
-        packageIndex: pkg.packageIndex ?? index,
+        index: String(originalIndex),
+        packageIndex: originalIndex,
         packageType: pkg.packageType || 'Box',
         fedexData: { serviceType },
         requestedBoxCount: requestedBoxCount || pkg.boxCount || 0,
@@ -543,7 +573,7 @@ export default function ConfirmBookingPage() {
     });
 
     setDeliveryDataInput(deliveryData);
-  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType, requestedBoxCount]);
+  }, [packagesToRender, packageDetailsData, isInternationalShipment, selectedPickupServiceType, requestedBoxCount]);
 
   // PayX Extra Body
   const PayxExtraBody = useMemo(() => buildPayxExtraBody(
@@ -810,12 +840,16 @@ export default function ConfirmBookingPage() {
             <div className={styles.leftPanel}>
               {/* Package Details */}
               <div className={styles.packageSection}>
-                {order.packageDimensions?.length ? (
-                  order.packageDimensions.map((pkg: any, index: number) => {
+                {packagesToRender?.length ? (
+                  packagesToRender.map((pkg: any, index: number) => {
+                    // pkg.packageIndex is this package's true position in
+                    // order.packageDimensions — packageDetailsData and the "Add
+                    // Shipment Details" modal key off that, not this loop's index.
+                    const originalIndex = pkg.packageIndex ?? index;
                     const isOpen = packageOpenState[index] ?? (index === 0);
                     const dimensionUnit = pkg.dimensionUnit || pkg.measurementUnit || 'CM';
                     const weightUnit = pkg.unit || 'KG';
-                    const displayBoxCount = splitBoxCountByPackageIndex[index] ?? pkg.boxCount ?? 0;
+                    const displayBoxCount = pkg.boxCount ?? 0;
                     const packageType = pkg.packageType || 'Box';
                     const isBag = packageType === 'Bag';
                     const isBarrel = packageType === 'Barrel';
@@ -900,7 +934,7 @@ export default function ConfirmBookingPage() {
                             {isInternationalShipment && (
                               <div className={styles.packageActions}>
                                 <button
-                                  onClick={() => handleOpenPackageModal(index)}
+                                  onClick={() => handleOpenPackageModal(originalIndex)}
                                   className={styles.addShipmentButton}
                                 >
                                   Add Shipment Details

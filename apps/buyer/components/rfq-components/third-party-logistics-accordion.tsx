@@ -99,97 +99,77 @@ export default function ThirdPartyLogisticsAccordion({
           ? childOrder.deliveryData
           : [];
         const firstDelivery = childDeliveryData[0] || null;
-        // FedEx child orders split each original package into its own delivery entry,
-        // but that entry's PackageDimesions carries no packageType or real dimensions.
-        // deliveryData[i] and splitPackageAllocations[i] are written together by the
-        // same save call, so they line up positionally WITHIN this one child order —
-        // but a purchase order can have several fedexTranxOrder children, each
-        // covering a different subset/order of the original packages, so we must key
-        // off allocation.packageIndex (the real index into the order-level
-        // packageDimensions) rather than assuming deliveryIndex === packageIndex.
-        const splitAllocations = Array.isArray(childOrder?.fedexShipmentSaves)
-          ? childOrder.fedexShipmentSaves.flatMap((save: any) =>
-              Array.isArray(save?.splitPackageAllocations) ? save.splitPackageAllocations : []
-            )
+
+        // childOrder.splitPackageAllocations (root-level) is the authoritative record
+        // of exactly which package types — and how many of each — are in THIS
+        // specific child order. fedexShipmentSaves[].splitPackageAllocations was
+        // found to be an unreliable, shared array (identical contents duplicated
+        // across different child orders on the same purchase order), so it's not
+        // used at all — this list alone decides what shows.
+        const allocations = Array.isArray(childOrder?.splitPackageAllocations)
+          ? childOrder.splitPackageAllocations
           : [];
-        const packageDimensions = childDeliveryData.length > 0
-          ? childDeliveryData
-              .map((delivery: any, deliveryIndex: number) => {
-                const dims = delivery?.PackageDimesions;
-                if (!dims) return null;
-                const allocation = splitAllocations[deliveryIndex];
-                // allocation.packageType has been observed unreliable for some child
-                // orders (e.g. every entry coming back as "Box") — trust it only for
-                // the index, and always resolve the actual type from the order-level
-                // packageDimensions, which has been consistently correct.
-                const packageIndex = allocation?.packageIndex ?? deliveryIndex;
-                const canonicalPkg = orderData?.packageDimensions?.[packageIndex];
-                const packageType =
-                  canonicalPkg?.packageType || dims?.packageType || allocation?.packageType;
-                if (!packageType) return dims;
-                // The FedEx delivery's own PackageDimesions only reliably carries
-                // length/weight/boxCount — width/height/diameter come back null there.
-                // Prefer packageDetails (per-unit list, fully populated incl. diameter)
-                // over packageDimensions (leaner — no nested *Dimensions sub-objects,
-                // no diameter at all in some responses) as the source to borrow from.
-                const basePkg =
-                  (Array.isArray(orderData?.packageDetails)
-                    ? orderData.packageDetails.find(
-                        (p: any) => p?.packageType === packageType
-                      )
-                    : undefined) ||
-                  canonicalPkg;
-                const nestedDimsKey =
-                  packageType === 'Bag' ? 'bagDimensions' :
-                  packageType === 'Barrel' ? 'barrelDimensions' :
-                  packageType === 'Container' ? 'containerDimensions' :
-                  packageType === 'Box' ? 'boxDimensions' :
-                  null;
-                // The nested dims object's numberOfBoxes/numberOfBags/etc. reflects the
-                // TOTAL original quantity for that package type across the whole order,
-                // not what this specific FedEx delivery carries — PackageDimensionRows'
-                // count falls back to boxCount only when that field is nullish, so it
-                // must be excluded here or it silently overrides this delivery's own
-                // (correct) boxCount with the order-wide total.
-                const countFieldKey =
-                  packageType === 'Bag' ? 'numberOfBags' :
-                  packageType === 'Barrel' ? 'numberOfBarrels' :
-                  packageType === 'Container' ? 'numberOfContainers' :
-                  packageType === 'Box' ? 'numberOfBoxes' :
-                  null;
-                return {
-                  ...dims,
-                  packageType,
-                  ...(nestedDimsKey && basePkg?.[nestedDimsKey]
-                    ? {
-                        [nestedDimsKey]: {
-                          ...basePkg[nestedDimsKey],
-                          ...(countFieldKey ? { [countFieldKey]: undefined } : {}),
-                        },
-                      }
-                    : {}),
-                };
-              })
-              .filter(Boolean)
-          : Array.isArray(childOrder?.packageDimensions)
-            ? childOrder.packageDimensions.filter(Boolean).map((pkg: any) => {
-                // This child's own deliveryData isn't populated yet — packageDimensions
-                // here is a snapshot taken at split time, and its boxCount reflects the
-                // ORIGINAL/total quantity for that package type, not the amount actually
-                // allocated to this specific child. Override it from this child's own
-                // splitPackageAllocations (matched by packageType) so the count shown
-                // matches what was actually selected for this shipment.
-                const allocation = splitAllocations.find(
-                  (a: any) => a?.packageType === pkg?.packageType
-                );
-                return allocation?.boxCount != null
-                  ? { ...pkg, boxCount: allocation.boxCount }
-                  : pkg;
-              })
-            : [];
+
+        const packageDimensions = allocations
+          .map((allocation: any) => {
+            const packageType = allocation?.packageType;
+            if (!packageType) return null;
+            const canonicalPkg = orderData?.packageDimensions?.[allocation?.packageIndex];
+            // packageDetails carries fuller per-unit data (incl. Barrel diameter)
+            // than packageDimensions, so prefer it as the dimensions/weight source.
+            const basePkg =
+              (Array.isArray(orderData?.packageDetails)
+                ? orderData.packageDetails.find((p: any) => p?.packageType === packageType)
+                : undefined) || canonicalPkg;
+            if (!basePkg) return null;
+
+            const nestedDimsKey =
+              packageType === 'Bag' ? 'bagDimensions' :
+              packageType === 'Barrel' ? 'barrelDimensions' :
+              packageType === 'Container' ? 'containerDimensions' :
+              packageType === 'Box' ? 'boxDimensions' :
+              null;
+            // The nested dims object's numberOfBoxes/numberOfBags/etc. is the
+            // order-wide total for that type, not this shipment's own count —
+            // exclude it so the allocation's own boxCount (set below) is what
+            // PackageDimensionRows actually displays.
+            const countFieldKey =
+              packageType === 'Bag' ? 'numberOfBags' :
+              packageType === 'Barrel' ? 'numberOfBarrels' :
+              packageType === 'Container' ? 'numberOfContainers' :
+              packageType === 'Box' ? 'numberOfBoxes' :
+              null;
+
+            return {
+              ...basePkg,
+              packageType,
+              boxCount: allocation?.boxCount ?? basePkg?.boxCount,
+              ...(nestedDimsKey && basePkg?.[nestedDimsKey]
+                ? {
+                    [nestedDimsKey]: {
+                      ...basePkg[nestedDimsKey],
+                      ...(countFieldKey ? { [countFieldKey]: undefined } : {}),
+                    },
+                  }
+                : {}),
+            };
+          })
+          .filter(Boolean);
+
+        // The per-package boxCount sum can be wrong/incomplete depending on which
+        // data path this shipment's packages came from — splitBoxCount is the
+        // authoritative total FedEx actually connected for this specific child order.
+        const childOrderIdForMeta = childOrder?.id || childOrder?.childPoId || childOrder?.poId;
+        const matchingChildMeta = Array.isArray(orderData?.fedexChildOrderMeta)
+          ? orderData.fedexChildOrderMeta.find(
+              (meta: any) => meta?.childOrderId === childOrderIdForMeta
+            )
+          : undefined;
+        const splitBoxCount = childOrder?.splitBoxCount ?? matchingChildMeta?.splitBoxCount;
 
         return {
           id: childOrder?.id || childOrder?.childPoId || childOrder?.poId || index,
+          splitBoxCount,
           serviceType:
             childOrder?.thirdPartyServiceType ||
             childOrder?.serviceType ||
@@ -407,12 +387,21 @@ export default function ThirdPartyLogisticsAccordion({
 
     try {
       if (action === 'payNow') {
-        const ppdPoId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
-        if (!ppdPoId) {
+        const currentShipment = shipments[shipmentIndex];
+        const fedexChildId = currentShipment?.childOrderId || null;
+        if (!fedexChildId) {
           toast.error('Order ID is missing');
           return;
         }
-        window.location.href = `/app/active-order/arrange-transport?ppdPoId=${ppdPoId}`;
+        // getOrder's OrderData type only exposes a real fedexTranxOrder array when
+        // queried by the PARENT order's id — querying by the child's own id returns
+        // a differently-shaped response with no splitPackageAllocations/splitBoxCount
+        // available at all. So link with the parent id as poId (which confirm-booking
+        // already resolves correctly) and pass the child id separately so that page
+        // still knows which specific shipment to focus on.
+        const mainOrderId = orderData?.id || orderData?.poId || orderData?.ppdPo?.poId || null;
+        const confirmBookingPoId = mainOrderId || fedexChildId;
+        window.location.href = `/app/active-order/arrange-transport/confirm-booking?poId=${confirmBookingPoId}&childPoId=${fedexChildId}`;
         return;
       }
       if (action === 'cancelOrder') {
@@ -743,7 +732,7 @@ export default function ThirdPartyLogisticsAccordion({
       <div className={styles.shipmentsList}>
         {shipments.map((shipment: any, shipmentIndex: number) => {
           const isShipmentExpanded = expandedShipments[shipmentIndex] || false;
-          const totalBoxes = getTotalBoxes(shipment.packageDimensions);
+          const totalBoxes = shipment.splitBoxCount ?? getTotalBoxes(shipment.packageDimensions);
           const shipmentPickupAddress = shipment.pickupAddress || pickupAddress;
           const serviceTypeLabel = shipment.serviceType === 'FEDEX_GROUND' 
             ? '7-10 days Cost-effective shipping'
