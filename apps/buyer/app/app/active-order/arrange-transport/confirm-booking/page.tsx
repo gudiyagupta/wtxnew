@@ -304,12 +304,19 @@ export default function ConfirmBookingPage() {
     }
   };
 
-  // Get totalNetFedExCharge from localStorage (stored during arrange transport)
+  // Prefer the charge persisted on the child order itself (totalNetFedExCharge,
+  // saved via saveShipment) over localStorage — localStorage only has the right value
+  // right after booking, on this exact browser; it gets overwritten by any later
+  // booking, which breaks the amount shown when arriving here later via Pay Now.
   const totalNetFedExCharge = useMemo(() => {
+    const persisted = currentFedexChild?.totalNetFedExCharge;
+    if (persisted !== undefined && persisted !== null) {
+      return parseFloat(persisted) || 0;
+    }
     return storedPickupData?.totalNetFedExCharge
       ? parseFloat(storedPickupData.totalNetFedExCharge || 0)
       : 0;
-  }, [storedPickupData]);
+  }, [currentFedexChild, storedPickupData]);
 
   // Calculate platform fee amount separately for display
   const platformFeeAmount = useMemo(() => {
