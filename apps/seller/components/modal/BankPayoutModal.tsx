@@ -112,6 +112,7 @@ const BankPayoutModal = ({
           </div>
         </div>
 
+        {/* PayX bank accounts disabled — option card commented out
         <div
           style={optionCardStyle}
           onClick={handlePayXClick}
@@ -143,6 +144,7 @@ const BankPayoutModal = ({
             Receive money through PayX
           </div>
         </div>
+        */}
       </div>
     </RightSidebarModal>
   );

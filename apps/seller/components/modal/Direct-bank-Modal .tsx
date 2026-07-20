@@ -19,6 +19,13 @@ type PaymentModalProps = {
   onClose: () => void;
   onSubmit: any;
   onPayx?: () => void;
+  // Pre-payment readiness check for the direct rail. Runs when the user clicks
+  // "Pay" on the direct summary step. Resolve true to advance to the bank
+  // instructions/upload step; resolve false when the parent has taken over
+  // (e.g. opened the add-bank confirmation) and the modal should not advance.
+  onDirectPay?: () => Promise<boolean>;
+  // Disables the Pay buttons while a readiness check is in flight.
+  payLoading?: boolean;
   trackerCount?: number;
   trackerCost?: number;
   platformFeePercent?: number;
@@ -58,6 +65,8 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   onClose,
   onSubmit,
   onPayx,
+  onDirectPay,
+  payLoading,
   trackerCount,
   trackerCost,
   platformFeePercent,
@@ -68,6 +77,17 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const [directStep, setDirectStep] = useState<'summary' | 'upload'>('summary');
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
+
+  // Direct-rail "Pay" click: run the readiness check (if provided) before
+  // advancing to the bank instructions step. If the check fails / the parent
+  // takes over, stay on the summary step.
+  const handleDirectSummaryPay = async () => {
+    if (onDirectPay) {
+      const ready = await onDirectPay();
+      if (!ready) return;
+    }
+    setDirectStep('upload');
+  };
 
   const { loading: dataLoader, data } = useQuery(GET_ADMIN_BANK_DETAIL, {
     variables: {
@@ -84,7 +104,8 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const renderPriceBreakdown = (
     buttonLabel: string,
     buttonAction?: () => void,
-    showTerms = false
+    showTerms = false,
+    buttonDisabled = false
   ) => (
     <>
       <div className={styles.payxCard}>
@@ -110,8 +131,13 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
       </div>
 
       <div className={styles.actions}>
-        <button className={styles.primaryButton} type="button" onClick={buttonAction}>
-          {buttonLabel}
+        <button
+          className={styles.primaryButton}
+          type="button"
+          onClick={buttonAction}
+          disabled={buttonDisabled}
+        >
+          {buttonDisabled ? 'Please wait…' : buttonLabel}
         </button>
       </div>
 
@@ -195,8 +221,9 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                 directStep === 'summary' ? (
                   renderPriceBreakdown(
                     typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay',
-                    () => setDirectStep('upload'),
-                    true
+                    handleDirectSummaryPay,
+                    true,
+                    payLoading
                   )
                 ) : (
                   dataLoader ? (
@@ -242,7 +269,8 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                 renderPriceBreakdown(
                   typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay',
                   onPayx,
-                  true
+                  true,
+                  payLoading
                 )
               )}
             </div>

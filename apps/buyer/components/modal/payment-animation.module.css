@@ -59,7 +59,12 @@
     0 1px 3px   rgba(0, 0, 0, 0.04);
   position: relative;
   border: 1px solid #f1f5f9;
-  overflow: hidden;
+  /* Cap to the viewport (overlay has 16px padding top+bottom) and scroll
+     internally so tall content (e.g. Upload Receipt) never clips the
+     Submit button off-screen. */
+  max-height: calc(100vh - 32px);
+  overflow-x: hidden;
+  overflow-y: auto;
   animation: modalFadeIn 350ms cubic-bezier(0.34, 1.15, 0.64, 1) forwards;
 }
 
