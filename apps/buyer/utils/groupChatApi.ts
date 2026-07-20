@@ -370,6 +370,9 @@ export const transformMessageData = (apiMessage: any) => {
   const deliveryStatus = apiMessage.messageDeliveryStatus || 'SENT';
   const statusKey = deliveryStatus === 'READ' ? 'read' : deliveryStatus === 'DELIVERED' ? 'delivered' : 'sent';
   return {
+    // Keep both keys separate: `_id` (Mongo ObjectId) is what the server keys
+    // replies on; `id` (UUID) is used for local rendering/dedup/scroll.
+    _id: apiMessage._id || null,
     id: apiMessage.id || apiMessage._id,
     sender: apiMessage.senderRole || apiMessage.sender || 'buyer',
     senderId: apiMessage.senderId || apiMessage.senderUserId || null,
@@ -385,6 +388,9 @@ export const transformMessageData = (apiMessage: any) => {
       readBy: apiMessage.readBy,
     },
     replyMessageId: apiMessage.replyMessageId || null,
+    // Preserve the full replied-to object so group replies render as replies
+    // (the chat renderer reads `message.replyMessage`). Group-only path.
+    replyMessage: apiMessage.replyMessage || null,
     messageDeliveryStatus: apiMessage.messageDeliveryStatus,
     readBy: apiMessage.readBy,
     mentionedRFQs: apiMessage.mentionedRFQs,

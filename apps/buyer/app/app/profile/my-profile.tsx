@@ -645,6 +645,7 @@ const BuyerProfile = () => {
                       Edit Profile
                     </button>
                     {/* CRB bank: register / verify (micro-deposit) / manage */}
+                    {/* PayX bank accounts disabled — trigger commented out
                     <button
                       type="button"
                       className={profileStyles.menuItem}
@@ -652,6 +653,7 @@ const BuyerProfile = () => {
                     >
                       Bank Accounts (CRB)
                     </button>
+                    */}
                     {getKycStatus(buyerData?.kyc) === false && (
                       <button
                         type="button"
@@ -679,13 +681,16 @@ const BuyerProfile = () => {
                     >
                       Change Password
                     </button>
-                    <button
-                      type="button"
-                      className={profileStyles.menuItem}
-                      onClick={() => handleMenuSelection(handleManageAddress)}
-                    >
-                      Manage Address
-                    </button>
+                    {/* Manage Address: only available once KYC/KYB is verified. */}
+                    {getKycStatus(buyerData?.kyc) === false && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() => handleMenuSelection(handleManageAddress)}
+                      >
+                        Manage Address
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -893,6 +898,7 @@ const BuyerProfile = () => {
         />
       )}
 
+      {/* PayX bank accounts disabled — modal commented out
       {openplaid && (
         <CrbBankModal
           userType="BUYER"
@@ -900,6 +906,7 @@ const BuyerProfile = () => {
           onClose={() => setopenplaid(false)}
         />
       )}
+      */}
       {openChangePassword && (
         <ForgotPassword
           onClose={() => setOpenChangePassword(false)}

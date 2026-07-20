@@ -1140,3 +1140,24 @@ export const ATTACH_FEDEX_PRE_DOCUMENT = gql`
     }
   }
 `;
+
+export const FETCH_PAYMENT_DETAILS = gql`
+  query FetchPaymentDetails($input: FetchPaymentDetailsInput) {
+    fetchPaymentDetails(input: $input) {
+      success
+      message
+      direct {
+        isSenderManual
+        isReceiverManual
+        message
+      }
+      payx {
+        isSenderPayxLinked
+        isReceiverPayxLinked
+        isSenderPrimaryAccount
+        isReceiverPrimaryAccount
+        message
+      }
+    }
+  }
+`;

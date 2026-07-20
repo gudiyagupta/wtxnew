@@ -1,7 +1,7 @@
 import React from 'react';
 
 const BankConfirmationModal = (props: any) => {
-  const { onClose, content = 'Please add your bank account before sending a quote.' } = props;
+  const { onClose, onProceed, content = 'Please add your bank account before sending a quote.' } = props;
 
   return (
     <div
@@ -55,7 +55,11 @@ const BankConfirmationModal = (props: any) => {
             className="btn-internal-5"
             style={{ width: 'calc(50% - 6px)' }}
             onClick={() => {
-              window.location.href = '/app/profile?openBankDetails=true';
+              if (onProceed) {
+                onProceed();
+              } else {
+                window.location.href = '/app/profile?openBankDetails=true';
+              }
               onClose();
             }}
           >
