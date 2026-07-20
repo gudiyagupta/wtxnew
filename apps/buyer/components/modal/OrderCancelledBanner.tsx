@@ -152,9 +152,18 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
               <span style={{ fontSize: '12px', color: colors.bodyText, fontWeight: 600, minWidth: '110px' }}>
                 {order.zendeskTicketId ? 'Zendesk ID' : 'Dispute ID'}
               </span>
-              <span style={{ fontSize: '12px', color: colors.bodyText }}>
-                #{order.zendeskTicketId || order.disputeId}
-              </span>
+              {order.zendeskTicketId ? (
+                <span
+                  onClick={() => { window.location.href = `/app/disputes/${order.zendeskTicketId}`; }}
+                  style={{ fontSize: '12px', color: colors.bodyText, cursor: 'pointer', textDecoration: 'underline' }}
+                >
+                  #{order.zendeskTicketId}
+                </span>
+              ) : (
+                <span style={{ fontSize: '12px', color: colors.bodyText }}>
+                  #{order.disputeId}
+                </span>
+              )}
             </div>
           )}
           {order.disputeStatus && (
