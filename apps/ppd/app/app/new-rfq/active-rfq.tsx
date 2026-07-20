@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useMemo, useState, useEffect } from 'react';
+import { ChangeEvent, useMemo, useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
@@ -200,17 +200,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [showBankModal, setShowBankModal] = useState(false);
   const [pendingRfqId, setPendingRfqId] = useState<string | null>(null);
   const [countriesList, setCountriesList] = useState<any[]>([]);
+  // No location filter by default — only set once the user applies a location
+  // (via Set/Change Location) or picks a quick filter. Reset restores this state.
   const [locationFilter, setLocationFilter] =
-    useState<LocationFilterInput | null>({ type: 'NEAR_ME' });
+    useState<LocationFilterInput | null>(null);
   const [locationLabel, setLocationLabel] = useState('');
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [activeQuickFilter, setActiveQuickFilter] =
-    useState<LocationFilterType | null>('NEAR_ME');
+    useState<LocationFilterType | null>(null);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
   const [countrySearch, setCountrySearch] = useState('');
   const [pendingCountries, setPendingCountries] = useState<string[]>([]);
+  const [isResettingLocation, setIsResettingLocation] = useState(false);
+  const resetWaitingForLoadRef = useRef(false);
 
   // Get PPD ID from cookies
   useEffect(() => {
@@ -310,6 +314,19 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       stopPolling();
     };
   }, [queryInput, startPolling, stopPolling]);
+
+  // Reset button stays in "Resetting..." until the getCombinedRFQs refetch that
+  // clearing the location state triggers has actually gone loading -> loaded,
+  // not just until it happens to already read false on the next render.
+  useEffect(() => {
+    if (!isResettingLocation) return;
+    if (loading) {
+      resetWaitingForLoadRef.current = true;
+    } else if (resetWaitingForLoadRef.current) {
+      resetWaitingForLoadRef.current = false;
+      setIsResettingLocation(false);
+    }
+  }, [isResettingLocation, loading]);
 
   // Fetch user data to determine KYB verification status
   const { data: userData, refetch: refetchUserData } = useQuery(GET_USER_DATA, {
@@ -541,6 +558,31 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     setShowLocationModal(false);
   };
 
+  const handleResetLocation = async () => {
+    setIsResettingLocation(true);
+    try {
+      // Clear the saved location server-side — getCombinedRFQs resolves quickFilter
+      // categories (NEAR_ME/SAME_COUNTRY/...) from this stored location, so leaving
+      // it set would let those keep narrowing results even with no filter selected here.
+      await setPpdServiceLocation({
+        variables: {
+          input: { city: '', state: '', country: '', source: 'MANUAL' },
+        },
+      });
+      setSelectedCountries([]);
+      setLocationFilter(null);
+      setLocationLabel('');
+      setActiveQuickFilter(null);
+      setCurrentPage(0);
+      refetchUserData();
+      // queryInput drops quickFilter/countries once locationFilter/selectedCountries
+      // are cleared, so GetCombinedRFQs refetches automatically on next render —
+      // the effect above watches `loading` to know when that refetch finishes.
+    } catch {
+      setIsResettingLocation(false);
+    }
+  };
+
   const locationModalCurrent = locationLabel
     ? {
         label: locationLabel,
@@ -731,50 +773,72 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             </div>
           )}
 
-          <div
-            style={{
-              alignItems: 'center',
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
-              borderRadius: '12px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              padding: '10px 16px',
-            }}
-          >
+          {(ppdLocation || locationLabel) && (
             <div
               style={{
                 alignItems: 'center',
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '12px',
                 display: 'flex',
-                gap: '8px',
-                fontSize: '14px',
+                justifyContent: 'space-between',
+                padding: '10px 16px',
               }}
             >
-              <i
-                className="fa fa-map-marker"
-                style={{ color: '#1fc16b', fontSize: '16px' }}
-              />
-              <span style={{ color: '#667085' }}>Showing results near:</span>
-              <span style={{ color: '#101828', fontWeight: 700 }}>
-                {locationLabel || ppdLocation?.label || 'Set your location'}
-              </span>
+              <div
+                style={{
+                  alignItems: 'center',
+                  display: 'flex',
+                  gap: '8px',
+                  fontSize: '14px',
+                }}
+              >
+                <i
+                  className="fa fa-map-marker"
+                  style={{ color: '#1fc16b', fontSize: '16px' }}
+                />
+                <span style={{ color: '#667085' }}>Showing results near:</span>
+                <span style={{ color: '#101828', fontWeight: 700 }}>
+                  {locationLabel || ppdLocation?.label}
+                </span>
+              </div>
+              <div style={{ alignItems: 'center', display: 'flex', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowLocationModal(true)}
+                  style={{
+                    background: 'transparent',
+                    border: 0,
+                    color: '#1570EF',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Change Location
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetLocation}
+                  disabled={isResettingLocation}
+                  style={{
+                    background: isResettingLocation ? '#d97706aa' : '#d97706',
+                    border: 0,
+                    borderRadius: '8px',
+                    color: '#ffffff',
+                    cursor: isResettingLocation ? 'default' : 'pointer',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    padding: '6px 14px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isResettingLocation ? 'Resetting...' : 'Reset'}
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowLocationModal(true)}
-              style={{
-                background: 'transparent',
-                border: 0,
-                color: '#1570EF',
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: 600,
-                textDecoration: 'underline',
-              }}
-            >
-              Change Location
-            </button>
-          </div>
+          )}
 
           <div
             style={{
