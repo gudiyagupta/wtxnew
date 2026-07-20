@@ -12,12 +12,14 @@ interface ThirdPartyLogisticsAccordionProps {
   orderData?: any;
   currentStatus?: string;
   tradeDocsSections?: React.ReactNode[];
+  hideHeader?: boolean;
 }
 
 export const DynamicThirdPartyLogisticsAccordion=({
   orderData,
   currentStatus,
   tradeDocsSections,
+  hideHeader = false,
 }: ThirdPartyLogisticsAccordionProps) => {
   // State for shipment cards accordion (multiple services)
   const [expandedShipments, setExpandedShipments] = useState<Record<number, boolean>>({
@@ -369,9 +371,11 @@ export const DynamicThirdPartyLogisticsAccordion=({
   return (
     <div className={styles.container}>
       {/* Static Header */}
-      <div className={styles.header}>
-        <p className={styles.headerText}>All boxes are ready for transport</p>
-      </div>
+      {!hideHeader && (
+        <div className={styles.header}>
+          <p className={styles.headerText}>All boxes are ready for transport</p>
+        </div>
+      )}
 
       {/* Shipment Accordion Items */}
       <div className={styles.shipmentsList}>

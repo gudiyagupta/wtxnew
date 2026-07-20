@@ -644,17 +644,16 @@ const BuyerProfile = () => {
                     >
                       Edit Profile
                     </button>
-                    {/* CRB bank: register / verify (micro-deposit) / manage.
-                        Only available once KYC/KYB is verified (getKycStatus === false). */}
-                    {getKycStatus(buyerData?.kyc) === false && (
-                      <button
-                        type="button"
-                        className={profileStyles.menuItem}
-                        onClick={() => handleMenuSelection(() => setopenplaid(true))}
-                      >
-                        Bank Accounts (CRB)
-                      </button>
-                    )}
+                    {/* CRB bank: register / verify (micro-deposit) / manage */}
+                    {/* PayX bank accounts disabled — trigger commented out
+                    <button
+                      type="button"
+                      className={profileStyles.menuItem}
+                      onClick={() => handleMenuSelection(() => setopenplaid(true))}
+                    >
+                      Bank Accounts (CRB)
+                    </button>
+                    */}
                     {getKycStatus(buyerData?.kyc) === false && (
                       <button
                         type="button"
@@ -899,6 +898,7 @@ const BuyerProfile = () => {
         />
       )}
 
+      {/* PayX bank accounts disabled — modal commented out
       {openplaid && (
         <CrbBankModal
           userType="BUYER"
@@ -906,6 +906,7 @@ const BuyerProfile = () => {
           onClose={() => setopenplaid(false)}
         />
       )}
+      */}
       {openChangePassword && (
         <ForgotPassword
           onClose={() => setOpenChangePassword(false)}

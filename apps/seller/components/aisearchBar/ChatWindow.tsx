@@ -1,7 +1,7 @@
 'use client';
 // third-party
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, Copy, Headphones, ArrowRight, Mic, MicOff, ExternalLink } from 'lucide-react';
+import { X, Send, Copy, Headphones, ArrowRight, Mic, MicOff, ExternalLink, FileText } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 // query
@@ -29,7 +29,6 @@ interface NavigationData {
     redirect_path?: string;
   };
   matched_route?: string;
-  zendesk_articles?: ZendeskArticle[];
 }
 
 interface Message {
@@ -42,7 +41,22 @@ interface Message {
   prompts?: string[];
   navigation?: NavigationData;
   sessionId?: string;
+  // API sends this as a JSON-encoded string or an array, at the top level of the
+  // message — NOT under navigation.zendesk_articles (that field is never populated).
+  zendesk?: string | ZendeskArticle[] | null;
 }
+
+// The API sends `zendesk` as a JSON-encoded string; normalize to an array either way.
+const parseZendeskArticles = (raw: Message['zendesk']): ZendeskArticle[] => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 interface ChatWindowProps {
   initialMessage: string;
@@ -283,6 +297,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           prompts: res.prompts,
           navigation: res.navigation,
           sessionId: res.sessionId,
+          zendesk: res.zendesk,
         },
       ]);
     } catch (err) {
@@ -395,26 +410,30 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           </div>
           {parse(msg.response || '')}
           
-          {/* Zendesk Articles Section */}
-          {msg.navigation?.zendesk_articles && msg.navigation.zendesk_articles.length > 0 && (
-            <div className="zendesk-articles-section">
-              <h6 className="zendesk-articles-title">Related help articles</h6>
-              {msg.navigation.zendesk_articles.map((article, idx) => (
-                <div key={idx} className="zendesk-article-card">
-                  <div className="zendesk-article-content">
-                    <h6 className="zendesk-article-title">{article.title}</h6>
-                    <p className="zendesk-article-snippet">{article.snippet}</p>
-                  </div>
-                  <a 
-                    href={article.url} 
-                    target="_blank" 
+          {/* Zendesk help article thumbnails - only for non-escalated responses */}
+          {!msg?.navigation?.escalation && parseZendeskArticles(msg?.zendesk).length > 0 && (
+            <div className="zendesk-thumbnail-section">
+              <div className="zendesk-thumbnail-grid">
+                {parseZendeskArticles(msg?.zendesk).map((article, idx) => (
+                  <a
+                    key={idx}
+                    href={article.url}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="zendesk-article-link"
+                    className="zendesk-thumbnail-card"
                   >
-                    <ExternalLink size={18} />
+                    <div className="zendesk-thumbnail-media">
+                      <div className="zendesk-thumbnail-icon">
+                        <FileText size={20} />
+                      </div>
+                    </div>
+                    <div className="zendesk-thumbnail-body">
+                      <h6 className="zendesk-thumbnail-title">{article.title}</h6>
+                      <p className="zendesk-thumbnail-snippet">{article.snippet}</p>
+                    </div>
                   </a>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
           
@@ -448,26 +467,30 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           </div>
           {parse(msg.response || '')}
           
-          {/* Zendesk Articles Section */}
-          {msg.navigation?.zendesk_articles && msg.navigation.zendesk_articles.length > 0 && (
-            <div className="zendesk-articles-section">
-              <h6 className="zendesk-articles-title">Related help articles</h6>
-              {msg.navigation.zendesk_articles.map((article, idx) => (
-                <div key={idx} className="zendesk-article-card">
-                  <div className="zendesk-article-content">
-                    <h6 className="zendesk-article-title">{article.title}</h6>
-                    <p className="zendesk-article-snippet">{article.snippet}</p>
-                  </div>
-                  <a 
-                    href={article.url} 
-                    target="_blank" 
+          {/* Zendesk help article thumbnails - only for non-escalated responses */}
+          {!msg?.navigation?.escalation && parseZendeskArticles(msg?.zendesk).length > 0 && (
+            <div className="zendesk-thumbnail-section">
+              <div className="zendesk-thumbnail-grid">
+                {parseZendeskArticles(msg?.zendesk).map((article, idx) => (
+                  <a
+                    key={idx}
+                    href={article.url}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="zendesk-article-link"
+                    className="zendesk-thumbnail-card"
                   >
-                    <ExternalLink size={18} />
+                    <div className="zendesk-thumbnail-media">
+                      <div className="zendesk-thumbnail-icon">
+                        <FileText size={20} />
+                      </div>
+                    </div>
+                    <div className="zendesk-thumbnail-body">
+                      <h6 className="zendesk-thumbnail-title">{article.title}</h6>
+                      <p className="zendesk-thumbnail-snippet">{article.snippet}</p>
+                    </div>
                   </a>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
           

@@ -71,11 +71,13 @@ const BankPayoutModal = ({
           'Receive money through Manual Bank Transfer',
           handleManualBank
         )}
+        {/* PayX bank accounts disabled — option commented out
         {renderOption(
           'Add Bank (PayX)',
           'Receive money through PayX',
           handlePayxBank
         )}
+        */}
       </div>
     </RightSidebarModal>
   );

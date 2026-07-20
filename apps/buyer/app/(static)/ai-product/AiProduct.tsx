@@ -94,6 +94,9 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
       const formattedResult = {
         query,
         response: result?.hits?.hits ?? [],
+        // The API's own `response` field is a text message (e.g. "no products found"),
+        // separate from the hits array above which reuses the same key name here.
+        message: result?.response,
         source: result?.source,
         SessionId: result?.sessionId,
         intent: result?.intent,
@@ -191,6 +194,9 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
                   className="d-flex flex-wrap gap-5"
                 >
                   <h2 className="w-100 my-4">{item?.query}</h2>
+                  {item?.response?.length === 0 && item?.message && (
+                    <p className="w-100 text-center">{item.message}</p>
+                  )}
                   {item?.response?.map((prod: any, prodIdx: number) => (
                     <div
                       key={prod?._id || prodIdx}

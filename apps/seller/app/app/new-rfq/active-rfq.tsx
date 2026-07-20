@@ -1,7 +1,9 @@
 'use client';
 
-import { ChangeEvent, useMemo, useState, useEffect } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { ChangeEvent, useMemo, useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
@@ -27,7 +29,9 @@ import { SET_SELLER_SERVICE_LOCATION } from 'apps/seller/graphql/mutation/rfq';
 import Cookies from 'js-cookie';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { FETCH_PAYMENT_DETAILS } from 'apps/seller/graphql/queries/new-rfq';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import PayXLoginModal from 'apps/seller/components/modal/PayXLoginModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
@@ -199,6 +203,7 @@ const formatCountLabel = (totalItems: number) => {
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
+  const router = useRouter();
   const [hasFetched, setHasFetched] = useState(false);
   const [displayedRfqs, setDisplayedRfqs] = useState<RfqItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -216,10 +221,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
-  const [locationFilter, setLocationFilter] = useState<LocationFilterInput | null>({ type: 'NEAR_ME' });
+  // No location filter by default — only set once the user applies a location
+  // (via Set/Change Location) or picks a quick filter. Reset restores this state.
+  const [locationFilter, setLocationFilter] = useState<LocationFilterInput | null>(null);
   const [locationLabel, setLocationLabel] = useState('');
   const [showLocationModal, setShowLocationModal] = useState(false);
-  const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>('NEAR_ME');
+  const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>(null);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -228,6 +235,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [aiRecommended, setAiRecommended] = useState(false);
   const [recommendedRfqPage, setRecommendedRfqPage] = useState(0);
   const [otherRfqPage, setOtherRfqPage] = useState(0);
+  const [isResettingLocation, setIsResettingLocation] = useState(false);
+  const resetWaitingForLoadRef = useRef(false);
 
   const [alertText, setAlertText] = useState<{
     title: string;
@@ -389,6 +398,19 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       stopPolling();
     };
   }, [queryInput, startPolling, stopPolling]);
+
+  // Reset button stays in "Resetting..." until the getCombinedRFQs refetch that
+  // clearing the location state triggers has actually gone loading -> loaded,
+  // not just until it happens to already read false on the next render.
+  useEffect(() => {
+    if (!isResettingLocation) return;
+    if (loading) {
+      resetWaitingForLoadRef.current = true;
+    } else if (resetWaitingForLoadRef.current) {
+      resetWaitingForLoadRef.current = false;
+      setIsResettingLocation(false);
+    }
+  }, [isResettingLocation, loading]);
   // api - get user details
   const { data: sellerData, refetch: refetchSellerData } = useQuery(GET_USER_DETAILS, {
     variables: {
@@ -412,6 +434,24 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const [setSellerServiceLocation] = useMutation(SET_SELLER_SERVICE_LOCATION);
+
+  // Pre-payment readiness check (sender-only: backend derives sender from token).
+  // Gates the quotation flow: navigate only when the backend returns an empty
+  // message; otherwise surface the message via toast.
+  const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    fetchPolicy: 'network-only',
+  });
+  // Tracks which RFQ's Submit Quotation is currently in flight (loading state).
+  const [submittingRfqId, setSubmittingRfqId] = useState<string | null>(null);
+  // PayX not-linked prompt: confirm popup -> PayX login modal.
+  const [showPayxLinkAlert, setShowPayxLinkAlert] = useState(false);
+  const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
+  // RFQ to resume once the PayX account is linked.
+  const [payxPending, setPayxPending] = useState<
+    { rfqId: string; type: 'open' | 'invited' } | null
+  >(null);
+  // PayX not-linked message from fetchPaymentDetails (shown in the prompt).
+  const [payxLinkMessage, setPayxLinkMessage] = useState('');
 
   const sellerLocation: LocationState | null = useMemo(() => {
     // Prefer saved serviceLocation over registrationInformation/address
@@ -565,6 +605,32 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       filterType
     );
     setShowLocationModal(false);
+  };
+
+  const handleResetLocation = async () => {
+    setIsResettingLocation(true);
+    try {
+      // Clear the saved location server-side — getCombinedRFQs resolves quickFilter
+      // categories (NEAR_ME/SAME_COUNTRY/...) from this stored location, so leaving
+      // it set would let those keep narrowing results even with no filter selected here.
+      await setSellerServiceLocation({
+        variables: {
+          sellerId: currentSeller,
+          input: { city: '', state: '', country: '', source: 'MANUAL' },
+        },
+      });
+      setSelectedCountries([]);
+      setLocationFilter(null);
+      setLocationLabel('');
+      setActiveQuickFilter(null);
+      setCurrentPage(0);
+      refetchSellerData();
+      // queryInput drops quickFilter/countries once locationFilter/selectedCountries
+      // are cleared, so GetCombinedRFQs refetches automatically on next render —
+      // the effect above watches `loading` to know when that refetch finishes.
+    } catch {
+      setIsResettingLocation(false);
+    }
   };
 
   const handleCheckOnboarding = () => {
@@ -797,18 +863,78 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   };
 
 
-  const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
-    console.log("type", type);
-    console.log("rfqId", rfqId);
-    if (rfqId) {
-     const isAllowed: boolean = validateBeforeSubmit();
-      if (isAllowed) {
-        if (type === 'invited') {
-          window.location.href = `/app/invited-rfq-submit-quote/${rfqId}`;
-        } else {
-          window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
-        }
+  const handleSubmitQuotation = async (rfqId: string, type: 'open' | 'invited') => {
+    if (!rfqId || submittingRfqId) {
+      return;
+    }
+    const isAllowed: boolean = validateBeforeSubmit();
+    if (!isAllowed) {
+      return;
+    }
+    // Pre-payment readiness check before entering the quotation flow.
+    // Sender-only: empty input, backend derives the sender from the token.
+    // Navigate only when both direct.message and payx.message are empty ("");
+    // otherwise surface the non-empty message(s) via toast.
+    setSubmittingRfqId(rfqId);
+    try {
+      const { data } = await fetchPaymentDetails({ variables: { input: {} } });
+      const paymentDetails = data?.fetchPaymentDetails;
+      const directMessage = paymentDetails?.direct?.message ?? '';
+      const payxMessage = paymentDetails?.payx?.message ?? '';
+
+      // Sender has neither a manual bank account nor a linked PayX account:
+      // surface the PayX message and prompt the user to link PayX.
+      if (
+        paymentDetails?.direct?.isSenderManual === false &&
+        paymentDetails?.payx?.isSenderPayxLinked === false
+      ) {
+        setPayxLinkMessage(payxMessage);
+        setPayxPending({ rfqId, type });
+        setShowPayxLinkAlert(true);
+        return;
       }
+
+      const blockingMessage = [directMessage, payxMessage]
+        .filter(Boolean)
+        .join('\n');
+
+      if (!blockingMessage) {
+        const path =
+          type === 'invited'
+            ? `/app/invited-rfq-submit-quote/${rfqId}`
+            : `/app/open-rfq-quote-form/${rfqId}`;
+        router.push(path);
+        return;
+      }
+
+      toast.error(blockingMessage);
+    } catch (err) {
+      console.error('[fetchPaymentDetails] seller error', err);
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setSubmittingRfqId(null);
+    }
+  };
+
+  // "Yes" on the PayX link prompt -> open the PayX login modal.
+  const handleConfirmPayxLink = () => {
+    setShowPayxLinkAlert(false);
+    setShowPayxLoginModal(true);
+  };
+
+  // "No" on the PayX link prompt -> dismiss and drop the pending RFQ.
+  const handleCancelPayxLink = () => {
+    setShowPayxLinkAlert(false);
+    setPayxPending(null);
+  };
+
+  // Once the PayX account is linked, close the modal and resume the quote flow.
+  const handleSuccessLinkPayx = () => {
+    setShowPayxLoginModal(false);
+    const pending = payxPending;
+    setPayxPending(null);
+    if (pending) {
+      handleSubmitQuotation(pending.rfqId, pending.type);
     }
   };
 
@@ -888,22 +1014,44 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               </div>
             )}
 
-            <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
-              <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
-                <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
-                <span style={{ color: '#667085' }}>Showing results near:</span>
-                <span style={{ color: '#101828', fontWeight: 700 }}>
-                  {locationLabel || sellerLocation?.label || 'Set your location'}
-                </span>
+            {(sellerLocation || locationLabel) && (
+              <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
+                <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
+                  <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
+                  <span style={{ color: '#667085' }}>Showing results near:</span>
+                  <span style={{ color: '#101828', fontWeight: 700 }}>
+                    {locationLabel || sellerLocation?.label}
+                  </span>
+                </div>
+                <div style={{ alignItems: 'center', display: 'flex', gap: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowLocationModal(true)}
+                    style={{ background: 'transparent', border: 0, color: '#1570EF', cursor: 'pointer', fontSize: '13px', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    Change Location
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetLocation}
+                    disabled={isResettingLocation}
+                    style={{
+                      background: isResettingLocation ? '#d97706aa' : '#d97706',
+                      border: 0,
+                      borderRadius: '8px',
+                      color: '#ffffff',
+                      cursor: isResettingLocation ? 'default' : 'pointer',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      padding: '6px 14px',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {isResettingLocation ? 'Resetting...' : 'Reset'}
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowLocationModal(true)}
-                style={{ background: 'transparent', border: 0, color: '#1570EF', cursor: 'pointer', fontSize: '13px', fontWeight: 600, textDecoration: 'underline' }}
-              >
-                Change Location
-              </button>
-            </div>
+            )}
 
             <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between' }}>
               <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -1133,6 +1281,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                             key={rfq.id}
                             rfq={rfq}
                             onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                             showMoreOptions={false}
                           />
                         ))}
@@ -1166,6 +1315,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                           key={rfq.id}
                           rfq={rfq}
                           onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                           showMoreOptions={false}
                         />
                       ))}
@@ -1220,6 +1370,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       <RfqCard
                         rfq={rfq}
                         onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                         showMoreOptions={false}
                       />
                     </motion.div>
@@ -1257,6 +1408,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                               key={rfq.id}
                               rfq={rfq}
                               onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                               showMoreOptions={false}
                             />
                           ))}
@@ -1310,6 +1462,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                               key={rfq.id}
                               rfq={rfq}
                               onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                               showMoreOptions={false}
                             />
                           ))}
@@ -1365,6 +1518,28 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             }}
             textLine1={alertText.line1}
             textLine2={alertText.line2}
+          />
+        )}
+        {showPayxLinkAlert && (
+          <AlertWarningModal
+            variant="default"
+            title="Link PayX Account"
+            textLine1={payxLinkMessage || 'Your PayX account is not linked yet.'}
+            textLine2="Would you like to link it now?"
+            primaryCtaLabel="Yes"
+            secondaryCtaLabel="No"
+            handleAlert={handleConfirmPayxLink}
+            handleClose={handleCancelPayxLink}
+          />
+        )}
+        {showPayxLoginModal && (
+          <PayXLoginModal
+            handleClose={() => {
+              setShowPayxLoginModal(false);
+              setPayxPending(null);
+            }}
+            handleSuccessPayXLogin={() => setShowPayxLoginModal(false)}
+            handleSuccessLinkPayx={handleSuccessLinkPayx}
           />
         )}
         <LocationSelectModal

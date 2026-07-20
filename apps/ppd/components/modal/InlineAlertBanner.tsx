@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface InlineAlertBannerProps {
   textLine1: string;
@@ -13,16 +14,26 @@ const InlineAlertBanner: React.FC<InlineAlertBannerProps> = ({
   onProceed,
   onClose,
 }) => {
-  return (
+  // Render through a portal on <body> so the fixed overlay is positioned
+  // against the viewport, not a transformed ancestor. This banner is used
+  // inside framer-motion sections whose `transform` would otherwise turn
+  // `position: fixed` into `position: absolute`, offsetting the overlay and
+  // clipping it behind the sidebar. Mount-guard avoids SSR hydration issues.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  const overlay = (
     <div
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 1050,
+        zIndex: 100001,
         background: 'rgba(0,0,0,0.45)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: '16px',
       }}
     >
       <div
@@ -89,6 +100,8 @@ const InlineAlertBanner: React.FC<InlineAlertBannerProps> = ({
       </div>
     </div>
   );
+
+  return createPortal(overlay, document.body);
 };
 
 export default InlineAlertBanner;
