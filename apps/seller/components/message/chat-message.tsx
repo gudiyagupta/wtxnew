@@ -116,6 +116,23 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     if (replyMsg.sender === 'transx' || replyMsg.sender === 'gox') return 'TransX';
     return 'User';
   };
+
+  // A message's embedded reply reference is unreliable: group loads keep it in
+  // `replyMessage` (a stub whose senderName/content the server omits) while direct
+  // chats keep it in `replyMessageId` (a full object OR a bare id string). Resolve the
+  // full original from the loaded list by id so the preview shows the real owner + text;
+  // fall back to whatever embedded copy we have.
+  const getRepliedMessage = (msg: any) => {
+    const embedded =
+      msg?.replyMessage ||
+      (typeof msg?.replyMessageId === 'object' ? msg.replyMessageId : null);
+    const rid =
+      embedded?._id ||
+      embedded?.id ||
+      (typeof msg?.replyMessageId === 'string' ? msg.replyMessageId : null);
+    const found = rid && messageList?.find((m: any) => m?._id === rid || m?.id === rid);
+    return found || embedded || null;
+  };
   const getSenderAvatar = (message: any) => {
     if (!isGroupChat || message?.sender === 'seller') return null;
     return message?.senderAvatar ?? null;
@@ -168,16 +185,17 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     const messagesByDate: any = {};
     const list = searchMessage?.length ? searchMessageList : messageList;
     list?.forEach((message: any) => {
-      // Group by the message's local calendar date so the day header matches
-      // the locally displayed time (a late-night message can be next-day UTC).
-      if (!message?.updatedAt) {
+      // Group by createdAt (send day), NOT updatedAt: read/delivery-status
+      // updates bump updatedAt and would move an older message under a later
+      // day's header, breaking the conversation order.
+      if (!message?.createdAt) {
         return;
       }
-      const updatedAtDate = moment.utc(message.updatedAt).local().format('YYYY-MM-DD');
-      if (!messagesByDate[updatedAtDate]) {
-        messagesByDate[updatedAtDate] = [];
+      const createdAtDate = moment.utc(message.createdAt).local().format('YYYY-MM-DD');
+      if (!messagesByDate[createdAtDate]) {
+        messagesByDate[createdAtDate] = [];
       }
-      messagesByDate[updatedAtDate].push(message);
+      messagesByDate[createdAtDate].push(message);
     });
     return messagesByDate;
   };
@@ -334,40 +352,40 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         } message-hover-container`}
                       >
                         {/* Reply Message with Integrated Reply */}
-                        {message?.replyMessage ? (
+                        {(message?.replyMessage || message?.replyMessageId) ? (
                           <div className={`reply-message-container mb-2 ${message?.sender === 'seller' ? 'reply-message-sender' : 'reply-message-receiver'}`}>
                             <div className="integrated-reply-bubble">
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
                                 <span className="replied-sender-name" translate="no">
-                                  {getReplySenderLabel(message.replyMessage)}
+                                  {getReplySenderLabel(getRepliedMessage(message))}
                                 </span>
                                 <span className="replied-timestamp">
-                                  {message.replyMessage.updatedAt ? 
-                                    new Date(message.replyMessage.updatedAt).toLocaleString('en-US', {
+                                  {getRepliedMessage(message)?.updatedAt ?
+                                    new Date(getRepliedMessage(message).updatedAt).toLocaleString('en-US', {
                                       month: '2-digit',
                                       day: '2-digit',
                                       year: 'numeric',
                                       hour: '2-digit',
                                       minute: '2-digit',
                                       hour12: true
-                                    }).replace(',', '') : 
+                                    }).replace(',', '') :
                                     ''}
                                 </span>
                               </div>
-                              
+
                               {/* Replied Message Content */}
-                              <div 
+                              <div
                                 className="replied-message-content"
-                                onClick={() => scrollToMessage(message.replyMessage.id)}
+                                onClick={() => scrollToMessage(getRepliedMessage(message)?.id || getRepliedMessage(message)?._id)}
                                 style={{ cursor: 'pointer' }}
                               >
                                 <div className="replied-line"></div>
                                 <span className="replied-text">
-                                  {message.replyMessage.content?.text ? (
-                                    message.replyMessage.content.text.length > 50 
-                                      ? `${message.replyMessage.content.text.substring(0, 50)}...`
-                                      : message.replyMessage.content.text
+                                  {getRepliedMessage(message)?.content?.text ? (
+                                    getRepliedMessage(message).content.text.length > 50
+                                      ? `${getRepliedMessage(message).content.text.substring(0, 50)}...`
+                                      : getRepliedMessage(message).content.text
                                   ) : (
                                     <span className="text-muted">Media message</span>
                                   )}
@@ -496,7 +514,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           </div>
                         )}
                         {/* Regular message text (only if not a reply) */}
-                        {!message?.replyMessage && message?.content?.text && (
+                        {!(message?.replyMessage || message?.replyMessageId) && message?.content?.text && (
                           <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'seller' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
                             <p className="mb-0 ms-3">
                               {message?.content?.text}
@@ -515,7 +533,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         )}
 
                         <small className="d-block pt-0 me-1 d-flex align-items-center gap-1">
-                          {formatLocalDate(message?.updatedAt, 'h:mm A')}
+                          {formatLocalDate(message?.createdAt, 'h:mm A')}
                           {message?.sender === 'seller' && (
                             <span className="message-status-icon">
                               {message?.status === 'read' ? (

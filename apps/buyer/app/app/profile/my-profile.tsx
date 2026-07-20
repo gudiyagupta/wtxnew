@@ -681,13 +681,16 @@ const BuyerProfile = () => {
                     >
                       Change Password
                     </button>
-                    <button
-                      type="button"
-                      className={profileStyles.menuItem}
-                      onClick={() => handleMenuSelection(handleManageAddress)}
-                    >
-                      Manage Address
-                    </button>
+                    {/* Manage Address: only available once KYC/KYB is verified. */}
+                    {getKycStatus(buyerData?.kyc) === false && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() => handleMenuSelection(handleManageAddress)}
+                      >
+                        Manage Address
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

@@ -262,6 +262,13 @@ export default function QuoteDetailPage({
   const [profileImageOverride, setProfileImageOverride] = useState<string>('');
   const [profileImageError, setProfileImageError] = useState(false);
   const markReadTriggeredRef = useRef<Record<string, boolean>>({});
+  // Guards the PayX Manual Bank Transfer auto-refresh: prevents the polling
+  // fallback and the `orderPurchased` socket flow from both settling the same
+  // payment. Reset each time the PayX modal opens.
+  const payxSettledRef = useRef(false);
+  // Order status captured when the PayX modal opens, so the poll only reacts to
+  // a *change* (i.e. the payment actually settling), not a pre-existing status.
+  const payxBaselineStatusRef = useRef<string | undefined>(undefined);
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -744,6 +751,9 @@ export default function QuoteDetailPage({
   const acceptRFQHandler = async (paymentId: any) => {
     if (!quoteId) return;
 
+    // The `orderPurchased` socket flow is settling this payment; keep the PayX
+    // Manual Bank Transfer poll fallback from also firing for the same order.
+    payxSettledRef.current = true;
     setLoading(true);
 
     try {
@@ -833,12 +843,16 @@ export default function QuoteDetailPage({
 
         // window.localStorage.setItem('rfqTabIndex', '2');
       } else {
+        // Accept failed: allow the poll fallback to settle a later confirmation.
+        payxSettledRef.current = false;
         toast.error(message || 'Failed to accept RFQ');
         setIsComponentVisible(false);
       }
       setLoading(false);
     } catch (err: any) {
       console.error(err);
+      // Accept errored: allow the poll fallback to settle a later confirmation.
+      payxSettledRef.current = false;
       toast.error(err.message || 'An error occurred while accepting RFQ');
       setLoading(false);
       setIsComponentVisible(false);
@@ -1031,7 +1045,12 @@ export default function QuoteDetailPage({
   }, [quoteId, QuoteDetail?.newQuote, MarkQuoteRead]);
 
   // Get Current Order Status for Status Tracker
-  const { data: orderStatusData } = useQuery(
+  const {
+    data: orderStatusData,
+    refetch: refetchOrderStatus,
+    startPolling: startOrderStatusPolling,
+    stopPolling: stopOrderStatusPolling,
+  } = useQuery(
     GET_CURRENT_ORDER_STATUS,
     {
       variables: {
@@ -1075,6 +1094,51 @@ export default function QuoteDetailPage({
 
   // Get current order status
   const currentOrderStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
+
+  // PayX Manual Bank Transfer auto-refresh.
+  // With an instant PayX payment the `orderPurchased` socket event arrives quickly
+  // and drives acceptRFQHandler. With a Manual Bank Transfer the payment is confirmed
+  // asynchronously (funds settle later), so that socket event can be delayed or never
+  // reach this client even though PayX has marked the payment successful and the order
+  // has settled server-side. Relying on the socket alone leaves the page stuck on the
+  // "Waiting for PayX app..." modal. While the PayX modal is open we poll the order
+  // status; when it changes we know the payment settled and refresh the page.
+  useEffect(() => {
+    if (!PayxOpen) return;
+    payxSettledRef.current = false;
+    payxBaselineStatusRef.current = currentOrderStatus;
+    startOrderStatusPolling?.(5000);
+    return () => {
+      stopOrderStatusPolling?.();
+    };
+    // Intentionally only depends on PayxOpen: we snapshot the baseline status once,
+    // when the modal opens, and stop polling when it closes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [PayxOpen]);
+
+  useEffect(() => {
+    if (!PayxOpen || payxSettledRef.current) return;
+    // An order status only exists once the payment has been received server-side, so a
+    // status that appears (or changes) while we are waiting means the payment settled.
+    if (currentOrderStatus && currentOrderStatus !== payxBaselineStatusRef.current) {
+      payxSettledRef.current = true;
+      stopOrderStatusPolling?.();
+      setPAyxOpen(false);
+      setOptionMethod(false);
+      setPayxResponse([]);
+      setShowPayButton(false);
+      setShowPaymentSection(false);
+      // Refresh RFQ + order details so the status tracker reflects the new state.
+      sourcing === 'TransxRFQ'
+        ? refetchTransxRFQDetails()
+        : sourcing === 'PpdrRFQ'
+          ? refetchPPDRFQDetails()
+          : refetchRFQDetails();
+      refetchOrderStatus?.();
+      toast.success('Payment received. Your order status has been updated.');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [PayxOpen, currentOrderStatus, sourcing]);
   const isVerifiedProfile = Boolean(
     quoteData?.sellerVerified ||
     quoteData?.ppdVerified ||

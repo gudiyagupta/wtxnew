@@ -180,22 +180,51 @@ const LocationSelectModal = ({
     setError('');
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const detectedLocation: LocationState = {
-          label: formatCoordinateLabel(position.coords.latitude, position.coords.longitude, currentLocation),
+        const { latitude, longitude } = position.coords;
+
+        // Fallback used only when reverse geocoding is unavailable or fails.
+        const coordinateFallback: LocationState = {
+          label: formatCoordinateLabel(latitude, longitude, currentLocation),
           countryCode: currentLocation?.countryCode || '',
           countryName: currentLocation?.countryName,
           state: currentLocation?.state || '',
-          lat: position.coords.latitude,
-          lon: position.coords.longitude,
+          lat: latitude,
+          lon: longitude,
         };
-        setIsDetecting(false);
-        applyLocation(detectedLocation);
+
+        // Reverse geocode the detected coordinates into a real place. Previously the
+        // detected point was labelled with the *previous* location's country/state
+        // (or bare coordinates), so auto-detect appeared to do nothing / pick the
+        // wrong place. Google Maps is already loaded on the page (see isMapsReady).
+        const geocoder = (window as any).google?.maps?.Geocoder
+          ? new (window as any).google.maps.Geocoder()
+          : null;
+
+        if (!geocoder) {
+          setIsDetecting(false);
+          applyLocation(coordinateFallback);
+          return;
+        }
+
+        geocoder.geocode(
+          { location: { lat: latitude, lng: longitude } },
+          (results: any[], status: string) => {
+            setIsDetecting(false);
+            const parsed =
+              status === 'OK' && results?.length
+                ? parseGooglePlaceLocation(results[0])
+                : null;
+            applyLocation(
+              parsed ? { ...parsed, lat: latitude, lon: longitude } : coordinateFallback
+            );
+          }
+        );
       },
       () => {
         setIsDetecting(false);
         setError('Unable to detect your location. Please select a recent location or country filter.');
       },
-      { enableHighAccuracy: false, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 

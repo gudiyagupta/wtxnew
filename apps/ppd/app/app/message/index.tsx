@@ -71,10 +71,13 @@ const Message = () => {
   const joinTimeoutRef = useRef<any>(null);
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
-  const [value, setValue] = useState<string>('');
+  // NOTE: the message draft text now lives inside <ChatBox /> (local state) so
+  // typing does not re-render this whole page on every keystroke. The text is
+  // handed back to sendMessageHandler(text) only when a message is actually sent.
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
+  console.log("🚀 ~ Message ~ messageList:", messageList)
   const selectedUserIdRef = useRef<string | null>(null);
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
 
@@ -506,6 +509,7 @@ const Message = () => {
     if (!Messagesocket || !isGroupChat) return;
     const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
     const handleGroupMessage = (payload: any) => {
+      console.log("🚀 ~ Message ~ group socket message (raw):", payload);
       const { data, groupId, unreadCount } = payload || {};
       if (!data || !groupId) return;
       if (groupId === currentGroupId) {
@@ -608,7 +612,14 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        setMessageList(messages.map((msg: any) => transformMessageData(msg)));
+        console.log("🚀 ~ Message ~ group message list (raw):", messages);
+        // Order chronologically by createdAt (raw arrives newest-first, so this is
+        // its inverse). createdAt not updatedAt: read receipts bump updatedAt.
+        setMessageList(
+          messages
+            .map((msg: any) => transformMessageData(msg))
+            .sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+        );
       } catch { setMessageList([]); }
       setmesssageLoading(false);
     } else {
@@ -627,7 +638,7 @@ const Message = () => {
     if (isGroup) {
       setmesssageLoading(true);
       const groupChatId = user.groupChatId || user.id;
-      getGroupMessages(groupChatId).then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg)))).catch(() => setMessageList([])).finally(() => setmesssageLoading(false));
+      getGroupMessages(groupChatId).then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg)).sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))).catch(() => setMessageList([])).finally(() => setmesssageLoading(false));
     } else {
       joinGroupHandler(user.id);
     }
@@ -685,7 +696,8 @@ const Message = () => {
     selectChat(user, index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
-    setValue('');
+    // Draft text clears automatically: ChatBox remounts when selectedUser changes
+    // (wrapper is keyed by selectedUser?.groupChatId || selectedUser?.id).
   };
 
   const handleBackToList = () => {
@@ -720,14 +732,21 @@ const Message = () => {
     if (!Messagesocket) return;
 
     const handleUserMessage = (data: any) => {
+      console.log("🚀 ~ Message ~ socket userMessages (raw):", data?.items);
+      // Order by createdAt (immutable send time), NOT updatedAt: read/delivery
+      // status updates bump updatedAt (a bulk read-receipt can stamp many
+      // messages with the same updatedAt), which scrambles the conversation order.
       const updatedList = [...(data?.items || [])]?.sort(
         (a: any, b: any) =>
-          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+          new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
       )
       .map((message: any) => ({
         ...message,
         status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-        replyMessageId: message.replyMessageId || null,
+        // The UI renders the reply quote from `replyMessage`, but the server
+        // sends the replied-to object as `replyMessageId`. Expose it under the
+        // field the UI reads so loaded replies render as replies (not plain).
+        replyMessage: message.replyMessageId || null,
       }));
       setMessageList(updatedList || []);
 
@@ -808,7 +827,7 @@ const Message = () => {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, { chatId: selectedUser?.id });
       setmesssageLoading(true);
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
-        const updatedList = [...(data?.items || [])]?.sort((a: any, b: any) => new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()).map((message: any) => ({ ...message, status: message.messageDeliveryStatus?.toLowerCase() || 'sent', replyMessage: message.replyMessageId || null }));
+        const updatedList = [...(data?.items || [])]?.sort((a: any, b: any) => new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()).map((message: any) => ({ ...message, status: message.messageDeliveryStatus?.toLowerCase() || 'sent', replyMessage: message.replyMessageId || null }));
         setMessageList(updatedList || []);
         setmesssageLoading(false);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
@@ -1064,12 +1083,12 @@ const Message = () => {
     });
   };
 
-  const createMessageHandler = async (Id?: any) => {
+  const createMessageHandler = async (Id?: any, text = '') => {
     const CreateMessageBody = {
       chatId: Id ? Id : selectedUser?.id,
-      ...(value?.length && {
+      ...(text?.length && {
         content: {
-          text: value,
+          text: text,
           type: 'text',
         },
       }),
@@ -1080,101 +1099,98 @@ const Message = () => {
       ...(mentionedRfqList?.length > 0 && {
         mentionedRFQs: mentionedRfqList,
       }),
-      ...(replyToMessage?._id && {
-        replyMessageId: replyToMessage._id,
+      // Server-loaded messages expose a top-level `id` (UUID) but no `_id`, so
+      // fall back to `id` — otherwise direct-chat replies were sent without the
+      // reply reference. Mirrors the group-chat path (sendGroupMessage).
+      ...((replyToMessage?._id || replyToMessage?.id) && {
+        replyMessageId: replyToMessage?._id || replyToMessage?.id,
       }),
     };
-    const tempMessage = {
-      sender: 'ppd',
-      __typename: 'Message',
-      content: CreateMessageBody.content || null,
-      mentionedRFQs: CreateMessageBody.mentionedRFQs || null,
-      mentionedPOs: CreateMessageBody.mentionedPOs || null,
-      replyMessage: replyToMessage || null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      id: crypto.randomUUID(), // Temporary ID before server response
-      chatId: CreateMessageBody.chatId,
-      media: CreateMessageBody.media || null,
-      status: 'sent', // Initial status
-      messageDeliveryStatus: 'SENT',
-    };
-
     try {
-      // Server rejected the message (e.g. the chat is blocked): remove the
-      // optimistic temp message so the UI matches what was actually persisted.
+      // No optimistic message. A client-side temp used `crypto.randomUUID()` with
+      // no `_id`; because the create ack does not reliably return the saved
+      // message, that random id persisted until refresh, and replying to it sent
+      // a reply reference the server could not resolve. Instead we depend on the
+      // socket: once the server has the message we re-request the thread
+      // (joinGroup -> userMessages), and the USER_MESSAGE listener replaces the
+      // list with real server data (correct id/_id).
+      let resynced = false;
+      const resyncThread = () => {
+        if (resynced) return;
+        resynced = true;
+        if (CreateMessageBody.chatId) {
+          Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
+            chatId: CreateMessageBody.chatId,
+          });
+        }
+      };
+
+      // Server rejected the message (e.g. blocked chat): surface it and block the
+      // safety-net resync since nothing was persisted.
       const handleCreateMessageError = (response: any) => {
-        setMessageList((prevMessages: any) =>
-          prevMessages.filter((msg: any) => msg.id !== tempMessage.id)
-        );
+        resynced = true;
         handleMessageResponse(response);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
       };
 
-      const handleCreateMessageSuccess = (serverMessage: any) => {
-        if (serverMessage?.success && serverMessage?.data) {
-          // Replace temp message with actual server message
-          setMessageList((prevMessages: any) => {
-            const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
-            return [...filteredMessages, {
-              ...serverMessage.data,
-              status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
-              replyMessage: serverMessage.data.replyMessageId || null,
-            }];
-          });
-        }
+      // On ack, resync immediately (fast path).
+      const handleCreateMessageSuccess = () => {
+        resyncThread();
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
       };
 
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
       Messagesocket.emit(
         SOCKET_MESSAGE_EVENTS.CREATE_MESSAGE,
         CreateMessageBody
       );
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleCreateMessageError);
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleCreateMessageSuccess);
 
-      // Add temp message immediately for optimistic UI
-      setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
+      // Safety net: the create ack is unreliable for this event, so resync shortly
+      // after emitting so the message still appears (with real ids) even if no ack
+      // arrives. The `resynced` guard prevents a duplicate reload when the ack does.
+      setTimeout(resyncThread, 700);
     } catch (err: any) {
       toast.error(err);
       console.log(err.message);
     }
   };
 
-  const sendMessageHandler = async () => {
+  const sendMessageHandler = async (text = ''): Promise<boolean> => {
     try {
       if (isGroupChat && (selectedUser?.groupChatId || selectedUser?.id)) {
         const groupChatId = selectedUser.groupChatId || selectedUser.id;
-        if (!value.trim() && media.length === 0) return;
+        if (!text.trim() && media.length === 0) return false;
         try { Messagesocket?.emit('groupChat:typing', { groupId: groupChatId, type: 'stopTyping' }); } catch {}
-        const message = await sendGroupMessage(groupChatId, value, media.length > 0 ? media : undefined, replyToMessage?._id || replyToMessage?.id, mentionedRfqList?.length ? mentionedRfqList.map((r: any) => ({ id: r.id || r, type: r.type || 'RFQ' })) : undefined, mentionedPoList?.length ? mentionedPoList.map((p: any) => ({ id: p.id || p, type: p.type || 'PO' })) : undefined);
+        const message = await sendGroupMessage(groupChatId, text, media.length > 0 ? media : undefined, replyToMessage?._id || replyToMessage?.id, mentionedRfqList?.length ? mentionedRfqList.map((r: any) => ({ id: r.id || r, type: r.type || 'RFQ' })) : undefined, mentionedPoList?.length ? mentionedPoList.map((p: any) => ({ id: p.id || p, type: p.type || 'PO' })) : undefined);
         if (message) {
           const transformedMessage = transformMessageData(message);
           setMessageList((prev: any[]) => (prev.some((msg: any) => msg.id === transformedMessage.id) ? prev : [...prev, transformedMessage]));
         }
-        setValue('');
         setMedia([]);
         setMentionedPoList([]);
         setMentionedRfqList([]);
         setReplyToMessage(null);
-        return;
+        return true;
       }
       let chatId = selectedUser?.id;
       if (!chatId) chatId = await createChatHandler();
       if (chatId?.length) {
-        await createMessageHandler(chatId);
+        await createMessageHandler(chatId, text);
         setActiveChatIndex(0);
-        setValue('');
         setMedia([]);
         setMentionedPoList([]);
         setMentionedRfqList([]);
         setReplyToMessage(null);
         if (messageId) setMessageId('');
+        return true;
       }
+      return false;
     } catch {
       console.log('error');
+      return false;
     }
   };
 
@@ -1330,8 +1346,6 @@ const Message = () => {
                               media={media}
                               mentionedPoList={mentionedPoList}
                               mentionedRfqList={mentionedRfqList}
-                              value={value}
-                              setValue={setValue}
                               sendMessageHandler={sendMessageHandler}
                               setOpenMessageOrder={setOpenMessageOrder}
                               setOpenRFD={setOpenRFD}

@@ -32,9 +32,7 @@ interface ChatBoxProps {
   mentionedRfqList: { id: string }[];
   taggedProduct?: ProductItem;
   onRemoveProduct?: () => void;
-  value: string;
-  setValue: (value: string) => void;
-  sendMessageHandler: () => void;
+  sendMessageHandler: (text: string) => Promise<boolean> | boolean | void;
   setOpenMessageOrder: (open: boolean) => void;
   setOpenRFD: (open: boolean) => void;
   setMedia: React.Dispatch<React.SetStateAction<MediaItem[]>>;
@@ -54,8 +52,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   mentionedRfqList = [],
   taggedProduct,
   onRemoveProduct,
-  value,
-  setValue,
   sendMessageHandler,
   setOpenMessageOrder,
   setOpenRFD,
@@ -69,6 +65,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onMentionSelect,
   isBlockedByMe = false,
 }) => {
+  // Draft text is owned locally so typing only re-renders ChatBox, not the
+  // whole message page. It resets naturally because the parent remounts ChatBox
+  // when the selected chat changes.
+  const [value, setValue] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -230,6 +230,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
   const handleRemoveImage = (url: string) => {
     setMedia((prev) => prev.filter((item) => item.url !== url));
+  };
+
+  // Send the message and clear the draft only when the parent confirms success
+  // (mirrors the old behaviour where setValue('') ran on the success path only).
+  const handleSend = async () => {
+    if (isDisabled) return;
+    const sent = await sendMessageHandler(value);
+    if (sent) setValue('');
   };
 
   const openAttachmentViewer = (attachments: MediaItem[], initialIndex: number = 0) => {
@@ -550,7 +558,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             }
             onKeyUp={(event) => {
               if (event.key === 'Enter' && !isDisabled) {
-                sendMessageHandler();
+                handleSend();
               }
             }}
             onFocus={(e) => {
@@ -735,7 +743,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
             {/* Send Button */}
             <button
-              onClick={sendMessageHandler}
+              onClick={handleSend}
               disabled={isDisabled}
               style={{
                 backgroundColor: isDisabled ? '#6c757d' : '#183B59',
