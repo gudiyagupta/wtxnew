@@ -6,6 +6,7 @@ interface AlertModalProps {
   textLine2?: string;
   handleAlert: () => void;
   handleClose: () => void;
+  title?: string;
 }
 
 const AlertWarningModal: React.FC<AlertModalProps> = ({
@@ -13,6 +14,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   textLine2,
   handleAlert,
   handleClose,
+  title = 'Complete onboarding',
 }) => {
   return (
     <div
@@ -27,7 +29,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
       >
         <div className="modal-content border-0 shadow-lg position-relative warning-modal-content warning-modal-content-figma">
           <div className="warning-modal-header">
-            <span className="warning-modal-title">Complete onboarding</span>
+            <span className="warning-modal-title">{title}</span>
             <button
               type="button"
               className="warning-modal-close"

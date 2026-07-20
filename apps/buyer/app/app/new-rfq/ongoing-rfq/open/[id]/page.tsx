@@ -39,6 +39,7 @@ import {
   MARK_READ,
 } from 'apps/buyer/graphql/mutation';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 
 // Import modals
 import CancelOpenRfq from 'apps/buyer/components/modal/cancel-rfq-modal';
@@ -47,6 +48,9 @@ import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import UploadReceiptModal from 'apps/buyer/components/modal/upload-receipt-modal';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
+import PayXLoginModal from 'apps/buyer/components/modal/PayXLoginModal';
 import BuyerProfileModal from 'apps/buyer/components/new-rfq/BuyerProfileModal';
 
 // Import animations and utilities
@@ -224,8 +228,15 @@ export default function QuoteDetailPage({
   const [loading, setLoading] = useState(false);
   const [PayxOpen, setPAyxOpen] = useState(false);
   const [optionMethod, setOptionMethod] = useState(false);
-  const [acceptOpen, setAcceptOpen] = useState(false);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
+  // Bank-add modal opened from the "add bank account" confirmation Proceed.
+  const [showBankDetailModal, setShowBankDetailModal] = useState(false);
+  // PayX not-linked prompt (Yes/No) -> PayX login modal.
+  const [showPayxNotLinkedAlert, setShowPayxNotLinkedAlert] = useState(false);
+  const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
+  const [payxLoginLoading, setPayxLoginLoading] = useState(false);
+  // Countries list for the bank-add modal.
+  const [countriesList, setCountriesList] = useState<any[]>([]);
   const [showAcceptConfirmation, setShowAcceptConfirmation] = useState(false);
   const [showChangeRequest, setShowChangeRequest] = useState(false);
   const [PoIDData, setPoIdData] = useState('');
@@ -240,6 +251,8 @@ export default function QuoteDetailPage({
   const [payxResponse, setPayxResponse] = useState<any>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
   const [paymentDetails, setPaymentDetails] = useState<any>(null);
+  // Pay button loading while the pre-payment readiness check is in flight.
+  const [payLoading, setPayLoading] = useState(false);
   const [showPaymentSection, setShowPaymentSection] = useState(false);
   const [showPayButton, setShowPayButton] = useState(true);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -269,6 +282,12 @@ export default function QuoteDetailPage({
 
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
 
+  // PayX sign-in + link (used by the "link PayX" prompt on the Pay flow).
+  const [SignIn] = useMutation(LOGIN_PAYX_USER, {
+    context: { clientName: 'payx' },
+  });
+  const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
+
   const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
     fetchPolicy: 'network-only',
   });
@@ -282,16 +301,6 @@ export default function QuoteDetailPage({
   const getUserId = () => {
     const UserId = Cookies.get('userId') || '';
     return UserId;
-  };
-
-  const handleMissingBankAccount = () => {
-    const UserId = getUserId();
-    const returnPath = {
-      path: window.location.pathname + window.location.search,
-      userId: UserId,
-    };
-    sessionStorage.setItem('pendingBankQuote', JSON.stringify(returnPath));
-    setShoBankConfimation(true);
   };
 
   const PaXUserId = () => {
@@ -410,6 +419,119 @@ export default function QuoteDetailPage({
       return null;
     }
   }, [fetchPaymentDetails, sourcing, quoteData?.transxId, quoteData?.ppdId, quoteData?.sellerId]);
+
+  // Pay click: run the pre-payment readiness check for the chosen rail. The Pay
+  // button stays disabled/loading while this runs.
+  // - Direct: if the sender has no manual bank account (direct.isSenderManual ===
+  //   false) prompt to add one; otherwise gate on direct.message and proceed.
+  // - PayX: if the sender's PayX is not linked (payx.isSenderPayxLinked === false)
+  //   prompt to link it; otherwise gate on payx.message and proceed.
+  const handlePayWithReadinessCheck = async (paymentMode: 'bank' | 'payx') => {
+    if (payLoading) {
+      return;
+    }
+
+    setPayLoading(true);
+    try {
+      const details = await runFetchPaymentDetails();
+
+      if (paymentMode === 'bank') {
+        const direct = details?.direct;
+        // No manual bank account for the sender -> prompt to add one.
+        if (direct?.isSenderManual === false) {
+          setShoBankConfimation(true);
+          return;
+        }
+        if (direct?.message) {
+          toast.error(direct.message);
+          return;
+        }
+        setDirectOpen(true);
+      } else {
+        const payx = details?.payx;
+        // Sender's PayX account is not linked -> prompt to link it.
+        if (payx?.isSenderPayxLinked === false) {
+          setShowPayxNotLinkedAlert(true);
+          return;
+        }
+        if (payx?.message) {
+          toast.error(payx.message);
+          return;
+        }
+        setPAyxOpen(true);
+      }
+    } finally {
+      setPayLoading(false);
+    }
+  };
+
+  // Sign in to PayX and link the account (used from the "link PayX" prompt).
+  const handleLinkPayxAccount = async (values: any) => {
+    const wtxUserId = Cookies.get('userId') || '';
+    const wtxJwtToken = Cookies.get('accessToken') || '';
+    if (!wtxUserId) {
+      toast.error('Unable to link PayX account');
+      return;
+    }
+    setPayxLoginLoading(true);
+    try {
+      const { data: loginData } = await SignIn({
+        variables: {
+          input: {
+            email: values?.email,
+            password: values?.password,
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
+            wtxUserId,
+            wtxJwtToken,
+          },
+        },
+      });
+
+      if (loginData?.signIn?.status === 'success') {
+        const response = await verifyAndLinkPayxAccount({
+          variables: {
+            input: {
+              email: values?.email,
+              token: loginData?.signIn?.token,
+              refreshAccessToken: loginData?.signIn?.refreshToken,
+              tokenExpiredIn: loginData?.signIn?.tokenExpiredIn,
+              refreshTokenExpiresIn: loginData?.signIn?.refreshTokenExpiresIn,
+            },
+          },
+        });
+
+        if (response?.data?.verifyAndLinkPayxAccount?.success) {
+          toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+          setShowPayxLoginModal(false);
+        } else {
+          toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+        }
+      } else {
+        toast.error(loginData?.signIn?.message);
+      }
+    } catch (err: any) {
+      console.error('[PayX link] buyer error', err);
+      toast.error(err?.message || 'Error signing in to PayX');
+    } finally {
+      setPayxLoginLoading(false);
+    }
+  };
+
+  // Countries list for the bank-add modal (opened from the "add bank" prompt).
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries/states')
+      .then((response) => response.json())
+      .then((result) => {
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+          code: country.iso2,
+        }));
+        setCountriesList(mappedCountries || []);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const userId =
@@ -1077,24 +1199,13 @@ export default function QuoteDetailPage({
                 <button
                   className={styles.confirmationYesButton}
                   onClick={async () => {
-                    if (!Rfq_Quote_Detail?.isBankAdded) {
-                      const UserId = getUserId();
-                      const returnPath = {
-                        path: window.location.pathname + window.location.search,
-                        userId: UserId,
-                      };
-                      sessionStorage.setItem(
-                        'pendingBankQuote',
-                        JSON.stringify(returnPath)
-                      );
-                      setShoBankConfimation(true);
-                    } else {
-                      setAcceptOpen(true);
-                      trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
-                        quoteId: quoteId,
-                        rfqType: 'open',
-                      });
-                    }
+                    // Bank account is only required at Pay time (handled by the
+                    // Pay button in PaymentSection), so accepting a quote must
+                    // not open the bank modal here.
+                    trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
+                      quoteId: quoteId,
+                      rfqType: 'open',
+                    });
                     setShowAcceptConfirmation(false);
                     setLoading(true);
 
@@ -1302,38 +1413,9 @@ export default function QuoteDetailPage({
               <PaymentSection
                 onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
                 selectedPaymentMode={selectedPaymentMode}
-                setDirectOpen={(open: boolean) => {
-                  if (open) {
-                    // Bank rail chosen + Pay clicked: run the pre-payment readiness
-                    // check (wire-only; result stored/logged, does not gate yet).
-                    runFetchPaymentDetails();
-                  }
-                  if (open && !Rfq_Quote_Detail?.isBankAdded) {
-                    handleMissingBankAccount();
-                    return;
-                  }
-                  setDirectOpen(open);
-                }}
-                onPayClick={(paymentMode: 'bank' | 'payx') => {
-                  // Pre-payment readiness check once a rail is chosen (wire-only:
-                  // result is stored/logged, does not gate the flow yet).
-                  runFetchPaymentDetails();
-                  if (paymentMode === 'bank') {
-                    if (!Rfq_Quote_Detail?.isBankAdded) {
-                      handleMissingBankAccount();
-                      return;
-                    }
-                    setDirectOpen(true);
-                  } else if (paymentMode === 'payx') {
-                    const payxId = Cookies.get('PayxId');
-                    const refreshToken = Cookies.get('refreshAccessToken');
-                    if (!payxId || !refreshToken) {
-                      toast.error('PayX account is not linked. Please link your PayX account in your profile to make payments.');
-                      return;
-                    }
-                    setPAyxOpen(true);
-                  }
-                }}
+                setDirectOpen={setDirectOpen}
+                payLoading={payLoading}
+                onPayClick={handlePayWithReadinessCheck}
                 // API integration props
                 orderId={quoteId}
                 rfqId={rfqId || quoteId}
@@ -1603,7 +1685,55 @@ export default function QuoteDetailPage({
 
       {
         showBankConfirmation && (
-          <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+          <BankConfirmationModal
+            content={
+              paymentDetails?.direct?.message ||
+              'Please add your bank account before sending a quote.'
+            }
+            onClose={() => setShoBankConfimation(false)}
+            onProceed={() => {
+              setShoBankConfimation(false);
+              setShowBankDetailModal(true);
+            }}
+          />
+        )
+      }
+      {
+        showBankDetailModal && (
+          <BankDetailsModal
+            onClose={() => setShowBankDetailModal(false)}
+            countriesList={countriesList}
+            isAccountAdded={Rfq_Quote_Detail?.isBankAdded ?? false}
+            refetchUserDetails={() => {
+              setShowBankDetailModal(false);
+              refetchRFQDetails();
+            }}
+          />
+        )
+      }
+      {
+        showPayxNotLinkedAlert && (
+          <AlertWarningModal
+            textLine1={
+              paymentDetails?.payx?.message ||
+              "Your PayX account isn't linked yet."
+            }
+            textLine2="Would you like to link it now?"
+            handleAlert={() => {
+              setShowPayxNotLinkedAlert(false);
+              setShowPayxLoginModal(true);
+            }}
+            handleClose={() => setShowPayxNotLinkedAlert(false)}
+          />
+        )
+      }
+      {
+        showPayxLoginModal && (
+          <PayXLoginModal
+            handleClose={() => setShowPayxLoginModal(false)}
+            handleSuccess={handleLinkPayxAccount}
+            payxloading={payxLoginLoading}
+          />
         )
       }
       {

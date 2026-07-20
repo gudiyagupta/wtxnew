@@ -174,6 +174,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   className = '',
   verificationStatus,
   showMoreOptions = true,
+  isSubmittingQuotation = false,
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -183,6 +184,9 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   const rfqId = formatRfqId(rfq.id);
 
   const handleSubmitQuotation = () => {
+    if (isSubmittingQuotation) {
+      return;
+    }
     const isVerified = !verificationStatus || verificationStatus === 'Verified';
     if (!isVerified) {
       if (onUnverified) {
@@ -235,8 +239,10 @@ export const RfqCard: React.FC<RfqCardProps> = ({
             type="button"
             className={styles.submitQuotationButton}
             onClick={handleSubmitQuotation}
+            disabled={isSubmittingQuotation}
+            aria-busy={isSubmittingQuotation}
           >
-            Submit Quotation
+            {isSubmittingQuotation ? 'Please wait…' : 'Submit Quotation'}
           </button>
           {showMoreOptions && (
             <button

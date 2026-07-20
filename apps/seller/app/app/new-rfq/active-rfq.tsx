@@ -1,6 +1,8 @@
 'use client';
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
@@ -29,6 +31,7 @@ import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPagi
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { FETCH_PAYMENT_DETAILS } from 'apps/seller/graphql/queries/new-rfq';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import PayXLoginModal from 'apps/seller/components/modal/PayXLoginModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
@@ -200,6 +203,7 @@ const formatCountLabel = (totalItems: number) => {
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
+  const router = useRouter();
   const [hasFetched, setHasFetched] = useState(false);
   const [displayedRfqs, setDisplayedRfqs] = useState<RfqItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -415,10 +419,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [setSellerServiceLocation] = useMutation(SET_SELLER_SERVICE_LOCATION);
 
   // Pre-payment readiness check (sender-only: backend derives sender from token).
-  // Wire-only for now: fetch + log, no gating of the quotation flow yet.
+  // Gates the quotation flow: navigate only when the backend returns an empty
+  // message; otherwise surface the message via toast.
   const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
     fetchPolicy: 'network-only',
   });
+  // Tracks which RFQ's Submit Quotation is currently in flight (loading state).
+  const [submittingRfqId, setSubmittingRfqId] = useState<string | null>(null);
+  // PayX not-linked prompt: confirm popup -> PayX login modal.
+  const [showPayxLinkAlert, setShowPayxLinkAlert] = useState(false);
+  const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
+  // RFQ to resume once the PayX account is linked.
+  const [payxPending, setPayxPending] = useState<
+    { rfqId: string; type: 'open' | 'invited' } | null
+  >(null);
+  // PayX not-linked message from fetchPaymentDetails (shown in the prompt).
+  const [payxLinkMessage, setPayxLinkMessage] = useState('');
 
   const sellerLocation: LocationState | null = useMemo(() => {
     // Prefer saved serviceLocation over registrationInformation/address
@@ -805,26 +821,77 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
 
   const handleSubmitQuotation = async (rfqId: string, type: 'open' | 'invited') => {
-    console.log("type", type);
-    console.log("rfqId", rfqId);
-    if (rfqId) {
-     const isAllowed: boolean = validateBeforeSubmit();
-      if (isAllowed) {
-        // Pre-payment readiness check before entering the quotation flow.
-        // Sender-only: empty input, backend derives the sender from the token.
-        // Wire-only for now: we await + log, then navigate regardless.
-        try {
-          const { data } = await fetchPaymentDetails({ variables: { input: {} } });
-          console.log('[fetchPaymentDetails] seller', data?.fetchPaymentDetails || null);
-        } catch (err) {
-          console.error('[fetchPaymentDetails] seller error', err);
-        }
-        if (type === 'invited') {
-          window.location.href = `/app/invited-rfq-submit-quote/${rfqId}`;
-        } else {
-          window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
-        }
+    if (!rfqId || submittingRfqId) {
+      return;
+    }
+    const isAllowed: boolean = validateBeforeSubmit();
+    if (!isAllowed) {
+      return;
+    }
+    // Pre-payment readiness check before entering the quotation flow.
+    // Sender-only: empty input, backend derives the sender from the token.
+    // Navigate only when both direct.message and payx.message are empty ("");
+    // otherwise surface the non-empty message(s) via toast.
+    setSubmittingRfqId(rfqId);
+    try {
+      const { data } = await fetchPaymentDetails({ variables: { input: {} } });
+      const paymentDetails = data?.fetchPaymentDetails;
+      const directMessage = paymentDetails?.direct?.message ?? '';
+      const payxMessage = paymentDetails?.payx?.message ?? '';
+
+      // Sender has neither a manual bank account nor a linked PayX account:
+      // surface the PayX message and prompt the user to link PayX.
+      if (
+        paymentDetails?.direct?.isSenderManual === false &&
+        paymentDetails?.payx?.isSenderPayxLinked === false
+      ) {
+        setPayxLinkMessage(payxMessage);
+        setPayxPending({ rfqId, type });
+        setShowPayxLinkAlert(true);
+        return;
       }
+
+      const blockingMessage = [directMessage, payxMessage]
+        .filter(Boolean)
+        .join('\n');
+
+      if (!blockingMessage) {
+        const path =
+          type === 'invited'
+            ? `/app/invited-rfq-submit-quote/${rfqId}`
+            : `/app/open-rfq-quote-form/${rfqId}`;
+        router.push(path);
+        return;
+      }
+
+      toast.error(blockingMessage);
+    } catch (err) {
+      console.error('[fetchPaymentDetails] seller error', err);
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setSubmittingRfqId(null);
+    }
+  };
+
+  // "Yes" on the PayX link prompt -> open the PayX login modal.
+  const handleConfirmPayxLink = () => {
+    setShowPayxLinkAlert(false);
+    setShowPayxLoginModal(true);
+  };
+
+  // "No" on the PayX link prompt -> dismiss and drop the pending RFQ.
+  const handleCancelPayxLink = () => {
+    setShowPayxLinkAlert(false);
+    setPayxPending(null);
+  };
+
+  // Once the PayX account is linked, close the modal and resume the quote flow.
+  const handleSuccessLinkPayx = () => {
+    setShowPayxLoginModal(false);
+    const pending = payxPending;
+    setPayxPending(null);
+    if (pending) {
+      handleSubmitQuotation(pending.rfqId, pending.type);
     }
   };
 
@@ -1149,6 +1216,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                             key={rfq.id}
                             rfq={rfq}
                             onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                             showMoreOptions={false}
                           />
                         ))}
@@ -1182,6 +1250,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                           key={rfq.id}
                           rfq={rfq}
                           onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                           showMoreOptions={false}
                         />
                       ))}
@@ -1236,6 +1305,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       <RfqCard
                         rfq={rfq}
                         onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                         showMoreOptions={false}
                       />
                     </motion.div>
@@ -1273,6 +1343,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                               key={rfq.id}
                               rfq={rfq}
                               onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                               showMoreOptions={false}
                             />
                           ))}
@@ -1326,6 +1397,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                               key={rfq.id}
                               rfq={rfq}
                               onSubmitQuotation={handleSubmitQuotation}
+                            isSubmittingQuotation={submittingRfqId === rfq.id}
                               showMoreOptions={false}
                             />
                           ))}
@@ -1381,6 +1453,28 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             }}
             textLine1={alertText.line1}
             textLine2={alertText.line2}
+          />
+        )}
+        {showPayxLinkAlert && (
+          <AlertWarningModal
+            variant="default"
+            title="Link PayX Account"
+            textLine1={payxLinkMessage || 'Your PayX account is not linked yet.'}
+            textLine2="Would you like to link it now?"
+            primaryCtaLabel="Yes"
+            secondaryCtaLabel="No"
+            handleAlert={handleConfirmPayxLink}
+            handleClose={handleCancelPayxLink}
+          />
+        )}
+        {showPayxLoginModal && (
+          <PayXLoginModal
+            handleClose={() => {
+              setShowPayxLoginModal(false);
+              setPayxPending(null);
+            }}
+            handleSuccessPayXLogin={() => setShowPayxLoginModal(false)}
+            handleSuccessLinkPayx={handleSuccessLinkPayx}
           />
         )}
         <LocationSelectModal

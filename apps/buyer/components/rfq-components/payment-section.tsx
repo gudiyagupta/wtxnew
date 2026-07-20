@@ -9,7 +9,6 @@ import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new
 import { GET_ADMIN_BANK_DETAIL, GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { BANK_ICON, PAYX_ICON } from 'apps/buyer/assets';
 import parse from 'html-react-parser';
-import toast from 'react-hot-toast';
 
 interface PaymentBreakdown {
   itemSubtotal: number;
@@ -53,6 +52,9 @@ interface PaymentSectionProps {
   setDirectOpen?: (open: boolean) => void;
   hasBankAccount?: boolean;
   hasPayXAccount?: boolean;
+  // Disables the Pay button and shows a loading state while the pre-payment
+  // readiness check is in flight.
+  payLoading?: boolean;
 }
 
 export default function PaymentSection({
@@ -78,6 +80,7 @@ export default function PaymentSection({
   hideStatusTracker = false,
   hasBankAccount,
   hasPayXAccount,
+  payLoading = false,
 }: PaymentSectionProps) {
   const [paymentMode, setPaymentMode] = useState<'bank' | 'payx'>(selectedPaymentMode);
 
@@ -180,24 +183,15 @@ export default function PaymentSection({
   };
 
   const handlePayClick = () => {
-    if (paymentMode === 'payx' && !hasPayXAccount) {
-      toast.error('This user is currently not accepting payment via PayX.');
+    if (payLoading) {
       return;
     }
-    else if (paymentMode === 'bank' && !hasBankAccount) {
-      toast.error('This user is currently not accepting payment via Direct Bank Transfer.');
-      return;
-    }
-    if (paymentMode === 'bank') {
-      if (setDirectOpen) {
-        setDirectOpen(true);
-      } else {
-        // Fallback: call onPayClick if setDirectOpen is not provided
-        onPayClick?.(paymentMode);
-      }
-    } else {
-      onPayClick?.(paymentMode);
-    }
+    // Both rails route through onPayClick so the parent always runs the
+    // pre-payment readiness check (fetchPaymentDetails) on click, then gates on
+    // the API response (sender not set up / rail-specific message) before the
+    // modal opens. Counterparty availability is surfaced via that response, so we
+    // no longer short-circuit here.
+    onPayClick?.(paymentMode);
   };
 
 
@@ -351,9 +345,21 @@ export default function PaymentSection({
             <button
               className={styles.payButtonPayment}
               onClick={handlePayClick}
-              disabled={platformFeeLoading}
+              disabled={platformFeeLoading || payLoading}
+              aria-busy={payLoading}
             >
-              Pay {'$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
+              {payLoading ? (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm me-2"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  Processing…
+                </>
+              ) : (
+                <>Pay {'$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}</>
+              )}
             </button>
           </div>
         </div>

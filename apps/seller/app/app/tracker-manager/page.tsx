@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { pageEnterVariants, pageChildVariants, tableRowVariants, paginationVariants, zeroResultsVariants } from 'apps/seller/utils/motionVariants';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import toast from 'react-hot-toast';
@@ -17,7 +17,11 @@ import Link from 'next/link';
 import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrackerBulk';
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
 import PayXPaymentModal from '../../../components/modal/PayX-Payment-Modal';
+import AlertWarningModal from '../../../components/modal/AlertWarningModal';
+import BankDetailsModal from '../../../components/modal/BankDetailModal';
+import PayXLoginModal from '../../../components/modal/PayXLoginModal';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
+import { FETCH_PAYMENT_DETAILS } from '../../../graphql/queries/new-rfq';
 import { MARK_TRACKER_ORDER_AS_DELIVERED, ORDER_TRACKER_IN_BULK } from '../../../graphql/mutation/rfq';
 import { GET_PLATFORM_FEE } from '../../../graphql/queries/payment';
 import { useSocketHook } from '../../../utils/useSocketHook';
@@ -60,6 +64,16 @@ const TrackerManagerPage = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showDirectBankModal, setShowDirectBankModal] = useState(false);
   const [showPayxModal, setShowPayxModal] = useState(false);
+  // Pre-payment readiness check (fetchPaymentDetails) state.
+  const [paymentDetails, setPaymentDetails] = useState<any>(null);
+  const [payActionLoading, setPayActionLoading] = useState(false);
+  // Direct: no bank account -> add-bank prompt -> BankDetailModal.
+  const [showBankAddAlert, setShowBankAddAlert] = useState(false);
+  const [showBankDetailModal, setShowBankDetailModal] = useState(false);
+  const [countriesList, setCountriesList] = useState<any[]>([]);
+  // PayX: not linked -> Yes/No prompt -> PayXLoginModal.
+  const [showPayxLinkAlert, setShowPayxLinkAlert] = useState(false);
+  const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
   const [payxOrderId, setPayxOrderId] = useState<string | null>(null);
   const [payxResponse, setPayxResponse] = useState<any>(null);
   const [orderData, setOrderData] = useState<any>(null);
@@ -202,6 +216,10 @@ const TrackerManagerPage = () => {
 
   // Create payment mutation
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
+  // Pre-payment readiness check (sender-only: backend derives sender from token).
+  const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    fetchPolicy: 'network-only',
+  });
   // Order tracker in bulk (called at payment step before createPayment)
   const [orderTrackerInBulk] = useMutation(ORDER_TRACKER_IN_BULK);
   // Mark tracker order as delivered mutation
@@ -218,14 +236,35 @@ const TrackerManagerPage = () => {
   };
 
   const handlePayxClick = async () => {
-    if (!orderData) return;
+    if (!orderData || payActionLoading) return;
 
-    const payxId = Cookies.get('payxAccountId');
-    const refreshToken = Cookies.get('payxRefreshToken');
-    if (!payxId || !refreshToken) {
-      toast.error('PayX account is not linked. Please link your PayX account in your profile to make tracker payments.');
-      return;
+    // Pre-payment readiness check: prompt to link PayX when the sender's PayX
+    // account isn't linked; otherwise gate on the PayX message.
+    setPayActionLoading(true);
+    try {
+      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
+      const details = pd?.fetchPaymentDetails ?? null;
+      setPaymentDetails(details);
+      const payx = details?.payx;
+      if (payx?.isSenderPayxLinked === false) {
+        setShowDirectBankModal(false);
+        setShowPayxLinkAlert(true);
+        return;
+      }
+      if (payx?.message) {
+        toast.error(payx.message);
+        return;
+      }
+    } finally {
+      setPayActionLoading(false);
     }
+
+    await proceedPayxOrder();
+  };
+
+  // Create the tracker order and open the PayX payment modal.
+  const proceedPayxOrder = async () => {
+    if (!orderData) return;
 
     const toastId = toast.loading('Creating order...');
     try {
@@ -271,6 +310,27 @@ const TrackerManagerPage = () => {
     receiptUrl: string;
   }) => {
     if (!orderData) return;
+
+    // Pre-payment readiness check: prompt to add a bank account when the sender
+    // has no manual bank account; otherwise gate on the direct message.
+    setPayActionLoading(true);
+    try {
+      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
+      const details = pd?.fetchPaymentDetails ?? null;
+      setPaymentDetails(details);
+      const direct = details?.direct;
+      if (direct?.isSenderManual === false) {
+        setShowDirectBankModal(false);
+        setShowBankAddAlert(true);
+        return;
+      }
+      if (direct?.message) {
+        toast.error(direct.message);
+        return;
+      }
+    } finally {
+      setPayActionLoading(false);
+    }
 
     const toastId = toast.loading('Creating order...');
     try {
@@ -333,6 +393,33 @@ const TrackerManagerPage = () => {
       toast.error(err.message || 'Payment failed');
       toast.dismiss(toastId);
     }
+  };
+
+  // Countries list for the bank-add modal.
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries/states')
+      .then((response) => response.json())
+      .then((result) => {
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+          code: country.iso2,
+        }));
+        setCountriesList(mappedCountries || []);
+      })
+      .catch(() => {});
+  }, []);
+
+  // "Yes" on the PayX link prompt -> open the PayX login modal.
+  const handleConfirmPayxLink = () => {
+    setShowPayxLinkAlert(false);
+    setShowPayxLoginModal(true);
+  };
+
+  // "Proceed" on the add-bank prompt -> open the bank-add modal.
+  const handleConfirmBankAdd = () => {
+    setShowBankAddAlert(false);
+    setShowBankDetailModal(true);
   };
 
   const platformFeeItem = feeData?.getPlatFormFee?.data?.find(
@@ -928,6 +1015,59 @@ const TrackerManagerPage = () => {
           platformFeePercent={platformFeePercent}
           platformFeeAmount={platformFeeAmountValue}
           totalAmount={payxTotalAmount}
+        />
+      )}
+
+      {/* Add-bank prompt (direct rail, sender has no manual bank account) */}
+      {showBankAddAlert && (
+        <AlertWarningModal
+          variant="default"
+          title="Add Bank Account"
+          textLine1={
+            paymentDetails?.direct?.message ||
+            'Please add your bank account before making this payment.'
+          }
+          textLine2="Would you like to add it now?"
+          primaryCtaLabel="Proceed"
+          secondaryCtaLabel="No"
+          handleAlert={handleConfirmBankAdd}
+          handleClose={() => setShowBankAddAlert(false)}
+        />
+      )}
+
+      {/* Bank-add modal */}
+      {showBankDetailModal && (
+        <BankDetailsModal
+          onClose={() => setShowBankDetailModal(false)}
+          countriesList={countriesList}
+          isAccountAdded={false}
+          refetchUserDetails={() => setShowBankDetailModal(false)}
+        />
+      )}
+
+      {/* PayX not-linked prompt (payx rail) */}
+      {showPayxLinkAlert && (
+        <AlertWarningModal
+          variant="default"
+          title="Link PayX Account"
+          textLine1={
+            paymentDetails?.payx?.message ||
+            'Your PayX account is not linked yet.'
+          }
+          textLine2="Would you like to link it now?"
+          primaryCtaLabel="Yes"
+          secondaryCtaLabel="No"
+          handleAlert={handleConfirmPayxLink}
+          handleClose={() => setShowPayxLinkAlert(false)}
+        />
+      )}
+
+      {/* PayX login modal (self-contained: sign in + link) */}
+      {showPayxLoginModal && (
+        <PayXLoginModal
+          handleClose={() => setShowPayxLoginModal(false)}
+          handleSuccessPayXLogin={() => setShowPayxLoginModal(false)}
+          handleSuccessLinkPayx={() => setShowPayxLoginModal(false)}
         />
       )}
     </motion.section>

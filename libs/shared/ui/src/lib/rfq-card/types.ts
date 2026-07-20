@@ -67,4 +67,7 @@ export interface RfqCardProps {
   className?: string;
   verificationStatus?: string;
   showMoreOptions?: boolean;
+  // When true, the Submit Quotation button shows a loading state and is disabled
+  // (used while the pre-payment readiness check is in flight).
+  isSubmittingQuotation?: boolean;
 }
