@@ -155,6 +155,7 @@ export default function ThirdPartyLogisticsAccordion({
             };
           })
           .filter(Boolean);
+          
 
         // The per-package boxCount sum can be wrong/incomplete depending on which
         // data path this shipment's packages came from — splitBoxCount is the
