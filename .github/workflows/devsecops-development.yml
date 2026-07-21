@@ -18,7 +18,7 @@ name: DevSecOps — Build, Scan & Push to ECR
 on:
   push:
     branches:
-      - devsecops-developement
+      - devsecops-development
 
 permissions:
   id-token: write
