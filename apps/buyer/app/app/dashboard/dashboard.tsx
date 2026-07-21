@@ -393,28 +393,31 @@ const { convertPrice } = useConvertedPrice();
           )}
 
           {/* Stage 2: KPI card cascade — staggered 75ms, easeOut spring */}
-          <motion.div
-            className="stats-grid"
-            variants={kpiContainerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {dashboardLoader
-              ? [0, 1, 2, 3].map((i) => (
-                  <motion.div key={i} className="stat-box" variants={kpiCardVariants}>
-                    <div className="skeleton-line skeleton-line--xs" style={{ marginBottom: 10, width: '50%' }} />
-                    <div className="skeleton-line skeleton-line--sm" style={{ width: '70%' }} />
-                  </motion.div>
-                ))
-              : stats.map((stat) => (
-                  <motion.div key={stat.label} className="stat-box" variants={kpiCardVariants}>
-                    <div className="stat-value">
-                      {stat.value.toString().padStart(2, '0')}
-                    </div>
-                    <div className="stat-label">{stat.label}</div>
-                  </motion.div>
-                ))}
-          </motion.div>
+          {/* Hide KPI stats for unverified / new buyers (same gate as the launchpad empty state) */}
+          {!isDashboardEmpty && (
+            <motion.div
+              className="stats-grid"
+              variants={kpiContainerVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              {dashboardLoader
+                ? [0, 1, 2, 3].map((i) => (
+                    <motion.div key={i} className="stat-box" variants={kpiCardVariants}>
+                      <div className="skeleton-line skeleton-line--xs" style={{ marginBottom: 10, width: '50%' }} />
+                      <div className="skeleton-line skeleton-line--sm" style={{ width: '70%' }} />
+                    </motion.div>
+                  ))
+                : stats.map((stat) => (
+                    <motion.div key={stat.label} className="stat-box" variants={kpiCardVariants}>
+                      <div className="stat-value">
+                        {stat.value.toString().padStart(2, '0')}
+                      </div>
+                      <div className="stat-label">{stat.label}</div>
+                    </motion.div>
+                  ))}
+            </motion.div>
+          )}
           {!isDashboardEmpty && (
             <>
           <motion.section
