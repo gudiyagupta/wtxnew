@@ -704,6 +704,13 @@ export default function TrackOrderPage() {
     setTrackDataId(trackerId)
   }
 
+  // The detail table lists readings for the currently selected tracker, so its "Box"
+  // column shows that tracker's package/box name (matches the seller/mobile design).
+  const selectedBoxLabel = useMemo(() => {
+    const t = trackerList.find((tr) => tr?.trackerId === selectedTrackerId)
+    return t?.packageName || t?.name || t?.trackerId || '—'
+  }, [trackerList, selectedTrackerId])
+
   // Prepare trackers list for display
   const displayTrackers: Tracker[] = [
     {
@@ -776,7 +783,7 @@ export default function TrackOrderPage() {
 
         <div className={`${styles.card} ${styles.tableCard}`}>
           <div className={styles.tableHeader}>
-            <span>Time Stamp</span>
+            <span>Box</span>
             <span>Cargo Temperature</span>
             <span>Humidity</span>
             <span>Last Update</span>
@@ -1100,7 +1107,7 @@ export default function TrackOrderPage() {
 
       <div className={`${styles.card} ${styles.tableCard}`}>
         <div className={styles.tableHeader}>
-          <span>Time Stamp</span>
+          <span>Box</span>
           <span>Cargo Temperature</span>
           <span>Humidity</span>
           <span>Last Update</span>
@@ -1121,9 +1128,7 @@ export default function TrackOrderPage() {
                   : `${record.temp} °C`
               return (
                 <div key={idx} className={styles.tableRow}>
-                  <span className={styles.boxId}>
-                    {moment(record.timeStamp).format('MM/DD/YY HH:mm:ss')}
-                  </span>
+                  <span className={styles.boxId}>{selectedBoxLabel}</span>
                   <span className={styles.trackerInfo}>{tempValue}</span>
                   <span className={styles.tempInfo}>
                     <svg
