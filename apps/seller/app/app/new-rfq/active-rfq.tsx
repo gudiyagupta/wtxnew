@@ -899,11 +899,18 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         return;
       }
 
-      // Neither payment path is available: prioritise the PayX message and
-      // prompt the user to link PayX.
-      setPayxLinkMessage(payxMessage || directMessage);
-      setPayxPending({ rfqId, type });
-      setShowPayxLinkAlert(true);
+      // PayX is not linked at all: prompt the user to link a PayX account.
+      if (paymentDetails?.payx?.isSenderPayxLinked === false) {
+        setPayxLinkMessage(payxMessage || directMessage);
+        setPayxPending({ rfqId, type });
+        setShowPayxLinkAlert(true);
+        return;
+      }
+
+      // PayX is linked but the sender has no primary account set (or another
+      // blocker applies): surface the message (PayX first, then direct bank)
+      // via toast instead of the link prompt.
+      toast.error(payxMessage || directMessage);
     } catch (err) {
       console.error('[fetchPaymentDetails] seller error', err);
       toast.error('Something went wrong. Please try again.');

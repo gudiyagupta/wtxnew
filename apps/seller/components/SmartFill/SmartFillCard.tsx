@@ -156,6 +156,12 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
   const conflicts = extracted?.data?.conflictsDetected ?? [];
   const meta = extracted?.data?.meta;
   const tierSummary = meta?.tierSummary;
+  const warnings = extracted?.warnings ?? [];
+  // The backend flags documents that are not quotes/RFQs; when that happens
+  // nothing meaningful is extracted, so "Apply to Quote" is disabled.
+  const notAQuoteDoc = warnings.some((w) =>
+    /does not appear to be a quote/i.test(w)
+  );
 
   const appliedAttrLabels = useMemo(
     () => visibleTradeAttrKeys(tradeAttrs, editMode ? editedAttrs : null),
@@ -313,8 +319,20 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
               <button
                 type="button"
                 className="btn btn-sm"
-                style={{ background: '#0088FF', color: '#fff', fontWeight: 500 }}
+                style={{
+                  background: '#0088FF',
+                  color: '#fff',
+                  fontWeight: 500,
+                  opacity: notAQuoteDoc ? 0.5 : 1,
+                  cursor: notAQuoteDoc ? 'not-allowed' : 'pointer',
+                }}
                 onClick={handleApply}
+                disabled={notAQuoteDoc}
+                title={
+                  notAQuoteDoc
+                    ? 'This document does not appear to be a quote/RFQ, so there is nothing to apply.'
+                    : undefined
+                }
               >
                 Apply to Quote
               </button>
