@@ -873,8 +873,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
     // Pre-payment readiness check before entering the quotation flow.
     // Sender-only: empty input, backend derives the sender from the token.
-    // Navigate only when both direct.message and payx.message are empty ("");
-    // otherwise surface the non-empty message(s) via toast.
+    // Navigate when the sender has either a manual bank account or a linked
+    // PayX account; only when neither is available do we prompt them to link
+    // PayX (prioritising the PayX message).
     setSubmittingRfqId(rfqId);
     try {
       const { data } = await fetchPaymentDetails({ variables: { input: {} } });
@@ -882,23 +883,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       const directMessage = paymentDetails?.direct?.message ?? '';
       const payxMessage = paymentDetails?.payx?.message ?? '';
 
-      // Sender has neither a manual bank account nor a linked PayX account:
-      // surface the PayX message and prompt the user to link PayX.
+      // The sender can proceed if they have EITHER a manual bank account
+      // OR a linked PayX account. Navigate as soon as one path is available.
       if (
-        paymentDetails?.direct?.isSenderManual === false &&
-        paymentDetails?.payx?.isSenderPayxLinked === false
+        paymentDetails?.direct?.isSenderManual === true ||
+        paymentDetails?.payx?.isSenderPayxLinked === true
       ) {
-        setPayxLinkMessage(payxMessage);
-        setPayxPending({ rfqId, type });
-        setShowPayxLinkAlert(true);
-        return;
-      }
-
-      const blockingMessage = [directMessage, payxMessage]
-        .filter(Boolean)
-        .join('\n');
-
-      if (!blockingMessage) {
         const path =
           type === 'invited'
             ? `/app/invited-rfq-submit-quote/${rfqId}`
@@ -907,7 +897,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         return;
       }
 
-      toast.error(blockingMessage);
+      // Neither payment path is available: prioritise the PayX message and
+      // prompt the user to link PayX.
+      setPayxLinkMessage(payxMessage || directMessage);
+      setPayxPending({ rfqId, type });
+      setShowPayxLinkAlert(true);
     } catch (err) {
       console.error('[fetchPaymentDetails] seller error', err);
       toast.error('Something went wrong. Please try again.');
