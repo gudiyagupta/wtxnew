@@ -384,28 +384,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       const directMessage = paymentDetails?.direct?.message ?? '';
       const payxMessage = paymentDetails?.payx?.message ?? '';
 
-      // Sender has neither a manual bank account nor a linked PayX account:
-      // surface the PayX message and prompt the user to link PayX.
+      // The sender can proceed if they have EITHER a manual bank account
+      // OR a linked PayX account. Navigate as soon as one path is available.
       if (
-        paymentDetails?.direct?.isSenderManual === false &&
-        paymentDetails?.payx?.isSenderPayxLinked === false
+        paymentDetails?.direct?.isSenderManual === true ||
+        paymentDetails?.payx?.isSenderPayxLinked === true
       ) {
-        setPayxLinkMessage(payxMessage);
-        setPayxPendingRfqId(rfqId);
-        setShowPayxLinkAlert(true);
-        return;
-      }
-
-      const blockingMessage = [directMessage, payxMessage]
-        .filter(Boolean)
-        .join('\n');
-
-      if (!blockingMessage) {
         router.push(`/app/new-rfq-details/${rfqId}`);
         return;
       }
 
-      toast.error(blockingMessage);
+      // Neither payment path is available: prioritise the PayX message and
+      // prompt the user to link PayX.
+      setPayxLinkMessage(payxMessage || directMessage);
+      setPayxPendingRfqId(rfqId);
+      setShowPayxLinkAlert(true);
     } catch (err) {
       console.error('[fetchPaymentDetails] ppd error', err);
       toast.error('Something went wrong. Please try again.');
