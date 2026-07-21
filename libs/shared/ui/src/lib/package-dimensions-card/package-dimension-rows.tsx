@@ -47,18 +47,18 @@ export function PackageDimensionRows({
   const resolvedLength =
     pkgType === 'Container' ? (pkg?.containerDimensions?.length ?? pkg?.length) :
     pkgType === 'Box'       ? (pkg?.boxDimensions?.length ?? pkg?.length) :
-    undefined;
+    pkg?.length;
 
   const resolvedWidth =
     pkgType === 'Container' ? (pkg?.containerDimensions?.width ?? pkg?.width) :
     pkgType === 'Box'       ? (pkg?.boxDimensions?.width ?? pkg?.width) :
-    undefined;
+    pkg?.width;
 
   const resolvedHeight =
     pkgType === 'Container' ? (pkg?.containerDimensions?.height ?? pkg?.height) :
     pkgType === 'Barrel'    ? (pkg?.barrelDimensions?.height ?? pkg?.height) :
     pkgType === 'Box'       ? (pkg?.boxDimensions?.height ?? pkg?.height) :
-    undefined;
+    pkg?.height;
 
   const resolvedDiameter =
     pkg?.barrelDimensions?.diameter ?? pkg?.diameter;
@@ -94,13 +94,13 @@ export function PackageDimensionRows({
           <div className={stylesMap['detailItem']}>
             <span className={stylesMap['detailLabel']}>Diameter</span>
             <span className={stylesMap['detailValue']}>
-              {resolvedDiameter ?? 'N/A'}{dimUnit ? ` ${dimUnit}` : ''}
+              {resolvedDiameter ?? '-'}{dimUnit ? ` ${dimUnit}` : ''}
             </span>
           </div>
           <div className={stylesMap['detailItem']}>
             <span className={stylesMap['detailLabel']}>Height</span>
             <span className={stylesMap['detailValue']}>
-              {resolvedHeight ?? 'N/A'}{dimUnit ? ` ${dimUnit}` : ''}
+              {resolvedHeight ?? '-'}{dimUnit ? ` ${dimUnit}` : ''}
             </span>
           </div>
         </>
@@ -109,19 +109,19 @@ export function PackageDimensionRows({
           <div className={stylesMap['detailItem']}>
             <span className={stylesMap['detailLabel']}>Length</span>
             <span className={stylesMap['detailValue']}>
-              {resolvedLength ?? 'N/A'}{dimUnit ? ` ${dimUnit}` : ''}
+              {resolvedLength ?? '-'}{dimUnit ? ` ${dimUnit}` : ''}
             </span>
           </div>
           <div className={stylesMap['detailItem']}>
             <span className={stylesMap['detailLabel']}>Width</span>
             <span className={stylesMap['detailValue']}>
-              {resolvedWidth ?? 'N/A'}{dimUnit ? ` ${dimUnit}` : ''}
+              {resolvedWidth ?? '-'}{dimUnit ? ` ${dimUnit}` : ''}
             </span>
           </div>
           <div className={stylesMap['detailItem']}>
             <span className={stylesMap['detailLabel']}>Height</span>
             <span className={stylesMap['detailValue']}>
-              {resolvedHeight ?? 'N/A'}{dimUnit ? ` ${dimUnit}` : ''}
+              {resolvedHeight ?? '-'}{dimUnit ? ` ${dimUnit}` : ''}
             </span>
           </div>
         </>
@@ -129,12 +129,12 @@ export function PackageDimensionRows({
       <div className={stylesMap['detailItem']}>
         <span className={stylesMap['detailLabel']}>{weightLabel}</span>
         <span className={stylesMap['detailValue']}>
-          {resolvedWeight ?? 'N/A'}{wtUnit ? ` ${wtUnit}` : ''}
+          {resolvedWeight ?? '-'}{wtUnit ? ` ${wtUnit}` : ''}
         </span>
       </div>
       <div className={stylesMap['detailItem']}>
         <span className={stylesMap['detailLabel']}>{countLabel}</span>
-        <span className={stylesMap['detailValue']}>{count ?? 'N/A'}</span>
+        <span className={stylesMap['detailValue']}>{count ?? '-'}</span>
       </div>
     </>
   );
