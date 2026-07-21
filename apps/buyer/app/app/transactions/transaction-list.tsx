@@ -241,7 +241,7 @@ const TransactionList = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.0, 0.0, 0.2, 1] }}
     >
-      <td colSpan={columns.length}>
+      <td colSpan={columns.length} style={{ whiteSpace: 'normal' }}>
         <EmptyState
           message={hasUserInteracted ? 'No matching transactions' : 'No Transactions Available'}
           description={
