@@ -1,4 +1,4 @@
-name: DevSecOps — Build, Scan & Push to ECR (Buyer backend)
+name: DevSecOps — Build, Scan & Push to ECR
 
 # ============================================================================
 # Pipeline stages
