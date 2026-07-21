@@ -884,10 +884,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       const payxMessage = paymentDetails?.payx?.message ?? '';
 
       // The sender can proceed if they have EITHER a manual bank account
-      // OR a linked PayX account. Navigate as soon as one path is available.
+      // OR a linked PayX account whose sender side is the primary account.
+      // Navigate as soon as one path is available.
       if (
         paymentDetails?.direct?.isSenderManual === true ||
-        paymentDetails?.payx?.isSenderPayxLinked === true
+        (paymentDetails?.payx?.isSenderPayxLinked === true &&
+          paymentDetails?.payx?.isSenderPrimaryAccount === true)
       ) {
         const path =
           type === 'invited'
