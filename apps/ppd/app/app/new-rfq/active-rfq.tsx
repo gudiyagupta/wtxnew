@@ -384,28 +384,30 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       const directMessage = paymentDetails?.direct?.message ?? '';
       const payxMessage = paymentDetails?.payx?.message ?? '';
 
-      // Sender has neither a manual bank account nor a linked PayX account:
-      // surface the PayX message and prompt the user to link PayX.
+      // The sender can proceed if they have EITHER a manual bank account
+      // OR a linked PayX account whose sender side is the primary account.
+      // Navigate as soon as one path is available.
       if (
-        paymentDetails?.direct?.isSenderManual === false &&
-        paymentDetails?.payx?.isSenderPayxLinked === false
+        paymentDetails?.direct?.isSenderManual === true ||
+        (paymentDetails?.payx?.isSenderPayxLinked === true &&
+          paymentDetails?.payx?.isSenderPrimaryAccount === true)
       ) {
-        setPayxLinkMessage(payxMessage);
+        router.push(`/app/new-rfq-details/${rfqId}`);
+        return;
+      }
+
+      // PayX is not linked at all: prompt the user to link a PayX account.
+      if (paymentDetails?.payx?.isSenderPayxLinked === false) {
+        setPayxLinkMessage(payxMessage || directMessage);
         setPayxPendingRfqId(rfqId);
         setShowPayxLinkAlert(true);
         return;
       }
 
-      const blockingMessage = [directMessage, payxMessage]
-        .filter(Boolean)
-        .join('\n');
-
-      if (!blockingMessage) {
-        router.push(`/app/new-rfq-details/${rfqId}`);
-        return;
-      }
-
-      toast.error(blockingMessage);
+      // PayX is linked but the sender has no primary account set (or another
+      // blocker applies): surface the message (PayX first, then direct bank)
+      // via toast instead of the link prompt.
+      toast.error(payxMessage || directMessage);
     } catch (err) {
       console.error('[fetchPaymentDetails] ppd error', err);
       toast.error('Something went wrong. Please try again.');

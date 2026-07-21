@@ -940,14 +940,8 @@ const RfqOpenSendQuote = (props: any) => {
       return;
     }
 
-    // check if bank details available - required to send quote
-    // if (bankList?.length === 0) {
-    //   toast.error('please add bank account before sending any quote !');
-    //   setTimeout(() => {
-    //     window.location.href = '/app/profile';
-    //   }, 1000);
-    //   return;
-    // }
+    // Bank-account readiness is validated on the previous page (new-rfq)
+    // via fetchPaymentDetails, so it is no longer re-checked here.
 
     // Resolve a unit field: use state value if set, otherwise fall back to the
     // first option defined on the package type (handles the case where the user
