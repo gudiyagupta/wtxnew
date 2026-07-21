@@ -1041,6 +1041,10 @@ const RfqOpenSendQuote = (props: any) => {
         email: selectedPickupAddress?.email || '',
         phoneNumber: selectedPickupAddress?.phone || '',
         contactPhone: selectedPickupAddress?.phone || '',
+        isDefault:
+          typeof selectedPickupAddress?.isDefault === 'boolean'
+            ? selectedPickupAddress.isDefault
+            : null,
       },
       additionalNotes: values.additionalNotes,
       furtherNegotiationPossible:

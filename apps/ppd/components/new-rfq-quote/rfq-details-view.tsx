@@ -34,7 +34,7 @@ const RfqDetailsView: React.FC = () => {
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Fetch RFQ details
+  //Fetch RFQ details
   const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
     variables: {
       input: {

@@ -366,9 +366,10 @@ export default function RFQDetailPage() {
 
   const loading = sellerLoading || sellerQuotesLoading || ppdLoading || transxLoading;
 
-  // Pickup / delivery address for this RFQ's order is sourced from SearchOrders,
-  // which returns the address with contact details (contactName, phoneNumber,
-  // email, addressLableName, isDefault).
+  // The RFQ's own detail API (GetTransxRFQDetails / Items / GetPPDRFQDetails) is the
+  // authoritative source for pickup / delivery address. SearchOrders is only used as a
+  // fallback when the detail API returns no address, so fields like addressLableName /
+  // isDefault reflect the RFQ API exactly (a null there is not masked by order data).
   const [buyerUserId, setBuyerUserId] = useState('');
   useEffect(() => {
     setBuyerUserId(Cookies.get('userId') || '');
@@ -582,11 +583,11 @@ export default function RFQDetailPage() {
             ...rfqDetails,
             totalNewQuote: rfq?.totalNewQuote != null ? Number(rfq.totalNewQuote) : undefined,
             quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
-            pickupAddress: orderPickupAddress || rfqDetails?.pickupAddress,
-            pickUpAddress: orderPickupAddress || rfqDetails?.pickUpAddress,
-            deliveryAddress: orderDeliveryAddress || rfqDetails?.deliveryAddress,
-            deliveryaddress: orderDeliveryAddress || rfqDetails?.deliveryaddress,
-            address: orderDeliveryAddress || businessAddress,
+            pickupAddress:
+              rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress || orderPickupAddress,
+            deliveryAddress:
+              rfqDetails?.deliveryAddress || rfqDetails?.deliveryaddress || orderDeliveryAddress,
+            address: businessAddress || orderDeliveryAddress,
             preferredLocation: preferredVendorLocation,
             preferredLocationDetails,
             attachments,
