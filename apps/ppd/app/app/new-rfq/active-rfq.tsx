@@ -355,7 +355,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     skip: !currentPPD,
   });
 
-  const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
+  // const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
 
   // Pre-payment readiness check (sender-only: backend derives sender from token).
   // Wire-only for now: fetch + log, no gating of the quotation flow yet.
@@ -491,11 +491,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (!rfqId || submittingRfqId) {
       return;
     }
-    if (!isBankAccountAdded) {
-      setPendingRfqId(rfqId);
-      setShowBankAlert(true);
-      return;
-    }
+    // if (!isBankAccountAdded) {
+    //   setPendingRfqId(rfqId);
+    //   setShowBankAlert(true);
+    //   return;
+    // }
     await runPaymentCheckAndNavigate(rfqId);
   };
 
