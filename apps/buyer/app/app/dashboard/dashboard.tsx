@@ -360,7 +360,7 @@ const { convertPrice } = useConvertedPrice();
   return (
       <>
         <IntercomDemo />
-        {/* Stage 1: dashboard shell — background layer, slower fade creates depth */}
+        {/*Stage 1: dashboard shell — background layer, slower fade creates depth */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
