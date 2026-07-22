@@ -1,5 +1,5 @@
 // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth'
 
 
@@ -13,8 +13,10 @@ const firebaseConfig = {
 };
 
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// Initialize Firebase (reuse the existing app if it was already initialized,
+// e.g. when this module is evaluated more than once during SSR/prerender —
+// otherwise Firebase throws "duplicate-app").
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 const appleProvider = new OAuthProvider('apple.com');

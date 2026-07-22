@@ -3,6 +3,8 @@ const awsmobile: any = {
     "aws_appsync_graphqlEndpoint": "https://bgwvyvmafffchhwvkqtihi3yue.appsync-api.us-east-1.amazonaws.com/graphql",
     "aws_appsync_region": "us-east-1",
     "aws_appsync_authenticationType": "API_KEY",
+    // Amplify-generated client config; this AppSync API key is public by design (shipped in the browser bundle)
+    // nosemgrep: generic.secrets.security.detected-aws-appsync-graphql-key.detected-aws-appsync-graphql-key
     "aws_appsync_apiKey": "da2-dxufwsohsbegrmiupour5yokcu",
     "aws_cloud_logic_custom": [
         {

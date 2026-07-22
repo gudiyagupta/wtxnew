@@ -512,6 +512,8 @@ export default function ThirdPartyLogisticsAccordion({
         }
       }
     } catch (error: any) {
+      // template literal is a static error label, not a format string
+      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring
       console.error(`Error in ${action}:`, error);
       toast.error(error?.message || `Failed to ${action}`);
     }

@@ -5,8 +5,8 @@ import React, { useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { motion } from 'framer-motion';
 // custom
-import { Spinner } from '@wtx/shared/ui';
 import { capitalizeString, formatDate } from 'apps/buyer/utils/functions';
 import { DisputeMessageCard, ReplyModal } from 'apps/buyer/components';
 import styles from './detailPage.module.css';
@@ -15,6 +15,85 @@ import {
   ADD_COMMENT_API,
   GET_TICKET_API,
 } from 'apps/buyer/graphql/mutation/disputes';
+
+// skeleton shimmer building blocks
+const skeletonShimmerVariants = {
+  animate: {
+    backgroundPosition: ['200% 0', '-200% 0'],
+    transition: {
+      duration: 1.4,
+      repeat: Infinity,
+      ease: 'linear' as const,
+    },
+  },
+};
+
+const skeletonShimmerStyle: React.CSSProperties = {
+  background: 'linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%)',
+  backgroundSize: '400% 100%',
+  borderRadius: '6px',
+};
+
+const Shimmer = ({
+  width = '100%',
+  height = 16,
+  style = {},
+}: {
+  width?: string | number;
+  height?: number;
+  style?: React.CSSProperties;
+}) => (
+  <motion.div
+    variants={skeletonShimmerVariants}
+    animate="animate"
+    style={{ width, height, ...skeletonShimmerStyle, ...style }}
+  />
+);
+
+const DisputeDetailSkeleton = () => (
+  <div className={styles.page}>
+    <div className={styles.header}>
+      <Shimmer width={28} height={28} style={{ borderRadius: '6px' }} />
+      <Shimmer width={180} height={24} />
+    </div>
+
+    <div className={styles.detailCard}>
+      <div className={styles.ticketHeader}>
+        <Shimmer width={90} height={18} />
+        <Shimmer width={70} height={18} />
+      </div>
+      <div className={styles.sectionDivider} />
+      <div className={styles.infoGrid}>
+        <div className={styles.infoLeft}>
+          <div className={styles.infoRow}>
+            <Shimmer width={64} height={14} />
+            <Shimmer width={100} height={14} />
+          </div>
+          <div className={styles.infoRow}>
+            <Shimmer width={64} height={14} />
+            <Shimmer width={160} height={14} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className={styles.sectionCard}>
+      <div className={styles.sectionHeader}>
+        <Shimmer width={130} height={18} />
+      </div>
+      <div className={styles.sectionDivider} />
+      <div style={{ padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        {[0, 1, 2].map((i) => (
+          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <Shimmer width="30%" height={12} />
+            <Shimmer width={i % 2 === 0 ? '80%' : '65%'} height={14} />
+            <Shimmer width={i % 2 === 0 ? '55%' : '70%'} height={14} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
 
 const DetailPage = () => {
   // get ticket id from route
@@ -106,9 +185,13 @@ const DetailPage = () => {
     }
   }, [id]);
 
+  if (getTicketLoading && !ticketDetails) {
+    return <DisputeDetailSkeleton />;
+  }
+
   return (
     <>
-      <Spinner show={getTicketLoading}>
+      <>
         <div className={styles.page}>
           <div className={styles.header}>
             <span
@@ -209,7 +292,7 @@ const DetailPage = () => {
             }
           />
         )}
-      </Spinner>
+      </>
     </>
   );
 };

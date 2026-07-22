@@ -2343,6 +2343,11 @@ export const GET_PPDRFQ_DETAILS = gql`
             state
             country
             zipCode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
           }
           pickupAddress {
             addressLine1
@@ -2351,6 +2356,11 @@ export const GET_PPDRFQ_DETAILS = gql`
             state
             country
             zipCode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
           }
           materialsDeliveryAddress {
             addressLine1
@@ -2359,6 +2369,11 @@ export const GET_PPDRFQ_DETAILS = gql`
             state
             country
             zipCode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
           }
           trackerData {
           pallets

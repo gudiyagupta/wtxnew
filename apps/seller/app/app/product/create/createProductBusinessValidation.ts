@@ -16,6 +16,8 @@ const getToday = (): Date => {
 };
 
 const isValidDecimal = (value: string, maxDecimals = 2): boolean => {
+  // pattern is built from a numeric constant (maxDecimals), not user input
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
   return new RegExp(`^\\d+(\\.\\d{1,${maxDecimals}})?$`).test(value);
 };
 

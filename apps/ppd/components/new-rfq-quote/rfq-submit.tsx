@@ -545,17 +545,22 @@ const RfqSubmit = () => {
       // Map address to API format
       if (selectedAddress) {
         const addressFormat = {
+          addressLableName: selectedAddress.addressLableName || null,
           addressLine1: selectedAddress.addressLine1 || selectedAddress.address_line1 || null,
           addressLine2: selectedAddress.addressLine2 || selectedAddress.address_line2 || null,
           city: selectedAddress.city || null,
-          state: selectedAddress.state || null,
-          country: selectedAddress.country || null,
-          pincode: selectedAddress.zipCode || selectedAddress.zip_code || selectedAddress.pincode || null,
-          phone: selectedAddress.phone || null,
-          longitude: selectedAddress.longitude || null,
-          latitude: selectedAddress.latitude || null,
-          firmName: null,
+          contactName: selectedAddress.contactName || null,
           contactPerson: null,
+          country: selectedAddress.country || null,
+          email: selectedAddress.email || null,
+          firmName: null,
+          isDefault: selectedAddress.isDefault ?? null,
+          latitude: selectedAddress.latitude || null,
+          longitude: selectedAddress.longitude || null,
+          phone: selectedAddress.phone || null,
+          phoneNumber: selectedAddress.phoneNumber || null,
+          pincode: selectedAddress.zipCode || selectedAddress.zip_code || selectedAddress.pincode || null,
+          state: selectedAddress.state || null,
         };
 
         input.pickupAddress = addressFormat;

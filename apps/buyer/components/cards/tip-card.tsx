@@ -10,6 +10,8 @@ export function TipCard({ icon, tip }: TipCardProps) {
         <div className="row align-items-center text-sm-center text-md-start">
           <div
             className="col-sm-12 col-md-auto mb-3 mb-md-0"
+            // content is a trusted, app-controlled SVG/markup string, not user input
+            // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
             dangerouslySetInnerHTML={{ __html: icon }}
           />
           <div
