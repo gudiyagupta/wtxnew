@@ -34,7 +34,7 @@ on:
   # secret-scan job already handles the pull_request event.)
   pull_request:
     branches:
-      - real-Prod
+      - devsecops-development
 
 permissions:
   contents: read
