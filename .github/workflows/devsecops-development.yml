@@ -118,13 +118,11 @@ jobs:
         with:
           node-version: 20
 
-      # pnpm workspace: pnpm-lock.yaml is committed. corepack activates the
-      # pnpm version pinned in package.json (packageManager). --prod=false keeps
-      # devDependencies (typescript, @types/*) so the typecheck can resolve.
+      # npm project: package-lock.json is committed (see Dockerfile, which also
+      # uses npm). `npm ci` installs devDependencies (typescript, @types/*) too
+      # so the typecheck can resolve, as long as NODE_ENV isn't "production".
       - name: Install dependencies
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile --prod=false
+        run: npm ci
 
       # This is an Nx monorepo: there is no root tsconfig.json, so a bare
       # `tsc --noEmit` has no project to compile. Typecheck each app against
@@ -152,8 +150,8 @@ jobs:
         with:
           node-version: 20
 
-      # Trivy fs / OSV scan LOCKFILES: this repo commits pnpm-lock.yaml, so the
-      # scanners read it directly — nothing to generate here.
+      # Trivy fs / OSV scan LOCKFILES: this repo commits package-lock.json, so
+      # the scanners read it directly — nothing to generate here.
 
       # Human-readable table in the logs (never fails the job).
       - name: Trivy filesystem (report)
@@ -244,13 +242,10 @@ jobs:
         with:
           node-version: 20
 
-      # pnpm workspace: install exactly the committed lockfile. --prod=false
-      # keeps the build tooling (nx, typescript, tailwindcss, @nx/*) that pnpm
-      # would otherwise drop, and lets nx read node_modules/.modules.yaml.
+      # npm project: install exactly the committed package-lock.json. `npm ci`
+      # keeps devDependencies (nx, typescript, tailwindcss, @nx/*) needed to build.
       - name: Install dependencies
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile --prod=false
+        run: npm ci
 
       # If the build needs NEXT_PUBLIC_* variables at build time, add them here
       # from repo secrets/vars, e.g.:
