@@ -28,7 +28,7 @@ name: DevSecOps - wtx
 on:
   push:
     branches:
-      - real-Prod
+      - devsecops-development
   # Also run the gates on PRs into the production branch so they can be made a
   # required status check and verified before anything merges/deploys. (The
   # secret-scan job already handles the pull_request event.)
