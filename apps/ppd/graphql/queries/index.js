@@ -1848,6 +1848,11 @@ export const GET_DASHBOARD_STATS = gql`
           rfqType
           buyerCountry
           total
+          orderNumber
+          createdAt
+          updatedAt
+          orderStatus
+          description
         }
       }
     }

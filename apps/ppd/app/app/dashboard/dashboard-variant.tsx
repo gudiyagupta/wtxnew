@@ -271,13 +271,13 @@ const Dashboard = () => {
     if (dashboardData?.recentOrders?.length) {
       return dashboardData.recentOrders.map((order: any, index: number) => ({
         key: order?.rfqId || index,
-        poId: order?.rfqId || '—',
-        title: order?.title || 'Recent order request',
+        poId: order?.orderNumber || order?.rfqId || '—',
+        title: order?.description || order?.title || 'Recent order request',
         statusLabel: order?.rfqType ? formatStatusLabel(order?.rfqType) : 'Active',
         buyerLabel: order?.buyerName || 'Buyer pending',
         locationLabel: order?.buyerCountry || 'Country pending',
         amountLabel: typeof order?.total === 'number' ? `$${Number(order.total).toFixed(2)}` : 'Amount pending',
-        link: order?.rfqId ? `/app/order-history/${order?.rfqId}?ppd-poID=${order?.rfqId}` : undefined,
+        link: order?.orderNumber ? `/app/active-order/${order?.orderNumber}?PoType=Ppd` : undefined,
       }));
     }
     if (orderData?.length) {
@@ -296,7 +296,7 @@ const Dashboard = () => {
             order?.deliveryAddress?.city || order?.buyer?.country || undefined,
           amountLabel: order?.total ? `$${order.total}` : 'Amount pending',
           metaLabel: createdDate,
-          link: order?.id ? `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}` : undefined,
+          link: order?.id ? `/app/active-order/${order?.id}` : undefined,
         };
       });
     }

@@ -183,6 +183,11 @@ interface RFQDetailsSectionProps {
       phone?: string;
       farmName?: string;
       sellerName?: string;
+      addressLableName?: string;
+      contactName?: string;
+      email?: string;
+      phoneNumber?: string;
+      isDefault?: boolean;
     };
     pickUpAddress?: {
       addressLine1?: string;
@@ -194,6 +199,11 @@ interface RFQDetailsSectionProps {
       phone?: string;
       farmName?: string;
       sellerName?: string;
+      addressLableName?: string;
+      contactName?: string;
+      email?: string;
+      phoneNumber?: string;
+      isDefault?: boolean;
     };
     deliveryAddress?: {
       addressLine1?: string;
@@ -320,6 +330,11 @@ interface RFQDetailsSectionProps {
       phone?: string;
       farmName?: string;
       sellerName?: string;
+      addressLableName?: string;
+      contactName?: string;
+      email?: string;
+      phoneNumber?: string;
+      isDefault?: boolean;
     };
     pickupAddress?: {
       addressLine1?: string;
@@ -331,6 +346,11 @@ interface RFQDetailsSectionProps {
       phone?: string;
       farmName?: string;
       sellerName?: string;
+      addressLableName?: string;
+      contactName?: string;
+      email?: string;
+      phoneNumber?: string;
+      isDefault?: boolean;
     };
     deliveryAddress?: {
       addressLine1?: string;
@@ -447,7 +467,6 @@ const formatAddressLines = (address?: any) => {
   const line2 = [address.city, address.state, address.zipCode].filter(Boolean).join(', ');
   if (line2) lines.push(line2);
   if (address.country) lines.push(address.country);
-  if (address.phone) lines.push(address.phone);
   return lines.length > 0 ? lines : null;
 };
 
@@ -647,14 +666,19 @@ export default function RFQDetailsSection({
     rfqData?.farmName ||
     quoteData?.farmName ||
     '';
+  const pickupAddressLabel = pickupAddress?.addressLableName || '';
   const pickupContactName =
+    pickupAddress?.contactName ||
     pickupAddress?.sellerName ||
     rfqData?.sellerName ||
     quoteData?.sellerName ||
     '';
+  const pickupContactEmail = pickupAddress?.email || '';
+  const pickupIsDefault = pickupAddress?.isDefault === true;
   const pickupContactPhone = (() => {
     const phone =
       pickupAddress?.phone ||
+      pickupAddress?.phoneNumber ||
       rfqData?.pickUpAddress?.phone ||
       rfqData?.pickupAddress?.phone ||
       quoteData?.pickUpAddress?.phone ||
@@ -694,6 +718,15 @@ export default function RFQDetailsSection({
   };
   const dropAddress = getDeliveryAddress();
   const dropAddressLines = formatAddressLines(dropAddress);
+  const dropAddressLabel = dropAddress?.addressLableName || '';
+  const dropContactName = dropAddress?.contactName || '';
+  const dropContactEmail = dropAddress?.email || '';
+  const dropContactPhone = (() => {
+    const phone = dropAddress?.phone || dropAddress?.phoneNumber || '';
+    if (!phone) return '';
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  })();
+  const dropIsDefault = dropAddress?.isDefault === true;
   
   // Determine seller/transx name based on sourcing type
   const sellerName = isTransxRFQ
@@ -841,10 +874,23 @@ export default function RFQDetailsSection({
           {/* Right column: Pickup Address + Seller Name */}
           <div className={styles.transportRight}>
             <div className={styles.detailsSubSection}>
-              <div className={styles.subSectionTitle}>Pickup Location</div>
+              <div className={styles.subSectionHeader}>
+                <div className={styles.subSectionTitle}>Pickup Location</div>
+                {pickupIsDefault && (
+                  <span className={styles.defaultBadge}>Default Address</span>
+                )}
+              </div>
               <div className={styles.subSectionContent}>
                 {pickupAddressLines ? (
                   <div className={styles.addressBlock}>
+                    {pickupAddressLabel && (
+                      <p
+                        className={`${styles.addressLine} notranslate`}
+                        translate="no"
+                      >
+                        {pickupAddressLabel}
+                      </p>
+                    )}
                     {pickupFarmName && (
                       <p className={styles.addressLine}>{pickupFarmName}</p>
                     )}
@@ -853,16 +899,23 @@ export default function RFQDetailsSection({
                         {line}
                       </p>
                     ))}
-                    {pickupContactName && (
+                    {(pickupContactName || pickupContactPhone) && (
                       <p
                         className={`${styles.addressLine} notranslate`}
                         translate="no"
                       >
-                        {pickupContactName}
+                        {[pickupContactName, pickupContactPhone]
+                          .filter(Boolean)
+                          .join(' | ')}
                       </p>
                     )}
-                    {pickupContactPhone && (
-                      <p className={styles.addressLine}>{pickupContactPhone}</p>
+                    {pickupContactEmail && (
+                      <p
+                        className={`${styles.addressLine} notranslate`}
+                        translate="no"
+                      >
+                        {pickupContactEmail}
+                      </p>
                     )}
                   </div>
                 ) : (
@@ -883,15 +936,46 @@ export default function RFQDetailsSection({
            
             {(isTransxRFQ || sourcing === 'PpdrRFQ' )&& (
               <div className={styles.detailsSubSection}>
-                <div className={styles.subSectionTitle}>Delivery Location</div>
+                <div className={styles.subSectionHeader}>
+                  <div className={styles.subSectionTitle}>Delivery Location</div>
+                  {dropIsDefault && (
+                    <span className={styles.defaultBadge}>Default Address</span>
+                  )}
+                </div>
                 <div className={styles.subSectionContent}>
                   {dropAddressLines ? (
                     <div className={styles.addressBlock}>
+                      {dropAddressLabel && (
+                        <p
+                          className={`${styles.addressLine} notranslate`}
+                          translate="no"
+                        >
+                          {dropAddressLabel}
+                        </p>
+                      )}
                       {dropAddressLines.map((line: string, index: number) => (
                         <p key={index} className={styles.addressLine}>
                           {line}
                         </p>
                       ))}
+                      {(dropContactName || dropContactPhone) && (
+                        <p
+                          className={`${styles.addressLine} notranslate`}
+                          translate="no"
+                        >
+                          {[dropContactName, dropContactPhone]
+                            .filter(Boolean)
+                            .join(' | ')}
+                        </p>
+                      )}
+                      {dropContactEmail && (
+                        <p
+                          className={`${styles.addressLine} notranslate`}
+                          translate="no"
+                        >
+                          {dropContactEmail}
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <div className={styles.addressBlock}>

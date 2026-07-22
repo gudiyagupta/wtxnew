@@ -380,7 +380,7 @@ const price =
 
   const hasPickupAddress = hasAddressValue(pickupAddress);
   const hasDeliveryAddress = hasAddressValue(deliveryAddress);
-  const showSellerAddress = isSellerRFQ && hasDeliveryAddress;
+  const showSellerAddress = isSellerRFQ && (hasPickupAddress || hasDeliveryAddress);
   const showTransxAddresses =
     isTransxRFQ && (hasPickupAddress || hasDeliveryAddress);
   const showRightColumn = showSellerAddress || showTransxAddresses;
@@ -558,20 +558,41 @@ const price =
             </div>
           ) : showSellerAddress ? (
             <div className={styles.rfqDetailsRight}>
-              <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
-              {renderAddressHeadExtras(deliveryAddress)}
-
-              <div className={styles.addressLines}>
-                <div className={styles.rfqDetailValue}>
-                  {deliveryAddressLines.line1}
-                </div>
-                {deliveryAddressLines.line2 && (
-                  <div className={styles.rfqDetailValue}>
-                    {deliveryAddressLines.line2}
+              {hasPickupAddress && (
+                <div className={styles.addressSection}>
+                  <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                  {renderAddressHeadExtras(pickupAddress)}
+                  <div className={styles.addressLines}>
+                    <div className={styles.rfqDetailValue}>
+                      {pickupAddressLines.line1}
+                    </div>
+                    {pickupAddressLines.line2 && (
+                      <div className={styles.rfqDetailValue}>
+                        {pickupAddressLines.line2}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              {renderAddressContactExtras(deliveryAddress)}
+                  {renderAddressContactExtras(pickupAddress)}
+                </div>
+              )}
+
+              {hasDeliveryAddress && (
+                <div className={styles.addressSection}>
+                  <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                  {renderAddressHeadExtras(deliveryAddress)}
+                  <div className={styles.addressLines}>
+                    <div className={styles.rfqDetailValue}>
+                      {deliveryAddressLines.line1}
+                    </div>
+                    {deliveryAddressLines.line2 && (
+                      <div className={styles.rfqDetailValue}>
+                        {deliveryAddressLines.line2}
+                      </div>
+                    )}
+                  </div>
+                  {renderAddressContactExtras(deliveryAddress)}
+                </div>
+              )}
             </div>
           ) : null}
         </div>

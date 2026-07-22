@@ -176,9 +176,14 @@ export default function TrackOrderPage() {
       const result = await response.json()
       if (result?.data) {
         setTrackerList(result.data)
-        // Set first tracker as selected if available
+        // When trackers exist (integrity-tracker order), default to the first tracker —
+        // the per-order "getCommonTracking" summary carries no temperature/humidity/location
+        // readings for such orders; those live on the individual tracker via getTracker.
+        // This mirrors the mobile init flow and the seller web page.
         if (result.data.length > 0 && selectedTrackerId === 'AllSummary') {
-          // Keep AllSummary as default
+          const firstTrackerId = result.data[0]?.trackerId || 'AllSummary'
+          setSelectedTrackerId(firstTrackerId)
+          setTrackDataId(firstTrackerId)
         }
       }
     } catch (error) {
@@ -699,6 +704,13 @@ export default function TrackOrderPage() {
     setTrackDataId(trackerId)
   }
 
+  // The detail table lists readings for the currently selected tracker, so its "Box"
+  // column shows that tracker's package/box name (matches the seller/mobile design).
+  const selectedBoxLabel = useMemo(() => {
+    const t = trackerList.find((tr) => tr?.trackerId === selectedTrackerId)
+    return t?.packageName || t?.name || t?.trackerId || '—'
+  }, [trackerList, selectedTrackerId])
+
   // Prepare trackers list for display
   const displayTrackers: Tracker[] = [
     {
@@ -709,13 +721,15 @@ export default function TrackOrderPage() {
       battery: getTrackerDisplayData().battery,
     },
     ...trackerList.map((tracker) => {
-      // This would need individual tracker data, for now use summary
+      // Each tracker item from getOrderTracker carries its own current snapshot
+      // (temperature/humidity/battery as pre-formatted strings, e.g. "20.01 °C").
+      // Strip the unit and parse the numeric part, matching the mobile/seller logic.
       return {
         id: tracker.trackerId,
-        displayId: tracker.name || tracker.trackerId,
-        temperature: 0,
-        humidity: 0,
-        battery: 0,
+        displayId: tracker.packageName || tracker.name || tracker.trackerId,
+        temperature: parseFloat(tracker.temperature?.toString().split(' ')[0] || '0') || 0,
+        humidity: parseFloat(tracker.humidity?.toString().split(' ')[0] || '0') || 0,
+        battery: parseFloat(tracker.battery?.toString().split(' ')[0] || '0') || 0,
       }
     }),
   ]
@@ -769,7 +783,7 @@ export default function TrackOrderPage() {
 
         <div className={`${styles.card} ${styles.tableCard}`}>
           <div className={styles.tableHeader}>
-            <span>Time Stamp</span>
+            <span>Box</span>
             <span>Cargo Temperature</span>
             <span>Humidity</span>
             <span>Last Update</span>
@@ -1093,7 +1107,7 @@ export default function TrackOrderPage() {
 
       <div className={`${styles.card} ${styles.tableCard}`}>
         <div className={styles.tableHeader}>
-          <span>Time Stamp</span>
+          <span>Box</span>
           <span>Cargo Temperature</span>
           <span>Humidity</span>
           <span>Last Update</span>
@@ -1114,9 +1128,7 @@ export default function TrackOrderPage() {
                   : `${record.temp} °C`
               return (
                 <div key={idx} className={styles.tableRow}>
-                  <span className={styles.boxId}>
-                    {moment(record.timeStamp).format('MM/DD/YY HH:mm:ss')}
-                  </span>
+                  <span className={styles.boxId}>{selectedBoxLabel}</span>
                   <span className={styles.trackerInfo}>{tempValue}</span>
                   <span className={styles.tempInfo}>
                     <svg
@@ -1163,9 +1175,11 @@ export default function TrackOrderPage() {
         ) : (
           <div
             className={styles.tableRow}
-            style={{ textAlign: 'center', padding: '2rem' }}
+            style={{ padding: '2rem' }}
           >
-            No records found
+            <span style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
+              No records found
+            </span>
           </div>
         )}
       </div>
