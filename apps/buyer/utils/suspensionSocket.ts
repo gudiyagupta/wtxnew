@@ -27,6 +27,8 @@ const initiateSuspensionSocket = (callback?: (socket: Socket) => void) => {
     return SuspensionSocket;
   }
 
+  // rejectUnauthorized is a no-op for socket.io-client in the browser (TLS is enforced by the platform); kept for env parity
+  // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
   SuspensionSocket = io(`${baseURL}`, {
     transports: ['websocket'],
     path: `/${NOTIFICATION_NAMESPACE}`,

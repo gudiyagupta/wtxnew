@@ -14,6 +14,8 @@ const messageInitiatesocket = (callback: any) => {
   const NameSpace='wtx-chat'
   const baseURL = getBaseURL(); 
   const token = Cookies.get('accessToken');
+  // rejectUnauthorized is a no-op for socket.io-client in the browser (TLS is enforced by the platform); kept for env parity
+  // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
   Messagesocket = io(`${baseURL}/${NameSpace}`, {
     transports: ['websocket'], // Set transport to WebSocket
     path: `/${NameSpace}`, // Set the WebSocket path

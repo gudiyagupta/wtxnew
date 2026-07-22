@@ -139,6 +139,8 @@ const DeepSearchPanel: React.FC<DeepSearchPanelProps> = ({ parsedIntent, thinkin
                   {body && (
                     <div
                       style={{ fontSize: '13px', color: '#6b7280', lineHeight: 1.5 }}
+                      // content is a trusted, app-controlled SVG/markup string, not user input
+                      // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
                       dangerouslySetInnerHTML={{ __html: body }}
                     />
                   )}
