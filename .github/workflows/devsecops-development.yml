@@ -235,10 +235,17 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
       # The buyer app is large enough that `next build` exhausts Node's default
       # heap on the runner and aborts with "JavaScript heap out of memory".
-      # Raise the old-space limit (4 GB fits comfortably on a standard 7 GB
-      # runner alongside webpack's worker threads; builds run one at a time via
+      # This must use the underscore form: Next's static-generation worker
+      # pool (node_modules/next/dist/lib/worker.js) strips
+      # "--max-old-space-size=<N>" (hyphens) from NODE_OPTIONS before forking
+      # each worker specifically so it can't inherit a raised limit, which is
+      # why the hyphenated form silently had no effect and workers still
+      # crashed at V8's ~2GB default. "--max_old_space_size" (underscore) is
+      # the same V8 flag but isn't matched by that strip regex, so it survives
+      # into the workers where the crash actually happens. 6 GB fits
+      # comfortably on a standard 7 GB runner (builds run one at a time via
       # --parallel=1).
-      NODE_OPTIONS: '--max-old-space-size=4096'
+      NODE_OPTIONS: '--max_old_space_size=6144'
       # buyer/seller/ppd read their Firebase web config from NEXT_PUBLIC_*
       # variables and prerender auth pages (/login, /sso, ...) at build time,
       # so an empty apiKey makes `next build` fail with auth/invalid-api-key.
