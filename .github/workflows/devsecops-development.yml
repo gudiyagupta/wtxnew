@@ -35,6 +35,20 @@ on:
   pull_request:
     branches:
       - devsecops-development
+  # Merging a PR is a "closed" pull_request event, not one of the default
+  # opened/synchronize/reopened types, so merges into devsecops-development
+  # don't get a fresh run on their own. This lets you fire one manually
+  # (Actions tab -> this workflow -> "Run workflow") against any branch,
+  # instead of re-running an old PR's run, which always replays that run's
+  # original commit rather than testing the current branch tip.
+  workflow_dispatch:
+
+# Cancel a still-running run for the same branch when a new push/dispatch
+# comes in, so an old, already-fixed run can't finish later and report a
+# stale failure alongside (or after) a newer, passing one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
