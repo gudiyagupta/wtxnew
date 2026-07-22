@@ -21,20 +21,20 @@ name: DevSecOps - wtx
 # satisfies Semgrep's github-actions-mutable-action-tag rule). Keep the `# vN`
 # comments in sync when bumping SHAs — Dependabot can automate this.
 #
-# NOTE: the branch names below are a guess (`production` for prod, PRs into
-# it). Adjust to whichever branch Vercel production actually tracks.
+# NOTE: branch is devsecops-development — the branch Vercel production
+# actually tracks. Update here if that ever changes.
 # ============================================================================
 
 on:
   push:
     branches:
-      - real-Prod
+      - devsecops-development
   # Also run the gates on PRs into the production branch so they can be made a
   # required status check and verified before anything merges/deploys. (The
   # secret-scan job already handles the pull_request event.)
   pull_request:
     branches:
-      - real-Prod
+      - devsecops-development
 
 permissions:
   contents: read
