@@ -13,6 +13,26 @@ RUN npm install
 # Copy the rest of the application code
 COPY . .
 
+# Next.js inlines NEXT_PUBLIC_* values into the bundle at build time, and
+# buyer prerenders Firebase-auth pages (/login, /forgot-password, /sso, ...),
+# so a missing/empty key fails the build with auth/invalid-api-key. Pass the
+# real project config via `docker build --build-arg ...` in CI; these
+# placeholders only exist so a build without them still succeeds.
+ARG NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyCI0build0verification0placeholder00000
+ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=ci-placeholder.firebaseapp.com
+ARG NEXT_PUBLIC_FIREBASE_PROJECT_ID=ci-placeholder
+ARG NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=ci-placeholder.appspot.com
+ARG NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000
+ARG NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:0000000000000000000000
+ARG NEXT_PUBLIC_FIREBASE_MEASURMENTID=G-0000000000
+ENV NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY \
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID=$NEXT_PUBLIC_FIREBASE_PROJECT_ID \
+    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=$NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET \
+    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=$NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID \
+    NEXT_PUBLIC_FIREBASE_APP_ID=$NEXT_PUBLIC_FIREBASE_APP_ID \
+    NEXT_PUBLIC_FIREBASE_MEASURMENTID=$NEXT_PUBLIC_FIREBASE_MEASURMENTID
+
 # Build the application for production
 RUN npx nx build buyer --prod
 

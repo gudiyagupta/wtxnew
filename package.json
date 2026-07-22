@@ -4,6 +4,7 @@
   "license": "MIT",
   "scripts": {
     "postinstall": "node -e \"require('fs').mkdirSync('.nx', { recursive: true })\"",
+    "type-check": "for app in admin buyer logistics ppd seller; do npx tsc --noEmit -p apps/$app/tsconfig.json || exit 1; done",
     "start:buyer": "npx nx serve buyer",
     "start:seller": "npx nx serve seller",
     "start:ppd": "npx nx serve ppd",
