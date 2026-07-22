@@ -816,6 +816,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                     totalItems={totalResults}
                     currentPage={currentPage}
                     pageSize={pageSize}
+                    variant="simple"
                     onPageChange={(page) => {
                       setCurrentPage(page);
                       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });

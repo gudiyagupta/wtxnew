@@ -601,6 +601,8 @@ const CreateGoxPage = () => {
           contactPhone: addr.contactPhone || addr.phoneNumber || '',
           email: addr.email || '',
           isDefault: addr.isDefault === true || addr.isDefault === 'true',
+          latitude: addr.latitude ?? null,
+          longitude: addr.longitude ?? null,
           title:
             `${addr.city || ''}, ${addr.state || ''}`.replace(
               /^,\s*|,\s*$/g,
@@ -1058,6 +1060,8 @@ const CreateGoxPage = () => {
           state: rfqData.pickupAddress.state || '',
           country: rfqData.pickupAddress.country || '',
           zipCode: rfqData.pickupAddress.zipCode || '',
+          latitude: rfqData.pickupAddress.latitude ?? null,
+          longitude: rfqData.pickupAddress.longitude ?? null,
           title:
             `${rfqData.pickupAddress.city || ''}, ${
               rfqData.pickupAddress.state || ''
@@ -1076,6 +1080,8 @@ const CreateGoxPage = () => {
           state: rfqData.deliveryAddress.state || '',
           country: rfqData.deliveryAddress.country || '',
           zipCode: rfqData.deliveryAddress.zipCode || '',
+          latitude: rfqData.deliveryAddress.latitude ?? null,
+          longitude: rfqData.deliveryAddress.longitude ?? null,
           title:
             `${rfqData.deliveryAddress.city || ''}, ${
               rfqData.deliveryAddress.state || ''
@@ -1097,6 +1103,8 @@ const CreateGoxPage = () => {
               state: delivery.deliveryAddress.state || '',
               country: delivery.deliveryAddress.country || '',
               zipCode: delivery.deliveryAddress.zipCode || '',
+              latitude: delivery.deliveryAddress.latitude ?? null,
+              longitude: delivery.deliveryAddress.longitude ?? null,
               title:
                 `${delivery.deliveryAddress.city || ''}, ${
                   delivery.deliveryAddress.state || ''
@@ -1517,6 +1525,8 @@ const CreateGoxPage = () => {
           zipCode: pickupAddr.zipCode || '',
           contactName: pickupAddr.contactName || '',
           contactPhone: pickupAddr.contactPhone || '',
+          latitude: pickupAddr.latitude ?? null,
+          longitude: pickupAddr.longitude ?? null,
           title:
             `${pickupAddr.city || ''}, ${pickupAddr.state || ''}`.replace(
               /^,\s*|,\s*$/g,
@@ -1934,6 +1944,8 @@ const CreateGoxPage = () => {
           zipCode: selectedPickupAddress.zipCode || null,
           contactName: selectedPickupAddress.contactName || null,
           contactPhone: selectedPickupAddress.contactPhone || null,
+          latitude: selectedPickupAddress.latitude ?? null,
+          longitude: selectedPickupAddress.longitude ?? null,
         },
         deliveryAddress: {
           addressLine1: selectedDeliveryAddress.addressLine1 || null,
@@ -1944,6 +1956,8 @@ const CreateGoxPage = () => {
           zipCode: selectedDeliveryAddress.zipCode || null,
           contactName: selectedDeliveryAddress.contactName || null,
           contactPhone: selectedDeliveryAddress.contactPhone || null,
+          latitude: selectedDeliveryAddress.latitude ?? null,
+          longitude: selectedDeliveryAddress.longitude ?? null,
         },
       };
       console.log("🚀 ~ handleSubmit ~ input:", input)

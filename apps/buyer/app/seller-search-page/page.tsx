@@ -602,6 +602,7 @@ const SellerSearchPage = () => {
                         totalItems={totalItems}
                         currentPage={currentPage}
                         pageSize={pageSize}
+                        variant="simple"
                         onPageChange={handlePageChange}
                       />
                     </div>
