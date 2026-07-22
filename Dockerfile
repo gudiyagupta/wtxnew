@@ -33,8 +33,12 @@ ENV NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY \
     NEXT_PUBLIC_FIREBASE_APP_ID=$NEXT_PUBLIC_FIREBASE_APP_ID \
     NEXT_PUBLIC_FIREBASE_MEASURMENTID=$NEXT_PUBLIC_FIREBASE_MEASURMENTID
 
+# buyer's webpack compile can exceed Node's default ~2GB heap and crash with
+# "JavaScript heap out of memory" (see the mark-compact/allocation-failure
+# trace this raises). Scoped to this RUN only, via inline env — not set as a
+# persistent ENV, so it doesn't change the shipped container's runtime.
 # Build the application for production
-RUN npx nx build buyer --prod
+RUN NODE_OPTIONS="--max-old-space-size=4096" npx nx build buyer --prod
 
 # Set the working directory to the build output directory
 WORKDIR /app/dist/apps/buyer/.next
