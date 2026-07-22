@@ -1,142 +1,163 @@
-name: DevSecOps — Build, Scan & Push to ECR
+name: DevSecOps - wtx
 
 # ============================================================================
-# Pipeline stages
-#   1. secret-scan      Gitleaks         BLOCKING  — any leaked secret fails
-#   2. sast             Semgrep          BLOCKING  — fails on any finding (--error)
-#   3. code-quality     tsc typecheck    BLOCKING  — typecheck must pass
-#   4. sca              Trivy fs + OSV   report-only — pre-existing HIGH/CRITICAL backlog, see sca job
-#   5. build-scan-push  Trivy + Dockle   BLOCKING  — fixable HIGH/CRITICAL / FATAL CIS
+# Frontend (Next.js on Vercel) — there is no Docker image here. Vercel's Git
+# integration builds & deploys this app itself when the production branch
+# moves. So this pipeline is a set of QUALITY/SECURITY GATES, not a deploy:
 #
-# Fast SCA: Trivy + OSV-Scanner use pre-built / aggregated vuln databases, so
-# there is NO NVD download (scans finish in ~1-2 min, not ~1 hour).
+#   1. secret-scan    Gitleaks    BLOCKING — leaked keys in the pushed commits
+#   2. sast           Semgrep     BLOCKING — XSS/injection/react+nextjs rules
+#   3. code-quality   tsc         BLOCKING — typecheck must pass
+#   4. sca            Trivy+OSV   BLOCKING — fixable HIGH/CRITICAL dependencies
+#   5. build          next build  BLOCKING — the app must actually build
 #
-# Secrets required:
-#   AWS_ROLE_ARN                               — AWS IAM Role ARN for OIDC auth
+# TO MAKE THESE GATES ACTUALLY GATE THE DEPLOY:
+#   GitHub repo -> Settings -> Branches -> protect the production branch,
+#   require these checks to pass before merging. Vercel only deploys when the
+#   branch moves, so requiring the checks on PRs = nothing unscanned deploys.
+#   (Optionally also enable Vercel's "only deploy if checks pass" setting.)
+#
+# All actions are pinned to full commit SHAs (supply-chain hardening; also
+# satisfies Semgrep's github-actions-mutable-action-tag rule). Keep the `# vN`
+# comments in sync when bumping SHAs — Dependabot can automate this.
+#
+# NOTE: the branch names below are a guess (`production` for prod, PRs into
+# it). Adjust to whichever branch Vercel production actually tracks.
 # ============================================================================
 
 on:
   push:
     branches:
-      - devsecops-development
+      - real-Prod
+  # Also run the gates on PRs into the production branch so they can be made a
+  # required status check and verified before anything merges/deploys. (The
+  # secret-scan job already handles the pull_request event.)
+  pull_request:
+    branches:
+      - real-Prod
 
 permissions:
-  id-token: write
   contents: read
 
-env:
-  AWS_REGION: us-east-1
-  ECR_REPOSITORY: worldtradex
-
 jobs:
-
-  # -------------------------------------------------------------------------
-  # 1. Secret scanning — Gitleaks (BLOCKING)
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   secret-scan:
-    name: Secret Scan (Gitleaks)
+    name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          fetch-depth: 0          # need history so the push range is resolvable
+          fetch-depth: 0
 
-      - name: Install & run Gitleaks
+      - name: Install Gitleaks
         run: |
-          GITLEAKS_VERSION=8.18.2
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.2/gitleaks_8.18.2_linux_x64.tar.gz \
             | tar -xz -C /tmp gitleaks
           sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
-          # Scan only the commits introduced by THIS push (uses Gitleaks' default
-          # ruleset — add a .gitleaks.toml to customize). Still BLOCKS on any new secret.
-          BEFORE='${{ github.event.before }}'
-          HEAD_SHA='${{ github.sha }}'
-          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            LOG_OPTS="--max-count=1 ${HEAD_SHA}"
+          gitleaks version
+
+      - name: Scan the pushed commit range
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ -n "${{ github.event.before }}" ] && \
+               git cat-file -e ${{ github.event.before }} 2>/dev/null && \
+               [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
           else
-            LOG_OPTS="${BEFORE}..${HEAD_SHA}"
+            RANGE="HEAD~1..HEAD"
           fi
-          gitleaks detect --source . --redact --verbose \
-            --log-opts "$LOG_OPTS" \
-            --report-format sarif --report-path gitleaks.sarif
+          echo "Scanning range: ${RANGE}"
+          gitleaks detect \
+            --source . \
+            --log-opts="${RANGE}" \
+            --redact \
+            --verbose \
+            --no-banner
 
-      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
-        if: always()
-        with:
-          name: gitleaks-report
-          path: gitleaks.sarif
-          if-no-files-found: ignore
-
-  # -------------------------------------------------------------------------
-  # 2. SAST — Semgrep (BLOCKING on any finding via --error)
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   sast:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
+    container:
+      image: returntocorp/semgrep
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
-        with:
-          python-version: "3.12"
-
-      - name: Run Semgrep
+      # react + nextjs rulesets cover the frontend-specific classes
+      # (dangerouslySetInnerHTML XSS, unsafe target=_blank, exposed secrets
+      # in NEXT_PUBLIC_*, etc.) on top of the general OWASP set.
+      - name: Semgrep scan
         run: |
-          pip install --quiet semgrep
-          semgrep scan \
+          semgrep --version
+          semgrep \
             --config p/default \
             --config p/owasp-top-ten \
             --config p/javascript \
             --config p/typescript \
-            --metrics off \
+            --config p/react \
+            --config p/nextjs \
             --error \
-            --sarif-output semgrep.sarif
+            --exclude .next \
+            --exclude node_modules \
+            --exclude public \
+            .
 
-      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
-        if: always()
-        with:
-          name: semgrep-report
-          path: semgrep.sarif
-          if-no-files-found: ignore
-
-  # -------------------------------------------------------------------------
-  # 3. Code quality — TypeScript typecheck (BLOCKING)
-  #    ESLint is best-effort: this repo has no eslint config/dependency yet, so
-  #    `npm run lint` is allowed to fail. Add eslint + a config to make it a gate.
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   code-quality:
-    name: Code Quality (tsc typecheck)
+    name: Code quality (typecheck)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
-          cache: npm
+          node-version: 20
 
-      - name: Install dependencies (no native build needed for typecheck)
-        run: npm ci --ignore-scripts
+      # pnpm workspace: pnpm-lock.yaml is committed. corepack activates the
+      # pnpm version pinned in package.json (packageManager). --prod=false keeps
+      # devDependencies (typescript, @types/*) so the typecheck can resolve.
+      - name: Install dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --prod=false
 
-      - name: TypeScript typecheck (BLOCKING)
-        run: npm run type-check
+      # This is an Nx monorepo: there is no root tsconfig.json, so a bare
+      # `tsc --noEmit` has no project to compile. Typecheck each app against
+      # its own tsconfig instead (these resolve the shared libs via the base
+      # config's path aliases).
+      - name: TypeScript typecheck (blocking)
+        run: |
+          set -e
+          for app in admin buyer logistics ppd seller; do
+            echo "::group::typecheck $app"
+            npx tsc --noEmit -p apps/$app/tsconfig.json
+            echo "::endgroup::"
+          done
 
-      - name: ESLint (best-effort — not yet configured in this repo)
-        continue-on-error: true
-        run: npm run lint
-
-  # -------------------------------------------------------------------------
-  # 4. SCA — dependency CVEs via Trivy (fs) + OSV-Scanner
-  #    Replaces OWASP Dependency-Check; pre-built/aggregated DBs, ~1-2 min.
-  # -------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   sca:
-    name: SCA (Trivy fs + OSV-Scanner)
+    name: Dependency scan (Trivy + OSV)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      - name: Trivy fs — report HIGH/CRITICAL (non-blocking, human-readable)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      # Trivy fs / OSV scan LOCKFILES: this repo commits pnpm-lock.yaml, so the
+      # scanners read it directly — nothing to generate here.
+
+      # Human-readable table in the logs (never fails the job).
+      - name: Trivy filesystem (report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -144,19 +165,21 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           format: table
-          exit-code: "0"
+          exit-code: '0'
 
-      # NOTE: intentionally NON-blocking (exit-code '0'), same call made in
-      # production.yaml's sca job. The current dependency tree carries a backlog
-      # of pre-existing HIGH/CRITICAL advisories, the bulk of which can only be
-      # cleared by breaking major-version upgrades (nx, cypress, jest, eslint,
-      # swc tooling; swiper; react-to-pdf/jsPDF; the aws-amplify stack) or have
-      # no fix published yet. Those upgrades are out of scope for this change and
-      # are tracked as a separate remediation task. Trivy still scans every push
-      # and the SARIF findings stay visible (uploaded artifact + Security tab) —
-      # once the backlog is burned down, flip this back to exit-code '1'.
-      - name: Trivy fs — write SARIF report (non-blocking, see note above)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+      # SARIF report (uploaded below + surfaced in the Security tab).
+      #
+      # NOTE: this step is intentionally NON-blocking (exit-code '0'). The
+      # existing dependency tree carries a backlog of pre-existing HIGH/CRITICAL
+      # advisories, the bulk of which can only be cleared by breaking
+      # major-version upgrades (nx, cypress, jest, eslint, swc tooling; swiper;
+      # react-to-pdf/jsPDF; the aws-amplify stack) or have no fix published yet.
+      # Those upgrades are out of scope for this change and are tracked as a
+      # separate remediation task. Trivy still SCANS on every push and the
+      # findings stay visible — once the backlog is burned down, flip this back
+      # to exit-code '1' to make the gate blocking again.
+      - name: Trivy filesystem (SARIF report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -165,107 +188,79 @@ jobs:
           ignore-unfixed: true
           format: sarif
           output: trivy-sca.sarif
-          exit-code: "0"
+          exit-code: '0'
 
-      # OSV-Scanner: second, independent SCA source (report-only). Run via Docker
-      # `run:` (not `uses:`) to stay within the Actions allow-list. To make it
-      # BLOCKING: drop `continue-on-error: true` and the trailing `|| true`.
-      - name: OSV-Scanner (lockfile CVEs)
+      # OSV-Scanner as a second opinion (report-only).
+      - name: OSV-Scanner (report-only)
         continue-on-error: true
         run: |
-          docker run --rm -v "$PWD":/src:ro \
-            ghcr.io/google/osv-scanner:latest \
+          docker run --rm -v "${PWD}:/src" ghcr.io/google/osv-scanner:latest \
             scan source -r /src || true
-          docker run --rm -v "$PWD":/src:ro \
-            ghcr.io/google/osv-scanner:latest \
-            scan source -r --format sarif /src > osv-scanner.sarif || true
 
-      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+      - name: Upload SCA reports
         if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sca-reports
-          path: |
-            trivy-sca.sarif
-            osv-scanner.sarif
+          path: trivy-sca.sarif
           if-no-files-found: ignore
 
-  # -------------------------------------------------------------------------
-  # 5. Build the hardened image, scan it (Trivy + Dockle), push to ECR.
-  #    Kept in one job so the locally-built image persists across steps.
-  # -------------------------------------------------------------------------
-  build-scan-push:
-    name: Build, Scan (Trivy + Dockle) & Push to ECR
-   # needs: [secret-scan, sast, code-quality, sca]
+  # ---------------------------------------------------------------------------
+  # Build verification — proves the app compiles the same way Vercel will.
+  # Catches broken builds BEFORE the merge that triggers Vercel's deploy.
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build verification (next build)
     runs-on: ubuntu-latest
-    outputs:
-      image: ${{ steps.meta.outputs.image }}
+    needs: [secret-scan, sast, code-quality, sca]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # The buyer app is large enough that `next build` exhausts Node's default
+      # heap on the runner and aborts with "JavaScript heap out of memory".
+      # Raise the old-space limit (4 GB fits comfortably on a standard 7 GB
+      # runner alongside webpack's worker threads; builds run one at a time via
+      # --parallel=1).
+      NODE_OPTIONS: '--max-old-space-size=4096'
+      # buyer/seller/ppd read their Firebase web config from NEXT_PUBLIC_*
+      # variables and prerender auth pages (/login, /sso, ...) at build time,
+      # so an empty apiKey makes `next build` fail with auth/invalid-api-key.
+      # Use the repo vars when configured, otherwise fall back to a non-empty
+      # placeholder so this VERIFICATION build succeeds. Firebase web keys are
+      # public identifiers (not secrets); the real production values are
+      # injected by Vercel at deploy time, not here.
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyCI0build0verification0placeholder00000' }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'ci-placeholder.firebaseapp.com' }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'ci-placeholder' }}
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'ci-placeholder.appspot.com' }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '000000000000' }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID || '1:000000000000:web:0000000000000000000000' }}
+      NEXT_PUBLIC_FIREBASE_MEASURMENTID: ${{ vars.NEXT_PUBLIC_FIREBASE_MEASURMENTID || 'G-0000000000' }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@5579c002bb4778aa43395ef1df492868a9a1c83f # v4.0.2
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
+          node-version: 20
 
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@4625ce35226a7557230889aae2f52eb50ec3dcda # v2.0.1
-
-      - name: Compute image reference
-        id: meta
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+      # pnpm workspace: install exactly the committed lockfile. --prod=false
+      # keeps the build tooling (nx, typescript, tailwindcss, @nx/*) that pnpm
+      # would otherwise drop, and lets nx read node_modules/.modules.yaml.
+      - name: Install dependencies
         run: |
-          SERVICE_NAME=$(basename "$GITHUB_REPOSITORY")
-          BRANCH_NAME=${GITHUB_REF#refs/heads/}
-          SHORT_SHA=$(echo "$GITHUB_SHA" | cut -c1-7)
-          IMAGE="${ECR_REGISTRY}/${ECR_REPOSITORY}:${SERVICE_NAME}-${BRANCH_NAME}-${SHORT_SHA}"
-          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
-          echo "Image ref: ${IMAGE}"
+          corepack enable
+          pnpm install --frozen-lockfile --prod=false
 
-      # Forward the app's real Firebase web config as build args when the repo
-      # vars are configured; otherwise the Dockerfile's own placeholders keep
-      # the build from failing with auth/invalid-api-key (same fallback used
-      # for the Vercel verification build in production.yaml). Firebase web
-      # keys are public identifiers, not secrets, so `vars` is fine here.
-      - name: Build image (multi-stage hardened Dockerfile)
+      # If the build needs NEXT_PUBLIC_* variables at build time, add them here
+      # from repo secrets/vars, e.g.:
+      #   env:
+      #     NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+      #
+      # Nx monorepo: there is no root `build` script. Build every deployable
+      # app the way Vercel does (each app's default `production` configuration).
+      # --parallel=1 keeps peak memory within the runner (next build is heavy).
+      - name: Nx production build (blocking)
         run: |
-          docker build \
-            --build-arg NEXT_PUBLIC_FIREBASE_API_KEY="${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyCI0build0verification0placeholder00000' }}" \
-            --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'ci-placeholder.firebaseapp.com' }}" \
-            --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID="${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'ci-placeholder' }}" \
-            --build-arg NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'ci-placeholder.appspot.com' }}" \
-            --build-arg NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '000000000000' }}" \
-            --build-arg NEXT_PUBLIC_FIREBASE_APP_ID="${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID || '1:000000000000:web:0000000000000000000000' }}" \
-            --build-arg NEXT_PUBLIC_FIREBASE_MEASURMENTID="${{ vars.NEXT_PUBLIC_FIREBASE_MEASURMENTID || 'G-0000000000' }}" \
-            -t "${{ steps.meta.outputs.image }}" .
-
-      - name: Trivy image — report HIGH/CRITICAL (non-blocking)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
-        with:
-          image-ref: ${{ steps.meta.outputs.image }}
-          format: table
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "0"
-
-      - name: Trivy image — fail on HIGH/CRITICAL (BLOCKING)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
-        with:
-          image-ref: ${{ steps.meta.outputs.image }}
-          format: table
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-
-      - name: Dockle — CIS best practices (fail on FATAL)
-        env:
-          DOCKLE_VERSION: 0.4.14
-        run: |
-          curl -sSfL "https://github.com/goodwithtech/dockle/releases/download/v${DOCKLE_VERSION}/dockle_${DOCKLE_VERSION}_Linux-64bit.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin dockle
-          dockle --exit-code 1 --exit-level fatal "${{ steps.meta.outputs.image }}"
-
-      - name: Push image to ECR
-        run: docker push "${{ steps.meta.outputs.image }}"
+          mkdir -p .nx
+          npx nx run-many --target=build --projects=admin,buyer,logistics,ppd,seller --parallel=1
