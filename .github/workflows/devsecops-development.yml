@@ -109,6 +109,12 @@ jobs:
   code-quality:
     name: Code quality (typecheck)
     runs-on: ubuntu-latest
+    env:
+      # tsc --noEmit against the larger apps (buyer, admin) resolves the
+      # shared libs through the base tsconfig's path aliases, which pulls in
+      # enough files to approach the default V8 heap ceiling on this runner.
+      # Same fix as the build job below, applied here for the same reason.
+      NODE_OPTIONS: '--max-old-space-size=4096'
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -236,6 +242,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      # The buyer build's "Generating static pages" phase spins up several
+      # Next.js worker processes concurrently. Their combined memory can
+      # exceed the runner's 7 GB of physical RAM well before any single
+      # process reaches the NODE_OPTIONS heap ceiling below, which surfaces
+      # as a V8 "Allocation failed" abort rather than a clean OOM-kill. Swap
+      # gives the OS real headroom to page through that spike instead of
+      # hard-failing the allocation.
+      - name: Add swap space
+        run: |
+          sudo fallocate -l 6G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
