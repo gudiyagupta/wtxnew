@@ -5,13 +5,21 @@ export interface PaginatedItemsProps {
   totalItems: number; // total number of records
   currentPage: number; // current page index
   pageSize: number; // number of items per page
-  onPageChange: (selected: number) => void; // callback when page changes
+  onPageChange?: (selected: number) => void; // callback when page changes (offset mode)
   containerClass?: string; // custom css
   // 'numbered' (default, unchanged) shows every page number via react-paginate.
   // 'simple' shows only Prev / current page / Next — for lists backed by a search
   // index with a result-window depth limit, where jumping straight to a very high
   // page number can push a query past what the backend can safely serve.
   variant?: 'numbered' | 'simple';
+  // Cursor-pagination mode for the 'simple' variant: pass hasNextPage/hasPreviousPage
+  // straight from the API's `pageInfo` and Prev/Next call onPrev/onNext instead of
+  // onPageChange. Required once the screen sends `direction`/`cursor` — a total÷pageSize
+  // page count can no longer tell you whether another page exists.
+  hasNextPage?: boolean;
+  hasPreviousPage?: boolean;
+  onNext?: () => void;
+  onPrev?: () => void;
 }
 
 const CustomPagination: React.FC<PaginatedItemsProps> = ({
@@ -21,16 +29,23 @@ const CustomPagination: React.FC<PaginatedItemsProps> = ({
   onPageChange,
   containerClass = '',
   variant = 'numbered',
+  hasNextPage,
+  hasPreviousPage,
+  onNext,
+  onPrev,
 }) => {
   const pageCount = Math.ceil(totalItems / pageSize);
+  const cursorMode = hasNextPage !== undefined || hasPreviousPage !== undefined;
 
   const handlePageClick = (event: { selected: number }) => {
-    onPageChange(event?.selected);
+    onPageChange?.(event?.selected);
   };
 
   if (variant === 'simple') {
-    const isFirstPage = currentPage <= 0;
-    const isLastPage = currentPage + 1 >= pageCount;
+    const isFirstPage = cursorMode ? !hasPreviousPage : currentPage <= 0;
+    const isLastPage = cursorMode ? !hasNextPage : currentPage + 1 >= pageCount;
+    const handlePrevClick = cursorMode ? onPrev : () => onPageChange?.(currentPage - 1);
+    const handleNextClick = cursorMode ? onNext : () => onPageChange?.(currentPage + 1);
 
     return (
       <div
@@ -39,7 +54,7 @@ const CustomPagination: React.FC<PaginatedItemsProps> = ({
       >
         <button
           type="button"
-          onClick={() => onPageChange(currentPage - 1)}
+          onClick={handlePrevClick}
           disabled={isFirstPage}
           style={{
             background: 'transparent',
@@ -59,7 +74,7 @@ const CustomPagination: React.FC<PaginatedItemsProps> = ({
         </span>
         <button
           type="button"
-          onClick={() => onPageChange(currentPage + 1)}
+          onClick={handleNextClick}
           disabled={isLastPage}
           style={{
             background: 'transparent',

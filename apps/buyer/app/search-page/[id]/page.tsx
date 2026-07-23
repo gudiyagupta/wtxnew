@@ -61,6 +61,8 @@ type SearchFilters = {
   averageRating?: number;
   from?: number;
   size?: number;
+  cursor?: string | null;
+  direction?: 'NEXT' | 'PREV';
   wtxApprovedSeller?: boolean;
   wtxApprovedFarm?: boolean;
   relevanceSort?: boolean;
@@ -107,11 +109,19 @@ type ProductCardItem = {
   wtxApprovedFarm?: boolean;
 };
 
+type PageInfo = {
+  startCursor: string | null;
+  endCursor: string | null;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+};
+
 type SearchResult = {
   products?: SearchProduct[];
   totalHits?: number;
   spellCorrection?: string | null;
   suggestions?: unknown;
+  pageInfo?: PageInfo | null;
 };
 
 const getInitialFilterValues = (): FilterValues => ({
@@ -141,7 +151,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [initialLoad, setInitialLoad] = useState<boolean>(true);
   const [productListData, setProductListData] = useState<ProductCardItem[]>([]);
   const [totalResults, setTotalResults] = useState<number>(0);
-  const [currentPage, setCurrentPage] = useState(0);
+  // Cursor pagination. `pageNumber` is display-only (Prev/Next click counter) —
+  // cursor pagination has no page-number jump, unlike the old `from`/pageSize offset.
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [direction, setDirection] = useState<'NEXT' | 'PREV'>('NEXT');
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
   const pageSize = 12;
 
@@ -244,7 +259,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
         relevanceSort: aiSearchKeyword != null,
         searchMode: aiSearchKeyword != null ? 'ai-strict' : 'standard',
-        from: currentPage * pageSize,
+        cursor,
+        direction,
         size: pageSize,
       };
 
@@ -257,6 +273,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
       setProductListData(formatProducts(outcome.products));
       setTotalResults(outcome.totalHits);
       setZeroResultMode(outcome.hasNoResults);
+      setPageInfo(result.pageInfo ?? null);
 
       if (result.spellCorrection && result.spellCorrection.toLowerCase() !== searchTarget.toLowerCase()) {
         setSpellCorrection(result.spellCorrection);
@@ -270,13 +287,14 @@ const SearchPage = ({ params }: SearchPageProps) => {
       setProductListData([]);
       setTotalResults(0);
       setZeroResultMode(true);
+      setPageInfo(null);
     } finally {
       if (requestId === latestSearchRequestRef.current) {
         setLoading(false);
         setInitialLoad(false);
       }
     }
-  }, [searchValue, aiSearchKeyword, appliedFilters, currentPage, pageSize]);
+  }, [searchValue, aiSearchKeyword, appliedFilters, cursor, direction, pageSize]);
 
   useEffect(() => {
     if (isAiThinking || !intentInitialized) return;
@@ -405,12 +423,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const handleFilterApply = (values: FilterValues) => {
     setAppliedFilters(values);
-    setCurrentPage(0);
+    setCursor(null);
+    setDirection('NEXT');
+    setPageNumber(1);
   };
 
   const handleFilterReset = () => {
     setAppliedFilters(getInitialFilterValues());
-    setCurrentPage(0);
+    setCursor(null);
+    setDirection('NEXT');
+    setPageNumber(1);
   };
 
   const handleRemoveAiFilter = (key: string) => {
@@ -474,7 +496,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
         relevanceSort: aiSearchKeyword != null,
         searchMode: aiSearchKeyword != null ? 'ai-strict' : 'standard',
-        from: 0,
+        cursor: null,
+        direction: 'NEXT',
         size: pageSize,
       };
 
@@ -505,8 +528,11 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
       setProductListData(list || []);
       setTotalResults(result.totalHits || 0);
+      setPageInfo(result.pageInfo ?? null);
       setSearchValue(correction);
-      setCurrentPage(0);
+      setCursor(null);
+      setDirection('NEXT');
+      setPageNumber(1);
     } catch (error) {
       console.error('Error fetching products:', error);
       setProductListData([]);
@@ -591,7 +617,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 placeholder="Search by product name"
                 onChange={(e) => {
                   setSearchValue(e.target.value);
-                  setCurrentPage(0);
+                  setCursor(null);
+                  setDirection('NEXT');
+                  setPageNumber(1);
                   // Manual typing reverts to normal search.
                   setAiSearchKeyword(null);
                   setAiIntent(null);
@@ -814,11 +842,23 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 <div className="d-flex justify-content-center mt-5 mb-5">
                   <CustomPagination
                     totalItems={totalResults}
-                    currentPage={currentPage}
+                    currentPage={pageNumber - 1}
                     pageSize={pageSize}
                     variant="simple"
-                    onPageChange={(page) => {
-                      setCurrentPage(page);
+                    hasNextPage={pageInfo?.hasNextPage ?? false}
+                    hasPreviousPage={pageInfo?.hasPreviousPage ?? false}
+                    onNext={() => {
+                      if (!pageInfo?.hasNextPage) return;
+                      setCursor(pageInfo.endCursor ?? null);
+                      setDirection('NEXT');
+                      setPageNumber((prev) => prev + 1);
+                      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    onPrev={() => {
+                      if (!pageInfo?.hasPreviousPage) return;
+                      setCursor(pageInfo.startCursor ?? null);
+                      setDirection('PREV');
+                      setPageNumber((prev) => Math.max(1, prev - 1));
                       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                   />
