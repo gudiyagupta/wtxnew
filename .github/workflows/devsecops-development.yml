@@ -271,12 +271,23 @@ jobs:
       # as a V8 "Allocation failed" abort rather than a clean OOM-kill. Swap
       # gives the OS real headroom to page through that spike instead of
       # hard-failing the allocation.
+      #
+      # GitHub-hosted runners already ship with an active swap file at
+      # /swapfile, so unconditionally fallocate-ing that same path fails with
+      # "Text file busy" (it's already open as the live swap backing store).
+      # Only create one if none is active yet; a different runner image
+      # without default swap still gets covered.
       - name: Add swap space
         run: |
-          sudo fallocate -l 6G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          free -h
+          if [ "$(swapon --show | wc -l)" -eq 0 ]; then
+            sudo fallocate -l 6G /swapfile-ci
+            sudo chmod 600 /swapfile-ci
+            sudo mkswap /swapfile-ci
+            sudo swapon /swapfile-ci
+          else
+            echo "Swap already active, skipping creation"
+          fi
           free -h
 
       - name: Setup Node
