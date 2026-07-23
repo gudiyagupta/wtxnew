@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import styles from './HeroSection.module.css';
 
 const VIDEO_SRC =
-    'https://synthesia-ttv-data.s3-eu-west-1.amazonaws.com/video_data/71f9e8b4-2a97-4358-9a11-e359e28894ea/transfers/rendered_video.mp4';
+    'https://wtx-frontend-assets.s3.us-east-1.amazonaws.com/rendered_video.mp4';
 
 export default function HeroVideoEmbed() {
     const videoRef = useRef<HTMLVideoElement>(null);

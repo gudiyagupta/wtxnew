@@ -355,7 +355,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     skip: !currentPPD,
   });
 
-  const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
+  // const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
 
   // Pre-payment readiness check (sender-only: backend derives sender from token).
   // Wire-only for now: fetch + log, no gating of the quotation flow yet.
@@ -396,11 +396,18 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         return;
       }
 
-      // Neither payment path is available: prioritise the PayX message and
-      // prompt the user to link PayX.
-      setPayxLinkMessage(payxMessage || directMessage);
-      setPayxPendingRfqId(rfqId);
-      setShowPayxLinkAlert(true);
+      // PayX is not linked at all: prompt the user to link a PayX account.
+      if (paymentDetails?.payx?.isSenderPayxLinked === false) {
+        setPayxLinkMessage(payxMessage || directMessage);
+        setPayxPendingRfqId(rfqId);
+        setShowPayxLinkAlert(true);
+        return;
+      }
+
+      // PayX is linked but the sender has no primary account set (or another
+      // blocker applies): surface the message (PayX first, then direct bank)
+      // via toast instead of the link prompt.
+      toast.error(payxMessage || directMessage);
     } catch (err) {
       console.error('[fetchPaymentDetails] ppd error', err);
       toast.error('Something went wrong. Please try again.');
@@ -484,11 +491,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (!rfqId || submittingRfqId) {
       return;
     }
-    if (!isBankAccountAdded) {
-      setPendingRfqId(rfqId);
-      setShowBankAlert(true);
-      return;
-    }
+    // if (!isBankAccountAdded) {
+    //   setPendingRfqId(rfqId);
+    //   setShowBankAlert(true);
+    //   return;
+    // }
     await runPaymentCheckAndNavigate(rfqId);
   };
 

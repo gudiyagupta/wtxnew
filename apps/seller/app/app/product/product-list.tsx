@@ -234,7 +234,11 @@ const ProductList = () => {
   const sellerData = profileData?.getSellerDetailsById?.data;
 
   const handleCheckOnboarding = () => {
-    const isOnboardingComplete = sellerData && sellerData?.onboardedStatus;
+    if (!sellerData) {
+      toast.error('Please wait while we load your profile, then try again.');
+      return false;
+    }
+    const isOnboardingComplete = sellerData?.onboardedStatus;
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({

@@ -1946,6 +1946,10 @@ const CreateGoxPage = () => {
           contactPhone: selectedPickupAddress.contactPhone || null,
           latitude: selectedPickupAddress.latitude ?? null,
           longitude: selectedPickupAddress.longitude ?? null,
+          addressLableName: selectedPickupAddress.addressLableName || null,
+          email: selectedPickupAddress.email || null,
+          isDefault: selectedPickupAddress.isDefault ?? null,
+          phoneNumber: selectedPickupAddress.contactPhone || null,
         },
         deliveryAddress: {
           addressLine1: selectedDeliveryAddress.addressLine1 || null,
@@ -1958,9 +1962,13 @@ const CreateGoxPage = () => {
           contactPhone: selectedDeliveryAddress.contactPhone || null,
           latitude: selectedDeliveryAddress.latitude ?? null,
           longitude: selectedDeliveryAddress.longitude ?? null,
+          addressLableName: selectedDeliveryAddress.addressLableName || null,
+          email: selectedDeliveryAddress.email || null,
+          isDefault: selectedDeliveryAddress.isDefault ?? null,
+          phoneNumber: selectedDeliveryAddress.contactPhone || null,
         },
       };
-      console.log("🚀 ~ handleSubmit ~ input:", input)
+      // console.log("🚀 ~ handleSubmit ~ input:", input)
 
       // Call API
       const { data } = await createGoxRfqMutation({
