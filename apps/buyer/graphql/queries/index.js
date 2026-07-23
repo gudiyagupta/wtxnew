@@ -6311,6 +6311,12 @@ export const SELLERS_BY_PRODUCT = gql`
         name
         count
       }
+      pageInfo {
+        startCursor
+        endCursor
+        hasNextPage
+        hasPreviousPage
+      }
     }
   }
 `;

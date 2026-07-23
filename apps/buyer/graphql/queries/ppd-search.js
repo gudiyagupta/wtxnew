@@ -107,6 +107,12 @@ export const PPD_SEARCH = gql`
         }
         hasMore
         isExactMatch
+        pageInfo {
+          startCursor
+          endCursor
+          hasNextPage
+          hasPreviousPage
+        }
       }
     }
   }
