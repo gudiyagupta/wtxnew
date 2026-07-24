@@ -826,8 +826,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (!checkOnboardingStatus()) return false;
     // Then check KYC
     if (!checkKycStatus()) return false;
-    // Then check bank account
-    if (!checkBankAccount()) return false;
+    // Bank-account readiness is handled by fetchPaymentDetails in
+    // handleSubmitQuotation (direct/PayX conditional flow), so no static
+    // "Add Bank Account" gate here.
     return true;
   };
 
@@ -841,23 +842,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
     return true;
   };
-
-  // Check bank account
-  const checkBankAccount = () => {
-    const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded;
-    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
-      SetShowOnboardingAlert(true);
-      setAlertText({
-        title: 'Add Bank Account',
-        line1: 'Please add your bank account before sending a quote.',
-        line2: 'Click on proceed to continue.',
-        ctaLabel: 'Proceed',
-      });
-      return false;
-    }
-    return true;
-  };
-
 
   const handleSubmitQuotation = async (rfqId: string, type: 'open' | 'invited') => {
     if (!rfqId || submittingRfqId) {
