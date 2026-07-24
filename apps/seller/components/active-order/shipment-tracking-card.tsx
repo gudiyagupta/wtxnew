@@ -631,7 +631,7 @@ export default function ShipmentTrackingCard({
             </div>
           )}
           {/* Date Selection Section - Show when status is OPEN */}
-          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded &&
+          {/* {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded &&
             !hasFedexThirdPartyShipment && (
             <div className={styles.paymentVerifiedSection}>
               <p className={styles.paymentVerifiedMessage}>
@@ -639,7 +639,7 @@ export default function ShipmentTrackingCard({
                 1-2 days
               </p>
             </div>
-          )}
+          )} */}
           {/* Date Selection Section - Show when status is OPEN */}
           {/* {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' &&
             !isAllItemsAdded &&
