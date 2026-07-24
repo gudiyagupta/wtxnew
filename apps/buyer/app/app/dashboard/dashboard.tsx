@@ -355,7 +355,27 @@ const Dashboard = () => {
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
 const { convertPrice } = useConvertedPrice();
 
-  const isDashboardEmpty = !profileLoader && getKycStatus(buyerData?.kyc ?? null);
+  //A newly onboarded buyer with no activity yet — no RFQ metrics, no active
+  // RFQs and nothing recently viewed. Resolved only once every source has
+  // finished loading so we never misfire the launchpad on a user with data.
+  const hasDashboardData =
+    Number(getData?.invitedRFQs || 0) > 0 ||
+    Number(getData?.ongoingRFQs || 0) > 0 ||
+    Number(getData?.acceptedRFQs || 0) > 0 ||
+    Number(getData?.poRecived || 0) > 0 ||
+    activeRfqList.length > 0 ||
+    recentlyViewed.length > 0;
+
+  const isNewUserWithNoData =
+    !dashboardLoader &&
+    !activeRfqLoading &&
+    !recentlyViewedLoading &&
+    !hasDashboardData;
+
+  // Consistent with the seller/ppd apps and the Flutter behavior: the launchpad
+  // shows purely when the account has no dashboard activity yet, independent of
+  // KYC status (KYC is surfaced separately by the verify banner + KYC modals).
+  const isDashboardEmpty = isNewUserWithNoData;
 
   return (
       <>

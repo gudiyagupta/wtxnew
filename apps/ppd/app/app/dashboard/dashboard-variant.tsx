@@ -155,6 +155,10 @@ const Dashboard = () => {
     useState<DashboardDateFilterCustomRange>({ startDate: null, endDate: null });
   const [orderReceivedRange, setOrderReceivedRange] =
     useState<DashboardDateFilterIsoRange>(() => getDashboardDatePresetRange('all'));
+  // Once the user changes the date filter we never fall back to the onboarding
+  // view — a legitimately empty filtered range must not be misread as a new
+  // account (mirrors the Flutter PPD `hasFilterBeenChanged` guard).
+  const [hasFilterBeenChanged, setHasFilterBeenChanged] = useState(false);
 
   const validateAuth = () => Cookies.get('accessToken');
 
@@ -171,7 +175,7 @@ const Dashboard = () => {
       interval: getDashboardDateInterval(orderReceivedPreset),
     },
   });
-  const { data: userData, loading: userLoader } = useQuery(GET_USER_DATA, {
+  const { data: userData } = useQuery(GET_USER_DATA, {
     variables: { getUserId: userId },
     skip: !userId,
   });
@@ -200,6 +204,7 @@ const Dashboard = () => {
     setOrderReceivedPreset(preset);
     setOrderReceivedRange(range);
     setOrderReceivedCustomRange(customRange || { startDate: null, endDate: null });
+    setHasFilterBeenChanged(true);
   };
 
   useEffect(() => {
@@ -305,10 +310,24 @@ const Dashboard = () => {
 
   const isLoading = dashboardLoader || loading;
 
-  // Only flag as empty/new user once the profile has actually loaded — before that
-  // the query is skipped (no cookie yet), so default to the skeleton dashboard state
-  const isPpdEmpty =
-    !userLoader && !!PpdUserDetail && getKycStatus(PpdUserDetail?.kyc ?? null);
+  // Match the Flutter PPD app exactly: the Get Started onboarding shows only when
+  // the account has no real activity yet, checked against FIVE signals OR'd
+  // together — orders-by-month (derived from orderData, same source as
+  // totalOrders), orders-by-status, recent-orders, totalOrders and totalEarnings.
+  // rfqRequest/poReceived are deliberately NOT part of this decision (those are
+  // GoX signals) — a new PPD account can carry a non-zero rfqRequest and must
+  // still see onboarding. The switch is independent of KYC/onboarding status
+  // (KYC is handled separately by the onboarding alert modal). Once the filter
+  // has been changed we keep the dashboard so an empty filtered range is never
+  // misread as a new account.
+  const hasData =
+    totalOrdersCount > 0 ||
+    statusChartData.labels.length > 0 ||
+    normalizedRecentOrders.length > 0 ||
+    totalEarningsValue > 0;
+  const showDashboard = hasData || hasFilterBeenChanged;
+  // Gate on load finishing so onboarding never flashes before data arrives.
+  const isPpdEmpty = !isLoading && !showDashboard;
 
   // ── Main render ────────────────────────────────────────────────────────────
   return (
