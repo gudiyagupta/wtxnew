@@ -31,6 +31,7 @@ import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPagi
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { FETCH_PAYMENT_DETAILS } from 'apps/seller/graphql/queries/new-rfq';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import PayXLoginModal from 'apps/seller/components/modal/PayXLoginModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
@@ -221,6 +222,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [showKybModal, setShowKybModal] = useState<boolean>(false)
   // No location filter by default — only set once the user applies a location
   // (via Set/Change Location) or picks a quick filter. Reset restores this state.
   const [locationFilter, setLocationFilter] = useState<LocationFilterInput | null>(null);
@@ -829,18 +831,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return true;
   };
 
-  // Check KYC status
+  // Check KYB status — show the updated KYB Verification modal (AddressModal)
   const checkKycStatus = () => {
     const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
     const isKycDone = !rawKycFlag;
     if (!isKycDone) {
-      SetShowOnboardingAlert(true);
-      setAlertText({
-        title: 'KYC Verification',
-        line1: 'Please complete your KYB before sending a quote.',
-        line2: 'Click on proceed to continue.',
-        ctaLabel: 'Proceed',
-      });
+      setShowKybModal(true);
       return false;
     }
     return true;
@@ -1522,6 +1518,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             textLine1={alertText.line1}
             textLine2={alertText.line2}
           />
+        )}
+        {showKybModal && (
+          <AddressModal onClose={() => setShowKybModal(false)} />
         )}
         {showPayxLinkAlert && (
           <AlertWarningModal
