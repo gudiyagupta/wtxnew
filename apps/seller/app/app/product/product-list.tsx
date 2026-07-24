@@ -253,13 +253,7 @@ const ProductList = () => {
     const isKycDone = !rawKycFlag;
 
     if (!isKycDone) {
-      SetShowOnboardingAlert(true);
-      setAlertText({
-        title: 'KYC Verification',
-        line1: 'Please complete your KYB before creating a product.',
-        line2: 'Click Start to continue.',
-        ctaLabel: 'Start',
-      });
+      setShowKybPopup(true);
       return false;
     }
     return true;
