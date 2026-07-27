@@ -716,6 +716,7 @@ export default function PpdOrder({
             deliveryAddress={orderData?.materialsDeliveryAddress}
             ppd={orderData?.ppd}
             poType="Ppd"
+            hideDeliveryAddress
           />
         )}
 
