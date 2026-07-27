@@ -1280,8 +1280,23 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return [];
   };
 
+  // The create-RFQ form falls back to the pickup address when the buyer
+  // leaves "Preferred Location" empty, so a preferred location identical to
+  // this order's own pickup address isn't a real preference — treat it the
+  // same as no preferred location being set.
+  const isSameAsPickupAddress = (location: any, pickup: any) => {
+    if (!location || !pickup) return false;
+    const normalize = (value: any) => String(value || '').trim().toLowerCase();
+    return (
+      normalize(location.city) === normalize(pickup.city) &&
+      normalize(location.state) === normalize(pickup.state) &&
+      normalize(location.country) === normalize(pickup.country)
+    );
+  };
+
   const formatPreferredLocation = (
-    preferredLocation: any
+    preferredLocation: any,
+    pickupAddress?: any
   ): string | undefined => {
     if (!preferredLocation) return undefined;
 
@@ -1290,6 +1305,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
 
     if (Array.isArray(preferredLocation)) {
+      if (
+        preferredLocation.length === 1 &&
+        typeof preferredLocation[0] === 'object' &&
+        isSameAsPickupAddress(preferredLocation[0], pickupAddress)
+      ) {
+        return undefined;
+      }
+
       return preferredLocation
         .map((location: any) => {
           if (typeof location === 'string') {
@@ -1305,6 +1328,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
 
     if (typeof preferredLocation === 'object') {
+      if (isSameAsPickupAddress(preferredLocation, pickupAddress)) return undefined;
+
       return [
         preferredLocation.city,
         preferredLocation.state,
@@ -1739,7 +1764,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           expectedPriceFallbackPlaceholder="-"
           onViewProfile={handleViewProfile}
           preferredVendorLocation={formatPreferredLocation(
-            orderData.preferredLocation
+            orderData.preferredLocation,
+            orderData.pickupAddress
           )}
           preferredVendorLocationDisplay="inline"
           buyerAverageRating={orderData.buyerRating}

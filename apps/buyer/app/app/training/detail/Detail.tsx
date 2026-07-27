@@ -5,8 +5,62 @@ import parse from 'html-react-parser';
 import { GET_TUTORIAL_BY_ID } from 'apps/buyer/graphql/queries';
 import { BACK_ARROW_ICON } from 'apps/buyer/assets';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import '../trainingMod.css';
+
+const VideoCarousel = ({
+  videos,
+  renderMedia,
+}: {
+  videos: any[];
+  renderMedia: (item: any) => React.ReactNode;
+}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const goPrev = () =>
+    setActiveIndex((index) => (index === 0 ? videos.length - 1 : index - 1));
+  const goNext = () =>
+    setActiveIndex((index) => (index === videos.length - 1 ? 0 : index + 1));
+
+  return (
+    <div className="training-video-carousel">
+      <div className="training-video-carousel-stage">
+        <button
+          type="button"
+          aria-label="Previous video"
+          className="training-video-carousel-nav training-video-carousel-nav--prev"
+          onClick={goPrev}
+        >
+          &#8249;
+        </button>
+        <div className="training-video-carousel-slide">
+          {renderMedia(videos[activeIndex])}
+        </div>
+        <button
+          type="button"
+          aria-label="Next video"
+          className="training-video-carousel-nav training-video-carousel-nav--next"
+          onClick={goNext}
+        >
+          &#8250;
+        </button>
+      </div>
+      <div className="training-video-carousel-dots">
+        {videos.map((video, index) => (
+          <button
+            key={video?.id || video?.url}
+            type="button"
+            aria-label={`Show video ${index + 1}`}
+            className={`training-video-carousel-dot${
+              index === activeIndex ? ' training-video-carousel-dot--active' : ''
+            }`}
+            onClick={() => setActiveIndex(index)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const Detail = () => {
   const searchParams = useSearchParams();
@@ -108,6 +162,15 @@ const Detail = () => {
     return null;
   };
 
+  const videoAttachments = visibleAttachments.filter((item: any) =>
+    item?.type?.startsWith('video')
+  );
+  const hasVideoCarousel = videoAttachments.length > 1;
+  // When the carousel handles the videos, keep the grid for everything else.
+  const gridAttachments = hasVideoCarousel
+    ? visibleAttachments.filter((item: any) => !item?.type?.startsWith('video'))
+    : visibleAttachments;
+
   if (loading) {
     return (
       <div className="training-detail-page">
@@ -160,6 +223,12 @@ const Detail = () => {
             </h2>
           </div>
 
+          {hasVideoCarousel && (
+            <div className="training-detail-card training-detail-card--video">
+              <VideoCarousel videos={videoAttachments} renderMedia={renderMedia} />
+            </div>
+          )}
+
           <div className="training-detail-card training-detail-card--main">
             <div className="training-detail-card-head">
               <div className="training-detail-card-title">
@@ -196,13 +265,13 @@ const Detail = () => {
             </div>
           </div>
 
-          {otherAttachments.length > 0 && (
+          {gridAttachments.length > 0 && (
             <div className="training-detail-card">
               <div className="training-detail-card-header training-detail-card-header--compact">
                 <h3 className="training-detail-section-title">Attachments</h3>
               </div>
               <div className="training-attachments-list">
-                {otherAttachments.map((item: any) => (
+                {gridAttachments.map((item: any) => (
                   <React.Fragment key={item?.id || item?.url}>
                     {renderMedia(item)}
                   </React.Fragment>

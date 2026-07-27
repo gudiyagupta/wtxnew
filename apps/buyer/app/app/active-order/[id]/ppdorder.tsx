@@ -734,6 +734,7 @@ export default function PpdOrder({
             pickupAddressTitle="Material Delivery & Pickup Address"
             ppd={orderData?.ppd}
             poType="Ppd"
+            hideDeliveryAddress
           />
         )}
 
