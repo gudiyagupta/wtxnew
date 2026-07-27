@@ -17,6 +17,8 @@ export interface Address {
   contactPhone?: string
   addressLableName?: string
   isDefault?: boolean
+  latitude?: number | null
+  longitude?: number | null
 }
 
 interface AddressSelectorProps {

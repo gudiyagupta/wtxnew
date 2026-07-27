@@ -180,8 +180,12 @@ const SellerSearchPage = () => {
   // Debounce search query with 2 second delay
   const debouncedSearchQuery = useDebounce(searchQuery, 2000);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(0);
+  // Pagination state (cursor-based). `pageNumber` is a display-only counter — cursor
+  // pagination has no page-number jump, so it only tracks how many Next/Prev clicks
+  // happened, not an actual offset sent to the server.
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [direction, setDirection] = useState<'NEXT' | 'PREV'>('NEXT');
+  const [pageNumber, setPageNumber] = useState(1);
   const pageSize = 10;
 
   // Filter states
@@ -214,7 +218,8 @@ const SellerSearchPage = () => {
   const queryVariables = useMemo(() => {
     const input: any = {
       verified: null,
-      skip: null,
+      cursor: null,
+      direction: null,
       seller: null,
       minRating: null,
       limit: null,
@@ -229,7 +234,8 @@ const SellerSearchPage = () => {
       input.seller = debouncedSearchQuery;
     }
 
-    input.skip = currentPage * pageSize;
+    input.cursor = cursor;
+    input.direction = direction;
     input.limit = pageSize;
 
     if (appliedFilters.minRating) {
@@ -270,7 +276,7 @@ const SellerSearchPage = () => {
     }
 
     return { input };
-  }, [debouncedSearchQuery, currentPage, pageSize, appliedFilters]);
+  }, [debouncedSearchQuery, cursor, direction, pageSize, appliedFilters]);
 
   // Fetch vendors using GraphQL
   const { data, loading, error, refetch } = useQuery(SELLERS_BY_PRODUCT, {
@@ -287,6 +293,7 @@ const SellerSearchPage = () => {
   }, [data]);
 
   const totalItems = data?.sellersByProduct?.totalSellerCount || 0;
+  const pageInfo = data?.sellersByProduct?.pageInfo;
   const resultsMessage =
     typeof data?.sellersByProduct?.message === 'string'
       ? data.sellersByProduct.message
@@ -317,7 +324,9 @@ const SellerSearchPage = () => {
 
   // Reset to first page when filters or debounced search query change
   useEffect(() => {
-    setCurrentPage(0);
+    setCursor(null);
+    setDirection('NEXT');
+    setPageNumber(1);
   }, [debouncedSearchQuery, appliedFilters]);
 
   // Update URL when debounced search query changes
@@ -403,7 +412,9 @@ const SellerSearchPage = () => {
       category: null,
       subcategory: null,
     });
-    setCurrentPage(0);
+    setCursor(null);
+    setDirection('NEXT');
+    setPageNumber(1);
   };
 
   const handleCategoryClick = (
@@ -436,7 +447,9 @@ const SellerSearchPage = () => {
       subcategory: newSubcategory,
     });
 
-    setCurrentPage(0);
+    setCursor(null);
+    setDirection('NEXT');
+    setPageNumber(1);
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -461,8 +474,19 @@ const SellerSearchPage = () => {
 
   const contentRef = useRef<HTMLElement>(null);
 
-  const handlePageChange = (selectedPage: number) => {
-    setCurrentPage(selectedPage);
+  const handleNextPage = () => {
+    if (!pageInfo?.hasNextPage) return;
+    setCursor(pageInfo.endCursor ?? null);
+    setDirection('NEXT');
+    setPageNumber((prev) => prev + 1);
+    contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePrevPage = () => {
+    if (!pageInfo?.hasPreviousPage) return;
+    setCursor(pageInfo.startCursor ?? null);
+    setDirection('PREV');
+    setPageNumber((prev) => Math.max(1, prev - 1));
     contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -574,7 +598,7 @@ const SellerSearchPage = () => {
 
               {!error && vendors.length > 0 ? (
                 <motion.div
-                  key={`vendors-${currentPage}`}
+                  key={`vendors-${pageNumber}`}
                   variants={gridContainerVariants}
                   initial="hidden"
                   animate="visible"
@@ -596,13 +620,17 @@ const SellerSearchPage = () => {
                       </motion.div>
                     ))}
                   </div>
-                  {totalItems > pageSize && (
+                  {(pageInfo?.hasNextPage || pageInfo?.hasPreviousPage) && (
                     <div className={styles.paginationContainer}>
                       <CustomPagination
                         totalItems={totalItems}
-                        currentPage={currentPage}
+                        currentPage={pageNumber - 1}
                         pageSize={pageSize}
-                        onPageChange={handlePageChange}
+                        variant="simple"
+                        hasNextPage={pageInfo?.hasNextPage ?? false}
+                        hasPreviousPage={pageInfo?.hasPreviousPage ?? false}
+                        onNext={handleNextPage}
+                        onPrev={handlePrevPage}
                       />
                     </div>
                   )}

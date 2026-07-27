@@ -432,6 +432,9 @@ const BuyerProfile = () => {
   const verificationLabel = GetVerificationStatus(buyerData?.businessType);
   const verificationStatus = KycStatus(buyerData?.kyc?.status ?? '');
   const isVerificationPending = getKycStatus(buyerData?.kyc);
+  // KYC is verified only when it is not in a pending/invalid state.
+  const isKycVerified = !isVerificationPending;
+  const onboardingComplete = Boolean(buyerData?.onboardedStatus);
 
   const statusClass = clsx(
     profileStyles.statusBadge,
@@ -803,13 +806,16 @@ const BuyerProfile = () => {
               <ProfileInfoGrid fields={contactFields} columns={1} layout="inline" />
             </div>
           </ProfileCard>
-          <LinkedAccounts
-            accounts={mappedPayXAccounts}
-            onAddAccount={handlePayXModal}
-            onLink={handleRequestLinkAccount}
-            onUnlink={handleUnlinkPayXAccount}
-            onRemovePayxAccount={handleRemobePayxAccount}
-          />
+          {onboardingComplete && (
+            <LinkedAccounts
+              accounts={mappedPayXAccounts}
+              onAddAccount={handlePayXModal}
+              onLink={handleRequestLinkAccount}
+              onUnlink={handleUnlinkPayXAccount}
+              onRemovePayxAccount={handleRemobePayxAccount}
+              canAddAccount={isKycVerified}
+            />
+          )}
 
 
 

@@ -713,7 +713,25 @@ export default function PpdOrder({
             isLivestockProduct={quoteData.isLivestockProduct}
             livestockDetails={quoteData.livestockDetails}
             livestockData={quoteData.livestockData}
-            deliveryAddress={orderData?.materialsDeliveryAddress}
+            deliveryAddress={
+              orderData?.buyer?.address
+                ? {
+                    addressLine1: orderData?.buyer?.address?.addressLine1,
+                    addressLine2: orderData?.buyer?.address?.addressLine2,
+                    city: orderData?.buyer?.address?.city,
+                    state: orderData?.buyer?.address?.state,
+                    country: orderData?.buyer?.address?.country,
+                    zipCode: orderData?.buyer?.address?.zipCode,
+                    addressLableName: orderData?.buyer?.address?.addressLableName,
+                    contactName: orderData?.buyer?.address?.contactName,
+                    phoneNumber: orderData?.buyer?.address?.phoneNumber,
+                    phone: orderData?.buyer?.address?.phone,
+                    email: orderData?.buyer?.address?.email,
+                    isDefault: orderData?.buyer?.address?.isDefault,
+                  }
+                : orderData?.materialsDeliveryAddress
+            }
+            pickupAddressTitle="Material Delivery & Pickup Address"
             ppd={orderData?.ppd}
             poType="Ppd"
             hideDeliveryAddress

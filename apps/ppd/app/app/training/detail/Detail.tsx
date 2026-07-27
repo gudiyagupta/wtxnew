@@ -76,6 +76,14 @@ const Detail = () => {
   const tutorialData = data?.getTutorialById?.data;
   const attachments = tutorialData?.attachments ?? [];
   const visibleAttachments = attachments.filter((item: any) => !!item?.url);
+  // Videos are promoted above the description, right under the title; the
+  // Attachments section below keeps whatever's left (photos, PDFs, docs, audio).
+  const videoAttachments = visibleAttachments.filter((item: any) =>
+    item?.type?.startsWith('video')
+  );
+  const otherAttachments = visibleAttachments.filter(
+    (item: any) => !item?.type?.startsWith('video')
+  );
 
   const renderMedia = (item: any) => {
     if (!item?.url) {
@@ -192,6 +200,17 @@ const Detail = () => {
               <div className="training-detail-card-title">
                 {tutorialData?.title || 'N/A'}
               </div>
+
+              {videoAttachments.length > 0 && (
+                <div className="training-attachments-list training-detail-video-list">
+                  {videoAttachments.map((item: any) => (
+                    <React.Fragment key={item?.id || item?.url}>
+                      {renderMedia(item)}
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
+
               <div className="training-detail-divider" />
               <div
                 className={`training-detail-info-row ${

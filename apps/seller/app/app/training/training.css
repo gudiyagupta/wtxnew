@@ -373,6 +373,19 @@
   gap: 16px;
 }
 
+.training-detail-video-list {
+  margin: 2px 0 4px;
+}
+
+.training-detail-video-list .training-attachment-card {
+  width: 100%;
+  min-height: 280px;
+}
+
+.training-detail-video-list .training-attachment {
+  max-height: 480px !important;
+}
+
 .training-attachment-card {
   display: flex;
   justify-content: center;

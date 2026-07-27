@@ -546,9 +546,18 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
 
   const input: any = {
     searchQuery: searchQuery || '',
-    from: filters.from || 0,
     size: filters.size || 10,
   };
+
+  // Cursor pagination only activates when the caller opts in by passing `direction`
+  // (see cursor-pagination-fe-integration-guide.md). Callers that never paginate
+  // (e.g. the new-arrivals widget) keep using `from` and get the old offset behavior.
+  if (filters.direction) {
+    input.direction = filters.direction;
+    input.cursor = filters.cursor ?? null;
+  } else {
+    input.from = filters.from || 0;
+  }
 
   if (filters.minPrice !== undefined && filters.minPrice !== '') {
     input.minPrice = parseFloat(String(filters.minPrice));
@@ -598,6 +607,12 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
           score
           freq
         }
+        pageInfo {
+          startCursor
+          endCursor
+          hasNextPage
+          hasPreviousPage
+        }
       }
     }
   `;
@@ -628,12 +643,14 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     const totalHits = data?.totalHits || 0;
     const spellCorrection = data?.spellCorrection || null;
     const suggestions = data?.suggestions || [];
+    const pageInfo = data?.pageInfo || null;
 
     return {
       products,
       totalHits,
       spellCorrection,
       suggestions,
+      pageInfo,
     };
   } catch (error) {
     console.error('Search error:', error);

@@ -54,6 +54,12 @@ export interface RfqToolbarProps<
   showAiFilter?: boolean;
   dateFilterContent?: ReactNode;
   buyerData?: any;
+  // "Update type" filter (All / New Updates / Quote Updates) - opt-in, rendered
+  // directly to the right of the sort filter.
+  showUpdateTypeFilter?: boolean;
+  updateTypeValue?: string;
+  onUpdateTypeChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
+  updateTypeOptions?: FilterOption<string>[];
 }
 
 export const RfqToolbar = <
@@ -82,6 +88,10 @@ export const RfqToolbar = <
   showAiFilter,
   dateFilterContent,
   buyerData,
+  showUpdateTypeFilter,
+  updateTypeValue,
+  onUpdateTypeChange,
+  updateTypeOptions,
 }: RfqToolbarProps<StatusValue, SortValue>) => (
   <>
     <div className={styles.toolbar}>
@@ -127,6 +137,14 @@ export const RfqToolbar = <
             value={sortValue}
             onChange={onSortChange}
             options={sortOptions}
+          />
+        )}
+
+        {showUpdateTypeFilter && (
+          <ToolbarSelect
+            value={updateTypeValue}
+            onChange={onUpdateTypeChange}
+            options={updateTypeOptions}
           />
         )}
 
