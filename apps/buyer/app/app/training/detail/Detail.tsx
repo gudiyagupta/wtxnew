@@ -162,9 +162,6 @@ const Detail = () => {
     return null;
   };
 
-  const videoAttachments = visibleAttachments.filter((item: any) =>
-    item?.type?.startsWith('video')
-  );
   const hasVideoCarousel = videoAttachments.length > 1;
   // When the carousel handles the videos, keep the grid for everything else.
   const gridAttachments = hasVideoCarousel

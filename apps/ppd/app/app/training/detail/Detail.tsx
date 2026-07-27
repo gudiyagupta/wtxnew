@@ -78,9 +78,6 @@ const Detail = () => {
   const visibleAttachments = attachments.filter((item: any) => !!item?.url);
   // Videos are promoted above the description, right under the title; the
   // Attachments section below keeps whatever's left (photos, PDFs, docs, audio).
-  const videoAttachments = visibleAttachments.filter((item: any) =>
-    item?.type?.startsWith('video')
-  );
   const otherAttachments = visibleAttachments.filter(
     (item: any) => !item?.type?.startsWith('video')
   );
