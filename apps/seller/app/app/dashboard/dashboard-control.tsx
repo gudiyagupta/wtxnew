@@ -717,7 +717,7 @@ function GrowSection() {
       title: 'Reply to RFQs',
       description: 'Review sourcing requests from buyers and submit competitive quotations to win business.',
       cta: 'View RFQs',
-      href: '/app/rfq',
+      href: '/app/new-rfq',
       iconClass: 'grow-card__icon--green',
     },
   ];

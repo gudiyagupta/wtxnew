@@ -565,7 +565,7 @@ function PpdLaunchpad() {
       title: 'Reply to RFQs',
       description: 'Review sourcing requests from buyers and submit competitive manufacturing quotations.',
       cta: 'View RFQs',
-      href: '/app/rfq',
+      href: '/app/new-rfq',
     },
     {
       icon: <Factory size={22} />,

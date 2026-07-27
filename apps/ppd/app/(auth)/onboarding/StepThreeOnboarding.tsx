@@ -222,6 +222,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 <UploadSection
                   title="Business Registration Certificate"
                   description="Upload a valid copy of your business registration certificate."
+                  required
                   // tooltipText="Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country."
                 >
                   <Field
@@ -237,6 +238,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 <UploadSection
                   title="Additional Certifications"
                   description="Upload supporting certificates in PDF, JPG, or PNG format."
+                  optional
                 >
                   <FieldArray name="additionalCertificates">
                     {({ push, remove }) => (
@@ -325,6 +327,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 <UploadSection
                   title="Company logo"
                   description="Add company logo to strengthen your profile"
+                  required
                 >
                   <Field
                     name="companyLogo"
@@ -405,6 +408,7 @@ export default StepThreeOnboarding;
 interface UploadSectionProps {
   title: string;
   description: string;
+  required?: boolean;
   optional?: boolean;
   helperText?: string;
   tooltipText?: string;
@@ -414,6 +418,7 @@ interface UploadSectionProps {
 const UploadSection: React.FC<UploadSectionProps> = ({
   title,
   description,
+  required = false,
   optional = false,
   helperText,
   tooltipText,
@@ -424,6 +429,7 @@ const UploadSection: React.FC<UploadSectionProps> = ({
       <div className={styles.titleRow}>
         <p className={styles.sectionTitle}>
           {title}
+          {required && <span className="form-label-required"> *</span>}
           {optional && <span className={styles.optionalTag}>(optional)</span>}
         </p>
         {tooltipText && (

@@ -1807,6 +1807,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               pickupAddress={quoteData.pickUpAddress}
               farmName={orderData?.farmData?.farmName}
               integrityTracker={orderData?.integrityTracker || false}
+              // PPD pickup and delivery are the same facility, so show a single
+              // merged address block instead of two identical sections
+              hidePreparationAddress
+              pickupAddressTitle="Material Pickup & Delivery Address"
             />
           )}
 
