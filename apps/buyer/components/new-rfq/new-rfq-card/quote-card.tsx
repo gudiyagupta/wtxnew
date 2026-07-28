@@ -55,6 +55,9 @@ export interface QuoteCardData {
   isHighlighted?: boolean;
   isSelectedForPayment?: boolean;
   quotationDate?: string;
+  // 'New_Quote_Received' | 'Quote_Updated' | '' - derived from the quote's
+  // newQuote/quoteUpdated flags, used by the "Update type" toolbar filter.
+  updateType?: string;
   // Transport RFQ specific fields
   transportType?: string;
   vehicleType?: string;

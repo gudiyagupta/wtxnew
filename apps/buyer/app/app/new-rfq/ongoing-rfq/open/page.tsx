@@ -66,6 +66,14 @@ const mapQuoteToCardData = (
   // Determine if quote should be highlighted (new or updated)
   const isHighlighted = quote?.newQuote || quote?.quoteUpdated;
 
+  // "Update type" for the toolbar filter - New_Quote_Received takes priority
+  // over Quote_Updated when both flags are somehow true.
+  const updateType = quote?.newQuote
+    ? 'New_Quote_Received'
+    : quote?.quoteUpdated
+      ? 'Quote_Updated'
+      : '';
+
   // Get rating (use averageRating or productRating)
   const rating = quote?.averageRating || quote?.productRating || 0;
 
@@ -169,6 +177,7 @@ const mapQuoteToCardData = (
     category: quote?.categoryName || undefined,
     subCategory: quote?.subCategoryName || undefined,
     isHighlighted: isHighlighted,
+    updateType: updateType,
     quotationDate: quote?.createdAt || quote?.quoteCreatedAt || '',
     // Transport RFQ specific fields
     transportType: transportType,
@@ -210,8 +219,10 @@ export default function OpenRfqPage() {
     rankSort: true,
     search: null,
     minRating: null,
+    updateType: null,
   });
   const [minRating, setMinRating] = useState<number | null>(null);
+  const [updateTypeValue, setUpdateTypeValue] = useState('');
   const sourcing = searchParams?.get('sourcing') || '';
   // Fetch quotes using GET_ALL_OPEN_QUOTE
   const { loading: quotesLoading, data: quotesData } = useQuery(
@@ -322,6 +333,13 @@ export default function OpenRfqPage() {
       );
     }
 
+    // Filter by update type (All / New Updates / Quote Updates)
+    if (updateTypeValue) {
+      result = result.filter(
+        (supplier) => supplier.updateType === updateTypeValue
+      );
+    }
+
     // Filter by search
     if (searchValue.trim()) {
       const searchTerm = searchValue.toLowerCase();
@@ -336,7 +354,7 @@ export default function OpenRfqPage() {
     // Note: Sorting is handled both by backend (via filterInput.sort) and client-side (as fallback in mappedQuotes)
 
     return result;
-  }, [mappedQuotes, searchValue, filterInput?.minRating]);
+  }, [mappedQuotes, searchValue, filterInput?.minRating, updateTypeValue]);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -360,11 +378,23 @@ export default function OpenRfqPage() {
     });
   };
 
+  const handleUpdateTypeChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value;
+    setUpdateTypeValue(value);
+    // Part of filterInput (spread into the getQuotesRFQ query variables below),
+    // so changing this re-triggers the network-only query with the new filter.
+    setFilterInput((prev: any) => ({
+      ...prev,
+      updateType: value || null,
+    }));
+  };
+
   const clearFilters = () => {
     setSearchValue('');
     setStatusValue('all');
     setMinRating(null);
-    setFilterInput((prev: any) => ({ ...prev, minRating: null }));
+    setUpdateTypeValue('');
+    setFilterInput((prev: any) => ({ ...prev, minRating: null, updateType: null }));
   };
 
   const statusOptions = [
@@ -378,6 +408,14 @@ export default function OpenRfqPage() {
     { label: 'Sort By', value: 'Sort By', hidden: true },
     { label: 'Latest To Oldest', value: 'asc' },
     { label: 'Oldest To Latest', value: 'desc' },
+  ];
+
+  // Applies to every sourcing type (PpdrRFQ / SellerRFQ / TransxRFQ) since this
+  // page renders quotes for all three via the `sourcing` query param.
+  const updateTypeOptions = [
+    { label: 'All', value: '' },
+    { label: 'New Updates', value: 'New_Quote_Received' },
+    { label: 'Quote Updates', value: 'Quote_Updated' },
   ];
 
   const handlequoteclick = (quote: QuoteCardData) => {
@@ -505,6 +543,10 @@ export default function OpenRfqPage() {
                 }}
                 showAiFilter={type === 'invited' ? false : true}
                 sortOptions={sortOptions}
+                showUpdateTypeFilter={true}
+                updateTypeValue={updateTypeValue}
+                onUpdateTypeChange={handleUpdateTypeChange}
+                updateTypeOptions={updateTypeOptions}
               />
             </div>
             {/* Supplier Cards Grid */}

@@ -313,6 +313,7 @@ const ActiveOrderPage = () => {
   const filterValues = useMemo(() => {
     const filter: any = {
       orderStatus: ['DELIVERED'],
+      isCompleted: true,
       postedOn: null,
       customPostedOn: {
         from: null,

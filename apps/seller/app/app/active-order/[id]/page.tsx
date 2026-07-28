@@ -14,7 +14,6 @@ import {
   GENERATE_RQ_CODE_SELLER,
   GENERATE_LABEL,
   CheckOrderStatus,
-  GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
   ASSIGN_BOXES_TO_TRANSX_RFQ,
   GET_BLOCKCHAIN_LOGS,
 } from 'apps/seller/graphql/queries/order';
@@ -666,11 +665,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
     if (uploadError) throw uploadError;
   };
-  const autoAssignAttemptedRef = useRef(false);
-  const [fetchMatchingBoxes, { data: matchingBoxesData }] = useLazyQuery(
-    GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
-    { fetchPolicy: 'network-only' }
-  );
+  const autoAssignDoneRef = useRef(false);
   const [autoAssignBoxes] = useMutation(ASSIGN_BOXES_TO_TRANSX_RFQ);
   const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
     GET_BLOCKCHAIN_LOGS,
@@ -1003,43 +998,60 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     };
   }, [orderId, orderUpdatesVisibilityKey, shouldShowOrderUpdatesCard, unreadActionLogEntries.length]);
 
-  // Auto-connect: when order is ready and items not yet assigned, fetch available boxes
+  // Automatic box assignment for a single, unambiguous TransX sub-order.
+  // Mirrors the Flutter app (order_detailed_screen.dart): when the main order
+  // has exactly ONE TransX sub-order, still has unassigned boxes, and that
+  // sub-order hasn't had all its items added, assign ALL of the seller's
+  // packages (orderData.packageDetails[].packageName) to that sub-order's RFQ —
+  // no Add Items picker, no GetMatchingBoxesForTransxRFQ round trip. Fires once
+  // per page visit (autoAssignDoneRef); no automatic retry on failure. Multiple
+  // sub-orders (ambiguous) keep the manual Add Items flow.
   useEffect(() => {
-    const firstDetail = transxOrderDetails[0];
-    const rfqId = firstDetail?.transxPo?.rfqId;
-    if (
-      !autoAssignAttemptedRef.current &&
-      orderData &&
-      orderData.orderStatus === 'READY_FOR_PICKUP_SELLER' &&
-      transxOrderDetails.length > 0 &&
-      rfqId &&
-      !firstDetail?.isAllItemsAdded
-    ) {
-      autoAssignAttemptedRef.current = true;
-      fetchMatchingBoxes({ variables: { orderId, rfqId } });
-    }
-  }, [orderData]);
+    if (autoAssignDoneRef.current || !orderData) return;
 
-  // If exactly one box is available, assign it automatically without opening modal
-  useEffect(() => {
-    const boxes = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
     const firstDetail = transxOrderDetails[0];
     const rfqId = firstDetail?.transxPo?.rfqId;
-    if (boxes.length === 1 && rfqId) {
-      autoAssignBoxes({
-        variables: {
-          input: { orderId, rfqId, packageNames: [boxes[0].packageName] },
-        },
-      }).then(({ data }: any) => {
+    const isSingleTransxOrder = transxOrderDetails.length === 1;
+    const shouldAutoAssign =
+      isSingleTransxOrder &&
+      (orderData?.remainingBoxesToAssign ?? 0) > 0 &&
+      !firstDetail?.isAllItemsAdded;
+
+    if (!shouldAutoAssign || !rfqId) return;
+
+    // Guard immediately so an unrelated re-render can't fire a second call,
+    // even if the mutation below fails (matches Flutter: no auto-retry).
+    autoAssignDoneRef.current = true;
+
+    const packageNames = parsePackageDetails(orderData?.packageDetails)
+      .map((pkg: any) => pkg?.packageName)
+      .filter((name: any): name is string => Boolean(name));
+
+    // An order with no packages recorded cannot be auto-assigned.
+    if (packageNames.length === 0) return;
+
+    autoAssignBoxes({
+      variables: { input: { orderId, rfqId, packageNames } },
+    })
+      .then(({ data }: any) => {
         if (data?.assignBoxesToTransxRFQ?.success) {
-          toast.success(data.assignBoxesToTransxRFQ.message || 'Box connected automatically');
+          toast.success(
+            data.assignBoxesToTransxRFQ.message ||
+              'Boxes have been assigned to Transx RFQ'
+          );
+          // Re-fetch to refresh remainingBoxesToAssign / isAllItemsAdded.
           refetchOrderDetails();
+        } else {
+          toast.error(
+            data?.assignBoxesToTransxRFQ?.message || 'Something went wrong'
+          );
         }
-      }).catch((err: any) => {
-        console.error('Auto-assign box failed:', err);
+      })
+      .catch((err: any) => {
+        console.error('Auto-assign boxes failed:', err);
+        toast.error('Something went wrong');
       });
-    }
-  }, [matchingBoxesData]);
+  }, [orderData]);
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {

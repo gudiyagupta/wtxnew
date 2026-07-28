@@ -14,6 +14,7 @@ import { formatUnit } from '@wtx/helper';
 import { WTX_LOGO } from 'apps/seller/assets';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import { GET_ONBOARDING_PROGRESS, GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
@@ -26,6 +27,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [showKybModal, setShowKybModal] = useState<boolean>(false)
 
   const [alertText, setAlertText] = useState<{
     title: string;
@@ -248,13 +250,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     const isKycDone = !rawKycFlag
 
     if (!isKycDone) {
-      SetShowOnboardingAlert(true)
-      setAlertText({
-        title: 'KYC Verification',
-        line1: 'Please complete your KYB before sending a quote.',
-        line2: 'Click Start to continue.',
-        ctaLabel: 'Start',
-      })
+      setShowKybModal(true)
       return false
     }
     const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
@@ -339,6 +335,9 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           textLine1={alertText.line1}
           textLine2={alertText.line2}
         />
+      )}
+      {showKybModal && (
+        <AddressModal onClose={() => setShowKybModal(false)} />
       )}
     </div>
   );

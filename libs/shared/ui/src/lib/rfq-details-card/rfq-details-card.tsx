@@ -383,26 +383,12 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     : (directExpectedPrice || resolvedExpectedPriceFallback);
 
   const formatPreferredVendorLocation = (): string[] => {
-    // Always prioritize directPreferredVendorLocation prop when provided
+    // Only the explicit directPreferredVendorLocation prop represents a real
+    // preferred vendor location. There is no fallback to the buyer's own
+    // address (buyerData.address) — that's a different field entirely and
+    // showing it here misrepresented it as a vendor preference.
     if (directPreferredVendorLocation) {
       return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
-    }
-
-    if (isRawDataMode) {
-      // Process from rfqDetails data - get addresses from buyerData
-      const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
-      if (buyerAddresses && buyerAddresses.length > 0) {
-        return buyerAddresses
-          .map((addr: any) => {
-            const parts = [
-              addr.city,
-              addr.state,
-              addr.country,
-            ].filter(Boolean);
-            return parts.join(', ');
-          })
-          .filter(Boolean);
-      }
     }
 
     return [];

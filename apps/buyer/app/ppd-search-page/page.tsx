@@ -41,9 +41,12 @@ const PpdSearchPage = () => {
     selectedProductTypes: [] as string[],
   });
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const cardsPerPage = 3;
+  // Pagination state (cursor-based). `pageNumber` is display-only — cursor pagination
+  // has no page-number jump, unlike the old hardcoded skip:0/limit:5 + client-side slice.
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [direction, setDirection] = useState<'NEXT' | 'PREV'>('NEXT');
+  const [pageNumber, setPageNumber] = useState(1);
+  const pageSize = 3;
   const contentRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -65,16 +68,17 @@ const PpdSearchPage = () => {
 
   const queryInput = useMemo(() => {
     return {
-      skip: 0,
+      cursor,
+      direction,
       search: debouncedSearchQuery || null,
       productTypeIds: appliedFilters.selectedProductTypes.filter(Boolean),
       orderSizeRangeIds: appliedFilters.selectedOrderSizes.filter(Boolean),
-      limit: 5,
+      limit: pageSize,
       country: appliedFilters.selectedCountries.filter(Boolean),
       state: appliedFilters.selectedStates.filter(Boolean),
       city: appliedFilters.selectedCities.filter(Boolean),
     };
-  }, [debouncedSearchQuery, appliedFilters]);
+  }, [debouncedSearchQuery, appliedFilters, cursor, direction, pageSize]);
 
   const { data, loading, error } = useQuery(PPD_SEARCH, {
     variables: { input: queryInput },
@@ -124,16 +128,18 @@ const PpdSearchPage = () => {
   const showWarningMessage = isExactMatch === false;
   const showResultsMessage = !loading && !error;
 
-  // Calculate pagination
-  const totalPages = Math.ceil(ppdList.length / cardsPerPage);
-  const startIndex = (currentPage - 1) * cardsPerPage;
-  const endIndex = startIndex + cardsPerPage;
-  const displayedPpds = ppdList.slice(startIndex, endIndex);
+  const pageInfo = data?.ppdSearch?.data?.pageInfo;
+  // Display-only — total page count comes from totalResults/pageSize, same as the
+  // 'simple' CustomPagination variant on the other two screens. Prev/Next enabled
+  // state still comes from pageInfo.hasNextPage/hasPreviousPage, never from this.
+  const totalPages = Math.ceil(totalCount / pageSize);
 
-  // Reset to page 1 when ppdList changes
+  // Reset to first page when search or filters change
   useEffect(() => {
-    setCurrentPage(1);
-  }, [totalCount]);
+    setCursor(null);
+    setDirection('NEXT');
+    setPageNumber(1);
+  }, [debouncedSearchQuery, appliedFilters]);
 
   const handleApply = () => {
     setAppliedFilters({
@@ -314,7 +320,7 @@ const PpdSearchPage = () => {
                 className={styles.ppdListContainer}
               >
                 <div className={styles.ppdList}>
-                  {displayedPpds.map((ppd: any, index: number) => (
+                  {ppdList.map((ppd: any, index: number) => (
                     <motion.div
                       key={ppd.id}
                       initial={{ opacity: 0, y: 16 }}
@@ -374,32 +380,38 @@ const PpdSearchPage = () => {
               </motion.div>
 
               {/* Pagination */}
-              {totalPages > 1 && (
+              {(pageInfo?.hasNextPage || pageInfo?.hasPreviousPage) && (
                 <div className={styles.paginationContainer}>
                   <button
                     className={styles.paginationButton}
                     onClick={() => {
-                      setCurrentPage(prev => Math.max(prev - 1, 1));
+                      if (!pageInfo?.hasPreviousPage) return;
+                      setCursor(pageInfo.startCursor ?? null);
+                      setDirection('PREV');
+                      setPageNumber((prev) => Math.max(1, prev - 1));
                       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    disabled={currentPage === 1}
+                    disabled={!pageInfo?.hasPreviousPage}
                   >
-                    ← Previous
+                    {'< Prev'}
                   </button>
 
                   <div className={styles.paginationInfo}>
-                    Page {currentPage} of {totalPages}
+                    Page {pageNumber} of {totalPages}
                   </div>
 
                   <button
                     className={styles.paginationButton}
                     onClick={() => {
-                      setCurrentPage(prev => Math.min(prev + 1, totalPages));
+                      if (!pageInfo?.hasNextPage) return;
+                      setCursor(pageInfo.endCursor ?? null);
+                      setDirection('NEXT');
+                      setPageNumber((prev) => prev + 1);
                       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    disabled={currentPage === totalPages}
+                    disabled={!pageInfo?.hasNextPage}
                   >
-                    Next →
+                    {'Next >'}
                   </button>
                 </div>
               )}

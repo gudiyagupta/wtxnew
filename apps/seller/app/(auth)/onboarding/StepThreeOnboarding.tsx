@@ -200,7 +200,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   title="Business Registration Certificate"
                   description="Upload a valid copy of your business registration certificate."
                   tooltipText="Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country."
-                  
+                  required
                   multiple
                   maxFiles={3}
                   accept=".png,.jpg,.jpeg,.pdf"
@@ -210,6 +210,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   <div className={styles.sectionHeader}>
                     <p className={styles.sectionTitle}>
                       Additional Certifications
+                      <span className={styles.optionalTag}>(optional)</span>
                     </p>
                     <p className={styles.sectionDescription}>
                       Upload supporting certificates in PDF, JPG, or PNG format.
@@ -306,6 +307,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   component={DocumentUploadField}
                   title="Company logo"
                   description="Add company logo to strengthen your profile "
+                  required
                   multiple={false}
                   maxFiles={1}
                   accept=".png,.jpg,.jpeg"
@@ -373,6 +375,7 @@ export default StepThreeOnboarding;
 interface DocumentUploadFieldExtras {
   title: string;
   description: string;
+  required?: boolean;
   optional?: boolean;
   helperText?: string;
   tileCount?: number;
@@ -390,6 +393,7 @@ const DocumentUploadField: React.FC<DocumentUploadFieldProps> = ({
   form: { setFieldValue, touched, errors },
   title,
   description,
+  required = false,
   optional = false,
   helperText,
   tooltipText,
@@ -504,6 +508,7 @@ const DocumentUploadField: React.FC<DocumentUploadFieldProps> = ({
         <div className={styles.titleRow}>
           <p className={styles.sectionTitle}>
             {title}
+            {required && <span className="form-label-required"> *</span>}
             {optional && <span className={styles.optionalTag}>(optional)</span>}
           </p>
           {tooltipText && (
