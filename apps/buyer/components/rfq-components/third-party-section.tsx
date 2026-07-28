@@ -25,6 +25,51 @@ const resolveLivestockFlag = (orderData: any) => {
   );
 };
 
+// Fallback when packageType is missing: infer it from whichever nested
+// dimensions object the order actually carries
+const PACKAGE_TYPE_BY_DIMENSIONS: Array<[string, string]> = [
+  ['boxDimensions', 'Box'],
+  ['bagDimensions', 'Bag'],
+  ['barrelDimensions', 'Barrel'],
+  ['containerDimensions', 'Container'],
+];
+
+const parsePackages = (packageData: any): any[] => {
+  if (Array.isArray(packageData)) return packageData;
+  if (typeof packageData === 'string') {
+    try {
+      const parsed = JSON.parse(packageData);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+};
+
+const resolvePackageType = (pkg: any) => {
+  const explicitType = String(pkg?.packageType || '').trim();
+  if (explicitType) return explicitType;
+
+  const inferred = PACKAGE_TYPE_BY_DIMENSIONS.find(([key]) => pkg?.[key]);
+  return inferred ? inferred[1] : '';
+};
+
+const pluralize = (label: string, count: number) => {
+  if (count === 1) return label;
+  return /(?:s|x|ch|sh)$/i.test(label) ? `${label}es` : `${label}s`;
+};
+
+// A single package is labelled by its own type (Box/Bag/Barrel/Container);
+// mixed packages have no one type, so they stay on the generic Unit/Units
+const resolveTransportUnitLabel = (orderData: any, count: number) => {
+  const packages = parsePackages(orderData?.packageData);
+  const singlePackageType =
+    packages.length === 1 ? resolvePackageType(packages[0]) : '';
+
+  return pluralize(singlePackageType || 'Unit', count);
+};
+
 const extractLivestockDetails = (rfq: any) => {
   const notes = String(rfq?.additionalNotes || '');
 
@@ -94,6 +139,11 @@ export const ThirdPartySection = ({
   const [showIoTModal, setShowIoTModal] = useState(false);
   const ppdPoId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || '';
   const isLivestockOrder = resolveLivestockFlag(orderData);
+  const transportUnitCount = orderData?.remainingBoxes ?? readyItems ?? 0;
+  const transportUnitLabel = resolveTransportUnitLabel(
+    orderData,
+    Number(transportUnitCount)
+  );
   const hasExistingThirdPartyTransport =
     (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
     (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
@@ -122,9 +172,7 @@ export const ThirdPartySection = ({
         <h2 className={`${styles.transportTitle}`}>
           {isLivestockOrder
             ? "Let's arrange transport for this Livestock Order"
-            : `${orderData?.remainingBoxes ?? readyItems ?? 0} ${
-                (orderData?.remainingBoxes ?? readyItems ?? 0) === 1 ? 'Unit' : 'Units'
-              } Ready for transport lets arrange transport`}
+            : `${transportUnitCount} ${transportUnitLabel} Ready for transport lets arrange transport`}
         </h2>
       </div>
 

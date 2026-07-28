@@ -1057,42 +1057,21 @@ const RfqSubmit = () => {
     };
   }, [rfqData]);
 
-  const preferredVendorLocationForCard = useMemo(() => {
+  // Only preferredLocationDetails (the structured, current field) drives the
+  // "Preferred Vendor Location" section; the legacy preferredLocation string
+  // field is no longer trusted as a fallback — no details, nothing shown.
+  const preferredLocationDetailsForCard = useMemo(() => {
     const details = rfqData?.preferredLocationDetails;
-    if (Array.isArray(details) && details.length > 0) {
-      return details
-        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
-        .filter(Boolean)
-        .join(' | ');
-    }
-
-    const preferredLocation = rfqData?.preferredLocation;
-    if (!preferredLocation) return undefined;
-
-    if (typeof preferredLocation === 'string') {
-      return preferredLocation;
-    }
-
-    if (Array.isArray(preferredLocation)) {
-      return preferredLocation
-        .map((location: any) => {
-          if (typeof location === 'string') {
-            return location;
-          }
-          return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
-        })
-        .filter(Boolean)
-        .join(', ');
-    }
-
-    if (typeof preferredLocation === 'object') {
-      return [preferredLocation.city, preferredLocation.state, preferredLocation.country]
-        .filter(Boolean)
-        .join(', ');
-    }
-
-    return undefined;
+    return Array.isArray(details) && details.length > 0 ? details : undefined;
   }, [rfqData]);
+
+  const preferredVendorLocationForCard = useMemo(() => {
+    if (!preferredLocationDetailsForCard?.length) return undefined;
+    return preferredLocationDetailsForCard
+      .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+      .filter(Boolean)
+      .join(' | ');
+  }, [preferredLocationDetailsForCard]);
 
   if (loading) {
     return <RfqSubmitSkeleton />;
@@ -1144,7 +1123,7 @@ const RfqSubmit = () => {
             onViewProfile={handleViewProfile}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
-            preferredLocationDetails={rfqData?.preferredLocationDetails}
+            preferredLocationDetails={preferredLocationDetailsForCard}
             expectedDeliveryDate={rfqData?.expectedDeliveryDate}
           />
         )}

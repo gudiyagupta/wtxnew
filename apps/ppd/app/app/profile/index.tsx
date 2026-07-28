@@ -553,6 +553,8 @@ const ProfileControl = () => {
       : []),
   ].filter((item): item is string => Boolean(item && item.trim()));
   const onboardingComplete = Boolean(userDetail?.onboardedStatus);
+  // KYB is verified only when it is not in a pending/invalid state.
+  const isKybVerified = getKycStatus(userDetail?.kyc) === false;
   const consentLabel =
     userDetail?.ssoConsent === true
       ? 'Revoke Consent'
@@ -774,7 +776,7 @@ const ProfileControl = () => {
     },
     {
       label: 'Switch To Seller Profile',
-      visible: true,
+      visible: isKybVerified,
       onClick: handleSwitchToSellerProfile,
       loading: switchToSellerLoading,
       variant: 'secondary',
@@ -789,7 +791,7 @@ const ProfileControl = () => {
     },
     {
       label: 'Bank Payouts',
-      visible: true,
+      visible: isKybVerified,
       onClick: handleAddBankClick,
       variant: 'primary',
     },
@@ -798,7 +800,7 @@ const ProfileControl = () => {
   const menuItems = [
     {
       label: consentLabel,
-      visible: onboardingComplete,
+      visible: onboardingComplete && isKybVerified,
       onClick: () => setOpenConsenrModal(true),
     },
     {
@@ -810,6 +812,7 @@ const ProfileControl = () => {
       label: payxAccountId ? 'Update PayX' : 'Link PayX',
       visible:
         onboardingComplete &&
+        isKybVerified &&
         Boolean(userDetail?.step1Data?.registeredBusinessName),
       onClick: handleOpenPayXModal,
     },
@@ -820,7 +823,7 @@ const ProfileControl = () => {
     },
     {
       label: 'Manage Address',
-      visible: true,
+      visible: isKybVerified,
       onClick: handleManageAddress,
     },
   ].filter((item) => item.visible);
@@ -1004,13 +1007,16 @@ const ProfileControl = () => {
                 />
               </div>
             </ProfileCard>
-            <LinkedAccounts
-              accounts={mappedPayXAccounts}
-              onAddAccount={handleOpenPayXModal}
-              onLink={handleRequestLinkAccount}
-              onUnlink={handleUnlinkPayXAccount}
-              onRemovePayxAccount={handleRemobePayxAccount}
-            />
+            {onboardingComplete && (
+              <LinkedAccounts
+                accounts={mappedPayXAccounts}
+                onAddAccount={handleOpenPayXModal}
+                onLink={handleRequestLinkAccount}
+                onUnlink={handleUnlinkPayXAccount}
+                onRemovePayxAccount={handleRemobePayxAccount}
+                canAddAccount={isKybVerified}
+              />
+            )}
             <ProfileCard
               title="Business Profile"
               bodyClassName={profileStyles.singleColumnBody}

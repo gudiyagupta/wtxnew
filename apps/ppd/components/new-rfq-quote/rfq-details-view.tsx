@@ -223,42 +223,39 @@ const RfqDetailsView: React.FC = () => {
     };
   }, [rfqData]);
 
-  const preferredVendorLocationForCard = useMemo(() => {
+  // The create-RFQ form falls back to the pickup address when the buyer
+  // leaves "Preferred Location" empty, so a single preferred location that's
+  // identical to this RFQ's own pickup address isn't a real preference —
+  // treat it the same as no preferred location being set.
+  const isSameAsPickupAddress = (location: any, pickup: any) => {
+    if (!location || !pickup) return false;
+    const normalize = (value: any) => String(value || '').trim().toLowerCase();
+    return (
+      normalize(location.city) === normalize(pickup.city) &&
+      normalize(location.state) === normalize(pickup.state) &&
+      normalize(location.country) === normalize(pickup.country)
+    );
+  };
+
+  const preferredLocationDetailsForCard = useMemo(() => {
     const details = rfqData?.preferredLocationDetails;
-    if (Array.isArray(details) && details.length > 0) {
-      return details
-        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
-        .filter(Boolean)
-        .join(' | ');
+    if (!Array.isArray(details) || details.length === 0) return undefined;
+    if (details.length === 1 && isSameAsPickupAddress(details[0], rfqData?.pickUpAddress)) {
+      return undefined;
     }
-
-    const preferredLocation = rfqData?.preferredLocation;
-    if (!preferredLocation) return undefined;
-
-    if (typeof preferredLocation === 'string') {
-      return preferredLocation;
-    }
-
-    if (Array.isArray(preferredLocation)) {
-      return preferredLocation
-        .map((location: any) => {
-          if (typeof location === 'string') {
-            return location;
-          }
-          return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
-        })
-        .filter(Boolean)
-        .join(', ');
-    }
-
-    if (typeof preferredLocation === 'object') {
-      return [preferredLocation.city, preferredLocation.state, preferredLocation.country]
-        .filter(Boolean)
-        .join(', ');
-    }
-
-    return undefined;
+    return details;
   }, [rfqData]);
+
+  // Only preferredLocationDetails (the structured, current field) drives the
+  // "Preferred Vendor Location" section; the legacy preferredLocation string
+  // field is no longer trusted as a fallback — no details, nothing shown.
+  const preferredVendorLocationForCard = useMemo(() => {
+    if (!preferredLocationDetailsForCard?.length) return undefined;
+    return preferredLocationDetailsForCard
+      .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+      .filter(Boolean)
+      .join(' | ');
+  }, [preferredLocationDetailsForCard]);
 
   // Calculate expiry days
   const expiryDays = useMemo(() => {
@@ -419,7 +416,7 @@ const RfqDetailsView: React.FC = () => {
             businessDetails={businessDetailsForCard}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
-            preferredLocationDetails={rfqData?.preferredLocationDetails}
+            preferredLocationDetails={preferredLocationDetailsForCard}
             onViewProfile={handleViewProfile}
             formatDate={formatDate}
           />
@@ -618,6 +615,10 @@ const RfqDetailsView: React.FC = () => {
               }
               integrityTracker={rfqData.integrityTracker}
               farmName={rfqData.businessName || rfqData.buyerName}
+              // PPD pickup and delivery are the same facility, so show a single
+              // merged address block instead of two identical sections
+              hidePreparationAddress
+              pickupAddressTitle="Material Pickup & Delivery Address"
             />
           </div>
         )}

@@ -21,6 +21,8 @@ interface LinkedAccountsProps {
   onUnlink?: (email: string) => void;
   onLink?: (account: LinkedAccount) => void;
   onRemovePayxAccount?:any;
+  // Only allow linking additional accounts once KYB/KYC is verified.
+  canAddAccount?: boolean;
 }
 
 const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
@@ -29,6 +31,7 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
   onUnlink,
   onLink,
   onRemovePayxAccount,
+  canAddAccount = true,
 }) => {
   const displayAccounts = accounts;
 
@@ -36,29 +39,31 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
     <div className={styles.linkedAccountsCard}>
       <div className={styles.cardHeader}>
         <h3 className={styles.cardTitle}>Linked Accounts</h3>
-        <button
-          type="button"
-          className={styles.addButton}
-          onClick={onAddAccount}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width={16}
-            height={16}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-            className={styles.plusIcon}
+        {canAddAccount && (
+          <button
+            type="button"
+            className={styles.addButton}
+            onClick={onAddAccount}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          Add Another Account
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width={16}
+              height={16}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              className={styles.plusIcon}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Add Another Account
+          </button>
+        )}
       </div>
 
       <div className={styles.accountsList}>

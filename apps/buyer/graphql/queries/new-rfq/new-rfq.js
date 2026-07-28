@@ -1697,6 +1697,12 @@ export const GET_ORDER_DETAIL = gql`
             zipCode
             longitude
             latitude
+            phone
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
           }
           logo
           joinedWorldtradexDate

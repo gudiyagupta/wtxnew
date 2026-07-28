@@ -202,7 +202,7 @@ const rows: Row[] = [
     },
     wtx: {
       headline: "Resolved on cryptographic facts",
-      body: "Every trade event is hash-anchored to a tamper-evident audit log. If inspection fails, funds return to the buyer automatically. If a milestone times out, both parties are notified before escalation.",
+      body: "Every transaction event is hash-anchored to a tamper-evident audit log. If inspection fails, funds return to the buyer automatically. If a milestone times out, both parties are notified before escalation.",
       gains: [
         "Auto-refund on failed inspection",
         "Realtime channels at every stage",
@@ -253,7 +253,7 @@ export default function ConverageSection() {
             Things We Rebuilt
           </div>
           <h2 className="mt-5 text-balance font-display text-4xl font-semibold text-white md:text-5xl">
-            Traditional Transactions vs <span className="text-emerald">WTX</span>.
+            Traditional Sourcing vs <span className="text-emerald">WTX</span>.
             <br className="hidden md:block" />
             <span className="text-white/60">Side-by-side, friction removed at every stage.</span>
           </h2>
@@ -305,7 +305,7 @@ export default function ConverageSection() {
             {/* LEFT — Traditional */}
             <ComparePanel
               tone="bad"
-              tag="Traditional Transactions"
+              tag="Traditional Procurement"
               icon={<AlertTriangle className="h-4 w-4" />}
               headline={current.traditional.headline}
               body={current.traditional.body}
