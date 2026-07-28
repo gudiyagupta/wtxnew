@@ -601,6 +601,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     setSelectedCountries([]);
 
     if (filterType === 'INTERNATIONAL') {
+      if (!effectiveCountry) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
       return;
     }
@@ -696,26 +700,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setShowLocationModal(false);
       return;
     }
-    const filterType: LocationFilterType = hasCoords
-      ? 'NEAR_ME'
-      : state
-      ? 'SAME_STATE'
-      : 'SAME_COUNTRY';
+    // Just save the location — don't auto-activate a quick filter (Near Me/
+    // Same State/Same Country). Filtering only kicks in when the user
+    // explicitly taps one of the Quick Filter chips.
     setSelectedCountries([]);
-    applyLocationFilter(
-      {
-        type: filterType,
-        countryCode: location.countryCode,
-        countryName: location.countryName,
-        state,
-        city,
-        lat: location.lat,
-        lon: location.lon,
-        radiusKm: hasCoords ? 100 : undefined,
-      },
-      location.label,
-      filterType
-    );
+    applyLocationFilter(null, location.label, null);
     setShowLocationModal(false);
   };
 
@@ -1032,19 +1021,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 ] as { type: LocationFilterType; label: string }[]
               ).map((filter) => {
                 const isActive = activeQuickFilter === filter.type;
+                const isDisabled = selectedCountries.length > 0;
                 return (
                   <button
                     type="button"
                     key={filter.type}
+                    disabled={isDisabled}
                     onClick={() => handleQuickFilter(filter.type)}
                     style={{
                       background: isActive ? '#1fc16b' : '#ffffff',
                       border: `1px solid ${isActive ? '#1fc16b' : '#d0d5dd'}`,
                       borderRadius: '999px',
                       color: isActive ? '#ffffff' : '#344054',
-                      cursor: 'pointer',
+                      cursor: isDisabled ? 'not-allowed' : 'pointer',
                       fontSize: '13px',
                       fontWeight: 600,
+                      opacity: isDisabled ? 0.5 : 1,
                       padding: '8px 14px',
                     }}
                   >
@@ -1150,7 +1142,17 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                     <div style={{ borderTop: '1px solid #f1f5f9', display: 'flex', gap: '8px', padding: '10px 12px' }}>
                       <button
                         type="button"
-                        onClick={() => setPendingCountries([])}
+                        onClick={() => {
+                          setPendingCountries([]);
+                          setSelectedCountries([]);
+                          applyLocationFilter(null, '', null);
+                          setShowCountryDropdown(false);
+                          setPpdServiceLocation({
+                            variables: {
+                              input: { city: null, state: null, country: null, source: null },
+                            },
+                          }).catch(() => {});
+                        }}
                         style={{ background: '#ffffff', border: '1px solid #d7d7d7', borderRadius: '8px', color: '#374151', cursor: 'pointer', flex: 1, fontSize: '13px', fontWeight: 500, padding: '7px 0' }}
                       >
                         Clear

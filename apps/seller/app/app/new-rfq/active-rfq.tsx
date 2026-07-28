@@ -517,21 +517,34 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     setSelectedCountries([]);
 
     if (filterType === 'INTERNATIONAL') {
+      if (!effectiveCountry) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
       return;
     }
     if (filterType === 'SAME_COUNTRY') {
-      if (!effectiveCountry) { setShowLocationModal(true); return; }
+      if (!effectiveCountry) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'SAME_COUNTRY', countryName: effectiveCountry }, effectiveLabel, 'SAME_COUNTRY');
       return;
     }
     if (filterType === 'SAME_STATE') {
-      if (!effectiveState) { setShowLocationModal(true); return; }
+      if (!effectiveState) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'SAME_STATE', countryName: effectiveCountry, state: effectiveState }, effectiveLabel, 'SAME_STATE');
       return;
     }
     // NEAR_ME
-    if (!effectiveLabel) { setShowLocationModal(true); return; }
+    if (!effectiveLabel) {
+      setShowLocationModal(true);
+      return;
+    }
     applyLocationFilter({ type: 'NEAR_ME', countryName: effectiveCountry, state: effectiveState, city: effectiveCity, radiusKm: 100 }, effectiveLabel, 'NEAR_ME');
   };
 
@@ -584,28 +597,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       return;
     }
 
-    const filterType: LocationFilterType = hasCoordinates
-      ? 'NEAR_ME'
-      : state
-        ? 'SAME_STATE'
-        : 'SAME_COUNTRY';
-
+    // Just save the location — don't auto-activate a quick filter (Near Me/
+    // Same State/Same Country). Filtering only kicks in when the seller
+    // explicitly taps one of the Quick Filter chips.
     setSelectedCountries([]);
-    applyLocationFilter(
-      {
-        type: filterType,
-        countryCode: location.countryCode,
-        countryName: location.countryName,
-        state,
-        city,
-        postalCode: location.postalCode,
-        lat: location.lat,
-        lon: location.lon,
-        radiusKm: hasCoordinates ? 100 : undefined,
-      },
-      location.label,
-      filterType
-    );
+    applyLocationFilter(null, location.label, null);
     setShowLocationModal(false);
   };
 
@@ -1046,20 +1042,23 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                   { type: 'INTERNATIONAL' as LocationFilterType, label: 'International' },
                 ].map((filter) => {
                   const isActive = activeQuickFilter === filter.type;
+                  const isDisabled = selectedCountries.length > 0;
 
                   return (
                     <button
                       type="button"
                       key={filter.type}
+                      disabled={isDisabled}
                       onClick={() => handleQuickFilter(filter.type)}
                       style={{
                         background: isActive ? '#1fc16b' : '#ffffff',
                         border: `1px solid ${isActive ? '#1fc16b' : '#d0d5dd'}`,
                         borderRadius: '999px',
                         color: isActive ? '#ffffff' : '#344054',
-                        cursor: 'pointer',
+                        cursor: isDisabled ? 'not-allowed' : 'pointer',
                         fontSize: '13px',
                         fontWeight: 600,
+                        opacity: isDisabled ? 0.5 : 1,
                         padding: '8px 14px',
                       }}
                     >
@@ -1159,7 +1158,18 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       <div style={{ borderTop: '1px solid #f1f5f9', display: 'flex', gap: '8px', padding: '10px 12px' }}>
                         <button
                           type="button"
-                          onClick={() => setPendingCountries([])}
+                          onClick={() => {
+                            setPendingCountries([]);
+                            setSelectedCountries([]);
+                            applyLocationFilter(null, '', null);
+                            setShowCountryDropdown(false);
+                            setSellerServiceLocation({
+                              variables: {
+                                sellerId: currentSeller,
+                                input: { city: null, state: null, country: null, source: null },
+                              },
+                            }).catch(() => {});
+                          }}
                           style={{ background: '#ffffff', border: '1px solid #d7d7d7', borderRadius: '8px', color: '#374151', cursor: 'pointer', flex: 1, fontSize: '13px', fontWeight: 500, padding: '7px 0' }}
                         >
                           Clear
