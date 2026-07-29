@@ -11,6 +11,13 @@ const guestRoutes = [
 ];
 const hybridRoutes = ['/'];
 
+/**
+ * Same-origin redirect targets only. Rejects absolute URLs and protocol-relative
+ * '//host' paths, so ?redirect= can never bounce a user off the platform.
+ */
+const getSafeRedirect = (value?: string | null) =>
+  value && value.startsWith('/') && !value.startsWith('//') ? value : null;
+
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const token = request.cookies.get('accessToken')?.value;
@@ -51,7 +58,15 @@ export function middleware(request: NextRequest) {
   // Guest routes allowed only if NOT logged in
   if (guestRoutes.some((route) => path.startsWith(route))) {
     if (token && onboardStatus) {
-      return NextResponse.redirect(new URL('/app/dashboard', request.url));
+      // Honour an explicit ?redirect= target instead of always dropping the user
+      // on the dashboard, so deep links like Contact PPD -> /app/message survive
+      // when the user is already signed in.
+      const requestedRedirect = getSafeRedirect(
+        request.nextUrl.searchParams.get('redirect')
+      );
+      return NextResponse.redirect(
+        new URL(requestedRedirect ?? '/app/dashboard', request.url)
+      );
     }
     return enhanceRequest(request);
   }

@@ -4,8 +4,19 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
+import {
+  Search,
+  ArrowLeft,
+  MessageCircle,
+  AlertCircle,
+  Star,
+  MapPin,
+  Package,
+  ExternalLink,
+} from 'lucide-react';
 import { TagOverflow } from '@wtx/shared/ui';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { PPD_URL } from 'apps/buyer/constants/env';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
 import { PPD_SEARCH } from 'apps/buyer/graphql/queries/ppd-search';
@@ -13,6 +24,35 @@ import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/Custom
 import { PpdCardSkeletonList } from './PpdCardSkeleton';
 import styles from './page.module.css';
 import { searchBarVariants } from 'apps/buyer/utils/motionVariants';
+
+const FALLBACK_IMAGE =
+  typeof NO_IMAGE_AVAILABLE_ICON === 'string'
+    ? NO_IMAGE_AVAILABLE_ICON
+    : NO_IMAGE_AVAILABLE_ICON.src;
+
+const PPD_SITE_URL = (PPD_URL || '').replace(/\/+$/, '');
+
+/**
+ * Services live on the PPD site, e.g.
+ * https://stage-ppd.worldtradex.com/services/export-ready-packaging-<serviceId>
+ *
+ * `slug` comes back from ppdSearch as an absolute URL, but tolerate a bare
+ * path/title slug too. The PPD route resolves the service from the trailing id
+ * segment (`rawId.split('-').pop()`), so the id is always appended when missing.
+ */
+const buildServiceUrl = (slug?: string | null, id?: string | null) => {
+  const rawSlug = (slug || '').trim();
+  if (/^https?:\/\//i.test(rawSlug)) return rawSlug;
+  if (!PPD_SITE_URL) return '';
+
+  const path = rawSlug.replace(/^\/+/, '');
+  if (!path) return id ? `${PPD_SITE_URL}/services/${id}` : '';
+
+  const withId = id && !path.endsWith(id) ? `${path}-${id}` : path;
+  return path.startsWith('services/')
+    ? `${PPD_SITE_URL}/${withId}`
+    : `${PPD_SITE_URL}/services/${withId}`;
+};
 
 const PpdSearchPage = () => {
   const searchParams = useSearchParams();
@@ -105,6 +145,7 @@ const PpdSearchPage = () => {
           desc: service.shortDescription || service.detailedDescription || '',
           image: media,
           products: uniqueProducts,
+          url: buildServiceUrl(service.slug, service.id),
         };
       });
       const ppdInfo = ppd.matchedServices?.[0]?.ppd || {};
@@ -339,15 +380,35 @@ const PpdSearchPage = () => {
                               <span>{ppd.name.slice(0, 2).toUpperCase()}</span>
                             )}
                           </div>
-                          <div>
-                            <p className={styles.ppdTitle}>{ppd.name}</p>
-                            <p className={styles.ppdSub}>
-                              {ppd.country} · {ppd.rating} / 5.0 (
-                              <button type="button" className={styles.reviewLink} onClick={() => handleViewReviews(ppd)}>
-                                {ppd.reviews} reviews
+                          <div className={styles.ppdInfo}>
+                            <div className={styles.ppdTitleRow}>
+                              <p className={styles.ppdTitle}>{ppd.name}</p>
+                              <span className={styles.ratingBadge}>
+                                <Star size={13} className={styles.ratingStar} />
+                                {Number(ppd.rating || 0).toFixed(1)}
+                                <span className={styles.ratingMax}>/5</span>
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.reviewLink}
+                                onClick={() => handleViewReviews(ppd)}
+                              >
+                                {ppd.reviews} {ppd.reviews === 1 ? 'review' : 'reviews'}
                               </button>
-                              )
-                            </p>
+                            </div>
+                            <div className={styles.ppdChips}>
+                              {ppd.country && (
+                                <span className={styles.ppdChip}>
+                                  <MapPin size={12} />
+                                  {ppd.country}
+                                </span>
+                              )}
+                              <span className={styles.ppdChip}>
+                                <Package size={12} />
+                                {ppd.services.length}{' '}
+                                {ppd.services.length === 1 ? 'service' : 'services'}
+                              </span>
+                            </div>
                           </div>
                         </div>
                         <button className={styles.chatBtn} type="button" onClick={() => handleChatNow(ppd)}>
@@ -355,25 +416,75 @@ const PpdSearchPage = () => {
                           <span>Chat Now</span>
                         </button>
                       </div>
-                      <div className={styles.serviceRow}>
-                        {ppd.services.slice(0, 3).map((service: any) => (
-                          <div key={service.id} className={styles.serviceCard}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={service.image || ''}
-                              alt={service.title}
-                              className={styles.serviceImage}
-                            />
-                            <div className={styles.serviceBody}>
-                              <p className={styles.serviceTitle}>{service.title}</p>
-                              <p className={styles.serviceDesc}>{service.desc}</p>
+                      {ppd.services.length > 0 && (
+                        <div className={styles.serviceList}>
+                          {ppd.services.slice(0, 3).map((service: any) => (
+                            <div
+                              key={service.id}
+                              className={`${styles.serviceItem} ${
+                                service.url ? styles.serviceItemLinked : ''
+                              }`}
+                            >
+                              <div className={styles.serviceThumb}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={service.image || FALLBACK_IMAGE}
+                                  alt={service.title}
+                                  className={styles.serviceImage}
+                                  loading="lazy"
+                                  onError={(e) => {
+                                    (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
+                                  }}
+                                />
+                              </div>
+                              <div className={styles.serviceBody}>
+                                {/* The anchor's ::after covers the whole row, so clicking
+                                    anywhere opens the service on the PPD site in a new tab
+                                    while keeping real link behaviour (middle/cmd click). */}
+                                {service.url ? (
+                                  <a
+                                    href={service.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles.serviceTitleLink}
+                                    title={service.title}
+                                  >
+                                    <span className={styles.serviceTitle}>{service.title}</span>
+                                    <ExternalLink
+                                      size={13}
+                                      className={styles.serviceLinkIcon}
+                                      aria-hidden="true"
+                                    />
+                                  </a>
+                                ) : (
+                                  <p className={styles.serviceTitle} title={service.title}>
+                                    {service.title}
+                                  </p>
+                                )}
+                                {service.desc && (
+                                  <p className={styles.serviceDesc}>{service.desc}</p>
+                                )}
+                              </div>
                               {service.products && service.products.length > 0 && (
-                                <TagOverflow items={service.products} visibleCount={2} className={styles.tagRow} />
+                                <div className={styles.serviceTags}>
+                                  <span className={styles.serviceTagsLabel}>Products</span>
+                                  <TagOverflow
+                                    items={service.products}
+                                    visibleCount={2}
+                                    className={styles.tagRow}
+                                  />
+                                </div>
                               )}
                             </div>
-                          </div>
-                        ))}
-                      </div>
+                          ))}
+                          {ppd.services.length > 3 && (
+                            <p className={styles.serviceMore}>
+                              +{ppd.services.length - 3} more{' '}
+                              {ppd.services.length - 3 === 1 ? 'service' : 'services'}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </motion.div>
                   ))}
                 </div>
