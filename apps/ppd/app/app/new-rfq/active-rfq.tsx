@@ -233,7 +233,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [countrySearch, setCountrySearch] = useState('');
   const [pendingCountries, setPendingCountries] = useState<string[]>([]);
   const [isResettingLocation, setIsResettingLocation] = useState(false);
-  const resetWaitingForLoadRef = useRef(false);
+  const [resetRefetchTick, setResetRefetchTick] = useState(0);
 
   // Get PPD ID from cookies
   useEffect(() => {
@@ -334,18 +334,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     };
   }, [queryInput, startPolling, stopPolling]);
 
-  // Reset button stays in "Resetting..." until the getCombinedRFQs refetch that
-  // clearing the location state triggers has actually gone loading -> loaded,
-  // not just until it happens to already read false on the next render.
+  // Reset clears locationFilter/selectedCountries, but if neither was actually
+  // set (e.g. a location was saved without ever tapping a quick filter),
+  // queryInput comes out unchanged and Apollo has nothing to auto-refetch —
+  // leaving the button stuck on "Resetting...". Refetch explicitly instead
+  // (that always hits the network); resetRefetchTick only bumps once the
+  // location state has actually been cleared, so this reads the settled queryInput.
   useEffect(() => {
-    if (!isResettingLocation) return;
-    if (loading) {
-      resetWaitingForLoadRef.current = true;
-    } else if (resetWaitingForLoadRef.current) {
-      resetWaitingForLoadRef.current = false;
-      setIsResettingLocation(false);
-    }
-  }, [isResettingLocation, loading]);
+    if (resetRefetchTick === 0) return;
+    let cancelled = false;
+    refetchRfqs().finally(() => {
+      if (!cancelled) setIsResettingLocation(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [resetRefetchTick]);
 
   // Fetch user data to determine KYB verification status
   const { data: userData, refetch: refetchUserData } = useQuery(GET_USER_DATA, {
@@ -725,9 +729,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setActiveQuickFilter(null);
       setCurrentPage(0);
       refetchUserData();
-      // queryInput drops quickFilter/countries once locationFilter/selectedCountries
-      // are cleared, so GetCombinedRFQs refetches automatically on next render —
-      // the effect above watches `loading` to know when that refetch finishes.
+      setResetRefetchTick((tick) => tick + 1);
     } catch {
       setIsResettingLocation(false);
     }
@@ -1021,22 +1023,19 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 ] as { type: LocationFilterType; label: string }[]
               ).map((filter) => {
                 const isActive = activeQuickFilter === filter.type;
-                const isDisabled = selectedCountries.length > 0;
                 return (
                   <button
                     type="button"
                     key={filter.type}
-                    disabled={isDisabled}
                     onClick={() => handleQuickFilter(filter.type)}
                     style={{
                       background: isActive ? '#1fc16b' : '#ffffff',
                       border: `1px solid ${isActive ? '#1fc16b' : '#d0d5dd'}`,
                       borderRadius: '999px',
                       color: isActive ? '#ffffff' : '#344054',
-                      cursor: isDisabled ? 'not-allowed' : 'pointer',
+                      cursor: 'pointer',
                       fontSize: '13px',
                       fontWeight: 600,
-                      opacity: isDisabled ? 0.5 : 1,
                       padding: '8px 14px',
                     }}
                   >
