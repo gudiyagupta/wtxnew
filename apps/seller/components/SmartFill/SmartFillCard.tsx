@@ -114,7 +114,26 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
     if (file) handleFileSelect(file);
   };
 
+  // Any warning the analysis returns means the document could not be read
+  // cleanly — a wrong/invalid file, not a quote, a partial read. Whatever was
+  // extracted is not trustworthy enough to push into the quote, so
+  // "Apply to Quote" is disabled. This is the same list that is toasted on
+  // upload (internal snake_case codes stay hidden and do not gate).
+  const userWarnings = useMemo(
+    () =>
+      (extracted?.warnings ?? [])
+        .map(toUserWarning)
+        .filter((msg): msg is string => Boolean(msg)),
+    [extracted]
+  );
+  const isFlagged = userWarnings.length > 0;
+
   const handleApply = () => {
+    // Guard, not just a disabled button: a flagged document must never be
+    // marked as applied.
+    if (isFlagged) {
+      return;
+    }
     if (!extracted?.data) {
       onApply(null);
       setState('applied');
@@ -156,13 +175,6 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
   const conflicts = extracted?.data?.conflictsDetected ?? [];
   const meta = extracted?.data?.meta;
   const tierSummary = meta?.tierSummary;
-  const warnings = extracted?.warnings ?? [];
-  // The backend flags documents that are not quotes/RFQs; when that happens
-  // nothing meaningful is extracted, so "Apply to Quote" is disabled.
-  const notAQuoteDoc = warnings.some((w) =>
-    /does not appear to be a quote/i.test(w)
-  );
-
   const appliedAttrLabels = useMemo(
     () => visibleTradeAttrKeys(tradeAttrs, editMode ? editedAttrs : null),
     [tradeAttrs, editMode, editedAttrs]
@@ -276,9 +288,12 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
                       : ''}
                   </span>
                 )}
-                <span className="badge text-bg-success" style={{ fontSize: '0.7rem' }}>
-                  Ready
-                </span>
+                {/* "Ready" only applies when the document passed analysis. */}
+                {!isFlagged && (
+                  <span className="badge text-bg-success" style={{ fontSize: '0.7rem' }}>
+                    Ready
+                  </span>
+                )}
               </div>
             </div>
 
@@ -323,26 +338,30 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
                   background: '#0088FF',
                   color: '#fff',
                   fontWeight: 500,
-                  opacity: notAQuoteDoc ? 0.5 : 1,
-                  cursor: notAQuoteDoc ? 'not-allowed' : 'pointer',
+                  opacity: isFlagged ? 0.5 : 1,
+                  cursor: isFlagged ? 'not-allowed' : 'pointer',
                 }}
                 onClick={handleApply}
-                disabled={notAQuoteDoc}
+                disabled={isFlagged}
                 title={
-                  notAQuoteDoc
-                    ? 'This document does not appear to be a quote/RFQ, so there is nothing to apply.'
+                  isFlagged
+                    ? 'This document was flagged during analysis, so there is nothing safe to apply.'
                     : undefined
                 }
               >
                 Apply to Quote
               </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => setEditMode((prev) => !prev)}
-              >
-                {editMode ? 'Done Editing' : 'Edit'}
-              </button>
+              {/* Nothing here is applicable on a flagged document, so editing
+                  the extracted values would be busy work. */}
+              {!isFlagged && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={() => setEditMode((prev) => !prev)}
+                >
+                  {editMode ? 'Done Editing' : 'Edit'}
+                </button>
+              )}
             </div>
           </>
         )}

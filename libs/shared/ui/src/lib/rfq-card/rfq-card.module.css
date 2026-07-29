@@ -223,6 +223,69 @@
   font-weight: 500;
 }
 
+/* Badge + hover tooltip ------------------------------------------------- */
+
+.badgeTooltipWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Signals the pill is hoverable for an explanation. */
+.badgeTooltipWrap > .badge {
+  cursor: help;
+}
+
+.badgeTooltipWrap > .badge:focus-visible {
+  outline: 2px solid #0fac6a;
+  outline-offset: 2px;
+}
+
+.badgeTooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  z-index: 99;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  background: #1e293b;
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
+  text-transform: none;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+/* Caret pointing down at the badge. */
+.badgeTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 16px;
+  border: 6px solid transparent;
+  border-top-color: #1e293b;
+}
+
+.badgeTooltipWrap:hover .badgeTooltip,
+.badgeTooltipWrap:focus-within .badgeTooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Expired cards disable pointer events card-wide; badge tooltips are read-only
+   so keep them hoverable (expired recommended RFQs still show badges). */
+.rfqCardExpired .badgeTooltipWrap {
+  pointer-events: auto;
+}
+
 /* Plain metadata (status, views) shown alongside recommendation badges
    without occupying a badge slot. */
 .metaText {
@@ -371,6 +434,12 @@
   .badge {
     font-size: 13px;
     padding: 4px 10px;
+  }
+
+  .badgeTooltip {
+    max-width: calc(100vw - 48px);
+    font-size: 11px;
+    line-height: 1.5;
   }
 
   .expiryBadge {

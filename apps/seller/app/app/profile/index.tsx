@@ -812,6 +812,14 @@ const UserProfile = () => {
     },
   ];
 
+  // Trimmed so a whitespace-only value counts as "not filled".
+  const companyWebsite = String(
+    SellerDetail?.step2Data?.companyWebsite ?? ''
+  ).trim();
+  const businessDescription = String(
+    SellerDetail?.step2Data?.aboutCompany ?? ''
+  ).trim();
+
   const businessProfileFields = [
     {
       label: 'Type of Business',
@@ -839,24 +847,24 @@ const UserProfile = () => {
         SellerDetail?.phone ||
         'N/A',
     },
-    {
-      label: 'Company Website',
-      value: SellerDetail?.step2Data?.companyWebsite ? (
-        <a
-          href={SellerDetail?.step2Data?.companyWebsite}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {SellerDetail?.step2Data?.companyWebsite}
-        </a>
-      ) : (
-        'N/A'
-      ),
-    },
-    {
-      label: 'Business Description',
-      value: SellerDetail?.step2Data?.aboutCompany || 'N/A',
-    },
+    // Company Website and Business Description are optional during onboarding.
+    // When they were left blank, omit the rows entirely instead of showing
+    // "N/A" — an empty optional field is not information worth a row.
+    ...(companyWebsite
+      ? [
+          {
+            label: 'Company Website',
+            value: (
+              <a href={companyWebsite} target="_blank" rel="noreferrer">
+                {companyWebsite}
+              </a>
+            ),
+          },
+        ]
+      : []),
+    ...(businessDescription
+      ? [{ label: 'Business Description', value: businessDescription }]
+      : []),
   ];
 
   const groupCertificatesByDesc = (files: any[]) => {

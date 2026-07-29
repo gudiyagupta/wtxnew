@@ -2100,6 +2100,7 @@ export const GET_ORDER_DETAIL = gql`
         quotationDate
         buyerAcceptedDate
         productQuotePrice
+        paymentMode
         estimateTime
         poType
         isCurrentlyListed

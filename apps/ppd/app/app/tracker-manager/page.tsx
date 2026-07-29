@@ -31,6 +31,8 @@ import BankDetailsModal from '../../../components/modal/BankDetailModal';
 import PayXLoginModal from '../../../components/modal/PayXLoginModal';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
 import { FETCH_PAYMENT_DETAILS } from '../../../graphql/queries/new-rfq';
+import { GET_USER_DATA } from '../../../graphql/queries/index';
+import { KycStatus } from '../../../utils';
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from '../../../graphql/queries/gdpr';
 import {
   MARK_TRACKER_ORDER_AS_DELIVERED,
@@ -95,6 +97,9 @@ const TrackerManagerPage = () => {
   const [platformAmount, setPlatformAmount] = useState<string>('');
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
+  // Verification gate (same as /app/new-rfq): unverified PPDs are sent to the
+  // profile page to finish onboarding/KYB instead of entering the buy flow.
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
 
@@ -164,6 +169,16 @@ const TrackerManagerPage = () => {
 
   // Platform fee (for PayX breakdown)
   const { data: feeData } = useQuery(GET_PLATFORM_FEE);
+
+  // User data — drives the KYB verification gate on "Pay".
+  const { data: userData } = useQuery(GET_USER_DATA, {
+    variables: { getUserId: sellerId },
+    skip: !sellerId,
+  });
+
+  const verificationStatus = userData?.getUser?.data
+    ? KycStatus(userData.getUser.data.kyc?.status || '')
+    : undefined;
 
   // Mark the page as ready once sellerId has been resolved AND all three queries
   // have completed (loading flags all false + each query has returned data/error).
@@ -254,8 +269,59 @@ const TrackerManagerPage = () => {
   });
   const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
 
-  const handlePay = () => {
-    setShowConfirmModal(true);
+  // "Pay" click: verification gate first, then the same up-front pre-payment
+  // readiness check /app/new-rfq runs before entering the quotation flow.
+  // Sender-only: empty input, backend derives the sender from the token.
+  // Open the buy flow when the sender has either a manual bank account or a
+  // linked PayX account whose sender side is the primary account; only when
+  // neither is available do we prompt them to link PayX. The result is cached
+  // in `paymentDetails` so the direct/PayX rails don't re-fetch it.
+  const handlePay = async () => {
+    if (payActionLoading) {
+      return;
+    }
+
+    // Same gate as the RFQ card's Submit Quotation: block the buy flow until the
+    // PPD is verified. `undefined` means user data hasn't resolved yet, so it is
+    // treated as verified (matching RfqCard) and the backend stays the guard.
+    const isVerified = !verificationStatus || verificationStatus === 'Verified';
+    if (!isVerified) {
+      setShowOnboardingAlert(true);
+      return;
+    }
+
+    setPayActionLoading(true);
+    try {
+      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
+      const details = pd?.fetchPaymentDetails ?? null;
+      setPaymentDetails(details);
+      const directMessage = details?.direct?.message ?? '';
+      const payxMessage = details?.payx?.message ?? '';
+
+      if (
+        details?.direct?.isSenderManual === true ||
+        (details?.payx?.isSenderPayxLinked === true &&
+          details?.payx?.isSenderPrimaryAccount === true)
+      ) {
+        setShowConfirmModal(true);
+        return;
+      }
+
+      // PayX is not linked at all: prompt the user to link a PayX account.
+      if (details?.payx?.isSenderPayxLinked === false) {
+        setShowPayxLinkAlert(true);
+        return;
+      }
+
+      // PayX is linked but the sender has no primary account set (or another
+      // blocker applies): surface the message (PayX first, then direct bank).
+      toast.error(payxMessage || directMessage);
+    } catch (err) {
+      console.error('[fetchPaymentDetails] ppd tracker error', err);
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setPayActionLoading(false);
+    }
   };
 
   const handleConfirmPay = (data: any) => {
@@ -267,25 +333,17 @@ const TrackerManagerPage = () => {
   const handlePayxClick = async () => {
     if (!orderData || payActionLoading) return;
 
-    // Pre-payment readiness check: prompt to link PayX when the sender's PayX
-    // account isn't linked; otherwise gate on the PayX message.
-    setPayActionLoading(true);
-    try {
-      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
-      const details = pd?.fetchPaymentDetails ?? null;
-      setPaymentDetails(details);
-      const payx = details?.payx;
-      if (payx?.isSenderPayxLinked === false) {
-        setShowDirectBankModal(false);
-        setShowPayxLinkAlert(true);
-        return;
-      }
-      if (payx?.message) {
-        toast.error(payx.message);
-        return;
-      }
-    } finally {
-      setPayActionLoading(false);
+    // Reuse the readiness snapshot taken on "Pay": prompt to link PayX when the
+    // sender's PayX account isn't linked; otherwise gate on the PayX message.
+    const payx = paymentDetails?.payx;
+    if (payx?.isSenderPayxLinked === false) {
+      setShowDirectBankModal(false);
+      setShowPayxLinkAlert(true);
+      return;
+    }
+    if (payx?.message) {
+      toast.error(payx.message);
+      return;
     }
 
     await proceedPayxOrder();
@@ -333,37 +391,25 @@ const TrackerManagerPage = () => {
     }
   };
 
-  // Direct-rail "Pay" click gate: run the pre-payment readiness check before
-  // advancing to the bank instructions step. Prompt to add a bank account when
-  // the sender has no manual bank account (opens BankConfirmationModal ->
+  // Direct-rail "Pay" click gate: reuse the readiness snapshot taken on "Pay"
+  // before advancing to the bank instructions step. Prompt to add a bank account
+  // when the sender has no manual bank account (opens BankConfirmationModal ->
   // BankDetailModal); otherwise gate on the direct message. Resolves true only
   // when the sender is ready to proceed.
   const handleDirectPayReady = async (): Promise<boolean> => {
     if (!orderData || payActionLoading) return false;
 
-    setPayActionLoading(true);
-    try {
-      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
-      const details = pd?.fetchPaymentDetails ?? null;
-      setPaymentDetails(details);
-      const direct = details?.direct;
-      if (direct?.isSenderManual === false) {
-        setShowDirectBankModal(false);
-        setShowBankConfirmation(true);
-        return false;
-      }
-      if (direct?.message) {
-        toast.error(direct.message);
-        return false;
-      }
-      return true;
-    } catch (err: any) {
-      console.error(err?.message);
-      toast.error(err?.message || 'Unable to verify payment details');
+    const direct = paymentDetails?.direct;
+    if (direct?.isSenderManual === false) {
+      setShowDirectBankModal(false);
+      setShowBankConfirmation(true);
       return false;
-    } finally {
-      setPayActionLoading(false);
     }
+    if (direct?.message) {
+      toast.error(direct.message);
+      return false;
+    }
+    return true;
   };
 
   const makeDirectTransferApiCall = async ({
@@ -504,6 +550,9 @@ const TrackerManagerPage = () => {
         if (response?.data?.verifyAndLinkPayxAccount?.success) {
           toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
           setShowPayxLoginModal(false);
+          // Re-run the readiness check so the cached paymentDetails snapshot
+          // picks up the newly linked account and the buy flow resumes.
+          handlePay();
         } else {
           toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
         }
@@ -1010,8 +1059,12 @@ const TrackerManagerPage = () => {
               >
                 +
               </button>
-              <button className={styles.payBtn} onClick={handlePay}>
-                Pay
+              <button
+                className={styles.payBtn}
+                onClick={handlePay}
+                disabled={payActionLoading}
+              >
+                {payActionLoading ? 'Checking...' : 'Pay'}
               </button>
             </div>
           </div>
@@ -1091,6 +1144,19 @@ const TrackerManagerPage = () => {
         </motion.div>
       </div>
 
+      {/* Onboarding/KYB incomplete prompt (verification gate) */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          textLine1="Please complete your onboarding."
+          textLine2="To complete onboarding, please click Yes."
+          handleAlert={() => {
+            setShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => setShowOnboardingAlert(false)}
+        />
+      )}
+
       {/* Confirm Tracker Bulk Modal */}
       {showConfirmModal && (
         <ConfirmTrackerBulk
@@ -1146,13 +1212,17 @@ const TrackerManagerPage = () => {
         />
       )}
 
-      {/* Bank-add modal */}
+      {/* Bank-add modal — re-run the readiness check so the cached
+          paymentDetails snapshot picks up the newly added account. */}
       {showBankDetailModal && (
         <BankDetailsModal
           onClose={() => setShowBankDetailModal(false)}
           countriesList={countriesList}
           isAccountAdded={false}
-          refetchUserDetails={() => setShowBankDetailModal(false)}
+          refetchUserDetails={() => {
+            setShowBankDetailModal(false);
+            handlePay();
+          }}
         />
       )}
 

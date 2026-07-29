@@ -61,7 +61,11 @@ interface OrderOverviewData {
   averageRating?: number;
   currency?: string;
   paymentMethod?: string;
+  // Payment mode from getOrder root (e.g. 'bank' | 'payx').
   paymentMode?: string;
+  payment?: {
+    paymentMethod?: string;
+  };
   orderStatus?: string;
   paymentAmount?: number;
   integrityTracker?: boolean;
@@ -114,6 +118,23 @@ const formatCurrency = (value: number, currency = 'USD'): string => {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(value);
+};
+
+// getOrder returns paymentMode as a raw code ('bank', 'payx'); map the known
+// codes to their display labels and pass anything else through untouched.
+const PAYMENT_MODE_LABELS: Record<string, string> = {
+  bank: 'Direct Bank Transfer',
+  directbanktransfer: 'Direct Bank Transfer',
+  direct_bank_transfer: 'Direct Bank Transfer',
+  payx: 'PayX',
+};
+
+const formatPaymentMode = (mode?: string): string | null => {
+  const raw = String(mode ?? '').trim();
+  if (!raw) {
+    return null;
+  }
+  return PAYMENT_MODE_LABELS[raw.toLowerCase()] ?? raw;
 };
 
 const formatCurrencyWithoutDecimals = (value: number, currency = 'USD'): string => {
@@ -256,7 +277,11 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
   const primaryIdentifierValue = poType === 'Ppd' ? rfqId : quoteId;
 
   // Payment information
-  const paymentMethod = safeOrderData?.paymentMode || safeOrderData?.paymentMethod || 'Direct Bank Transfer';
+  const paymentMethod =
+    formatPaymentMode(safeOrderData?.paymentMode) ??
+    formatPaymentMode(safeOrderData?.paymentMethod) ??
+    formatPaymentMode(safeOrderData?.payment?.paymentMethod) ??
+    'Direct Bank Transfer';
   const isPaymentCompleted =
     safeOrderData.orderStatus === 'PAYMENT_INITIATED' ||
     safeOrderData.orderStatus === 'PAYMENT_VERIFIED' ||

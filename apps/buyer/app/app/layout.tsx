@@ -221,6 +221,7 @@ export default function RootLayout({
             </div>
           </nav>
           <main
+            style={{ minWidth: 0 }}
             className={
               pathname.includes('/orders')
                 ? 'w-100 overflow-x-hidden px-2 px-sm-3 px-md-5 mt-2 mt-md-5'

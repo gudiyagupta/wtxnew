@@ -3,6 +3,14 @@
   padding-top: 15px;
 }
 
+.sellerProgressTracker,
+.ppdProgressTracker {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
 .stageLabelsContainer {
   display: block;
   width: 100%;

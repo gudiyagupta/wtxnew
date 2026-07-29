@@ -33,6 +33,46 @@ const recommendationBadgeLabels: Record<RfqRecommendationBadge, string> = {
   HIGH_DEMAND: 'High Demand',
 };
 
+// Hover copy for each badge, per BA comments on the AI Recommended enhancement.
+const recommendationBadgeDescriptions: Record<RfqRecommendationBadge, string> = {
+  OVERSELL_RISK:
+    'Your current pending quotations plus this RFQ may exceed your available stock. Consider reviewing your inventory before submitting a quotation.',
+  BEST_MATCH:
+    'This RFQ is an excellent fit for your product. It has a high compatibility score with an exact product match, sufficient stock, and MOQ requirements.',
+  STOCK_FIT:
+    'You have enough available stock to fulfill this RFQ based on your current inventory.',
+  MOQ_MATCH: 'The requested quantity meets your minimum order quantity.',
+  PRICE_FIT:
+    "The buyer's expected price falls within your acceptable price range.",
+  HIGH_DEMAND:
+    'Large order opportunity. This RFQ requests a significantly higher quantity than typical, making it a potentially high-value sale.',
+};
+
+const MATCH_SCORE_DESCRIPTION =
+  'How closely this RFQ matches your listings — scored on product match, available stock, MOQ and price range. A higher score means a stronger fit.';
+
+// Badge pill with a hover/focus tooltip describing what the badge means.
+// Kept as a wrapper + sibling tooltip (not nested inside the pill) so the
+// pill's own text content stays exactly the badge label.
+const BadgeWithTooltip: React.FC<{
+  className: string;
+  description: string;
+  children: React.ReactNode;
+}> = ({ className, description, children }) => {
+  const tooltipId = React.useId();
+
+  return (
+    <span className={styles.badgeTooltipWrap}>
+      <span className={className} tabIndex={0} aria-describedby={tooltipId}>
+        {children}
+      </span>
+      <span className={styles.badgeTooltip} id={tooltipId} role="tooltip">
+        {description}
+      </span>
+    </span>
+  );
+};
+
 const formatExpiryLabel = (expiresOn?: string) => {
   if (!expiresOn) {
     return 'No expiry date';
@@ -266,20 +306,26 @@ export const RfqCard: React.FC<RfqCardProps> = ({
             // badge (Risk wins when risky). Status/views become plain text.
             <>
               {typeof rfq.matchScorePercent === 'number' && (
-                <span className={`${styles.badge} ${styles.badgeMatch}`}>
+                <BadgeWithTooltip
+                  className={`${styles.badge} ${styles.badgeMatch}`}
+                  description={MATCH_SCORE_DESCRIPTION}
+                >
                   {rfq.matchScorePercent}% Match
-                </span>
+                </BadgeWithTooltip>
               )}
               {rfq.recommendationBadge && (
-                <span
+                <BadgeWithTooltip
                   className={`${styles.badge} ${
                     rfq.recommendationBadge === 'OVERSELL_RISK'
                       ? styles.badgeRisk
                       : styles.badgePositive
                   }`}
+                  description={
+                    recommendationBadgeDescriptions[rfq.recommendationBadge]
+                  }
                 >
                   {recommendationBadgeLabels[rfq.recommendationBadge]}
-                </span>
+                </BadgeWithTooltip>
               )}
               <span className={styles.metaText}>{label}</span>
               <span className={styles.metaText}>
@@ -292,9 +338,12 @@ export const RfqCard: React.FC<RfqCardProps> = ({
           ) : (
             <>
               {typeof rfq.matchScorePercent === 'number' && (
-                <span className={`${styles.badge} ${styles.badgeMatch}`}>
+                <BadgeWithTooltip
+                  className={`${styles.badge} ${styles.badgeMatch}`}
+                  description={MATCH_SCORE_DESCRIPTION}
+                >
                   {rfq.matchScorePercent}% Match
-                </span>
+                </BadgeWithTooltip>
               )}
               <span
                 className={`${styles.badge} ${
