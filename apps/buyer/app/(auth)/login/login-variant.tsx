@@ -34,6 +34,13 @@ import {
   trackMixpanelEvent,
 } from 'apps/buyer/utils/mixPanel';
 
+/**
+ * Same-origin redirect targets only. Rejects absolute URLs and protocol-relative
+ * '//host' paths, which a bare startsWith('/') check would let through.
+ */
+const getSafeRedirect = (value?: string | null) =>
+  value && value.startsWith('/') && !value.startsWith('//') ? value : null;
+
 export default function RegisterControl() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -117,11 +124,16 @@ export default function RegisterControl() {
     const onboarded = Cookies.get('onboardedStatus') === 'true';
 
     if (token && onboarded) {
-      router.replace('/app/dashboard');
+      // Already signed in: honour ?redirect= the same way the post-signin path
+      // does, so deep links (e.g. Contact PPD -> /app/message) aren't swallowed
+      // by the dashboard.
+      const normalizedRedirect = getSafeRedirect(searchParams?.get('redirect'));
+
+      router.replace(normalizedRedirect ?? '/app/dashboard');
     } else {
       setAuthChecked(true);
     }
-  }, []);
+  }, [router, searchParams]);
 
 
 
@@ -210,10 +222,7 @@ export default function RegisterControl() {
         }
 
         if (data?.buyerSignin?.onboardedStatus) {
-          const redirectFromQuery = searchParams?.get('redirect');
-          const normalizedRedirect = redirectFromQuery && redirectFromQuery.startsWith('/')
-            ? redirectFromQuery
-            : null;
+          const normalizedRedirect = getSafeRedirect(searchParams?.get('redirect'));
 
           if (normalizedRedirect) {
             router.push(normalizedRedirect);

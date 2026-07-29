@@ -136,7 +136,7 @@
 }
 
 .resultsHeader {
-  padding: 20px 24px;
+  padding: 16px 20px 0;
 }
 
 .resultsCount {
@@ -183,29 +183,31 @@
 }
 
 .ppdListContainer {
-  padding: 20px;
+  padding: 16px 20px 20px;
   background: #ffffff;
 }
 
 .ppdList {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .ppdCard {
   background: #ffffff;
-  padding: 20px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  transition: all 0.2s ease;
+  padding: 16px 20px;
+  border: 1px solid #e9ecf1;
+  border-radius: 14px;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .ppdCard:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  border-color: #183b59;
+  box-shadow: 0 10px 28px rgba(24, 59, 89, 0.1);
+  border-color: #c9d6e2;
+  transform: translateY(-2px);
 }
 
 .ppdHeader {
@@ -214,22 +216,23 @@
   align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f3f7;
 }
 
 .ppdMeta {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   flex: 1;
   min-width: 200px;
   align-items: flex-start;
 }
 
 .ppdLogo {
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-  border-radius: 8px;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -240,35 +243,93 @@
   background: #0f172a;
   color: #ffffff;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  border: 1px solid #e5e7eb;
 }
 
 .ppdLogoImage {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: 10px;
+}
+
+.ppdInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ppdTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .ppdTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #393939;
+  color: #101828;
   margin: 0;
   line-height: 1.4;
 }
 
-.ppdSub {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: #374151;
-  margin: 0;
-  line-height: 1.4;
+.ratingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fffaeb;
+  border: 1px solid #fde68a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #b54708;
+  line-height: 1.6;
+}
+
+.ratingStar {
+  color: #f79009;
+  fill: #f79009;
+}
+
+.ratingMax {
+  font-weight: 500;
+  color: #b54708;
+  opacity: 0.75;
+}
+
+.ppdChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ppdChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #475467;
+  background: #f8fafc;
+  border: 1px solid #eaecf0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  line-height: 1.6;
+}
+
+.ppdChip svg {
+  color: #98a2b3;
 }
 
 .reviewLink {
-  font-size: 0.875rem;
-  font-weight: 400;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: #6b7280;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -288,81 +349,186 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 15px;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 500;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
   border: 1px solid #183b59;
   background: #183b59;
   color: #ffffff;
+  white-space: nowrap;
 }
 
 .chatBtn:hover {
   background: #0f2a42;
   border-color: #0f2a42;
+  box-shadow: 0 4px 12px rgba(24, 59, 89, 0.22);
 }
 
-.serviceRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap:20px;
-  align-items: stretch;
-  width: 100%;
-  margin-top: 16px;
-  overflow-x: auto;
-  padding-bottom: 8px;
+.chatBtn:active {
+  transform: scale(0.98);
 }
 
-.serviceCard {
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #f8fafc;
-  flex: 0 0 330px;
-  min-height: 320px;
+/* Services render as full-width media rows, not fixed-width cards — a PPD with a
+   single service fills the card the same as one with three. */
+.serviceList {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.serviceItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+.serviceItemLinked {
+  cursor: pointer;
+}
+
+.serviceItem + .serviceItem {
+  border-top: 1px solid #f1f3f7;
+}
+
+.serviceItem:hover {
+  background: #f8fafc;
+}
+
+.serviceItem:hover .serviceImage {
+  transform: scale(1.05);
+}
+
+.serviceThumb {
+  position: relative;
+  width: 132px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f2f4f7;
+  flex-shrink: 0;
 }
 
 .serviceImage {
   width: 100%;
-  height: 150px;
+  height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.35s ease;
 }
 
 .serviceBody {
-  padding: 10px;
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Title is the row's link. Its ::after stretches over the whole row so the
+   entire card area is clickable without nesting the tag buttons inside an <a>. */
+.serviceTitleLink {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  padding-bottom: 16px;
-  flex: 1 1 auto;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.serviceTitleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.serviceTitleLink:hover .serviceTitle,
+.serviceTitleLink:focus-visible .serviceTitle {
+  color: #183b59;
+  text-decoration: underline;
+}
+
+.serviceTitleLink:focus-visible {
+  outline: 2px solid #183b59;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.serviceLinkIcon {
+  color: #98a2b3;
+  flex-shrink: 0;
+}
+
+.serviceTitleLink:hover .serviceLinkIcon {
+  color: #183b59;
 }
 
 .serviceTitle {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: #101828;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.2s ease;
 }
 
 .serviceDesc {
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: 0;
+  font-size: 0.8125rem;
   color: #667085;
-  flex: 1 1 auto;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Tags sit in their own right-hand column so the row reads edge to edge.
+   z-index keeps the '+N more' button above the row-wide link overlay. */
+.serviceTags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 260px;
+  flex-shrink: 0;
+}
+
+.serviceTagsLabel {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #98a2b3;
 }
 
 .tagRow {
   display: flex;
-  width: 100%;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
+}
+
+.serviceMore {
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #475467;
 }
 
 .loadingState {
@@ -480,8 +646,38 @@
     padding: 16px !important;
   }
 
-  .serviceCard {
-    flex: 0 0 240px;
+  .ppdCard {
+    padding: 16px;
+  }
+
+  .ppdHeader {
+    flex-direction: column;
+  }
+
+  .chatBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .serviceItem {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .serviceThumb {
+    width: 92px;
+  }
+
+  /* Tags drop under the text block instead of a third column */
+  .serviceTags {
+    grid-column: 2;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  .tagRow {
+    justify-content: flex-start;
   }
 }
 

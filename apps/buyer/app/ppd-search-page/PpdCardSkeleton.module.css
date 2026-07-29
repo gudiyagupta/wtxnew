@@ -21,11 +21,12 @@
 /* Card container - matches ppdCard */
 .skeletonCard {
   background: #ffffff;
-  padding: 20px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  padding: 16px 20px;
+  border: 1px solid #e9ecf1;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 /* Header section - matches ppdHeader */
@@ -34,21 +35,22 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  padding-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f3f7;
 }
 
 .skeletonMeta {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   flex: 1;
   align-items: flex-start;
 }
 
 .skeletonLogo {
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-  border-radius: 8px;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 10px;
 }
 
 .skeletonDetails {
@@ -57,109 +59,165 @@
   gap: 8px;
 }
 
+/* Name / rating pill / reviews link - matches ppdTitleRow */
+.skeletonTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .skeletonName {
-  width: 180px;
-  height: 18px;
+  width: 150px;
+  height: 17px;
   border-radius: 4px;
 }
 
-.skeletonSub {
-  width: 220px;
+.skeletonRating {
+  width: 58px;
+  height: 20px;
+  border-radius: 999px;
+}
+
+.skeletonReviews {
+  width: 66px;
   height: 14px;
   border-radius: 4px;
+}
+
+/* Location / service-count chips - matches ppdChips */
+.skeletonChipRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skeletonChip {
+  width: 56px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.skeletonChipWide {
+  width: 88px;
+  height: 20px;
+  border-radius: 6px;
 }
 
 /* Chat button placeholder */
 .skeletonChatBtn {
   width: 120px;
-  height: 40px;
-  border-radius: 10px;
+  height: 38px;
+  border-radius: 8px;
 }
 
-/* Service row - matches serviceRow */
-.skeletonServiceRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: stretch;
-  width: 100%;
-  margin-top: 16px;
-}
-
-/* Service card skeleton - matches serviceCard */
-.skeletonServiceCard {
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #f8fafc;
-  flex: 0 0 330px;
-  min-height: 320px;
+/* Service list - matches serviceList */
+.skeletonServiceList {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  margin-top: 4px;
 }
 
-.skeletonServiceImage {
-  width: 100%;
-  height: 150px;
-  border-radius: 0;
+/* Service row skeleton - matches serviceItem */
+.skeletonServiceItem {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 0;
+  min-width: 0;
+}
+
+.skeletonServiceItem + .skeletonServiceItem {
+  border-top: 1px solid #f1f3f7;
+}
+
+.skeletonServiceThumb {
+  width: 132px;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
 }
 
 .skeletonServiceBody {
-  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-bottom: 16px;
-  flex: 1;
+  min-width: 0;
 }
 
 .skeletonServiceTitle {
-  width: 70%;
-  height: 14px;
+  width: 45%;
+  height: 15px;
   border-radius: 3px;
 }
 
 .skeletonServiceDesc1 {
-  width: 100%;
+  width: 90%;
   height: 12px;
   border-radius: 3px;
 }
 
 .skeletonServiceDesc2 {
-  width: 85%;
+  width: 65%;
   height: 12px;
   border-radius: 3px;
 }
 
-.skeletonServiceDesc3 {
-  width: 60%;
-  height: 12px;
+/* Products column - matches serviceTags */
+.skeletonServiceTags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.skeletonTagsLabel {
+  width: 54px;
+  height: 10px;
   border-radius: 3px;
 }
 
-/* Tags placeholder */
 .skeletonTagRow {
   display: flex;
+  justify-content: flex-end;
   gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
 }
 
 .skeletonTag {
-  width: 72px;
+  width: 68px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: 999px;
 }
 
 .skeletonTagSmall {
-  width: 56px;
+  width: 52px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: 999px;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .skeletonServiceCard {
-    flex: 0 0 240px;
+  .skeletonCard {
+    padding: 16px;
+  }
+
+  .skeletonServiceItem {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .skeletonServiceThumb {
+    width: 92px;
+  }
+
+  .skeletonServiceTags {
+    grid-column: 2;
+    align-items: flex-start;
+  }
+
+  .skeletonTagRow {
+    justify-content: flex-start;
   }
 }

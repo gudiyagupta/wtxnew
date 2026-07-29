@@ -27,6 +27,8 @@ export type ServicePublicDoc = {
   sizeLabel?: string;
   statusLabel?: string;
   url?: string;
+  /** Short badge text for the file type, e.g. 'PDF' or 'PNG'. Defaults to 'PDF'. */
+  formatLabel?: string;
 };
 
 export type ServicePublicRelated = {
@@ -400,7 +402,7 @@ export const ServicePublicView = ({
                         setViewerOpen(true);
                       }}
                     >
-                      <div className={styles.docIcon}>PDF</div>
+                      <div className={styles.docIcon}>{doc.formatLabel ?? 'PDF'}</div>
                       <div className={styles.docMeta}>
                         <span className={styles.docName}>{doc.name}</span>
                         {(doc.sizeLabel || doc.statusLabel) && (
