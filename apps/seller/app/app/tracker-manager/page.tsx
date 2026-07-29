@@ -18,11 +18,14 @@ import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrac
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
 import PayXPaymentModal from '../../../components/modal/PayX-Payment-Modal';
 import AlertWarningModal from '../../../components/modal/AlertWarningModal';
+import AddressModal from '../../../components/integrityTracker/addressModal';
 import BankConfirmationModal from '../../../components/integrityTracker/bankConfirmationModal';
 import BankDetailsModal from '../../../components/modal/BankDetailModal';
 import PayXLoginModal from '../../../components/modal/PayXLoginModal';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
 import { FETCH_PAYMENT_DETAILS } from '../../../graphql/queries/new-rfq';
+import { GET_USER_DETAILS } from '../../../graphql/queries/profile';
+import { getKycStatus } from '../../../utils';
 import { MARK_TRACKER_ORDER_AS_DELIVERED, ORDER_TRACKER_IN_BULK } from '../../../graphql/mutation/rfq';
 import { GET_PLATFORM_FEE } from '../../../graphql/queries/payment';
 import { useSocketHook } from '../../../utils/useSocketHook';
@@ -83,6 +86,20 @@ const TrackerManagerPage = () => {
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
   const [hasFetchedTrackerOrders, setHasFetchedTrackerOrders] = useState(false);
+  // Verification gate (same as /app/new-rfq): onboarding -> KYB before buying trackers.
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false);
+  const [showKybModal, setShowKybModal] = useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
+    line1: '',
+    line2: '',
+    ctaLabel: 'Start',
+  });
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
 
@@ -148,6 +165,15 @@ const TrackerManagerPage = () => {
 
   // Platform fee (for PayX breakdown)
   const { data: feeData } = useQuery(GET_PLATFORM_FEE);
+
+  // Seller details — drives the onboarding/KYB verification gate on "Pay".
+  const { data: sellerData } = useQuery(GET_USER_DETAILS, {
+    variables: { sellerId },
+    skip: !sellerId,
+    errorPolicy: 'all',
+  });
+
+  const SellerDetail = sellerData?.getSellerDetailsById?.data;
 
   // Mark the page as ready once sellerId has been resolved AND all three queries
   // have completed (loading flags all false + each query has returned data/error).
@@ -226,8 +252,89 @@ const TrackerManagerPage = () => {
   // Mark tracker order as delivered mutation
   const [markTrackerOrderAsDelivered] = useMutation(MARK_TRACKER_ORDER_AS_DELIVERED);
 
-  const handlePay = () => {
-    setShowConfirmModal(true);
+  // Onboarding check — mirrors /app/new-rfq: incomplete onboarding sends the
+  // seller to /app/profile instead of opening the buy-trackers flow.
+  const checkOnboardingStatus = () => {
+    const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        title: 'Complete Onboarding',
+        line1: 'Please complete your onboarding before buying trackers.',
+        line2: 'Click on proceed to continue.',
+        ctaLabel: 'Proceed',
+      });
+      return false;
+    }
+    return true;
+  };
+
+  // KYB check — show the KYB Verification modal (AddressModal) when not verified.
+  const checkKycStatus = () => {
+    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
+    if (!isKycDone) {
+      setShowKybModal(true);
+      return false;
+    }
+    return true;
+  };
+
+  // Combined verification gate, same order as /app/new-rfq. Bank/PayX readiness
+  // is checked separately by fetchPaymentDetails, right after this passes.
+  const validateBeforeSubmit = () => {
+    if (!checkOnboardingStatus()) return false;
+    if (!checkKycStatus()) return false;
+    return true;
+  };
+
+  // "Pay" click: verification gate first, then the same up-front pre-payment
+  // readiness check /app/new-rfq runs before entering the quotation flow.
+  // Sender-only: empty input, backend derives the sender from the token.
+  // Open the buy flow when the sender has either a manual bank account or a
+  // linked PayX account whose sender side is the primary account; only when
+  // neither is available do we prompt them to link PayX. The result is cached
+  // in `paymentDetails` so the direct/PayX rails don't re-fetch it.
+  const handlePay = async () => {
+    if (payActionLoading) {
+      return;
+    }
+    if (!validateBeforeSubmit()) {
+      return;
+    }
+
+    setPayActionLoading(true);
+    try {
+      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
+      const details = pd?.fetchPaymentDetails ?? null;
+      setPaymentDetails(details);
+      const directMessage = details?.direct?.message ?? '';
+      const payxMessage = details?.payx?.message ?? '';
+
+      if (
+        details?.direct?.isSenderManual === true ||
+        (details?.payx?.isSenderPayxLinked === true &&
+          details?.payx?.isSenderPrimaryAccount === true)
+      ) {
+        setShowConfirmModal(true);
+        return;
+      }
+
+      // PayX is not linked at all: prompt the user to link a PayX account.
+      if (details?.payx?.isSenderPayxLinked === false) {
+        setShowPayxLinkAlert(true);
+        return;
+      }
+
+      // PayX is linked but the sender has no primary account set (or another
+      // blocker applies): surface the message (PayX first, then direct bank).
+      toast.error(payxMessage || directMessage);
+    } catch (err) {
+      console.error('[fetchPaymentDetails] seller tracker error', err);
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setPayActionLoading(false);
+    }
   };
 
   const handleConfirmPay = (data: any) => {
@@ -239,25 +346,17 @@ const TrackerManagerPage = () => {
   const handlePayxClick = async () => {
     if (!orderData || payActionLoading) return;
 
-    // Pre-payment readiness check: prompt to link PayX when the sender's PayX
-    // account isn't linked; otherwise gate on the PayX message.
-    setPayActionLoading(true);
-    try {
-      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
-      const details = pd?.fetchPaymentDetails ?? null;
-      setPaymentDetails(details);
-      const payx = details?.payx;
-      if (payx?.isSenderPayxLinked === false) {
-        setShowDirectBankModal(false);
-        setShowPayxLinkAlert(true);
-        return;
-      }
-      if (payx?.message) {
-        toast.error(payx.message);
-        return;
-      }
-    } finally {
-      setPayActionLoading(false);
+    // Reuse the readiness snapshot taken on "Pay": prompt to link PayX when the
+    // sender's PayX account isn't linked; otherwise gate on the PayX message.
+    const payx = paymentDetails?.payx;
+    if (payx?.isSenderPayxLinked === false) {
+      setShowDirectBankModal(false);
+      setShowPayxLinkAlert(true);
+      return;
+    }
+    if (payx?.message) {
+      toast.error(payx.message);
+      return;
     }
 
     await proceedPayxOrder();
@@ -303,37 +402,25 @@ const TrackerManagerPage = () => {
     }
   };
 
-  // Direct-rail "Pay" click gate: run the pre-payment readiness check before
-  // advancing to the bank instructions/upload step. Prompt to add a bank
+  // Direct-rail "Pay" click gate: reuse the readiness snapshot taken on "Pay"
+  // before advancing to the bank instructions/upload step. Prompt to add a bank
   // account when the sender has no manual bank account (opens
   // BankConfirmationModal -> BankDetailModal); otherwise gate on the direct
   // message. Resolves true only when the sender is ready to proceed.
   const handleDirectPayReady = async (): Promise<boolean> => {
     if (!orderData || payActionLoading) return false;
 
-    setPayActionLoading(true);
-    try {
-      const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
-      const details = pd?.fetchPaymentDetails ?? null;
-      setPaymentDetails(details);
-      const direct = details?.direct;
-      if (direct?.isSenderManual === false) {
-        setShowDirectBankModal(false);
-        setShowBankConfirmation(true);
-        return false;
-      }
-      if (direct?.message) {
-        toast.error(direct.message);
-        return false;
-      }
-      return true;
-    } catch (err: any) {
-      console.error(err?.message);
-      toast.error(err?.message || 'Unable to verify payment details');
+    const direct = paymentDetails?.direct;
+    if (direct?.isSenderManual === false) {
+      setShowDirectBankModal(false);
+      setShowBankConfirmation(true);
       return false;
-    } finally {
-      setPayActionLoading(false);
     }
+    if (direct?.message) {
+      toast.error(direct.message);
+      return false;
+    }
+    return true;
   };
 
   const makeDirectTransferApiCall = async ({
@@ -885,8 +972,12 @@ const TrackerManagerPage = () => {
               <button className={styles.quantityBtn} onClick={() => handleQuantityChange(1)}>
                 +
               </button>
-            <button className={styles.payBtn} onClick={handlePay}>
-              Pay
+            <button
+              className={styles.payBtn}
+              onClick={handlePay}
+              disabled={payActionLoading}
+            >
+              {payActionLoading ? 'Checking...' : 'Pay'}
             </button>
             </div>
           </div>
@@ -990,6 +1081,25 @@ const TrackerManagerPage = () => {
         </motion.div>
       </div>
 
+      {/* Onboarding incomplete prompt (verification gate) */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          variant={alertText.title === 'Add Bank Account' ? 'default' : 'kyc'}
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => SetShowOnboardingAlert(false)}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
+        />
+      )}
+
+      {/* KYB verification modal (verification gate) */}
+      {showKybModal && <AddressModal onClose={() => setShowKybModal(false)} />}
+
       {/* Confirm Tracker Bulk Modal */}
       {showConfirmModal && (
         <ConfirmTrackerBulk
@@ -1045,13 +1155,17 @@ const TrackerManagerPage = () => {
         />
       )}
 
-      {/* Bank-add modal */}
+      {/* Bank-add modal — re-run the readiness check so the cached
+          paymentDetails snapshot picks up the newly added account. */}
       {showBankDetailModal && (
         <BankDetailsModal
           onClose={() => setShowBankDetailModal(false)}
           countriesList={countriesList}
           isAccountAdded={false}
-          refetchUserDetails={() => setShowBankDetailModal(false)}
+          refetchUserDetails={() => {
+            setShowBankDetailModal(false);
+            handlePay();
+          }}
         />
       )}
 
@@ -1072,12 +1186,16 @@ const TrackerManagerPage = () => {
         />
       )}
 
-      {/* PayX login modal (self-contained: sign in + link) */}
+      {/* PayX login modal (self-contained: sign in + link) — re-run the
+          readiness check once linked so the buy flow resumes. */}
       {showPayxLoginModal && (
         <PayXLoginModal
           handleClose={() => setShowPayxLoginModal(false)}
           handleSuccessPayXLogin={() => setShowPayxLoginModal(false)}
-          handleSuccessLinkPayx={() => setShowPayxLoginModal(false)}
+          handleSuccessLinkPayx={() => {
+            setShowPayxLoginModal(false);
+            handlePay();
+          }}
         />
       )}
     </motion.section>
