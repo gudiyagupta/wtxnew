@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useMemo, useState, useEffect, useRef } from 'react';
+import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
@@ -238,7 +238,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [recommendedRfqPage, setRecommendedRfqPage] = useState(0);
   const [otherRfqPage, setOtherRfqPage] = useState(0);
   const [isResettingLocation, setIsResettingLocation] = useState(false);
-  const resetWaitingForLoadRef = useRef(false);
+  const [resetRefetchTick, setResetRefetchTick] = useState(0);
 
   const [alertText, setAlertText] = useState<{
     title: string;
@@ -401,18 +401,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     };
   }, [queryInput, startPolling, stopPolling]);
 
-  // Reset button stays in "Resetting..." until the getCombinedRFQs refetch that
-  // clearing the location state triggers has actually gone loading -> loaded,
-  // not just until it happens to already read false on the next render.
+  // Reset clears locationFilter/selectedCountries, but if neither was actually
+  // set (e.g. a location was saved without ever tapping a quick filter),
+  // queryInput comes out unchanged and Apollo has nothing to auto-refetch —
+  // leaving the button stuck on "Resetting...". Refetch explicitly instead
+  // (that always hits the network); resetRefetchTick only bumps once the
+  // location state has actually been cleared, so this reads the settled queryInput.
   useEffect(() => {
-    if (!isResettingLocation) return;
-    if (loading) {
-      resetWaitingForLoadRef.current = true;
-    } else if (resetWaitingForLoadRef.current) {
-      resetWaitingForLoadRef.current = false;
-      setIsResettingLocation(false);
-    }
-  }, [isResettingLocation, loading]);
+    if (resetRefetchTick === 0) return;
+    let cancelled = false;
+    refetchRfqs().finally(() => {
+      if (!cancelled) setIsResettingLocation(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [resetRefetchTick]);
   // api - get user details
   const { data: sellerData, refetch: refetchSellerData } = useQuery(GET_USER_DETAILS, {
     variables: {
@@ -517,21 +521,34 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     setSelectedCountries([]);
 
     if (filterType === 'INTERNATIONAL') {
+      if (!effectiveCountry) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
       return;
     }
     if (filterType === 'SAME_COUNTRY') {
-      if (!effectiveCountry) { setShowLocationModal(true); return; }
+      if (!effectiveCountry) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'SAME_COUNTRY', countryName: effectiveCountry }, effectiveLabel, 'SAME_COUNTRY');
       return;
     }
     if (filterType === 'SAME_STATE') {
-      if (!effectiveState) { setShowLocationModal(true); return; }
+      if (!effectiveState) {
+        setShowLocationModal(true);
+        return;
+      }
       applyLocationFilter({ type: 'SAME_STATE', countryName: effectiveCountry, state: effectiveState }, effectiveLabel, 'SAME_STATE');
       return;
     }
     // NEAR_ME
-    if (!effectiveLabel) { setShowLocationModal(true); return; }
+    if (!effectiveLabel) {
+      setShowLocationModal(true);
+      return;
+    }
     applyLocationFilter({ type: 'NEAR_ME', countryName: effectiveCountry, state: effectiveState, city: effectiveCity, radiusKm: 100 }, effectiveLabel, 'NEAR_ME');
   };
 
@@ -584,28 +601,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       return;
     }
 
-    const filterType: LocationFilterType = hasCoordinates
-      ? 'NEAR_ME'
-      : state
-        ? 'SAME_STATE'
-        : 'SAME_COUNTRY';
-
+    // Just save the location — don't auto-activate a quick filter (Near Me/
+    // Same State/Same Country). Filtering only kicks in when the seller
+    // explicitly taps one of the Quick Filter chips.
     setSelectedCountries([]);
-    applyLocationFilter(
-      {
-        type: filterType,
-        countryCode: location.countryCode,
-        countryName: location.countryName,
-        state,
-        city,
-        postalCode: location.postalCode,
-        lat: location.lat,
-        lon: location.lon,
-        radiusKm: hasCoordinates ? 100 : undefined,
-      },
-      location.label,
-      filterType
-    );
+    applyLocationFilter(null, location.label, null);
     setShowLocationModal(false);
   };
 
@@ -627,9 +627,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setActiveQuickFilter(null);
       setCurrentPage(0);
       refetchSellerData();
-      // queryInput drops quickFilter/countries once locationFilter/selectedCountries
-      // are cleared, so GetCombinedRFQs refetches automatically on next render —
-      // the effect above watches `loading` to know when that refetch finishes.
+      setResetRefetchTick((tick) => tick + 1);
     } catch {
       setIsResettingLocation(false);
     }
@@ -1159,7 +1157,18 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                       <div style={{ borderTop: '1px solid #f1f5f9', display: 'flex', gap: '8px', padding: '10px 12px' }}>
                         <button
                           type="button"
-                          onClick={() => setPendingCountries([])}
+                          onClick={() => {
+                            setPendingCountries([]);
+                            setSelectedCountries([]);
+                            applyLocationFilter(null, '', null);
+                            setShowCountryDropdown(false);
+                            setSellerServiceLocation({
+                              variables: {
+                                sellerId: currentSeller,
+                                input: { city: null, state: null, country: null, source: null },
+                              },
+                            }).catch(() => {});
+                          }}
                           style={{ background: '#ffffff', border: '1px solid #d7d7d7', borderRadius: '8px', color: '#374151', cursor: 'pointer', flex: 1, fontSize: '13px', fontWeight: 500, padding: '7px 0' }}
                         >
                           Clear
