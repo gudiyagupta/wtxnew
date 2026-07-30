@@ -792,7 +792,7 @@ const UserProfile = () => {
     },
     // Only show Account Status & Verification when KYB is verified
     ...(verificationStatus === 'Verified' ? [{
-      label: 'Account Status & Verification',
+      label: 'WTX Recommended Seller',
       value: renderAccountStatusVerification(),
     }] : []),
   ];

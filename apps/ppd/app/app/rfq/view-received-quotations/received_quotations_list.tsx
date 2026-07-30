@@ -25,12 +25,12 @@ const ReceivedQuotationList = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1">
-        {[...new Array(3)]?.map((item) => (
+        {[...new Array(3)]?.map((item, index) => (
           <RFQCard
             data={data}
             onDiscontinue={() => props.setOpen(true)}
             type="posted_received_quotation"
-            key={item}
+            key={index}
             onViewPreviousQuote={() => {
               window.location.href =
                 'app/rfq/view-received-quotations/previous-quote-details';

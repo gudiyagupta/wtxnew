@@ -83,7 +83,7 @@ const FarmVerificationStatusPage: React.FC = () => {
   return (
     <div className={styles.pageContainer}>
       <PageHeader
-        title="Verification Application..."
+        title="Verification Application"
         onBack={() => router.back()}
       />
 

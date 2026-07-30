@@ -21,12 +21,12 @@ const PreviousVersionList = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1">
-        {[...new Array(10)]?.map((item) => (
+        {[...new Array(10)]?.map((item, index) => (
           <RFQCard
             data={data}
             onDiscontinue={() => props.setOpen(true)}
             type="previous_version_list"
-            key={item}
+            key={index}
           />
         ))}
       </div>

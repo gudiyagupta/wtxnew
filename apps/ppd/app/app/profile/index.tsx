@@ -73,7 +73,6 @@ const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
 
 const ProfileControl = () => {
   // states
-  const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
@@ -127,36 +126,6 @@ const ProfileControl = () => {
     errorPolicy: 'all',
     fetchPolicy: 'network-only',
   });
-  useEffect(() => {
-    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
-    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
-    if (onboardedStatus) {
-      setOnboardingPending(false);
-    } else if (!onboardedStatus || kycStatus) {
-      setOnboardingPending(true);
-    }
-  }, [data?.getUser?.data]);
-
-  useEffect(() => {
-    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
-    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
-    if (onboardedStatus) {
-      setOnboardingPending(false);
-    } else if (!onboardedStatus || kycStatus) {
-      setOnboardingPending(true);
-    }
-  }, [data?.getUser?.data]);
-
-  useEffect(() => {
-    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
-    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
-    if (onboardedStatus) {
-      setOnboardingPending(false);
-    } else if (!onboardedStatus || kycStatus) {
-      setOnboardingPending(true);
-    }
-  }, [data?.getUser?.data]);
-
   // api - get onboarding progress
   const {
     data: onboardingProgressData,
@@ -167,13 +136,6 @@ const ProfileControl = () => {
     setSelectBankOption(true);
     // setAddBankModal(true); // Open the modal
   };
-  useEffect(() => {
-    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
-    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
-    if (!onboardedStatus || kycStatus) {
-      setOnboardingPending(true);
-    }
-  }, [data?.getUser?.data]);
   const handleRemobePayxAccount = async (Index: any) => {
     setIsLoading(true);
     try {
@@ -555,6 +517,7 @@ const ProfileControl = () => {
   const onboardingComplete = Boolean(userDetail?.onboardedStatus);
   // KYB is verified only when it is not in a pending/invalid state.
   const isKybVerified = getKycStatus(userDetail?.kyc) === false;
+  const onboardingPending = Boolean(userDetail) && !onboardingComplete;
   const consentLabel =
     userDetail?.ssoConsent === true
       ? 'Revoke Consent'

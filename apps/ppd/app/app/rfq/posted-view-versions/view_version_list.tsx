@@ -22,12 +22,12 @@ const ViewVersionList = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1">
-        {[...new Array(3)]?.map((item) => (
+        {[...new Array(3)]?.map((item, index) => (
           <QuotationCard
             data={data}
             onDiscontinue={() => props.setOpen(true)}
             type="view_version"
-            key={item}
+            key={index}
           />
         ))}
       </div>

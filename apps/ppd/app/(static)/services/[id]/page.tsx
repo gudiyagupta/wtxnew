@@ -87,16 +87,8 @@ const PublicServicePage = () => {
       previewLabel: 'Preview Mode',
       backHref: '/app/services',
       backLabel: 'Back to Services',
-      actionLabel: 'Actions',
-      actionItems: isOwnerView
-        ? [
-            { label: 'Manage Service', onClick: () => {}, disabled: true },
-            { label: 'Share', onClick: () => {}, disabled: true },
-            { label: 'Edit Service', onClick: () => {}, disabled: true },
-            { label: 'Disable', onClick: () => {}, disabled: true },
-            { label: 'Delete', onClick: () => {}, disabled: true, danger: true },
-          ]
-        : undefined,
+      // No Actions trigger/dropdown in owner preview: this is a read-only preview
+      // of the public page, and service management lives in /app/services.
       relatedServices: relatedItems.map((item: any) => ({
         id: item.id,
         title: item.title,

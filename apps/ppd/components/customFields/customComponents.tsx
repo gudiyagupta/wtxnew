@@ -173,7 +173,7 @@ export const CustomDropdown: React.FC<any> = ({
             }
           >
             {showSelect && (
-              <option disabled selected hidden value="">
+              <option disabled hidden value="">
                 {placeHolder}
               </option>
             )}

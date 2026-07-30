@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Container, Row, Col, Table, Alert, Button } from 'react-bootstrap';
 import { Download } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -12,7 +12,7 @@ import {
 } from 'apps/ppd/graphql/queries/gdpr';
 import { Spinner } from '@wtx/shared/ui';
 
-const DownladRequest: React.FC = () => {
+const DownladRequestContent: React.FC = () => {
   const searchParams = useSearchParams();
   const [token, setToken] = useState<string | null>(null);
 
@@ -156,5 +156,13 @@ const DownladRequest: React.FC = () => {
     </Spinner>
   );
 };
+
+// DownladRequestContent reads useSearchParams(); keeping it under a Suspense
+// boundary stops the whole page from opting out of prerendering into CSR.
+const DownladRequest: React.FC = () => (
+  <Suspense>
+    <DownladRequestContent />
+  </Suspense>
+);
 
 export default DownladRequest
