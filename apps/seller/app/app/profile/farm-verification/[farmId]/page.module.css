@@ -81,16 +81,17 @@
   position: relative;
 }
 
+/* Default (mandatory fields incomplete) - inactive look */
 .submitButton {
   flex: 1;
   padding: 12px 24px;
   background-color: #cbd5e1;
-  color: #0f172a;
+  color: #64748b;
   border: none;
   border-radius: 8px;
   font-size: 1rem;
   font-weight: 600;
-  cursor: pointer;
+  cursor: not-allowed;
   transition: all 0.2s;
   display: flex;
   align-items: center;
@@ -98,8 +99,15 @@
   gap: 8px;
 }
 
-.submitButton:hover:not(:disabled) {
-  background-color: #94a3b8;
+/* All mandatory fields completed - active look */
+.submitButtonActive {
+  background-color: #1e293b;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.submitButtonActive:hover:not(:disabled) {
+  background-color: #0f172a;
 }
 
 .submitButtonDisabled {

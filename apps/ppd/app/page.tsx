@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Header from '../components/header/header';
 import Footer from '../components/footer/footer';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
@@ -15,7 +15,7 @@ import { ModulePassword } from '@wtx/shared/ui';
 import { PPD_MODULE_PASSWORD } from '../constants';
 import { useSearchParams } from 'next/navigation';
 
-const Dashboard = () => {
+const DashboardContent = () => {
   const getLoggedUser = () => {
     return Cookies.get('accessToken') || '';
   };
@@ -68,5 +68,13 @@ const Dashboard = () => {
     </>
   );
 };
+
+// DashboardContent reads useSearchParams(); keeping it under a Suspense boundary
+// stops the whole page from opting out of prerendering into client-side rendering.
+const Dashboard = () => (
+  <Suspense>
+    <DashboardContent />
+  </Suspense>
+);
 
 export default Dashboard;

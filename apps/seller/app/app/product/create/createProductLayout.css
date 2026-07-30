@@ -579,6 +579,86 @@
   opacity: 0;
 }
 
+/* Units dropdown (react-select) - mirrors .trade-input-shell / .trade-input so it
+   is visually identical to the sibling trade fields. */
+.trade-select .trade-select__control {
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid #dfe1e5;
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(17, 24, 39, 0.04);
+  cursor: pointer;
+}
+
+.trade-select .trade-select__control--is-focused {
+  border-color: #cdd1d8;
+  box-shadow: 0 0 0 3px rgba(15, 44, 79, 0.08);
+}
+
+.trade-select.field-invalid .trade-select__control {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.trade-select .trade-select__value-container {
+  padding: 0 14px;
+}
+
+.trade-select .trade-select__placeholder {
+  margin: 0;
+  color: #8b9097;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.trade-select .trade-select__single-value,
+.trade-select .trade-select__input-container {
+  margin: 0;
+  padding: 0;
+  color: #111827;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.trade-select .trade-select__indicator-separator {
+  display: none;
+}
+
+.trade-select .trade-select__dropdown-indicator {
+  color: #8b9097;
+  padding: 8px 12px 8px 4px;
+}
+
+/* The menu is portalled to document.body, so these are not nested under
+   .trade-select - only the classNamePrefix reaches them. */
+.trade-select__menu-portal {
+  z-index: 1080;
+}
+
+.trade-select__menu {
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12);
+}
+
+.trade-select__option {
+  font-size: 14px;
+  color: #393939;
+  cursor: pointer;
+}
+
+.trade-select__option--is-focused {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.trade-select__option--is-selected {
+  background-color: #0f2c4f;
+  color: #ffffff;
+}
+
 .trade-certificates {
   margin-top: 18px;
 }
@@ -1163,6 +1243,10 @@
   }
 
   .trade-input-shell {
+    padding: 0 12px;
+  }
+
+  .trade-select .trade-select__value-container {
     padding: 0 12px;
   }
 

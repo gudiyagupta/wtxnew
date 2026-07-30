@@ -5,7 +5,7 @@ import {
   CONFIRM_GDPR_DATA_REQUEST,
   GET_REQUEST_BY_TOKEN,
 } from 'apps/ppd/graphql/queries/gdpr';
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Container, Card, Row, Col } from 'react-bootstrap';
 import Link from 'next/link';
@@ -13,7 +13,7 @@ import { useSearchParams } from 'next/navigation';
 import moment from 'moment';
 import { AlertTriangle } from 'lucide-react';
 
-const ConfirmRequest: React.FC = () => {
+const ConfirmRequestContent: React.FC = () => {
   const searchParams = useSearchParams();
   const [token, setToken] = useState<string | null>(null);
   const [date, setDate] = useState<string | null>(null);
@@ -201,5 +201,13 @@ const ConfirmRequest: React.FC = () => {
     </div>
   );
 };
+
+// ConfirmRequestContent reads useSearchParams(); keeping it under a Suspense
+// boundary stops the whole page from opting out of prerendering into CSR.
+const ConfirmRequest: React.FC = () => (
+  <Suspense>
+    <ConfirmRequestContent />
+  </Suspense>
+);
 
 export default ConfirmRequest;

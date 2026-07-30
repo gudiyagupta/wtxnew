@@ -182,6 +182,13 @@ const FarmVerificationPage: React.FC = () => {
     }));
   };
 
+  // Mandatory fields: ownership proof, at least 3 farm photos and consent.
+  // Drives both the enabled state and the active styling of the submit button.
+  const isFormComplete =
+    Boolean(formData.ownershipProof) &&
+    formData.farmPhotos.length >= 3 &&
+    formData.consent;
+
   const validateForm = (): boolean => {
     if (!formData.ownershipProof) {
       toast.error('Please upload ownership/control proof');
@@ -402,9 +409,10 @@ const FarmVerificationPage: React.FC = () => {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !isFormComplete}
             className={clsx(styles.submitButton, {
-              [styles.submitButtonDisabled]: isSubmitting,
+              [styles.submitButtonActive]: isFormComplete,
+              [styles.submitButtonDisabled]: isSubmitting || !isFormComplete,
             })}
           >
             {isSubmitting ? <ButtonSpinner /> : 'Submit Application'}

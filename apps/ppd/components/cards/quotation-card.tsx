@@ -39,13 +39,11 @@ const QuotationCard = (props: any) => {
             {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
           </p>
           <div className="position-absolute bottom-0 mb-5">
-            {data?.items?.map((item: any) => (
-              <>
-                <p className="tit-5">
-                  {item?.key}
-                  <b>{item.value}</b>
-                </p>
-              </>
+            {data?.items?.map((item: any, index: number) => (
+              <p className="tit-5" key={index}>
+                {item?.key}
+                <b>{item.value}</b>
+              </p>
             ))}
           </div>
         </div>

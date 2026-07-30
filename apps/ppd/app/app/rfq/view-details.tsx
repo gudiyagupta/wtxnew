@@ -4,8 +4,8 @@ const RFQDetails = () => {
   return (
     <div>
       <div className="container rfq-container1">
-        {[...new Array(10)]?.map((item) => (
-          <div className="row rfq-container h-100" key={item}>
+        {[...new Array(10)]?.map((item, index) => (
+          <div className="row rfq-container h-100" key={index}>
             <div className="col-sm-12 col-md-5 col-lg-5 right-grid1 d-flex">
               <div className="h-100">
                 <img

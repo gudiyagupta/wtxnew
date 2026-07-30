@@ -22,6 +22,7 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import toast from 'react-hot-toast';
@@ -165,9 +166,12 @@ const DashboardControl = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
   const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false);
+  // KYB gate uses AddressModal (same modal as /app/tracker-manager and the other
+  // gated pages); AlertWarningModal is only for the onboarding-incomplete case.
+  const [showKybModal, setShowKybModal] = useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ title: string; line1: string; line2?: string; ctaLabel?: string }>({
-    title: 'KYB Verification',
-    line1: 'KYB verification is required to activate your profile.',
+    title: 'Complete Onboarding',
+    line1: 'Please complete your onboarding to continue.',
     line2: '',
     ctaLabel: 'Start',
   });
@@ -272,15 +276,7 @@ const DashboardControl = () => {
     const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
     const isKycDone = !rawKycFlag;
     if (!isKycDone) {
-      SetShowOnboardingAlert(true);
-      setAlertText({
-        title: 'KYB Verification',
-        line1: type === 'product'
-          ? 'Please complete your KYB before creating a product.'
-          : 'KYB verification is required to activate your profile.',
-        line2: '',
-        ctaLabel: 'Start',
-      });
+      setShowKybModal(true);
       return false;
     }
     return true;
@@ -680,6 +676,9 @@ const DashboardControl = () => {
           textLine2={alertText.line2}
         />
       )}
+
+      {/* KYB verification modal (verification gate) */}
+      {showKybModal && <AddressModal onClose={() => setShowKybModal(false)} />}
 
       <UpdateStockModal
         show={showUpdateStockModal}

@@ -2794,35 +2794,48 @@ useEffect(()=>{
                                 <label className="visually-hidden" htmlFor="unitType">
                                   Units
                                 </label>
-                                <div
-                                  className={`trade-input-shell ${
-                                    hasInputValue(formData?.unitType || selectedUnitType)
-                                      ? 'has-value'
-                                      : ''
-                                  } ${unitTypeInvalid ? 'field-invalid' : ''}`}
-                                >
-                                <select
-                                  className="trade-input"
-                                  value={formData.unitType || ""}
-                                  onChange={(e) => {
-                                    setFieldValue('unitType', e.target.value);
-                                    setFormData(prev => ({ ...prev, unitType: e.target.value }));
+                                {/* react-select instead of a native <select>: the
+                                    native options popup is drawn by the browser and
+                                    overflows the window with this many units. This
+                                    menu is portalled into document.body, flips to
+                                    the available side and scrolls inside the
+                                    viewport. */}
+                                <Select
+                                  inputId="unitType"
+                                  className={`trade-select ${
+                                    unitTypeInvalid ? 'field-invalid' : ''
+                                  }`}
+                                  classNamePrefix="trade-select"
+                                  placeholder="Select Units"
+                                  options={UNIT_OPTIONS}
+                                  value={
+                                    UNIT_OPTIONS.find(
+                                      (item) => item.value === formData.unitType
+                                    ) || null
+                                  }
+                                  onChange={(option: any) => {
+                                    const value = option?.value || '';
+                                    setFieldValue('unitType', value);
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      unitType: value,
+                                    }));
                                   }}
-                                >
-                                  <option value="" disabled hidden>
-                                    Select Units
-                                  </option>
-
-                                  {UNIT_OPTIONS.map((item, index) => (
-                                    <option key={index} value={item.value} style={{
-                                      color: "#8b9097"
-                                    }}>
-                                      {item.label}
-                                    </option>
-                                  ))}
-                                </select>
-
-                                </div>
+                                  menuPlacement="auto"
+                                  maxMenuHeight={220}
+                                  menuPosition="fixed"
+                                  menuPortalTarget={
+                                    typeof document !== 'undefined'
+                                      ? document.body
+                                      : undefined
+                                  }
+                                  styles={{
+                                    menuPortal: (base) => ({
+                                      ...base,
+                                      zIndex: 1080,
+                                    }),
+                                  }}
+                                />
                                 {unitTypeInvalid && (
                                   <p className="text-danger">Unit is required</p>
                                 )}

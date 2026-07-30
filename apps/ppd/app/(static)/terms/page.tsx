@@ -4,10 +4,10 @@ import Footer from 'apps/ppd/components/footer/footer';
 import Header from 'apps/ppd/components/header/header';
 import { Metadata } from 'next';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
 
-function Terms() {
+function TermsContent() {
 
   const searchParams = useSearchParams()
   const platform = searchParams.get('platform')
@@ -999,6 +999,16 @@ function Terms() {
     </section>
           {!hide && <Footer />}
     </>
+  );
+}
+
+// TermsContent reads useSearchParams(); keeping it under a Suspense boundary
+// stops the whole page from opting out of prerendering into CSR.
+function Terms() {
+  return (
+    <Suspense>
+      <TermsContent />
+    </Suspense>
   );
 }
 

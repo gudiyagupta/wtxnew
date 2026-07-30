@@ -77,7 +77,6 @@ const Message = () => {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
-  console.log("🚀 ~ Message ~ messageList:", messageList)
   const selectedUserIdRef = useRef<string | null>(null);
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
 
@@ -509,7 +508,6 @@ const Message = () => {
     if (!Messagesocket || !isGroupChat) return;
     const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
     const handleGroupMessage = (payload: any) => {
-      console.log("🚀 ~ Message ~ group socket message (raw):", payload);
       const { data, groupId, unreadCount } = payload || {};
       if (!data || !groupId) return;
       if (groupId === currentGroupId) {
@@ -612,7 +610,6 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        console.log("🚀 ~ Message ~ group message list (raw):", messages);
         // Order chronologically by createdAt (raw arrives newest-first, so this is
         // its inverse). createdAt not updatedAt: read receipts bump updatedAt.
         setMessageList(
@@ -732,7 +729,6 @@ const Message = () => {
     if (!Messagesocket) return;
 
     const handleUserMessage = (data: any) => {
-      console.log("🚀 ~ Message ~ socket userMessages (raw):", data?.items);
       // Order by createdAt (immutable send time), NOT updatedAt: read/delivery
       // status updates bump updatedAt (a bulk read-receipt can stamp many
       // messages with the same updatedAt), which scrambles the conversation order.

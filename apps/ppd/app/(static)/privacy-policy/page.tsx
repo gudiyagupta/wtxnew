@@ -4,9 +4,9 @@ import Footer from 'apps/ppd/components/footer/footer';
 import Header from 'apps/ppd/components/header/header';
 import { Metadata } from 'next';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
-function PrivacyPolicy() {
+function PrivacyPolicyContent() {
   const searchParams = useSearchParams()
   const platform = searchParams?.get('platform')
   const [hide, setHide] = useState(false)
@@ -746,5 +746,15 @@ function PrivacyPolicy() {
     </>
   );
 };
+
+// PrivacyPolicyContent reads useSearchParams(); keeping it under a Suspense
+// boundary stops the whole page from opting out of prerendering into CSR.
+function PrivacyPolicy() {
+  return (
+    <Suspense>
+      <PrivacyPolicyContent />
+    </Suspense>
+  );
+}
 
 export default PrivacyPolicy;
