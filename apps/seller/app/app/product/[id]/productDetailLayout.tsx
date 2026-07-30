@@ -190,13 +190,13 @@ const ProductDetailLayout = () => {
       }
     }
     if (value === '' || value === null || value === undefined) {
-      return 'N/A';
+      return '-';
     }
     if (Array.isArray(value)) {
-      return value.length ? value.join(', ') : 'N/A';
+      return value.length ? value.join(', ') : '-';
     }
     if (typeof value === 'object') {
-      return 'N/A';
+      return '-';
     }
     return value;
   };
@@ -214,6 +214,85 @@ const ProductDetailLayout = () => {
     }
 
     return value === '' || value === null || value === undefined;
+  };
+
+  // These generic key-specification fields aren't used for Livestock listings
+  // (they're always empty for that product type) — hide them instead of
+  // showing a row of "N/A"s. Non-Livestock products are unaffected.
+  const NON_LIVESTOCK_ATTRIBUTE_KEYS = [
+    'brand',
+    'cultivationType',
+    'expiryDate',
+    'manufacturerDate',
+    'packing',
+    'placeOfOrigin',
+    'shelfLife',
+    'sku',
+    'variety',
+    'storageTypeId',
+    'value',
+  ];
+
+  const LIVESTOCK_ATTRIBUTE_LABELS: Record<string, string> = {
+    averageWeightKg: 'Average Weight (Kg)',
+    age: 'Age',
+    ageUnit: 'Age Unit',
+    gender: 'Gender',
+    intendedUse: 'Intended Use',
+    vaccinationStatus: 'Vaccination Status',
+    lastVetCheckDate: 'Last Vet Check Date',
+    healthConditionDescription: 'Health Condition Description',
+    pickupWindow: 'Pickup Window',
+    loadingFacilityAvailable: 'Loading Facility Available',
+    holdingPenAvailable: 'Holding Pen Available',
+    specialHandlingInstructions: 'Special Handling Instructions',
+  };
+
+  // customAttributes is stored as a JSON string shaped like {"livestock": {...}}
+  // for Livestock products — parse it into its own readable rows instead of
+  // printing the raw JSON blob.
+  const parseLivestockCustomAttributes = (raw: any) => {
+    if (typeof raw !== 'string') return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed?.livestock && typeof parsed.livestock === 'object'
+        ? parsed.livestock
+        : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const formatLivestockAttributeValue = (key: string, value: any) => {
+    if (
+      value === '' ||
+      value === null ||
+      value === undefined ||
+      value === 'null'
+    ) {
+      return '-';
+    }
+    if (key === 'loadingFacilityAvailable' || key === 'holdingPenAvailable') {
+      return value ? 'Yes' : 'No';
+    }
+    if (key === 'intendedUse') {
+      return Array.isArray(value) && value.length
+        ? value.map((item) => capitalizeString(String(item))).join(', ')
+        : '-';
+    }
+    if (key === 'pickupWindow' && value && typeof value === 'object') {
+      const { startDate, endDate } = value;
+      if (!startDate && !endDate) return '-';
+      return `${startDate ? formatDate(startDate, 'MM/DD/YYYY') : '-'} - ${endDate ? formatDate(endDate, 'MM/DD/YYYY') : '-'
+        }`;
+    }
+    if (key === 'lastVetCheckDate') {
+      return formatDate(value, 'MM/DD/YYYY');
+    }
+    if (typeof value === 'string') {
+      return capitalizeString(value);
+    }
+    return value;
   };
 
   const attributeSpecEntries = (() => {
@@ -240,17 +319,42 @@ const ProductDetailLayout = () => {
     }
     if (typeof attributes === 'object') {
       const attributeObject = attributes as Record<string, any>;
+      const isLivestockProduct =
+        String(attributeObject?.productType || '').trim().toLowerCase() ===
+        'livestock';
+
       return Object.entries(attributeObject || {})
         .filter(
           ([key, value]) =>
             !shouldHideHsCodeField(key, getProductAttribute(key) || key, value)
         )
-        .map(([key, value]) => {
+        .filter(
+          ([key]) =>
+            !(isLivestockProduct && NON_LIVESTOCK_ATTRIBUTE_KEYS.includes(key))
+        )
+        .flatMap(([key, value]) => {
+          if (isLivestockProduct && key === 'customAttributes') {
+            // Always show the full set of livestock fields for a Livestock
+            // product, even if customAttributes is missing/unparsable —
+            // each key just falls back to '-' rather than disappearing.
+            const livestock = parseLivestockCustomAttributes(value) || {};
+            return Object.keys(LIVESTOCK_ATTRIBUTE_LABELS).map(
+              (livestockKey) => ({
+                label: LIVESTOCK_ATTRIBUTE_LABELS[livestockKey],
+                value: formatLivestockAttributeValue(
+                  livestockKey,
+                  livestock[livestockKey]
+                ),
+              })
+            );
+          }
           const label = getProductAttribute(key) || key;
-          return {
-            label,
-            value: formatAttributeValue(key, value),
-          };
+          return [
+            {
+              label,
+              value: formatAttributeValue(key, value),
+            },
+          ];
         });
     }
     return [];
@@ -270,7 +374,7 @@ const ProductDetailLayout = () => {
 
   const metaSpecEntries = [
     {
-      label: 'Product Type',
+      label: 'Listing Type',
       value: productTypeLabel,
     },
     ...(isFutureListing && futureHarvestStatus

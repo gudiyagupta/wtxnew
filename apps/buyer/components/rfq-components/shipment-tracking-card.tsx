@@ -231,7 +231,7 @@ export default function ShipmentTrackingCard({
               Track Order
             </button>
           )}
-          {isInTransit && (
+          {isInTransit && !orderData?.isBuyerToPPDDelivery && (
             <button
               className={styles.actionButton}
               onClick={() => setShowAcceptModal(true)}
