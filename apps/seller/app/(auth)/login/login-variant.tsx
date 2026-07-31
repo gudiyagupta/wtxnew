@@ -16,6 +16,7 @@ import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/seller/utils/functions';
+import { registerUserDeviceOnAuth } from 'apps/seller/utils/userDevice';
 import AuthLayout from '../components/AuthLayout';
 import LanguageDropdown from 'apps/seller/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
@@ -26,6 +27,7 @@ import {
   SEND_OTP,
   SOCIAL_SIGNIN_USER,
 } from '../../../graphql/mutation/auth';
+import { CREATE_PUSH_NOTIFICATION } from '../../../graphql/mutation/notifications';
 import { TRACK_RESEND_OTP, TRACK_AUTH_LOGIN } from 'apps/seller/constants';
 import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/seller/utils';
 
@@ -46,6 +48,9 @@ export default function RegisterControl() {
   const [fcmCalled, setFCMCalled] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
 
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
@@ -99,6 +104,9 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirect below
+        await registerUserDeviceOnAuth(createPushNotification);
         if (data?.socialLogin?.onboardedStatus === true) {
           router.push('/app/dashboard');
         } else {
@@ -200,6 +208,9 @@ export default function RegisterControl() {
         });
         localStorage.setItem('userName', data?.sellerSignin?.userName);
         localStorage.setItem('email', data?.sellerSignin?.email);
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirects below
+        await registerUserDeviceOnAuth(createPushNotification);
        if(data?.sellerSignin?.deleteRequest){
           window.location.href="/account-reactivate"
           return;

@@ -16,6 +16,7 @@ import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/buyer/utils/functions';
+import { registerUserDeviceOnAuth } from 'apps/buyer/utils/userDevice';
 import AuthLayout from '../components/AuthLayout';
 import LanguageDropdown from 'apps/buyer/components/currency/language-currency';
 import googleIcon from '../../../assets/auth/google.png';
@@ -26,6 +27,7 @@ import {
   SEND_OTP,
   SOCIAL_SIGNIN_USER,
 } from '../../../graphql/mutation/auth';
+import { CREATE_PUSH_NOTIFICATION } from '../../../graphql/mutation';
 import {
   BUYER_SIGN_IN,
 } from 'apps/buyer/constants/mix_panel_constant';
@@ -46,6 +48,8 @@ export default function RegisterControl() {
   const searchParams = useSearchParams();
   const [loginUser] = useMutation(LOGIN_USER);
   const [fcmCalled, setFCMCalled] = useState(false);
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
 
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
@@ -109,6 +113,9 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirect below
+        await registerUserDeviceOnAuth(createPushNotification);
         if (data?.socialLogin?.onboardedStatus === 'false') {
           window.location.href = '/onboarding';
         } else {
@@ -216,6 +223,9 @@ export default function RegisterControl() {
         });
         trackMixpanelEvent(BUYER_SIGN_IN);
         MixpanelUserIdentity(data?.buyerSignin?.userId);
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirects below
+        await registerUserDeviceOnAuth(createPushNotification);
         if (data?.buyerSignin?.deleteRequest) {
           window.location.href = "/account-reactivate"
           return;

@@ -10,11 +10,9 @@ import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
 import Cookies from 'js-cookie';
 import AppTopBanner from '../app-promo/AppTopBanner';
-import FcmTokenComp from '../firebaseForeground/firebaseForeground';
 function Header() {
  const [loggedIn, setLoggedIn] = useState<boolean>(false);
-  const [fcmCalled, setFCMCalled] = useState(false);
-  
+
   const pathname = usePathname();
   const [showBanner, setShowBanner] = useState(true);
   const [bannerHeight, setBannerHeight] = useState(0);
@@ -132,7 +130,6 @@ function Header() {
                       alt="WTX Logo"
                       style={{ width: '192px', height: '44px' ,paddingLeft:"7px"}}
                       className="responsive-logo"
-                      onClick={() => setFCMCalled(true)}
                     />
                   </Link>
                   <Link className="d-block d-md-none" href="" 
@@ -171,7 +168,6 @@ function Header() {
           {ShowHeaderMenu(pathname) && <HeaderMenu />}
         </header>
       </div>
-      {fcmCalled && <FcmTokenComp />}
     </div>
   );
 }
