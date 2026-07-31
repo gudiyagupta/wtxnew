@@ -1960,6 +1960,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowBlockchainModal(false)}
           logs={blockchainLogs}
           loading={blockchainLogsLoading}
+          showCopyTxHash
         />
       )}
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const EXPLORER_BASE_URL = String(
@@ -62,6 +62,7 @@ interface NormalizedRow {
   changedBy: string;
   dateTime: string;
   txHash: string;
+  fullTxHash: string;
   block: string;
   explorerUrl: string;
 }
@@ -72,24 +73,71 @@ const normalizeApiLogs = (logs: BlockchainApiLog[]): NormalizedRow[] =>
     changedBy: log.changedBy || '—',
     dateTime: formatDateTime(log.createdAt),
     txHash: formatTxHash(log.txHash),
+    fullTxHash: log.txHash || '',
     block: log.blockNumber ? `${log.blockNumber}` : '—',
     explorerUrl: getExplorerUrl(log.txHash),
   }));
+
+const copyToClipboard = async (value: string) => {
+  try {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // fall through to the legacy path below
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+};
 
 export interface BlockchainDetailsModalProps {
   onClose: () => void;
   logs?: BlockchainApiLog[];
   loading?: boolean;
+  /** Shows a copy icon next to each Tx Hash. Opt-in so existing screens stay unchanged. */
+  showCopyTxHash?: boolean;
 }
 
 export function BlockchainDetailsModal({
   onClose,
   logs,
   loading = false,
+  showCopyTxHash = false,
 }: BlockchainDetailsModalProps) {
   const rows: NormalizedRow[] = logs && logs.length > 0 ? normalizeApiLogs(logs) : [];
 
   const [portalRoot, setPortalRoot] = useState<HTMLDivElement | null>(null);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+    },
+    []
+  );
+
+  const handleCopyTxHash = async (value: string, idx: number) => {
+    if (!value) return;
+    const copied = await copyToClipboard(value);
+    if (!copied) return;
+    setCopiedIdx(idx);
+    if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+    copyResetTimer.current = setTimeout(() => setCopiedIdx(null), 1500);
+  };
 
   useEffect(() => {
     let root = document.querySelector(
@@ -307,15 +355,75 @@ export function BlockchainDetailsModal({
                     <td style={{ padding: '14px 16px' }}>
                       <span
                         style={{
-                          fontFamily: 'monospace',
-                          fontSize: '12px',
-                          color: '#555',
-                          background: '#F5F5F5',
-                          padding: '2px 8px',
-                          borderRadius: '4px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          whiteSpace: 'nowrap',
                         }}
                       >
-                        {row.txHash}
+                        <span
+                          style={{
+                            fontFamily: 'monospace',
+                            fontSize: '12px',
+                            color: '#555',
+                            background: '#F5F5F5',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                          }}
+                        >
+                          {row.txHash}
+                        </span>
+                        {showCopyTxHash && row.fullTxHash ? (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyTxHash(row.fullTxHash, idx)}
+                            title={copiedIdx === idx ? 'Copied!' : 'Copy Tx Hash'}
+                            aria-label={copiedIdx === idx ? 'Copied' : 'Copy Tx Hash'}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '22px',
+                              height: '22px',
+                              padding: 0,
+                              border: 'none',
+                              background: 'transparent',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              color: copiedIdx === idx ? '#22C55E' : '#888',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {copiedIdx === idx ? (
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            ) : (
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                              </svg>
+                            )}
+                          </button>
+                        ) : null}
                       </span>
                     </td>
                     <td
