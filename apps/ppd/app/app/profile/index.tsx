@@ -271,13 +271,27 @@ const ProfileControl = () => {
       if (response?.switchToSellerProfile?.generateAuthToken) {
         const generateAuthToken =
           response?.switchToSellerProfile?.generateAuthToken;
+        // FcmTokenId only exists once CreateUserDevice actually created a record,
+        // so guard it: deleteUserDeviceId is a required String! and an undefined
+        // id would reject before the request is sent, blocking the switch.
         const id = Cookies.get('FcmTokenId');
 
-        await deleteFCMToken({
-          variables: {
-            deleteUserDeviceId: id,
-          },
-        });
+        if (id) {
+          try {
+            await deleteFCMToken({
+              variables: {
+                deleteUserDeviceId: id,
+              },
+            });
+          } catch (err) {
+            // never block the profile switch if the device cleanup fails
+            console.log('[CHECK] [PPD-SWITCH] DeleteUserDevice failed', err);
+          }
+        } else {
+          console.warn(
+            '[CHECK] [PPD-SWITCH] FcmTokenId cookie missing, skipping DeleteUserDevice'
+          );
+        }
 
         window.localStorage.clear();
         Cookies.remove('accessToken');

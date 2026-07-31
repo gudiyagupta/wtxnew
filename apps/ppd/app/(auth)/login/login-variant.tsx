@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 import Image from 'next/image';
 
@@ -19,8 +19,9 @@ import {
 import validationSchema from '../../../validations/loginValidation';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
+import { registerUserDeviceOnAuth } from 'apps/ppd/utils/userDevice';
+import { CREATE_PUSH_NOTIFICATION } from 'apps/ppd/graphql/mutation/query';
 import { clearUserData } from 'apps/ppd/utils';
 import {
   MixpanelUserIdentity,
@@ -47,6 +48,8 @@ export default function RegisterControl() {
   const [loginUser] = useMutation(LOGIN_USER, {
     errorPolicy: 'all',
   });
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -57,14 +60,7 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
-  const [accessToken, setAccessToken] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-    errorPolicy: 'all',
-  });
 
   const verifySignInWithSocials = async (body: any) => {
     try {
@@ -106,21 +102,24 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        console.log(
+          '[CHECK] [PPD-LOGIN] social sign in success - auth cookies stored, starting device registration'
+        );
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirect below
+        await registerUserDeviceOnAuth(createPushNotification);
+        console.log(
+          '[CHECK] [PPD-LOGIN] social sign in - device registration finished, redirecting'
+        );
         if (data?.socialLogin?.onboardedStatus === false)
           window.location.href = '/onboarding';
         else router.push('/app/dashboard');
       }
-      setAccessToken('');
     } catch (err) {
+      console.log('[CHECK] [PPD-LOGIN] social sign in threw', err);
       console.log('err', err);
     }
   };
-
-  // useEffect(() => {
-  //   if (data?.verifySocialLogin?.success && accessToken.length) {
-  //     verifySignInWithSocials();
-  //   }
-  // }, [data]);
 
   const validateAuth = () => {
     const loggedIn = Cookies.get('accessToken');
@@ -175,6 +174,7 @@ export default function RegisterControl() {
     setLoading(true);
     const { email, password } = values;
     try {
+      console.log('[CHECK] [PPD-LOGIN] calling PpdSignin API');
       const { data } = await loginUser({
         variables: {
           input: {
@@ -182,6 +182,10 @@ export default function RegisterControl() {
             password,
           },
         },
+      });
+      console.log('[CHECK] [PPD-LOGIN] PpdSignin API responded', {
+        success: data?.ppdSignin?.success,
+        message: data?.ppdSignin?.message,
       });
       MixpanelUserIdentity(data?.ppdSignin?.userId)
       trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
@@ -213,6 +217,19 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        console.log(
+          '[CHECK] [PPD-LOGIN] PpdSignin success - auth cookies stored, starting device registration',
+          {
+            userId: Cookies.get('userId') || 'MISSING',
+            accessTokenPresent: Boolean(Cookies.get('accessToken')),
+          }
+        );
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirects below
+        await registerUserDeviceOnAuth(createPushNotification);
+        console.log(
+          '[CHECK] [PPD-LOGIN] device registration finished, redirecting now'
+        );
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href = '/app/dashboard';
         } else {
@@ -220,14 +237,22 @@ export default function RegisterControl() {
         }
         setLoading(false);
       } else {
+        console.log(
+          '[CHECK] [PPD-LOGIN] PpdSignin failed - no device registration will run',
+          {
+            message: data?.ppdSignin?.message,
+            isEmailVerified: data?.ppdSignin?.isEmailVerified,
+          }
+        );
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
         setInitialValues({ email: email, password: '' })
-     
+
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
     } catch (err: any) {
+      console.log('[CHECK] [PPD-LOGIN] PpdSignin threw', err);
       console.log(err);
       toast.error(err.message);
       setLoading(false);
@@ -353,7 +378,6 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, provider)
                                 .then((data: any) => {
-                                  setAccessToken(data.user.accessToken);
                                   verifySignInWithSocials(data.user.accessToken);
                                 })
                                 .catch((err) => console.log('err', err));
@@ -378,7 +402,6 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, appleProvider)
                                 .then((data: any) => {
-                                  setAccessToken(data.user.accessToken);
                                   verifySignInWithSocials(data.user.accessToken);
                                 })
                                 .catch((error) => {

@@ -11,6 +11,7 @@ import StepThreeOnboarding from './StepThreeOnboarding';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { GET_CONSENT } from 'apps/ppd/graphql/mutation/auth';
 import SsoProfileModal from 'apps/ppd/components/IntegrityTracker/ssoProfileModal';
+import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import Cookies from 'js-cookie';
 
 const OnboardingPage = () => {
@@ -154,6 +155,12 @@ const OnboardingPage = () => {
 
   return (
     <>
+      {/* Onboarding is the landing page of every signup / social / OTP login,
+          i.e. the first authenticated screen those flows reach, so the device is
+          registered here on mount as well. The call de-duplicates itself against
+          the one the auth screen already made for this session. */}
+      <FcmTokenComp />
+
       <PageStepWrapper
         currentStep={step}
         totalSteps={totalSteps}

@@ -31,19 +31,32 @@ function AuthControl() {
   }
 
   const handleLogout = async () => {
+    // FcmTokenId only exists once CreateUserDevice actually created a record, so
+    // guard it: deleteUserDeviceId is a required String! and an undefined id
+    // would reject before the request is sent, leaving the user signed in.
     const id = Cookies.get('FcmTokenId');
 
-    const data = await deleteFCMToken({
-      variables: {
-        deleteUserDeviceId: id,
-      },
-    });
-    if (data) {
-      localStorage.clear();
-      clearUserData();
-      Cookies.remove('accessToken');
-      router.push('/');
+    if (id) {
+      try {
+        await deleteFCMToken({
+          variables: {
+            deleteUserDeviceId: id,
+          },
+        });
+      } catch (err) {
+        // never block logout if the device cleanup fails
+        console.log('[CHECK] [PPD-LOGOUT] DeleteUserDevice failed', err);
+      }
+    } else {
+      console.warn(
+        '[CHECK] [PPD-LOGOUT] FcmTokenId cookie missing, skipping DeleteUserDevice'
+      );
     }
+
+    localStorage.clear();
+    clearUserData();
+    Cookies.remove('accessToken');
+    router.push('/');
   };
 
   return (
