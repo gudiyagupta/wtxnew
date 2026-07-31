@@ -12,7 +12,6 @@ import { FarmInfoCard } from '../../../../../components/farm-verification/FarmIn
 import { ReviewProcessInfo } from '../../../../../components/farm-verification/ReviewProcessInfo';
 import {
   VerificationStatus,
-  VerificationType,
   type FarmVerificationFormData,
   type FarmInfo,
   type UploadedFile,
@@ -140,7 +139,6 @@ const FarmVerificationPage: React.FC = () => {
   const isRenewal =
     verificationStatus === VerificationStatus.APPROVED ||
     verificationStatus === VerificationStatus.EXPIRED;
-  const verificationType = isRenewal ? VerificationType.RENEW : VerificationType.APPLY;
 
   useEffect(() => {
     if (farmError) {
