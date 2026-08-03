@@ -18,7 +18,12 @@ import Cookies from 'js-cookie';
 import PayX from './Payx';
 
 
-export function HeaderMenu() {
+interface HeaderMenuProps {
+  /** Mobile-only: whether the hamburger-collapsed menu is expanded. */
+  isMobileOpen?: boolean;
+}
+
+export function HeaderMenu({ isMobileOpen = false }: HeaderMenuProps) {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -44,14 +49,21 @@ export function HeaderMenu() {
     };
   }, []);
 
+  useEffect(() => {
+    // Collapsing the mobile menu also closes whichever dropdown was expanded
+    if (!isMobileOpen) {
+      setActiveDropdown(null);
+    }
+  }, [isMobileOpen]);
+
   return (
-    <nav className={`navbar navbar-expand navbar-light bg-white py-1 ${pathname === '/' ? 'mt-2' : 'mt-0 mt-md-4'} border-top shadow-sm d-flex justify-content-center p-0 new-header-menu-css`}>
+    <nav className={`navbar navbar-expand navbar-light bg-white py-1 ${pathname === '/' ? 'mt-2' : 'mt-0 mt-md-4'} border-top shadow-sm d-flex justify-content-center p-0 new-header-menu-css buyer-header-menu ${isMobileOpen ? 'buyer-header-menu--open' : ''}`}>
       <div className="container-fluid px-3">
         <div
-          className="d-flex align-items-center justify-content-center w-100"
+          className="d-flex align-items-center justify-content-center w-100 buyer-header-menu-inner"
           ref={menuRef}
         >
-          <div className="me-3 category-dropdown-container">
+          <div className="me-3 category-dropdown-container buyer-header-menu-category">
             <CategoryDropdown
               isOpen={activeDropdown === 'category'}
               onToggle={() => {

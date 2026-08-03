@@ -287,7 +287,7 @@ const SellerController = () => {
                   </div>
                 )}
               {/* navbar options */}
-              <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
+              <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0 buyer-user-actions">
 
 
 
