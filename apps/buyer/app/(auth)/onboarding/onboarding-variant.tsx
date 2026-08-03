@@ -718,6 +718,22 @@ export default function RegisterControl() {
                         />
                       </div>
 
+                      {values.business_type === 'Other' && (
+                        <div className="field-stack mt-2">
+                          <DynamicInput
+                            name="other_reason"
+                            id="other_reason"
+                            label="Enter business type"
+                            placeholder="Enter business type"
+                            isRequired
+                            fullWidth
+                            inputClassName="auth-form-input"
+                            field={{ name: 'other_reason', value: values.other_reason, onChange: handleChange, onBlur: handleBlur }}
+                            form={{ touched, errors } as any}
+                          />
+                        </div>
+                      )}
+
                       <div className="field-stack mt-2">
                         <label className="onboarding-label">Categories of Interest</label>
                         {productCategoriesLoading ? (
