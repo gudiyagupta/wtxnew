@@ -123,7 +123,7 @@ export const getDashboardDateInterval = (
       return 'CUSTOM';
     case 'all':
     default:
-      return 'AllTIME';
+      return 'ALL_TIME';
   }
 };
 

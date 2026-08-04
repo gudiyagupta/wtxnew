@@ -1572,6 +1572,7 @@ const RfqOpenSendQuote = (props: any) => {
 
                             {/* Quotation Form Card */}
                             <QuotationFormCard
+                              productQuotePricePlaceholder="Unit Price ($)*"
                               productQuotePrice={formData?.productQuotePrice}
                               onProductQuotePriceChange={(value) => {
                                 setFormData((prev: any) => ({
