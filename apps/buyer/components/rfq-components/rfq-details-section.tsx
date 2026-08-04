@@ -426,12 +426,13 @@ interface RFQDetailsSectionProps {
   className?: string;
 }
 
-// Helper function to format pickup address
+// Helper function to format pickup address as: "<addressLine1> <addressLine2 or city>"
+// then "<country> <state> <zipCode>" — each of city/state is used exactly once so
+// they never repeat across lines even when city and state happen to share a name.
 const formatPickupAddress = (pickUpAddress?: any) => {
   if (!pickUpAddress) return null;
   const lines = [];
 
-  // Line 1: addressLine1 + addressLine2 (or city if addressLine2 is missing)
   const line1 = [
     pickUpAddress.addressLine1,
     pickUpAddress.addressLine2 || pickUpAddress.city,
@@ -440,20 +441,10 @@ const formatPickupAddress = (pickUpAddress?: any) => {
     .join(' ');
   if (line1) lines.push(line1);
 
-  // Line 2: country + city (or state if city already used)
-  const line2 = [
-    pickUpAddress.country,
-    pickUpAddress.city || pickUpAddress.state,
-  ]
+  const line2 = [pickUpAddress.country, pickUpAddress.state, pickUpAddress.zipCode]
     .filter(Boolean)
     .join(' ');
   if (line2) lines.push(line2);
-
-  // Line 3: state + zipCode
-  const line3 = [pickUpAddress.state, pickUpAddress.zipCode]
-    .filter(Boolean)
-    .join(' ');
-  if (line3) lines.push(line3);
 
   return lines.length > 0 ? lines : null;
 };
@@ -477,6 +468,7 @@ export default function RFQDetailsSection({
   className = '',
 }: RFQDetailsSectionProps) {
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isPpdRFQ = sourcing === 'PpdrRFQ';
   const [packageOpenState, setPackageOpenState] = useState<Record<number, boolean>>({});
   const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
   const [healthViewerInitialIndex, setHealthViewerInitialIndex] = useState(0);
@@ -666,7 +658,6 @@ export default function RFQDetailsSection({
     rfqData?.farmName ||
     quoteData?.farmName ||
     '';
-  const pickupAddressLabel = pickupAddress?.addressLableName || '';
   const pickupContactName =
     pickupAddress?.contactName ||
     pickupAddress?.sellerName ||
@@ -674,7 +665,6 @@ export default function RFQDetailsSection({
     quoteData?.sellerName ||
     '';
   const pickupContactEmail = pickupAddress?.email || '';
-  const pickupIsDefault = pickupAddress?.isDefault === true;
   const pickupContactPhone = (() => {
     const phone =
       pickupAddress?.phone ||
@@ -718,7 +708,6 @@ export default function RFQDetailsSection({
   };
   const dropAddress = getDeliveryAddress();
   const dropAddressLines = formatAddressLines(dropAddress);
-  const dropAddressLabel = dropAddress?.addressLableName || '';
   const dropContactName = dropAddress?.contactName || '';
   const dropContactEmail = dropAddress?.email || '';
   const dropContactPhone = (() => {
@@ -726,8 +715,7 @@ export default function RFQDetailsSection({
     if (!phone) return '';
     return phone.startsWith('+') ? phone : `+${phone}`;
   })();
-  const dropIsDefault = dropAddress?.isDefault === true;
-  
+
   // Determine seller/transx name based on sourcing type
   const sellerName = isTransxRFQ
     ? quoteData?.transxName || rfqData?.buyerData?.businessName || rfqData?.buyerData?.fullName || rfqData?.transxName || 'N/A'
@@ -873,107 +861,40 @@ export default function RFQDetailsSection({
           </div>
           {/* Right column: Pickup Address + Seller Name */}
           <div className={styles.transportRight}>
-            <div className={styles.detailsSubSection}>
-              <div className={styles.subSectionHeader}>
-                <div className={styles.subSectionTitle}>Pickup Location</div>
-                {pickupIsDefault && (
-                  <span className={styles.defaultBadge}>Default Address</span>
-                )}
-              </div>
-              <div className={styles.subSectionContent}>
-                {pickupAddressLines ? (
-                  <div className={styles.addressBlock}>
-                    {pickupAddressLabel && (
-                      <p
-                        className={`${styles.addressLine} notranslate`}
-                        translate="no"
-                      >
-                        {pickupAddressLabel}
-                      </p>
-                    )}
-                    {pickupFarmName && (
-                      <p className={styles.addressLine}>{pickupFarmName}</p>
-                    )}
-                    {pickupAddressLines.map((line, index) => (
-                      <p key={index} className={styles.addressLine}>
-                        {line}
-                      </p>
-                    ))}
-                    {(pickupContactName || pickupContactPhone) && (
-                      <p
-                        className={`${styles.addressLine} notranslate`}
-                        translate="no"
-                      >
-                        {[pickupContactName, pickupContactPhone]
-                          .filter(Boolean)
-                          .join(' | ')}
-                      </p>
-                    )}
-                    {pickupContactEmail && (
-                      <p
-                        className={`${styles.addressLine} notranslate`}
-                        translate="no"
-                      >
-                        {pickupContactEmail}
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <div className={styles.addressBlock}>
-                    <p className={styles.addressLine}>N/A</p>
-                  </div>
-                )}
-              </div>
-            </div>
-            {shouldShowFallbackSellerName && (
-               <div
-                className={`${styles.subSectionTitle} notranslate`}
-                translate="no"
-              >
-                {sellerName}
-              </div>
-            )}
-           
-            {(isTransxRFQ || sourcing === 'PpdrRFQ' )&& (
+            {isPpdRFQ ? (
+              // PPD pickup and delivery are the same facility, so show a single
+              // merged address block instead of two identical sections
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionHeader}>
-                  <div className={styles.subSectionTitle}>Delivery Location</div>
-                  {dropIsDefault && (
-                    <span className={styles.defaultBadge}>Default Address</span>
-                  )}
+                  <div className={styles.subSectionTitle}>Material Pickup &amp; Delivery Address</div>
                 </div>
                 <div className={styles.subSectionContent}>
-                  {dropAddressLines ? (
+                  {pickupAddressLines ? (
                     <div className={styles.addressBlock}>
-                      {dropAddressLabel && (
-                        <p
-                          className={`${styles.addressLine} notranslate`}
-                          translate="no"
-                        >
-                          {dropAddressLabel}
-                        </p>
+                      {pickupFarmName && (
+                        <p className={styles.addressLine}>{pickupFarmName}</p>
                       )}
-                      {dropAddressLines.map((line: string, index: number) => (
+                      {pickupAddressLines.map((line, index) => (
                         <p key={index} className={styles.addressLine}>
                           {line}
                         </p>
                       ))}
-                      {(dropContactName || dropContactPhone) && (
+                      {(pickupContactName || pickupContactPhone) && (
                         <p
                           className={`${styles.addressLine} notranslate`}
                           translate="no"
                         >
-                          {[dropContactName, dropContactPhone]
+                          {[pickupContactName, pickupContactPhone]
                             .filter(Boolean)
                             .join(' | ')}
                         </p>
                       )}
-                      {dropContactEmail && (
+                      {pickupContactEmail && (
                         <p
                           className={`${styles.addressLine} notranslate`}
                           translate="no"
                         >
-                          {dropContactEmail}
+                          {pickupContactEmail}
                         </p>
                       )}
                     </div>
@@ -992,12 +913,108 @@ export default function RFQDetailsSection({
                   </div>
                 )}
               </div>
-            )}
+            ) : (
+              <>
+                <div className={styles.detailsSubSection}>
+                  <div className={styles.subSectionHeader}>
+                    <div className={styles.subSectionTitle}>Pickup Location</div>
+                  </div>
+                  <div className={styles.subSectionContent}>
+                    {pickupAddressLines ? (
+                      <div className={styles.addressBlock}>
+                        {pickupFarmName && (
+                          <p className={styles.addressLine}>{pickupFarmName}</p>
+                        )}
+                        {pickupAddressLines.map((line, index) => (
+                          <p key={index} className={styles.addressLine}>
+                            {line}
+                          </p>
+                        ))}
+                        {(pickupContactName || pickupContactPhone) && (
+                          <p
+                            className={`${styles.addressLine} notranslate`}
+                            translate="no"
+                          >
+                            {[pickupContactName, pickupContactPhone]
+                              .filter(Boolean)
+                              .join(' | ')}
+                          </p>
+                        )}
+                        {pickupContactEmail && (
+                          <p
+                            className={`${styles.addressLine} notranslate`}
+                            translate="no"
+                          >
+                            {pickupContactEmail}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className={styles.addressBlock}>
+                        <p className={styles.addressLine}>N/A</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {shouldShowFallbackSellerName && (
+                   <div
+                    className={`${styles.subSectionTitle} notranslate`}
+                    translate="no"
+                  >
+                    {sellerName}
+                  </div>
+                )}
 
-            {/* <div className={styles.detailsSubSection}>
-              <div className={styles.subSectionTitle}>{sellerName}</div>
-              
-            </div> */}
+                {isTransxRFQ && (
+                  <div className={styles.detailsSubSection}>
+                    <div className={styles.subSectionHeader}>
+                      <div className={styles.subSectionTitle}>Delivery Location</div>
+                    </div>
+                    <div className={styles.subSectionContent}>
+                      {dropAddressLines ? (
+                        <div className={styles.addressBlock}>
+                          {dropAddressLines.map((line: string, index: number) => (
+                            <p key={index} className={styles.addressLine}>
+                              {line}
+                            </p>
+                          ))}
+                          {(dropContactName || dropContactPhone) && (
+                            <p
+                              className={`${styles.addressLine} notranslate`}
+                              translate="no"
+                            >
+                              {[dropContactName, dropContactPhone]
+                                .filter(Boolean)
+                                .join(' | ')}
+                            </p>
+                          )}
+                          {dropContactEmail && (
+                            <p
+                              className={`${styles.addressLine} notranslate`}
+                              translate="no"
+                            >
+                              {dropContactEmail}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <div className={styles.addressBlock}>
+                          <p className={styles.addressLine}>N/A</p>
+                        </div>
+                      )}
+                    </div>
+                    {shouldShowFallbackSellerName && (
+                      <div
+                        className={`${styles.subSectionTitle} notranslate`}
+                        translate="no"
+                      >
+                        {sellerName}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -62,13 +62,12 @@ export default function TopRanking(props: any) {
       // Direct Elasticsearch call replaced by the searchProductsElastic GraphQL API. The
       // subcategory search box maps to the GraphQL searchQuery; pagination and the resulting
       // item shape ({ key, ...product }) are preserved so ProductCard1 renders unchanged.
-      // NOTE: searchProductsElastic cannot filter by a specific category id, so the category
-      // tabs no longer narrow the results (accepted trade-off of this migration).
       const { products } = await searchProducts(
         debouncedSubcategorySearch?.trim() || '',
         {
           from: reset ? 0 : page * limit,
           size: limit,
+          productCategoryId: selectedCategory || undefined,
         }
       );
 

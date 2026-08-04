@@ -295,6 +295,12 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
             zipCode
             longitude
             latitude
+            phone
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
           }
           quoteUpdated
           trackerData {

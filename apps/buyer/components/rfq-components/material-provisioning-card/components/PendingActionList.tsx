@@ -33,7 +33,7 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
 
       allItems.forEach(({ item, originalIndex }) => {
         const status = item.orderStatus;
-        // Show as list if status is null, "Accepted", or "payment_initiated" (case-insensitive)
+        // Show as list if status is null, "Accepted", "payment_initiated", "open", or "on_hold" (case-insensitive)
         const normalizedStatus = status?.toLowerCase();
         if (
           status === null ||
@@ -41,7 +41,8 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
           status === 'Accepted' ||
           status === 'ACCEPTED' ||
           normalizedStatus === 'payment_initiated' ||
-          normalizedStatus === 'PAYMENT_INITIATED'
+          normalizedStatus === 'open' ||
+          normalizedStatus === 'on_hold'
         ) {
           list.push({ item, originalIndex });
         } else {

@@ -1015,6 +1015,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       }
                       businessDetails={businessDetails}
                       businessAddress={businessAddress}
+                      deliveryAddressData={productInfo?.getProductByQuoteID?.data?.deliveryAddress}
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       preferredVendorLocationDisplay="inline"

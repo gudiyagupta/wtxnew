@@ -231,6 +231,90 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
           {errors.zipCode && touched.zipCode && (
             <p className="text-danger">{errors.zipCode as string}</p>
           )}
+
+          {/* contactName */}
+          <div className="row  mt-3">
+            <div className="col-6">
+              <label className="form-label-custom mb-0" htmlFor="contactName">
+                <span className="form-label-custom">Contact Name</span>
+              </label>
+            </div>
+            <div className="">
+              <input
+                type="text"
+                id="contactName"
+                className="form-control custom-input"
+                name="contactName"
+                value={values?.contactName}
+                onChange={(e) => {
+                  handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    contactName: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+          </div>
+          {errors.contactName && touched.contactName && (
+            <p className="text-danger">{errors.contactName as string}</p>
+          )}
+
+          {/* phone */}
+          <div className="row  mt-3">
+            <div className="col-6">
+              <label className="form-label-custom mb-0" htmlFor="phone">
+                <span className="form-label-custom">Phone Number</span>
+              </label>
+            </div>
+            <div className="">
+              <input
+                type="tel"
+                id="phone"
+                className="form-control custom-input"
+                name="phone"
+                value={values?.phone}
+                onChange={(e) => {
+                  handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    phone: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+          </div>
+          {errors.phone && touched.phone && (
+            <p className="text-danger">{errors.phone as string}</p>
+          )}
+
+          {/* email */}
+          <div className="row  mt-3">
+            <div className="col-6">
+              <label className="form-label-custom mb-0" htmlFor="email">
+                <span className="form-label-custom">Email</span>
+              </label>
+            </div>
+            <div className="">
+              <input
+                type="email"
+                id="email"
+                className="form-control custom-input"
+                name="email"
+                value={values?.email}
+                onChange={(e) => {
+                  handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    email: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+          </div>
+          {errors.email && touched.email && (
+            <p className="text-danger">{errors.email as string}</p>
+          )}
         </div>
       </div>
     </>

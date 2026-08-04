@@ -34,11 +34,14 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
 
   // Format quantity separately
 
+
+
   // Determine RFQ type: openRFQ = true means Open RFQ, false means Invited RFQ
   const rfqType: 'open' | 'invited' =
     rfq?.openRFQ === true ? 'open' : 'invited';
 
   // Calculate metrics
+  
   const metrics = {
     views: rfq?.totalView || 0, // Not available in GraphQL response
     replies: rfq?.currentBids || 0,

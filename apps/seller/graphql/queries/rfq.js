@@ -767,6 +767,7 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
         phoneNumber
         isDefault
       }
+      deliveryAddress
       productId
       productName
       categoryName
