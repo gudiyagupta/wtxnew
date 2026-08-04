@@ -1782,6 +1782,9 @@ const RfqOpenSendQuote = (props: any) => {
                                               city: newAddressData.city,
                                               state: newAddressData.state,
                                               zipCode: newAddressData.zipCode,
+                                              contactName: newAddressData.contactName,
+                                              phone: newAddressData.phone,
+                                              email: newAddressData.email,
                                             }}
                                             errors={{}}
                                             touched={{}}
@@ -1841,6 +1844,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                           country: newAddressData.country,
                                                           provinceState: newAddressData.state,
                                                           zipPostalCode: newAddressData.zipCode,
+                                                          contactName: newAddressData.contactName || null,
+                                                          email: newAddressData.email || null,
+                                                          phoneNumber: newAddressData.phone || null,
                                                         },
                                                       },
                                                     });

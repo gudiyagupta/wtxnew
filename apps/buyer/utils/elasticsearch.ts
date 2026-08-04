@@ -589,6 +589,9 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   if (filters.productCategory && filters.productCategory !== 'all') {
     input.productCategory = filters.productCategory;
   }
+  if (filters.productCategoryId) {
+    input.productCategoryId = filters.productCategoryId;
+  }
   if (filters.wtxApprovedFarm === true) {
     input.wtxApprovedFarm = true;
   }

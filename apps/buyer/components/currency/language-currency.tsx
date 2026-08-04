@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Globe } from 'lucide-react';
 import Cookies from 'js-cookie';
 import { useCurrency } from 'apps/buyer/hooks/currencycontext';
-import { fetchCurrencies } from 'apps/buyer/utils/currency';
+import { currencySymbols, fetchCurrencies } from 'apps/buyer/utils/currency';
 
 type LanguageOption = {
   value: string;
@@ -276,8 +276,8 @@ export default function LanguageDropdown() {
     languageOptions.find((option) => option.value === selectedLanguage)
       ?.label || 'English';
   const selectedCurrencyCode = currency || 'USD';
-  const selectedCurrencyLabel = currencies[currency]
-    ? `${currency} - ${currencies[currency]}`
+  const selectedCurrencyLabel = currencySymbols[currency]
+    ? `${currency} - ${currencySymbols[currency]}`
     : currency;
   const normalizedLanguageSearchTerm = languageSearchTerm.trim().toLowerCase();
   const filteredLanguageOptions = normalizedLanguageSearchTerm
@@ -288,8 +288,10 @@ export default function LanguageDropdown() {
   const normalizedCurrencySearchTerm = currencySearchTerm.trim().toLowerCase();
   const currencyOptions = Object.entries(currencies);
   const filteredCurrencyOptions = normalizedCurrencySearchTerm
-    ? currencyOptions.filter(([code, name]) =>
-        `${code} ${name}`.toLowerCase().includes(normalizedCurrencySearchTerm)
+    ? currencyOptions.filter(([code]) =>
+        `${code} ${currencySymbols[code] || ''}`
+          .toLowerCase()
+          .includes(normalizedCurrencySearchTerm)
       )
     : currencyOptions;
 
@@ -413,7 +415,7 @@ export default function LanguageDropdown() {
                       </div>
                       <div className="buyer-google-translate-currency-options">
                         {filteredCurrencyOptions.length > 0 ? (
-                          filteredCurrencyOptions.map(([code, name]) => (
+                          filteredCurrencyOptions.map(([code]) => (
                             <button
                               key={code}
                               type="button"
@@ -424,7 +426,7 @@ export default function LanguageDropdown() {
                               }`}
                               onClick={() => handleCurrencySelect(code)}
                             >
-                              {code} - {name}
+                              {code} - {currencySymbols[code] || code}
                             </button>
                           ))
                         ) : (
