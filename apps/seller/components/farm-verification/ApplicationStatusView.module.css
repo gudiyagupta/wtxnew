@@ -51,6 +51,13 @@
   font-weight: 600;
 }
 
+/* statusItem is a flex column, so a bare badge would stretch to the full
+   column width. This wrapper lets the badge hug its own label instead. */
+.statusBadgeWrapper {
+  display: block;
+  margin-top: 2px;
+}
+
 .section {
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
@@ -154,15 +161,32 @@
 }
 
 .documentIcon {
-  color: #94a3b8;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   margin-left: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.checkIcon {
-  color: #10b981;
+/* Pin the glyph so it cannot scale with an inherited font-size. */
+.documentIcon svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Uploaded: solid green tile with a white tick. */
+.documentIconUploaded {
+  background-color: #1fc16b;
+  color: #ffffff;
+}
+
+/* Missing: muted tile with a grey cloud-upload glyph. */
+.documentIconMissing {
+  background-color: #eef2f6;
+  color: #94a3b8;
 }
 
 .nextStepsList {

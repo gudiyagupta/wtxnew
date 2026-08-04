@@ -2,6 +2,8 @@
  * Types for Farm Verification feature
  */
 
+// PENDING/APPROVED/REVOKED/REJECTED/EXPIRED mirror the API status enum.
+// NOT_APPLIED is client-only: the API has no record at all in that case.
 export enum VerificationStatus {
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
@@ -11,9 +13,11 @@ export enum VerificationStatus {
   NOT_APPLIED = 'NOT_APPLIED',
 }
 
+// Matches the API's verificationType field, which scopes a verification record
+// to either the seller account or an individual farm.
 export enum VerificationType {
-  APPLY = 'APPLY',
-  RENEW = 'RENEW',
+  ACCOUNT_LEVEL = 'AccountLevel',
+  FARM_LEVEL = 'FarmLevel',
 }
 
 export interface UploadedFile {
@@ -59,9 +63,9 @@ export interface FarmApplicationData {
 }
 
 export interface WtxVerificationData {
-  id: string;
+  id: string | null;
   sellerId: string;
-  verificationType?: string;
+  verificationType?: VerificationType | string | null;
   farmId: string;
   farmName: string;
   sellerName?: string;

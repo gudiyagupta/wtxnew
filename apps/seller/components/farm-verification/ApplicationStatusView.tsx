@@ -2,10 +2,24 @@
 
 import React from 'react';
 import clsx from 'clsx';
+import { profileStyles } from '@wtx/shared/ui';
 import { VerificationStatus, WtxVerificationData, FarmApplicationData } from './types';
 import styles from './ApplicationStatusView.module.css';
 import { FaCheck } from 'react-icons/fa6';
 import { FaCloudUploadAlt } from 'react-icons/fa';
+
+// Rounded tile holding either a filled green tick (uploaded) or a muted cloud
+// upload glyph (still missing).
+const DocumentStatusIcon: React.FC<{ uploaded: boolean }> = ({ uploaded }) => (
+  <div
+    className={clsx(
+      styles.documentIcon,
+      uploaded ? styles.documentIconUploaded : styles.documentIconMissing
+    )}
+  >
+    {uploaded ? <FaCheck /> : <FaCloudUploadAlt />}
+  </div>
+);
 
 interface ApplicationStatusViewProps {
   verification: WtxVerificationData;
@@ -50,26 +64,47 @@ export const ApplicationStatusView: React.FC<ApplicationStatusViewProps> = ({
     return documents.length;
   };
 
-  const formatDate = (dateString?: string | null): string => {
-    if (!dateString) return 'N/A';
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    } catch {
-      return dateString;
+  const formatDate = (dateValue?: string | number | null): string => {
+    if (dateValue === null || dateValue === undefined || dateValue === '') {
+      return 'N/A';
+    }
+    // The API returns epoch milliseconds as a string (e.g. "1785348735972"),
+    // which Date cannot parse until it is converted to a number.
+    const raw = typeof dateValue === 'string' ? dateValue.trim() : dateValue;
+    const date =
+      typeof raw === 'number' || /^\d+$/.test(raw)
+        ? new Date(Number(raw))
+        : new Date(raw);
+
+    if (Number.isNaN(date.getTime())) return 'N/A';
+
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  };
+
+  // Labels and badge colours mirror the farm card on the profile page so the
+  // status reads the same on both screens.
+  const getStatusConfig = (): { label: string; badgeClass: string } => {
+    switch (verificationStatus) {
+      case VerificationStatus.PENDING:
+        return { label: 'Pending', badgeClass: profileStyles.badgePending };
+      case VerificationStatus.APPROVED:
+        return { label: 'Approved', badgeClass: profileStyles.badgeVerified };
+      case VerificationStatus.REJECTED:
+        return { label: 'Rejected', badgeClass: profileStyles.badgeAlert };
+      case VerificationStatus.REVOKED:
+        return { label: 'Revoked', badgeClass: profileStyles.badgeAlert };
+      case VerificationStatus.EXPIRED:
+        return { label: 'Expired', badgeClass: profileStyles.badgeAlert };
+      default:
+        return { label: 'Not Applied', badgeClass: profileStyles.badgeAlert };
     }
   };
 
-  const getApplicationStatus = (): string => {
-    if (verificationStatus === VerificationStatus.PENDING) {
-      return 'Under Review';
-    }
-    return 'Not Applied';
-  };
+  const statusConfig = getStatusConfig();
 
   return (
     <div className={styles.container}>
@@ -81,7 +116,13 @@ export const ApplicationStatusView: React.FC<ApplicationStatusViewProps> = ({
         <div className={styles.statusGrid}>
           <div className={styles.statusItem}>
             <span className={styles.statusLabel}>Application Status:</span>
-            <span className={styles.statusValue}>{getApplicationStatus()}</span>
+            <span className={styles.statusBadgeWrapper}>
+              <span
+                className={clsx(profileStyles.statusBadge, statusConfig.badgeClass)}
+              >
+                {statusConfig.label}
+              </span>
+            </span>
           </div>
           <div className={styles.statusItem}>
             <span className={styles.statusLabel}>Submitted On:</span>
@@ -188,13 +229,9 @@ export const ApplicationStatusView: React.FC<ApplicationStatusViewProps> = ({
                   : 'Not uploaded'}
               </div>
             </div>
-            <div className={styles.documentIcon}>
-              {hasDocument(verification.farmApplicationData?.ownerShipProof) ? (
-                <FaCheck />
-              ) : (
-                <FaCloudUploadAlt />
-              )}
-            </div>
+            <DocumentStatusIcon
+              uploaded={hasDocument(verification.farmApplicationData?.ownerShipProof)}
+            />
           </div>
 
           {/* Compliance Certificates */}
@@ -207,14 +244,11 @@ export const ApplicationStatusView: React.FC<ApplicationStatusViewProps> = ({
                   : 'Not uploaded'}
               </div>
             </div>
-            <div className={styles.documentIcon}>
-              {hasDocument(verification.farmApplicationData?.complianceCertificate) ? (
-                <FaCheck />
-              ) : (
-                <FaCloudUploadAlt />
-                 
+            <DocumentStatusIcon
+              uploaded={hasDocument(
+                verification.farmApplicationData?.complianceCertificate
               )}
-            </div>
+            />
           </div>
 
           {/* Farm Photos */}
@@ -227,14 +261,9 @@ export const ApplicationStatusView: React.FC<ApplicationStatusViewProps> = ({
                   : '0 photos of farm facilities and crops'}
               </div>
             </div>
-            <div className={styles.documentIcon}>
-              {hasDocument(verification.farmApplicationData?.otherDocuments) ? (
-                <FaCheck />
-              ) : (
-                <FaCloudUploadAlt />
-                
-              )}
-            </div>
+            <DocumentStatusIcon
+              uploaded={hasDocument(verification.farmApplicationData?.otherDocuments)}
+            />
           </div>
 
           {/* Farm Video */}
@@ -247,13 +276,9 @@ export const ApplicationStatusView: React.FC<ApplicationStatusViewProps> = ({
                   : 'Not uploaded'}
               </div>
             </div>
-            <div className={styles.documentIcon}>
-              {hasDocument(verification.farmApplicationData?.farmVideo) ? (
-                <FaCheck />
-              ) : (
-                <FaCloudUploadAlt />
-              )}
-            </div>
+            <DocumentStatusIcon
+              uploaded={hasDocument(verification.farmApplicationData?.farmVideo)}
+            />
           </div>
         </div>
       </div>
