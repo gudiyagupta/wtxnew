@@ -830,7 +830,7 @@ export default function TrackOrderPage() {
                 center={mapCenter}
                 onLoad={onMapLoad}
                 onUnmount={onMapUnmount}
-                options={{ streetViewControl: false, mapTypeControl: false, zoomControl: false }}
+                options={{ streetViewControl: true, mapTypeControl: true, zoomControl: true, fullscreenControl: true, gestureHandling: 'greedy' }}
               >
                 {traveledPath.length > 1 && (
                   <Polyline

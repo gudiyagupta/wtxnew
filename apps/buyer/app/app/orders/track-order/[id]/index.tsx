@@ -42,15 +42,17 @@ interface BatteryRecord {
 
 import { CategoryScale } from 'chart.js';
 import { SET_TEMPERATURE_ALERT } from 'apps/buyer/graphql/queries';
-import { useMutation } from '@apollo/client';
+import { GET_ORDER_DETAIL } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 import Stepper from 'apps/buyer/components/stepper/stepper';
 import { socket } from '../../../../../utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Route, ChevronRight } from 'lucide-react';
 import TrackerNotAssinged from 'apps/buyer/components/integrityTracker/trackerNotFound';
 import Cookies from 'js-cookie';
+import FullRouteMapModal from './FullRouteMapModal';
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
@@ -69,9 +71,21 @@ const TrackOrder = () => {
   const [MaxTemp, setMaxTemp] = useState('');
   const [MinTemp, setMinTemp] = useState('');
   const [isloading, setisloading] = useState<boolean>(false);
+  const [showFullRoute, setShowFullRoute] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
   const token = Cookies.get('accessToken');
+
+  // Order detail supplies the delivery destination (and pickup) for the
+  // "View Full Route" map. The tracking endpoints only carry farmLocation, so
+  // destination coords/text come from the order model — preferred coords, else
+  // geocode the address text inside the modal. This is a one-time order fetch;
+  // it does not touch the tracking data or socket.
+  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+    variables: { getOrderId: id as string },
+    skip: !id,
+  });
+  const orderDetail = orderDetailData?.getOrder?.data;
 
   // Called the custom Socket Hook
   useSocketHook(pathName);
@@ -260,6 +274,70 @@ const TrackOrder = () => {
     // Tracker required, tracker tab
     shouldShowMap = true;
   }
+
+  // ---- "View Full Route" (Feature A) derived values ----
+  // Null when coords are missing/NaN or the (0,0) failure sentinel.
+  const pickPlottableCoords = (
+    lat: any,
+    lng: any
+  ): { lat: number; lng: number } | null => {
+    const la = parseFloat(lat);
+    const ln = parseFloat(lng);
+    if (Number.isNaN(la) || Number.isNaN(ln)) return null;
+    if (la === 0 && ln === 0) return null;
+    return { lat: la, lng: ln };
+  };
+
+  // Current vehicle position = latest live-location point (lat/lan keys).
+  const sortedLiveLocations = (
+    Array.isArray(TrackOrderDetail?.liveLocation)
+      ? TrackOrderDetail.liveLocation
+      : []
+  )
+    .filter(Boolean)
+    .sort(
+      (a: any, b: any) =>
+        new Date(a?.timeStamp || 0).getTime() -
+        new Date(b?.timeStamp || 0).getTime()
+    );
+  const lastLiveLocation = sortedLiveLocations.length
+    ? sortedLiveLocations[sortedLiveLocations.length - 1]
+    : null;
+  const currentPoint = lastLiveLocation
+    ? pickPlottableCoords(lastLiveLocation.lat, lastLiveLocation.lan)
+    : null;
+
+  // Pickup (green): order pickup coords → tracking farmLocation → none.
+  const pickupPoint =
+    pickPlottableCoords(
+      orderDetail?.pickupAddress?.latitude,
+      orderDetail?.pickupAddress?.longitude
+    ) ||
+    pickPlottableCoords(
+      TrackOrderDetail?.farmLocation?.lat,
+      TrackOrderDetail?.farmLocation?.lan
+    );
+
+  // Destination (red): prefer real coords, else geocode the text in the modal.
+  const destinationCoords = pickPlottableCoords(
+    orderDetail?.deliveryAddress?.latitude,
+    orderDetail?.deliveryAddress?.longitude
+  );
+  const destinationAddressText = [
+    orderDetail?.deliveryAddress?.addressLine1,
+    orderDetail?.deliveryAddress?.addressLine2,
+    orderDetail?.deliveryAddress?.city,
+    orderDetail?.deliveryAddress?.state,
+    orderDetail?.deliveryAddress?.postalCode,
+    orderDetail?.deliveryAddress?.country,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const transportedBy = orderDetail?.transportedBy || '';
+
+  // Button only shows when a destination is plottable (coords or text).
+  const canShowFullRoute =
+    Boolean(destinationCoords) || destinationAddressText.trim().length > 0;
 
   const LastBatteryData =
     TrackOrderDetail?.battery?.length > 0
@@ -693,6 +771,52 @@ const TrackOrder = () => {
                       )} */}
                     </>
                   )}
+
+                  {/* View Full Route (Feature A) — shown only when a destination
+                      is plottable (real coords or address text to geocode). */}
+                  {canShowFullRoute && (
+                    <div
+                      role="button"
+                      onClick={() => setShowFullRoute(true)}
+                      className="cursor-pointer mt-3"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        padding: '12px 14px',
+                        border: '1px solid #e5e7eb',
+                        borderRadius: 10,
+                        background: '#fff',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 8,
+                          background: '#eef4ff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Route size={20} color="#0d63f3" />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div
+                          className="purchase-title"
+                          style={{ fontWeight: 600 }}
+                        >
+                          View Full Route
+                        </div>
+                        <div style={{ fontSize: 12, color: '#6b7280' }}>
+                          Pickup, current location &amp; destination
+                        </div>
+                      </div>
+                      <ChevronRight size={20} color="#9ca3af" />
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="col-8 col-md-5">
@@ -880,6 +1004,20 @@ const TrackOrder = () => {
           )}
         </div>
       </div>
+
+      {/* Full-screen route map. Reuses this page's live trackData (current
+          position + farmLocation) — no new tracking fetch and no second socket.
+          Destination comes from the order's delivery address. */}
+      <FullRouteMapModal
+        isOpen={showFullRoute}
+        onClose={() => setShowFullRoute(false)}
+        isLoaded={isLoaded}
+        currentPoint={currentPoint}
+        pickupPoint={pickupPoint}
+        destinationCoords={destinationCoords}
+        destinationAddressText={destinationAddressText}
+        transportedBy={transportedBy}
+      />
     </Spinner>
   );
 };
