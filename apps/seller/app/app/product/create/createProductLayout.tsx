@@ -62,6 +62,7 @@ import ProductLimitModal from 'apps/seller/components/modal/ProductLimitModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import { Button } from 'react-bootstrap';
 import { FaChevronDown } from 'react-icons/fa6';
+import { ArrowLeft } from 'lucide-react';
 import { buildCreateProductInput } from './createProductPayload';
 import { mapProductDetailsToFormData } from './createProductMappers';
 import {
@@ -1759,8 +1760,16 @@ useEffect(()=>{
               <div className="row mb-4">
                 <div className="col-md-12">
                   <div className="d-md-flex justify-content-between align-items-center">
-                    <div>
-                      <h2>{id ? 'Edit' : 'Add New'} Product</h2>
+                    <div className="d-flex align-items-center gap-2 mb-2">
+                      <button
+                        type="button"
+                        className="btn btn-link p-0 text-decoration-none d-flex align-items-center text-dark"
+                        aria-label="Go back"
+                        onClick={() => router.back()}
+                      >
+                        <ArrowLeft size={20} strokeWidth={2.5} className="text-dark" />
+                      </button>
+                      <h2 className="mb-0">{id ? 'Edit' : 'Add New'} Product</h2>
                     </div>
                        {
                               id &&

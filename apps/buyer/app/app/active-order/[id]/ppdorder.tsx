@@ -802,6 +802,7 @@ export default function PpdOrder({
           onClose={() => setShowBlockchainModal(false)}
           logs={blockchainLogs}
           loading={blockchainLogsLoading}
+          showCopyTxHash
         />
       )}
 

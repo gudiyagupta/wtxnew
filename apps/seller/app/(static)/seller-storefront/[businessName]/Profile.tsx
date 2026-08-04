@@ -5,7 +5,7 @@ import { formatUnit } from '@wtx/helper';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
-import { ArrowLeft, Settings, Share2 } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Settings, Share2, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useParams, useRouter } from 'next/navigation';
@@ -30,6 +30,7 @@ import {
 import {
   GET_ONBOARDING_PROGRESS,
   GET_SELLER_FARM_DETAIL,
+  GET_USER_DETAILS,
 } from 'apps/seller/graphql/queries/profile';
 import '../customize/customize.css';
 import '../storefront-animations.css';
@@ -39,7 +40,7 @@ import HeroBanner from '../../../../assets/layoutHeroBanner.png';
 import ProductFirst from '../../../../assets/layoutProductFirst.png';
 import PdfIcon from '../../../../assets/Frame.png';
 import DownloadVector from '../../../../assets/DownloadVector.png';
-import { deslugify, slugify } from 'apps/seller/utils';
+import { deslugify, handleDownload, slugify } from 'apps/seller/utils';
 import Cookies from 'js-cookie';
 import { BsArrowBarLeft } from 'react-icons/bs';
 import { BUYER_URL, SELLER_URL } from 'apps/seller/constants/env';
@@ -397,6 +398,13 @@ export default function StorefrontCustomizer() {
     fetchPolicy: 'network-only',
   });
 
+  // Seller details query - used for KYB verification status
+  const { data: sellerDetailsData } = useQuery(GET_USER_DETAILS, {
+    variables: { sellerId: loggedInUserId },
+    skip: !isOwner || !loggedInUserId,
+    fetchPolicy: 'network-only',
+  });
+
   const [
     loadProducts,
     { data: productsData, loading: productsLoading, error: productsError },
@@ -583,6 +591,13 @@ export default function StorefrontCustomizer() {
   const displaySellerVerified = isOwner
     ? onboarding?.wtxApprovedSeller === true
     : visitorUser?.wtxApprovedSeller === true;
+
+  // KYB verification status (from getSellerDetailsById -> kyc.status for owner,
+  // from the storefront theme user payload for visitors)
+  const sellerDetails = sellerDetailsData?.getSellerDetailsById?.data;
+  const kybStatus = isOwner ? sellerDetails?.kyc?.status : visitorUser?.kyc?.status;
+  const isKybVerified = kybStatus === 'verification.accepted';
+  const showVerificationStatus = isOwner ? !!sellerDetails : !!visitorUser;
   const visitorRegistrationAddress = visitorRegistrationInfo
     ? [
       visitorRegistrationInfo.addressLine1,
@@ -1121,6 +1136,10 @@ export default function StorefrontCustomizer() {
                             .map((file: any, fileIdx: number) => {
                               const key = `${tile.title}-${idx}-${fileIdx}`;
                               const label = file?.name || file?.desc || tile.title;
+                              const downloadName =
+                                file?.name ||
+                                file?.url?.split('?')[0]?.split('/').pop() ||
+                                label;
                               return (
                                 <div key={key} className="doc-list-row">
                                   <div className="doc-list-icon">
@@ -1133,11 +1152,15 @@ export default function StorefrontCustomizer() {
                                   <div className="doc-preview-title">
                                     <p>{label}</p>
                                     <a
-                                      href={DownloadVector.src}
+                                      href={file?.url}
                                       target="_blank"
                                       rel="noreferrer"
                                       className="doc-download-icon-only"
-                                      download={label}
+                                      download={downloadName}
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        handleDownload(file?.url, downloadName);
+                                      }}
                                     >
                                       <img
                                         src={DownloadVector.src}
@@ -1154,6 +1177,41 @@ export default function StorefrontCustomizer() {
                     ) : (
                       <p className="empty-state">No business documents added.</p>
                     )}
+                  </div>
+                )}
+
+                {showVerificationStatus && (
+                  <div className="storefront-card sf-content-ready sf-depth-card kyb-status-card">
+                    <div className="section-title-row">
+                      <div>
+                        <h3>Verification Status</h3>
+                      </div>
+                    </div>
+                    <div
+                      className={`kyb-status-row ${isKybVerified ? 'is-verified' : 'is-pending'
+                        }`}
+                    >
+                      <div className="kyb-status-info">
+                        <span className="kyb-status-icon">
+                          {isKybVerified ? (
+                            <Check className="kyb-status-icon-svg" />
+                          ) : (
+                            <Clock className="kyb-status-icon-svg" />
+                          )}
+                        </span>
+                        <div className="kyb-status-copy">
+                          <div className="kyb-status-title">
+                            {isKybVerified ? 'KYB Verified' : 'KYB Pending'}
+                          </div>
+                          <div className="kyb-status-sub">
+                            {isKybVerified
+                              ? 'Business verification completed'
+                              : 'Business verification is pending'}
+                          </div>
+                        </div>
+                      </div>
+                      <ShieldCheck className="kyb-status-shield" />
+                    </div>
                   </div>
                 )}
               </section>

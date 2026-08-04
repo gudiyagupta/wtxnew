@@ -1589,3 +1589,85 @@
     padding: 8px 10px;
   }
 }
+
+/* Verification Status (KYB) card inside the Business Documents column */
+.kyb-status-card {
+  margin-top: 14px;
+}
+
+/* layout-2 / layout-3 already stack the bDoc column with a flex gap */
+.layout-2 .kyb-status-card,
+.layout-3 .kyb-status-card {
+  margin-top: 0;
+}
+
+.kyb-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.kyb-status-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kyb-status-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.kyb-status-row.is-verified .kyb-status-icon {
+  background: #1d3553;
+}
+
+.kyb-status-row.is-pending .kyb-status-icon {
+  background: #d97706;
+}
+
+.kyb-status-icon-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.kyb-status-copy {
+  min-width: 0;
+}
+
+.kyb-status-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.kyb-status-sub {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.kyb-status-shield {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.kyb-status-row.is-verified .kyb-status-shield {
+  color: #16a34a;
+}
+
+.kyb-status-row.is-pending .kyb-status-shield {
+  color: #d97706;
+}

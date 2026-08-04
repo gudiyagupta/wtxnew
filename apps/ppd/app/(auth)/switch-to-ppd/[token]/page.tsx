@@ -7,13 +7,17 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 // custom
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/ppd/graphql/mutation/auth';
+import { CREATE_PUSH_NOTIFICATION } from 'apps/ppd/graphql/mutation/query';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
+import { registerUserDeviceOnAuth } from 'apps/ppd/utils/userDevice';
 
 const SwitchToPPD = () => {
   const params = useParams();
   const token = params?.token as string | undefined;
   const [fcmCalled, setFCMCalled] = useState(false);
   const [generateAuthTokenAction] = useMutation(GENERATE_AUTHTOKEN_ACTION);
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
 
   // handle switch seller to ppd
   useEffect(() => {
@@ -56,6 +60,15 @@ const SwitchToPPD = () => {
             
             localStorage.setItem('userName', response?.generateAuthToken?.userName);
             localStorage.setItem('email', response?.generateAuthToken?.email);
+            console.log(
+              '[CHECK] [PPD-SWITCH] switch to PPD success - auth cookies stored, starting device registration'
+            );
+            // register device for push - runs after the tokens are stored and
+            // never gates the redirect below
+            await registerUserDeviceOnAuth(createPushNotification);
+            console.log(
+              '[CHECK] [PPD-SWITCH] device registration finished, redirecting now'
+            );
             // redirect to dashboard
             window.location.href = '/app/dashboard';
           } else {

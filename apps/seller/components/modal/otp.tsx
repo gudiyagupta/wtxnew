@@ -3,7 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
+import { CREATE_PUSH_NOTIFICATION } from '../../graphql/mutation/notifications';
 import { useMutation } from '@apollo/client';
+import { registerUserDeviceOnAuth } from '../../utils/userDevice';
 import OtpInput from 'react-otp-input';
 import Cookies from 'js-cookie';
 import { TRACK_RESEND_OTP, TRACK_VERIFY_OTP } from 'apps/seller/constants';
@@ -19,6 +21,8 @@ interface IProps {
 const OtpPage = ({ backButton, title, email, type = '' }: IProps) => {
   const [verifyOtp] = useMutation(VERIFY_OTP);
   const [sendOtp] = useMutation(SEND_OTP);
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [show, setShow] = useState(false);
@@ -96,6 +100,9 @@ const OtpPage = ({ backButton, title, email, type = '' }: IProps) => {
         });
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirect below
+        await registerUserDeviceOnAuth(createPushNotification);
         window.location.href = '/onboarding';
       }
       setLoading(false);

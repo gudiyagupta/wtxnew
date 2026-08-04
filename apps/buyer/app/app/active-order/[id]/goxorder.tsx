@@ -1170,6 +1170,7 @@ export default function GoxOrder({
           onClose={() => setShowBlockchainModal(false)}
           logs={blockchainLogs}
           loading={blockchainLogsLoading}
+          showCopyTxHash
         />
       )}
 

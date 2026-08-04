@@ -455,12 +455,19 @@ export const CREATE_PUSH_NOTIFICATION = gql`
   mutation CreateUserDevice($input: CreateUserDeviceInput!) {
     createUserDevice(input: $input) {
       data {
-        type
+        arn
+        createdAt
+        id
+        meta
+        name
         token
+        type
+        updatedAt
         userId
+        app
       }
-      message
       success
+      message
     }
   }
 `;

@@ -1,20 +1,27 @@
-// import { FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_MEASURMENTID, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET }  from "../constants/env";
-
-import { FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_MEASURMENTID, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET } from "../constants/env";
-
 importScripts('https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.5.0/firebase-messaging-compat.js');
 
+// This file is served verbatim out of /public: it is never bundled, so it can
+// neither `import` from ../constants/env nor read process.env. A top level
+// `import` here is a SyntaxError in a classic service worker, which makes the
+// whole registration fail and getToken() reject - so the page hands the
+// (public) Firebase web config over on the registration URL instead. See
+// registerMessagingServiceWorker() in apps/ppd/utils/userDevice.ts.
+const swParams = new URL(self.location.href).searchParams;
+
 // Your web app's Firebase configuration
 const firebaseConfig = {
-   apiKey: FIREBASE_API_KEY,
-    authDomain: FIREBASE_AUTH_DOMAIN,
-    projectId: FIREBASE_PROJECT_ID,
-    storageBucket: FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: FIREBASE_MESSAGING_SENDER_ID,
-    appId: FIREBASE_APP_ID,
-    measurementId: FIREBASE_MEASURMENTID
+   apiKey: swParams.get('apiKey'),
+    authDomain: swParams.get('authDomain'),
+    projectId: swParams.get('projectId'),
+    storageBucket: swParams.get('storageBucket'),
+    messagingSenderId: swParams.get('messagingSenderId'),
+    appId: swParams.get('appId'),
+    measurementId: swParams.get('measurementId')
   };
+
+  const PPD_URL = swParams.get('appUrl') || self.location.origin;
+
   firebase.initializeApp(firebaseConfig);
 class CustomPushEvent extends Event {
   constructor(data) {

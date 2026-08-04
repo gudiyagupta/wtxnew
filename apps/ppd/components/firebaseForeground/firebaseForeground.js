@@ -9,10 +9,17 @@ export default function FcmTokenComp() {
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       if (notificationPermissionStatus === 'granted') {
-        const messaging = getMessaging(firebaseApp);
-        const unsubscribe = onMessage(messaging, (payload) =>
-          console.log('Foreground push notification received:', payload)
+        console.log(
+          '[CHECK] [PPD-FCM-FOREGROUND] permission granted - subscribing to foreground messages'
         );
+        const messaging = getMessaging(firebaseApp);
+        const unsubscribe = onMessage(messaging, (payload) => {
+          console.log(
+            '[CHECK] [PPD-FCM-FOREGROUND] foreground push received',
+            payload
+          );
+          console.log('Foreground push notification received:', payload);
+        });
         return () => {
           unsubscribe(); // Unsubscribe from the onMessage event on cleanup
         };
