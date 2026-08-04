@@ -197,7 +197,7 @@ export default function ShipmentTrackingCard({
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmPickupDate] = useMutation(CONFIRM_PICKUP_DATE);
 
-  // Date picker state
+  //Date picker state
   // selectedDate drives the message text (pre-filled from the PO when Buyer supplies
   // materials); fieldDate is what the input itself shows, and only reflects a date the
   // user actively picks in this session — it never starts out holding an inherited value.
