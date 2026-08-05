@@ -25,8 +25,8 @@ function AuthControl() {
     try {
       const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      // reading the cookie is best effort - leave the user as signed out
     }
   }
 
@@ -43,14 +43,9 @@ function AuthControl() {
             deleteUserDeviceId: id,
           },
         });
-      } catch (err) {
+      } catch {
         // never block logout if the device cleanup fails
-        console.log('[CHECK] [PPD-LOGOUT] DeleteUserDevice failed', err);
       }
-    } else {
-      console.warn(
-        '[CHECK] [PPD-LOGOUT] FcmTokenId cookie missing, skipping DeleteUserDevice'
-      );
     }
 
     localStorage.clear();
