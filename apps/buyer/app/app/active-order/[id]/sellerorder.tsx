@@ -770,6 +770,7 @@ export default function SellerOrder({
           onClose={() => setShowBlockchainModal(false)}
           logs={blockchainLogs}
           loading={blockchainLogsLoading}
+          showCopyTxHash
         />
       )}
 

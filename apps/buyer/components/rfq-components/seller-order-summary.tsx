@@ -996,7 +996,7 @@ export default function SellerOrderSummary({
       orderData?.transxOrderDetails?.some(
         (t: { pendingAction?: boolean }) => t?.pendingAction === true
       ));
-  const canChangeTransport = !['DRIVER_CONFIRMED', 'IN_TRANSIT', 'READY_FOR_PICKUP_BUYER', 'DELIVERED'].includes(
+  const canChangeTransport = !['DRIVER_CONFIRMED', 'PROCESSING', 'IN_TRANSIT', 'READY_FOR_PICKUP_BUYER', 'DELIVERED'].includes(
     orderData?.orderStatus
   );
   const pendingActionBusinessName =

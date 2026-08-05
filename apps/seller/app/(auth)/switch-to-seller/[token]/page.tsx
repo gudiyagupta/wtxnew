@@ -7,12 +7,16 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/seller/graphql/mutation/auth';
+import { CREATE_PUSH_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+import { registerUserDeviceOnAuth } from 'apps/seller/utils/userDevice';
 
 const SwitchToSeller = () => {
   const { token } = useParams();
   const [fcmCalled, setFCMCalled] = useState(false);
   const [generateAuthTokenAction] = useMutation(GENERATE_AUTHTOKEN_ACTION);
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
 
   // handle switch ppd to seller
   useEffect(() => {
@@ -54,7 +58,10 @@ const SwitchToSeller = () => {
               secure: true,
             });
             localStorage.setItem('userName', response?.generateAuthToken?.userName);
-            localStorage.setItem('email', response?.generateAuthToken?.email); 
+            localStorage.setItem('email', response?.generateAuthToken?.email);
+            // register device for push - runs after the tokens are stored and
+            // never gates the redirect below
+            await registerUserDeviceOnAuth(createPushNotification);
             // redirect to dashboard
             window.location.href = '/app/dashboard';
           } else {

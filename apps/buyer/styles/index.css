@@ -4686,3 +4686,298 @@ background: rgb(0 0 0);
     padding-bottom: 12px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Mobile landing-page header (signed-out) responsiveness.
+
+   On small screens the signed-out action row (language/currency + Sign In +
+   Create an Account) used to overflow the viewport, which clipped the language
+   dropdown and pushed the logo off-screen, and the header menu strip was cut
+   off on the right. Below 768px the language/currency selector now drops onto
+   its own right-aligned line, and the header menu collapses behind the
+   hamburger that sits to the left of the search bar.
+
+   Everything here is scoped to `max-width: 767.98px` (plus the toggle button
+   styles, which only render on mobile), so the desktop layout is unchanged.
+   --------------------------------------------------------------------------- */
+
+.buyer-mobile-header-bar {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Lets the search bar shrink instead of forcing the row to overflow */
+.buyer-mobile-search-cell {
+  min-width: 0;
+}
+
+.buyer-mobile-menu-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #d7dde8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.buyer-mobile-menu-toggle:focus-visible {
+  outline: 2px solid #9fb7dd;
+  outline-offset: 1px;
+}
+
+/* Phones and tablets: the header action row shares one line with the logo and
+   keeps real gutters between its items — signed out that row is the
+   language/currency selector + Sign In + Create an Account, signed in it is
+   voice search, notifications, messages, profile + the same selector. In both
+   cases the selector is the item that gives up width, so nothing overflows the
+   viewport and gets clipped behind the logo. */
+@media (max-width: 767.98px) {
+  div.buyer-auth-actions,
+  ul.buyer-user-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+    /* Containing block for the language panel below — the selector itself is
+       far too narrow to anchor a 240px menu without running off-screen. */
+    position: relative;
+  }
+
+  /* Gutter between the WTX logo and the action row */
+  .auth_button,
+  ul.buyer-user-actions {
+    margin-left: 16px !important;
+  }
+
+  div.buyer-auth-actions > div.buyer-auth-language,
+  ul.buyer-user-actions > li {
+    min-width: 0;
+    margin-bottom: 0;
+    /* Uneven ms-2/ms-3/ms-4 utilities are replaced by the row's own gap */
+    margin-left: 0 !important;
+  }
+
+  div.buyer-auth-actions > div.buyer-auth-language > li {
+    margin-left: 0 !important;
+    min-width: 0;
+  }
+
+  /* Icons keep their size; only the language selector (last item) shrinks */
+  ul.buyer-user-actions > li {
+    flex: 0 0 auto;
+  }
+
+  ul.buyer-user-actions > li:last-child {
+    flex: 0 1 auto;
+  }
+
+  .buyer-auth-language .buyer-google-translate-custom,
+  .buyer-user-actions .buyer-google-translate-custom {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .buyer-auth-language .buyer-google-translate-custom > svg,
+  .buyer-user-actions .buyer-google-translate-custom > svg {
+    flex: 0 0 auto;
+  }
+
+  /* Only the language name may ellipsise — the currency code stays legible */
+  .buyer-auth-language .buyer-google-translate-toggle-separator,
+  .buyer-auth-language .buyer-google-translate-toggle-currency,
+  .buyer-user-actions .buyer-google-translate-toggle-separator,
+  .buyer-user-actions .buyer-google-translate-toggle-currency {
+    flex: 0 0 auto;
+  }
+
+  /* Sign In / Create an Account keep their intrinsic width on one line */
+  .buyer-auth-actions > a {
+    flex: 0 0 auto;
+  }
+
+  /* Position the panel against the action row rather than the narrow toggle,
+     so it spans the header width and never opens past the viewport edge. */
+  .buyer-auth-language .buyer-google-translate-custom,
+  .buyer-auth-language .buyer-google-translate-dropdown,
+  .buyer-user-actions .buyer-google-translate-custom,
+  .buyer-user-actions .buyer-google-translate-dropdown {
+    position: static;
+  }
+
+  .buyer-auth-language .buyer-google-translate-menu,
+  .buyer-user-actions .buyer-google-translate-menu {
+    left: 0;
+    right: 0;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* Phones: trim the type and gutters so the row still fits at 320px */
+@media (max-width: 575.98px) {
+  div.buyer-auth-actions,
+  ul.buyer-user-actions {
+    gap: 10px !important;
+  }
+
+  .auth_button,
+  ul.buyer-user-actions {
+    margin-left: 10px !important;
+  }
+
+  .buyer-auth-language .buyer-google-translate-custom > svg,
+  .buyer-user-actions .buyer-google-translate-custom > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .buyer-auth-language .buyer-google-translate-toggle,
+  .buyer-user-actions .buyer-google-translate-toggle {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .buyer-auth-actions > a {
+    font-size: 12px;
+  }
+
+  .buyer-auth-actions > a.btn {
+    padding: 4px 10px;
+  }
+}
+
+/* Small phones (iPhone SE and similar): the decorative globe is dropped so
+   the gutters above do not come out of the language label, which would
+   otherwise truncate to "E... - U.". */
+@media (max-width: 399.98px) {
+  .buyer-auth-language .buyer-google-translate-custom,
+  .buyer-user-actions .buyer-google-translate-custom {
+    gap: 0 !important;
+  }
+
+  .buyer-auth-language .buyer-google-translate-custom > svg,
+  .buyer-user-actions .buyer-google-translate-custom > svg {
+    display: none;
+  }
+
+  .buyer-auth-language .buyer-google-translate-toggle,
+  .buyer-user-actions .buyer-google-translate-toggle {
+    padding: 0 6px;
+  }
+
+  .buyer-auth-actions > a.btn {
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Header menu is collapsed behind the hamburger and stacks vertically */
+  nav.buyer-header-menu {
+    display: none !important;
+  }
+
+  nav.buyer-header-menu.buyer-header-menu--open {
+    display: block !important;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  nav.buyer-header-menu--open .buyer-header-menu-inner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+  }
+
+  nav.buyer-header-menu--open .buyer-header-menu-category {
+    width: 100%;
+    margin-right: 0 !important;
+  }
+
+  nav.buyer-header-menu--open .menu-items-container {
+    flex-direction: column !important;
+    align-items: stretch;
+    width: 100%;
+    overflow-x: visible;
+    white-space: normal;
+    padding-bottom: 0;
+  }
+
+  nav.buyer-header-menu--open .nav-item {
+    width: 100%;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  nav.buyer-header-menu--open .nav-item > div,
+  nav.buyer-header-menu--open .buyer-header-menu-category > .dropdown {
+    width: 100%;
+  }
+
+  nav.buyer-header-menu--open .btn.dropdown-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    border-radius: 0;
+    border-bottom: 1px solid #eef1f6;
+  }
+
+  /* Expand submenus inline inside the stacked menu instead of pinning them to
+     hard-coded viewport offsets, which no longer line up once collapsed. */
+  nav.buyer-header-menu.buyer-header-menu--open .dropdown-menu {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    padding-left: 8px;
+  }
+
+  nav.buyer-header-menu.buyer-header-menu--open .subcategory-dropdown {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-height: none;
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Home hero offset follows the compacted mobile launch banner.
+
+   `.layout-margin` is a hard-coded top margin that compensates for the fixed
+   header's height (desktop 14.5rem ≈ its ~230px header; mobile 26/27rem ≈ its
+   ~415px header). Compacting the launch banner below 768px removes roughly
+   117px of that header, so the same amount comes off the offset here — without
+   it the hero would sit ~117px below the header instead of flush against it.
+
+   Scoped through `.new-hero-section-margin` so only the home hero is affected;
+   the base `.layout-margin` rules are left untouched.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .new-hero-section-margin .layout-margin {
+    margin-top: 18.75rem !important;
+  }
+}
+
+@media (max-width: 399.98px) {
+  .new-hero-section-margin .layout-margin {
+    margin-top: 19.75rem !important;
+  }
+}

@@ -85,6 +85,9 @@ export interface RFQDetailsCardProps {
   attachments?: AttachmentItem[];
   businessDetails?: BusinessDetails;
   businessAddress?: BusinessAddress;
+  // Delivery address for the RFQ's own "Delivery Address" section — kept separate
+  // from businessAddress, which drives the header's buyer-card address.
+  deliveryAddressData?: BusinessAddress;
   onViewProfile?: () => void;
   formatDate?: (dateValue: any, format?: string) => string;
   className?: string;
@@ -195,6 +198,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   attachments = [],
   businessDetails,
   businessAddress,
+  deliveryAddressData,
   onViewProfile,
   formatDate = defaultFormatDate,
   className = '',
@@ -400,23 +404,24 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   // For backward compatibility, also provide as string
   const preferredVendorLocation = preferredVendorLocations.join(', ');
 
-  // Extract and format delivery address
+  // Extract and format delivery address. Callers that fetch the RFQ's own delivery
+  // address pass deliveryAddressData explicitly; callers that don't (yet) fall back
+  // to businessAddress, preserving their existing behavior.
+  const resolvedDeliveryAddress = deliveryAddressData || businessAddress;
   const deliveryAddress = isRawDataMode
     ? formatAddress(
-      businessAddress
+      resolvedDeliveryAddress
     )
     : '';
 
-  // Additional delivery address contact details (label, contact, email, default flag)
-  const deliveryAddressLabel = isRawDataMode ? businessAddress?.addressLableName : undefined;
-  const deliveryAddressIsDefault = isRawDataMode ? !!businessAddress?.isDefault : false;
+  // Additional delivery address contact details (contact, email)
   const deliveryContactLine = isRawDataMode
     ? [
-      businessAddress?.contactName || businessAddress?.contactPerson,
-      businessAddress?.phoneNumber || businessAddress?.contactPhone || businessAddress?.phone,
+      resolvedDeliveryAddress?.contactName || resolvedDeliveryAddress?.contactPerson,
+      resolvedDeliveryAddress?.phoneNumber || resolvedDeliveryAddress?.contactPhone || resolvedDeliveryAddress?.phone,
     ].filter(Boolean).join(' | ')
     : '';
-  const deliveryEmail = isRawDataMode ? businessAddress?.email : undefined;
+  const deliveryEmail = isRawDataMode ? resolvedDeliveryAddress?.email : undefined;
 
   const requirementTitle = isRawDataMode
     ? ((rfqDetails as any)?.productName
@@ -570,30 +575,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>
                 Delivery Address
-                {deliveryAddressIsDefault && (
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      marginLeft: '8px',
-                      padding: '2px 8px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      borderRadius: '12px',
-                      background: '#e0f2fe',
-                      color: '#0369a1',
-                      border: '1px solid #bae6fd',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    Default Address
-                  </span>
-                )}
               </h6>
-              {deliveryAddressLabel && (
-                <p className={styles.expandedSectionContent} style={{ fontWeight: 600 }}>
-                  {deliveryAddressLabel}
-                </p>
-              )}
               <p className={styles.expandedSectionContent}>{deliveryAddress}</p>
               {deliveryContactLine && (
                 <p className={styles.expandedSectionContent}>{deliveryContactLine}</p>

@@ -17,6 +17,7 @@ import socialValidationSchema from '../../../validations/socialSignupValidation'
 import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
 import { clearUserData, handleNameBlur, decodeJWTToken } from 'apps/seller/utils/functions';
+import { registerUserDeviceOnAuth } from 'apps/seller/utils/userDevice';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 import { USDA_LOGO } from 'apps/seller/assets';
@@ -33,6 +34,7 @@ import {
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
+import { CREATE_PUSH_NOTIFICATION } from '../../../graphql/mutation/notifications';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { ALERT_ICON } from 'apps/seller/assets';
 import tooltipStyles from './RegisterTooltip.module.css';
@@ -179,6 +181,9 @@ export default function RegisterControl() {
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
 
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
+
   // api - social signup
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
@@ -275,6 +280,9 @@ export default function RegisterControl() {
       });
       setFCMCalled(true);
       clearUserData();
+      // register device for push - runs after the tokens are stored and never
+      // gates the redirect below
+      await registerUserDeviceOnAuth(createPushNotification);
       window.location.href = '/onboarding';
     } else {
       setLoading(false);

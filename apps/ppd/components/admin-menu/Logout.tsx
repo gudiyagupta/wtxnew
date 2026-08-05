@@ -10,15 +10,23 @@ export default function LogoutBtn() {
   const router = useRouter();
 
   const handleLogout = async () =>{
+  // FcmTokenId only exists once CreateUserDevice actually created a record, so
+  // guard it: deleteUserDeviceId is a required String! and an undefined id would
+  // reject before the request is sent, leaving the user stuck signed in.
   const id = Cookies.get("FcmTokenId")
 
-    const data = await deleteFCMToken({
-      variables: {
-        deleteUserDeviceId: id,
-      },
-    });
+    if (id) {
+      try {
+        await deleteFCMToken({
+          variables: {
+            deleteUserDeviceId: id,
+          },
+        });
+      } catch {
+        // never block logout if the device cleanup fails
+      }
+    }
 
-    if (data) {
     const keysToKeep = ["ppdKycCompleteSeen"];
 
     Object.keys(localStorage).forEach((key) => {
@@ -27,10 +35,9 @@ export default function LogoutBtn() {
       }
     });
 
-      clearUserData();
-      Cookies.remove('accessToken');
-      router.push('/');
-    }
+    clearUserData();
+    Cookies.remove('accessToken');
+    router.push('/');
   };
   return (
     <li

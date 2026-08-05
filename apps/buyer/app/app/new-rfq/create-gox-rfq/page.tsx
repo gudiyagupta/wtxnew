@@ -1226,9 +1226,15 @@ const CreateGoxPage = () => {
     });
   };
 
+  // Always generate an id that is not already in use. Deriving it from
+  // packages.length produces duplicate ids once a package has been removed,
+  // which collides the React keys and leaves the cards showing stale numbers.
+  const getNextPackageId = (existing: Package[]) =>
+    existing.reduce((max, pkg) => Math.max(max, pkg.id), 0) + 1;
+
   const handleAddPackage = () => {
     const newPackage: Package = {
-      id: packages.length + 1,
+      id: getNextPackageId(packages),
       packageTypeId: '',
       packageTypeName: '',
       dimensionUnit: 'CM',
@@ -1613,12 +1619,13 @@ const CreateGoxPage = () => {
       !packages[0].numberOfBoxes;
 
     // Create new packages from the array
+    const startId = firstPackageIsEmpty ? 1 : getNextPackageId(packages);
     const newPackages: Package[] = packagesData.map((pkgData, index) => {
       const matchedType = packageTypes.find(
         (t) => t.name.toLowerCase() === pkgData.packageTypeName.toLowerCase()
       );
       return {
-        id: packages.length + index + 1,
+        id: startId + index,
         packageTypeId: matchedType?.id ?? '',
         packageTypeName: matchedType?.name ?? pkgData.packageTypeName,
         dimensionUnit: pkgData.dimensionUnit,

@@ -25,25 +25,33 @@ function AuthControl() {
     try {
       const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      // reading the cookie is best effort - leave the user as signed out
     }
   }
 
   const handleLogout = async () => {
+    // FcmTokenId only exists once CreateUserDevice actually created a record, so
+    // guard it: deleteUserDeviceId is a required String! and an undefined id
+    // would reject before the request is sent, leaving the user signed in.
     const id = Cookies.get('FcmTokenId');
 
-    const data = await deleteFCMToken({
-      variables: {
-        deleteUserDeviceId: id,
-      },
-    });
-    if (data) {
-      localStorage.clear();
-      clearUserData();
-      Cookies.remove('accessToken');
-      router.push('/');
+    if (id) {
+      try {
+        await deleteFCMToken({
+          variables: {
+            deleteUserDeviceId: id,
+          },
+        });
+      } catch {
+        // never block logout if the device cleanup fails
+      }
     }
+
+    localStorage.clear();
+    clearUserData();
+    Cookies.remove('accessToken');
+    router.push('/');
   };
 
   return (

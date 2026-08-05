@@ -5,6 +5,8 @@ import toast from 'react-hot-toast';
 import { VERIFY_OTP, RESEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import FcmTokenComp from '../firebaseForeground/firebaseForeground';
+import { registerUserDeviceOnAuth } from '../../utils/userDevice';
+import { CREATE_PUSH_NOTIFICATION } from '../../graphql/mutation/query';
 import Cookies from 'js-cookie';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_AUTH_OTP_VERIFY } from 'apps/ppd/constants/mix_panel_constant';
@@ -44,6 +46,8 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const [sendOtp] = useMutation(RESEND_OTP, {
     errorPolicy: 'all',
   });
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
@@ -106,12 +110,14 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           expires: 1,
           secure: true,
         });
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirect below
+        await registerUserDeviceOnAuth(createPushNotification);
         window.location.href = '/onboarding';
         // successHandler()
       }
       setLoading(false);
     } catch (err: any) {
-      console.log(err);
       toast.error(err.message);
       setLoading(false);
     }

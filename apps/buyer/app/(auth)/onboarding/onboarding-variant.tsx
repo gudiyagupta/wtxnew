@@ -42,7 +42,6 @@ export default function RegisterControl() {
   const [loading, setLoading] = useState(false);
   const [kycLoading, setKycLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
-  const [fcmCalled, setFCMCalled] = useState(false);
   const [countriesAndStates, setCountriesAndStates] = useState<CountryState[]>(
     []
   );
@@ -377,7 +376,6 @@ export default function RegisterControl() {
         toast.error(data?.buyerOnboarding?.message);
         setLoading(false);
       } else {
-        setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
         Cookies.set('onboardedStatus', "true", {
@@ -534,7 +532,12 @@ export default function RegisterControl() {
 
   return (
     <>
-      {!fcmCalled && <FcmTokenComp />}
+      {/* Onboarding is the landing page of every signup / social / OTP login,
+          i.e. the first authenticated screen those flows reach, so the device is
+          registered here on mount. It was previously gated on `!fcmCalled`,
+          which unmounted it the moment onboarding was submitted. */}
+      <FcmTokenComp />
+
       <MockDashboard />
         <div style={{
           position:"fixed",
@@ -715,6 +718,22 @@ export default function RegisterControl() {
                         />
                       </div>
 
+                      {values.business_type === 'Other' && (
+                        <div className="field-stack mt-2">
+                          <DynamicInput
+                            name="other_reason"
+                            id="other_reason"
+                            label="Enter business type"
+                            placeholder="Enter business type"
+                            isRequired
+                            fullWidth
+                            inputClassName="auth-form-input"
+                            field={{ name: 'other_reason', value: values.other_reason, onChange: handleChange, onBlur: handleBlur }}
+                            form={{ touched, errors } as any}
+                          />
+                        </div>
+                      )}
+
                       <div className="field-stack mt-2">
                         <label className="onboarding-label">Categories of Interest</label>
                         {productCategoriesLoading ? (
@@ -776,7 +795,6 @@ export default function RegisterControl() {
                         disabled={loading || isFormFilled(values)}
                         className="auth-btn-secondary flex-fill"
                         onClick={() => {
-                          setFCMCalled(true);
                           Cookies.set('onboardedStatus', "true", {
                             expires: 1,
                             secure: true,

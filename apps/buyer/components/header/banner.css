@@ -122,3 +122,70 @@
 .text-blue-200 {
   color: rgba(191, 219, 254, 1) !important;
 }
+
+/* ---------------------------------------------------------------------------
+   Mobile/tablet compaction.
+
+   The banner is authored for a two-column desktop layout; once the columns
+   stack on a phone the desktop type scale (h2 headline, h4 subhead, 1.5rem
+   row gutters) made it roughly 320px tall and pushed the page content well
+   below the fold. Below 768px the same content is kept — only the type scale,
+   gutters and padding tighten, plus the blurred decorative circles are
+   dropped since they are invisible at this size anyway.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .banner-bg .container-fluid {
+    padding: 10px 12px !important;
+  }
+
+  .banner-bg .row.g-4 {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+  }
+
+  .banner-bg .row .d-flex {
+    gap: 0.375rem !important;
+    margin-bottom: 0 !important;
+  }
+
+  .banner-bg h1 {
+    font-size: 1.05rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .banner-bg h1 > span + span {
+    margin-top: 2px;
+  }
+
+  .banner-bg .h4 {
+    font-size: 0.95rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  .banner-bg p.small {
+    font-size: 0.7rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .banner-bg svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .banner-bg .circle-1,
+  .banner-bg .circle-2 {
+    display: none;
+  }
+}
+
+@media (max-width: 399.98px) {
+  .banner-bg h1 {
+    font-size: 0.95rem !important;
+  }
+
+  .banner-bg .h4 {
+    font-size: 0.85rem !important;
+  }
+}

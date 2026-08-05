@@ -348,18 +348,7 @@ const price =
     return value === true || value === 'true' || value === 1;
   };
 
-  const renderAddressHeadExtras = (address?: any) => {
-    const label = getAddressLabelName(address);
-    if (!isDefaultAddress(address) && !label) return null;
-    return (
-      <>
-        {isDefaultAddress(address) && (
-          <span className={styles.defaultBadge}>Default Address</span>
-        )}
-        {label && <div className={styles.addressMetaLabel}>{label}</div>}
-      </>
-    );
-  };
+  const renderAddressHeadExtras = (_address?: any) => null;
 
   const renderAddressContactExtras = (address?: any) => {
     const name = getAddressContactNameValue(address);

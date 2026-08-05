@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 import Image from 'next/image';
 
@@ -19,8 +19,9 @@ import {
 import validationSchema from '../../../validations/loginValidation';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
+import { registerUserDeviceOnAuth } from 'apps/ppd/utils/userDevice';
+import { CREATE_PUSH_NOTIFICATION } from 'apps/ppd/graphql/mutation/query';
 import { clearUserData } from 'apps/ppd/utils';
 import {
   MixpanelUserIdentity,
@@ -47,6 +48,8 @@ export default function RegisterControl() {
   const [loginUser] = useMutation(LOGIN_USER, {
     errorPolicy: 'all',
   });
+  // api - register this device for push notifications
+  const [createPushNotification] = useMutation(CREATE_PUSH_NOTIFICATION);
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -57,14 +60,7 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
-  const [accessToken, setAccessToken] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-    errorPolicy: 'all',
-  });
 
   const verifySignInWithSocials = async (body: any) => {
     try {
@@ -106,21 +102,17 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirect below
+        await registerUserDeviceOnAuth(createPushNotification);
         if (data?.socialLogin?.onboardedStatus === false)
           window.location.href = '/onboarding';
         else router.push('/app/dashboard');
       }
-      setAccessToken('');
-    } catch (err) {
-      console.log('err', err);
+    } catch {
+      // social sign in failures leave the user on the login screen
     }
   };
-
-  // useEffect(() => {
-  //   if (data?.verifySocialLogin?.success && accessToken.length) {
-  //     verifySignInWithSocials();
-  //   }
-  // }, [data]);
 
   const validateAuth = () => {
     const loggedIn = Cookies.get('accessToken');
@@ -213,6 +205,9 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        // register device for push - runs after the tokens are stored and never
+        // gates the redirects below
+        await registerUserDeviceOnAuth(createPushNotification);
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href = '/app/dashboard';
         } else {
@@ -223,12 +218,11 @@ export default function RegisterControl() {
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
         setInitialValues({ email: email, password: '' })
-     
+
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
     } catch (err: any) {
-      console.log(err);
       toast.error(err.message);
       setLoading(false);
     }
@@ -353,12 +347,13 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, provider)
                                 .then((data: any) => {
-                                  setAccessToken(data.user.accessToken);
                                   verifySignInWithSocials(data.user.accessToken);
                                 })
-                                .catch((err) => console.log('err', err));
-                            } catch (err) {
-                              console.log('err', err);
+                                .catch(() => {
+                                  // popup dismissed or sign in failed - stay put
+                                });
+                            } catch {
+                              // popup could not be opened - stay on the login screen
                             }
                           }}
                         >
@@ -378,14 +373,13 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, appleProvider)
                                 .then((data: any) => {
-                                  setAccessToken(data.user.accessToken);
                                   verifySignInWithSocials(data.user.accessToken);
                                 })
-                                .catch((error) => {
-                                  console.log(error.message);
+                                .catch(() => {
+                                  // popup dismissed or sign in failed - stay put
                                 });
-                            } catch (err) {
-                              console.log('err', err);
+                            } catch {
+                              // popup could not be opened - stay on the login screen
                             }
                           }}
                         >

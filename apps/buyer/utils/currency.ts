@@ -3,9 +3,8 @@ import { useCurrency } from '../hooks/currencycontext';
 
 const CURRENCY_KEY = 'currency';
 const RATE_KEY = 'conversionRate';
-const FREE_CURRENCY_API_URL =
-  'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_E7gof20wnY5Jw6rnOYMIcGBMG8q09nEWJQuDtrkt';
 const EXCHANGE_RATE_API_URL = `${process.env.NEXT_PUBLIC_HELP_ROUTE_URL}/api/exchange-rate/convert`;
+const CURRENCIES_API_URL = `${process.env.NEXT_PUBLIC_HELP_ROUTE_URL}/api/exchange-rate/currencies`;
 
 // Cache keys for localStorage — one entry per calendar day
 const CACHE_PREFIX = 'wtx_currency_cache_';
@@ -34,13 +33,6 @@ const writeCache = (suffix: string, value: unknown): void => {
   }
 };
 
-const getCurrencyApiUrl = (params?: Record<string, string>): string => {
-  const searchParams = new URLSearchParams(params);
-  return searchParams.toString()
-    ? `${FREE_CURRENCY_API_URL}&${searchParams.toString()}`
-    : FREE_CURRENCY_API_URL;
-};
-
 // Hardcoded currency symbols commented out — symbols are now derived from the API response
 // export const currencySymbols: Record<string, string> = {
 //   USD: '$',
@@ -57,13 +49,7 @@ const getCurrencyApiUrl = (params?: Record<string, string>): string => {
 //Runtime currency symbol map populated from API data
 export const currencySymbols: Record<string, string> = {};
 
-const getDisplayNameFormatter = () => {
-  if (typeof Intl === 'undefined' || typeof Intl.DisplayNames !== 'function') {
-    return null;
-  }
-
-  return new Intl.DisplayNames(['en'], { type: 'currency' });
-};
+type CachedCurrency = { name: string; symbol: string };
 
 // Hardcoded local fallback commented out — currency list is fully handled by the API
 // const getLocalCurrencyFallback = (): Record<string, string> => {
@@ -177,70 +163,55 @@ export const setCurrency = async (currency: string): Promise<void> => {
   await fetchConversionRate(currency);
 };
 
+const isCachedCurrencyMap = (
+  value: Record<string, CachedCurrency> | null
+): value is Record<string, CachedCurrency> =>
+  value !== null &&
+  Object.values(value).every(
+    (entry) => entry && typeof entry === 'object' && typeof entry.name === 'string'
+  );
+
 export const fetchCurrencies = async (): Promise<Record<string, string>> => {
-  // Return today's cached currency list if available
-  const cached = readCache<Record<string, string>>('currencies');
+  // Return today's cached currency list if available (guard against a stale
+  // cache written by a previous version of this function on the same day)
+  const rawCached = readCache<Record<string, CachedCurrency>>('currencies');
+  const cached = isCachedCurrencyMap(rawCached) ? rawCached : null;
   if (cached !== null) {
     // Repopulate the runtime symbol map from cache so it is ready without an API call
-    const currencyNames = getDisplayNameFormatter();
-    Object.keys(cached).forEach((code) => {
+    const result: Record<string, string> = {};
+    Object.entries(cached).forEach(([code, { name, symbol }]) => {
+      result[code] = name;
       if (!currencySymbols[code]) {
-        try {
-          const formatted = new Intl.NumberFormat('en', {
-            style: 'currency',
-            currency: code,
-            maximumFractionDigits: 0,
-          }).format(0);
-          const symbol = formatted.replace(/[\d,.\s]/g, '').trim();
-          currencySymbols[code] = symbol || code;
-        } catch {
-          currencySymbols[code] = code;
-        }
-        if (!cached[code] && currencyNames) {
-          cached[code] = currencyNames.of(code) || code;
-        }
+        currencySymbols[code] = symbol || code;
       }
     });
-    return cached;
+    return result;
   }
 
   try {
-    const data = await fetchJson(getCurrencyApiUrl({ base_currency: 'USD' }));
-    const rates = data?.data;
+    const data = await fetchJson(CURRENCIES_API_URL);
+    const currencies = data?.data;
 
-    if (!rates || typeof rates !== 'object') {
+    if (!currencies || typeof currencies !== 'object') {
       throw new Error('Currency list response was empty.');
     }
 
-    const currencyNames = getDisplayNameFormatter();
+    const result: Record<string, string> = {};
+    const cacheable: Record<string, CachedCurrency> = {};
 
-    const result = Object.keys(rates).reduce(
-      (acc, code) => {
-        const normalizedCode = code.toUpperCase();
-        acc[normalizedCode] =
-          currencyNames?.of(normalizedCode) || normalizedCode;
+    Object.entries(currencies).forEach(([code, details]) => {
+      const normalizedCode = code.toUpperCase();
+      const { name, symbol } = details as { name?: string; symbol?: string };
 
-        // Populate the runtime symbol map using Intl.NumberFormat
-        if (!currencySymbols[normalizedCode]) {
-          try {
-            const formatted = new Intl.NumberFormat('en', {
-              style: 'currency',
-              currency: normalizedCode,
-              maximumFractionDigits: 0,
-            }).format(0);
-            const symbol = formatted.replace(/[\d,.\s]/g, '').trim();
-            currencySymbols[normalizedCode] = symbol || normalizedCode;
-          } catch {
-            currencySymbols[normalizedCode] = normalizedCode;
-          }
-        }
+      result[normalizedCode] = name || normalizedCode;
+      currencySymbols[normalizedCode] = symbol || normalizedCode;
+      cacheable[normalizedCode] = {
+        name: name || normalizedCode,
+        symbol: symbol || normalizedCode,
+      };
+    });
 
-        return acc;
-      },
-      {} as Record<string, string>
-    );
-
-    writeCache('currencies', result);
+    writeCache('currencies', cacheable);
     return result;
   } catch (err) {
     console.error('Error fetching currencies:', err instanceof Error ? err.message : err);

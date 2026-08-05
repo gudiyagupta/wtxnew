@@ -181,3 +181,87 @@
   color: #00C461 !important;
   text-decoration: none !important;
 }
+
+/* ---------------------------------------------------------------------------
+   StorefrontSection — verified-supplier medallion on small screens.
+
+   The badge is w-[280px] below sm and w-[380px] from md up, but the medallion
+   copy inside it is a fixed size authored for the 380px badge. The medallion
+   itself is inset-10, i.e. exactly the 280 - 80 = 200px circle the spinning
+   conic ring draws, so on a phone "Verified Supplier" (24px bold, ~215px wide)
+   spilled past that ring on both sides.
+
+   Scale the medallion contents to the smaller badge. The badge, the rings and
+   the inset-10 medallion are deliberately left alone — the medallion edge and
+   the coloured ring are the same circle, so growing one would push the panel
+   outside the other.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 639.98px) {
+  /* Shield tile */
+  #storefront .w-\[280px\] .h-16 {
+    height: 3.25rem;
+    width: 3.25rem;
+  }
+
+  #storefront .w-\[280px\] .h-16 > svg {
+    height: 1.75rem;
+    width: 1.75rem;
+  }
+
+  /* WTX · Bank-Grade eyebrow */
+  #storefront .w-\[280px\] .tracking-\[0\.3em\] {
+    margin-top: 0.75rem;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+
+  /* Verified Supplier */
+  #storefront .w-\[280px\] .text-2xl {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  /* KYC / KYB Cleared chip */
+  #storefront .w-\[280px\] .tracking-wider {
+    margin-top: 0.625rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 9px;
+  }
+}
+
+/* Very narrow phones: the 280px badge no longer clears the section's px-6
+   gutters (320 - 48 = 272px), so it would be clipped by the section's
+   overflow-hidden. Shrink the badge — aspect-square keeps it round — and step
+   the copy down with it. */
+@media (max-width: 359.98px) {
+  #storefront .w-\[280px\] {
+    width: 15rem;
+  }
+
+  #storefront .w-\[280px\] .h-16 {
+    height: 2.75rem;
+    width: 2.75rem;
+  }
+
+  #storefront .w-\[280px\] .h-16 > svg {
+    height: 1.5rem;
+    width: 1.5rem;
+  }
+
+  #storefront .w-\[280px\] .tracking-\[0\.3em\] {
+    margin-top: 0.5rem;
+    font-size: 8px;
+    letter-spacing: 0.14em;
+  }
+
+  #storefront .w-\[280px\] .text-2xl {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  #storefront .w-\[280px\] .tracking-wider {
+    margin-top: 0.5rem;
+    font-size: 8px;
+  }
+}

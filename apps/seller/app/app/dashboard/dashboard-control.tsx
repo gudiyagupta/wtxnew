@@ -226,7 +226,7 @@ const DashboardControl = () => {
     },
     skip: !currentSeller,
   });
-  const { loading: sellerloading, data: sellerData } = useQuery(GET_USER_DETAILS, {
+  const { data: sellerData } = useQuery(GET_USER_DETAILS, {
     variables: { sellerId: currentSeller },
     skip: !currentSeller,
   });
@@ -366,10 +366,12 @@ const DashboardControl = () => {
     if (isAllowed) window.location.href = '/app/product';
   };
 
-  // Only flag as new user once the profile has actually loaded — before that the
-  // query is skipped (no cookie yet), so default to the skeleton dashboard state
-  const isNewUser =
-    !sellerloading && !!SellerDetail && getKycStatus(SellerDetail?.kyc ?? null);
+  // Match the Flutter seller app: the Get Started onboarding shows purely when the
+  // account has no orders yet (totalOrders === 0), independent of KYC/onboarding
+  // status (KYB is surfaced separately via handleCheckOnboarding + its modal).
+  // Gated on the dashboard query having finished so onboarding never flashes during
+  // load; a null/failed response defaults totalOrders to 0 (treated as a new user).
+  const isNewUser = !isDashboardLoading && totalOrdersCount === 0;
 
   // ── Main render ────────────────────────────────────────────────────────────
   return (

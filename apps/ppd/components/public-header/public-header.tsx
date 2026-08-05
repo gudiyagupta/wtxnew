@@ -29,8 +29,8 @@ export function PublicHeader() {
       // else{
       //   window.location.href = "/login"
       // }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      // reading the cookie is best effort - leave the user as signed out
     }
   }
 
@@ -39,20 +39,28 @@ export function PublicHeader() {
   }, []);
 
   const handleLogout = async () => {
+    // FcmTokenId only exists once CreateUserDevice actually created a record, so
+    // guard it: deleteUserDeviceId is a required String! and an undefined id
+    // would reject before the request is sent, leaving the user signed in.
     const id = Cookies.get("FcmTokenId")
 
-    const data = await deleteFCMToken({
-      variables:{
-          deleteUserDeviceId:id
+    if (id) {
+      try {
+        await deleteFCMToken({
+          variables:{
+              deleteUserDeviceId:id
+          }
+        })
+      } catch {
+        // never block logout if the device cleanup fails
       }
-    })
-    if(data){
-      localStorage.clear()
-      clearUserData()
-      clearAllCookies()
-      Cookies.remove('accessToken')
-      router.push('/')
     }
+
+    localStorage.clear()
+    clearUserData()
+    clearAllCookies()
+    Cookies.remove('accessToken')
+    router.push('/')
   };
 
   return (

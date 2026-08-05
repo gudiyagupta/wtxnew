@@ -10,14 +10,13 @@ import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
 import Cookies from 'js-cookie';
 import AppTopBanner from '../app-promo/AppTopBanner';
-import FcmTokenComp from '../firebaseForeground/firebaseForeground';
 function Header() {
  const [loggedIn, setLoggedIn] = useState<boolean>(false);
-  const [fcmCalled, setFCMCalled] = useState(false);
-  
+
   const pathname = usePathname();
   const [showBanner, setShowBanner] = useState(true);
   const [bannerHeight, setBannerHeight] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
   // Function to check if user is logged in
@@ -76,6 +75,11 @@ function Header() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    // Collapse the mobile header menu whenever the route changes
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const ShowHeaderMenu = (path: string) => {
     const allowedPaths = [
       '/',
@@ -132,7 +136,6 @@ function Header() {
                       alt="WTX Logo"
                       style={{ width: '192px', height: '44px' ,paddingLeft:"7px"}}
                       className="responsive-logo"
-                      onClick={() => setFCMCalled(true)}
                     />
                   </Link>
                   <Link className="d-block d-md-none" href="" 
@@ -162,16 +165,40 @@ function Header() {
               </div>
             </div>
           </div>
-          {pathname !== '/' && (<div className={`d-block d-md-none px-3 mt-2 mb-2`}>
-            <SearchProduct />
-          </div>)}
+          {(pathname !== '/' || ShowHeaderMenu(pathname)) && (
+            <div className={`d-block d-md-none px-3 mt-2 mb-2`}>
+              <div className="d-flex align-items-center gap-2 buyer-mobile-header-bar">
+                {/* Hamburger sits to the left of the search bar and toggles the
+                    header menu, which is collapsed on mobile widths. */}
+                {ShowHeaderMenu(pathname) && (
+                  <button
+                    type="button"
+                    className="buyer-mobile-menu-toggle"
+                    aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                    aria-expanded={mobileMenuOpen}
+                    onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  >
+                    <i
+                      className={`bi ${mobileMenuOpen ? 'bi-x-lg' : 'bi-list'}`}
+                    />
+                  </button>
+                )}
+                {pathname !== '/' && (
+                  <div className="flex-grow-1 buyer-mobile-search-cell">
+                    <SearchProduct />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
             <HeaderMenu />
           )} */}
-          {ShowHeaderMenu(pathname) && <HeaderMenu />}
+          {ShowHeaderMenu(pathname) && (
+            <HeaderMenu isMobileOpen={mobileMenuOpen} />
+          )}
         </header>
       </div>
-      {fcmCalled && <FcmTokenComp />}
     </div>
   );
 }

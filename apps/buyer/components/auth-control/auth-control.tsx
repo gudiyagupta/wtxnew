@@ -155,9 +155,9 @@ function AuthControl() {
               {pathname !== '/' && <div className="d-none d-md-block ms-4 w-50 ms-lg-18 px-2">
                 <SearchProduct />
               </div>}
-              <div className="d-flex align-items-center gap-3">
+              <div className="d-flex align-items-center gap-3 buyer-auth-actions">
                 {/* Language Selector */}
-                <div className='list-unstyled'>
+                <div className='list-unstyled buyer-auth-language'>
 
                 <LanguageDropdown/>
                 </div>

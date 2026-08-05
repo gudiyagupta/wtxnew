@@ -7,6 +7,7 @@ import { PageStepWrapper } from 'apps/seller/components';
 import StepOneOnboarding from './StepOneOnboarding';
 import StepTwoOnboarding from './StepTwoOnboarding';
 import StepThreeOnboarding from './StepThreeOnboarding';
+import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 // api
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { GET_CONSENT } from 'apps/seller/graphql/mutation/auth';
@@ -147,6 +148,12 @@ const OnboardingPage = () => {
 
   return (
     <>
+      {/* Onboarding is the landing page of every signup / social / OTP login,
+          i.e. the first authenticated screen those flows reach, so the device is
+          registered here on mount as well. The call de-duplicates itself against
+          the one the auth screen already made for this session. */}
+      <FcmTokenComp />
+
       <PageStepWrapper
         currentStep={step}
         totalSteps={totalSteps}

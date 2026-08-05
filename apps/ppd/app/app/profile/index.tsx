@@ -156,7 +156,6 @@ const ProfileControl = () => {
         toast.error(response?.data?.removePayxAccountByIndex?.message);
       }
     } catch (err: any) {
-      console.error('PayX link error:', err);
       toast.error(err?.message || 'Error linking PayX account');
     } finally {
       setIsLoading(false);
@@ -219,7 +218,6 @@ const ProfileControl = () => {
         );
       }
     } catch (err: any) {
-      console.error('upload error', err);
       toast.error(err?.message || 'Something went wrong', {
         id: toastId,
       });
@@ -258,7 +256,9 @@ const ProfileControl = () => {
         }));
         setCountrieesList(mappedCountries);
       })
-      .catch((error) => console.log('error', error));
+      .catch(() => {
+        // the country list is optional - leave it empty when the fetch fails
+      });
     // Get list of countries and states logic end here
   }, []);
 
@@ -271,13 +271,22 @@ const ProfileControl = () => {
       if (response?.switchToSellerProfile?.generateAuthToken) {
         const generateAuthToken =
           response?.switchToSellerProfile?.generateAuthToken;
+        // FcmTokenId only exists once CreateUserDevice actually created a record,
+        // so guard it: deleteUserDeviceId is a required String! and an undefined
+        // id would reject before the request is sent, blocking the switch.
         const id = Cookies.get('FcmTokenId');
 
-        await deleteFCMToken({
-          variables: {
-            deleteUserDeviceId: id,
-          },
-        });
+        if (id) {
+          try {
+            await deleteFCMToken({
+              variables: {
+                deleteUserDeviceId: id,
+              },
+            });
+          } catch {
+            // never block the profile switch if the device cleanup fails
+          }
+        }
 
         window.localStorage.clear();
         Cookies.remove('accessToken');
@@ -380,7 +389,6 @@ const ProfileControl = () => {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
         } catch (linkError: any) {
-          console.error('PayX link error:', linkError);
           toast.error(linkError?.message || 'Error linking PayX account');
         }
       } else {
@@ -388,7 +396,6 @@ const ProfileControl = () => {
         setOpenPayXLoginModal(false);
       }
     } catch (err: any) {
-      console.error('PayX login error:', err);
       toast.error(err?.message || 'Error signing in to PayX');
     } finally {
       setpayxLoading(false);
@@ -427,7 +434,6 @@ const ProfileControl = () => {
         toast.error(response?.data?.unlinkPayxAccount?.message);
       }
     } catch (err: any) {
-      console.error('PayX unlink error:', err);
       toast.error(err?.message || 'Error unlinking PayX account');
     } finally {
       setIsLoading(false);

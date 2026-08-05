@@ -101,20 +101,26 @@ const SellerController = () => {
     getBuyerID();
   }, []);
   const handleLogout = async () => {
+    // delete fcm token (same as ppd side)
     const id = Cookies.get('FcmTokenId');
-    const data = await deleteUserDevice({
-      variables: {
-        deleteUserDeviceId: id,
-      },
-    });
-
-    if (data) {
-      // Auth.signOut()
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-      clearAllCookies();
-      window.location.href = '/login';
+    if (id) {
+      try {
+        await deleteUserDevice({
+          variables: {
+            deleteUserDeviceId: id,
+          },
+        });
+      } catch (err) {
+        // never block logout if the device cleanup fails
+        console.log(err);
+      }
     }
+
+    // Auth.signOut()
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    clearAllCookies();
+    window.location.href = '/login';
   };
   const MarkNotificationRead = async (
     AllRead: any,
