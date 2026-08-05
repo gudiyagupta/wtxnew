@@ -156,7 +156,6 @@ const ProfileControl = () => {
         toast.error(response?.data?.removePayxAccountByIndex?.message);
       }
     } catch (err: any) {
-      console.error('PayX link error:', err);
       toast.error(err?.message || 'Error linking PayX account');
     } finally {
       setIsLoading(false);
@@ -219,7 +218,6 @@ const ProfileControl = () => {
         );
       }
     } catch (err: any) {
-      console.error('upload error', err);
       toast.error(err?.message || 'Something went wrong', {
         id: toastId,
       });
@@ -258,7 +256,9 @@ const ProfileControl = () => {
         }));
         setCountrieesList(mappedCountries);
       })
-      .catch((error) => console.log('error', error));
+      .catch(() => {
+        // the country list is optional - leave it empty when the fetch fails
+      });
     // Get list of countries and states logic end here
   }, []);
 
@@ -283,14 +283,9 @@ const ProfileControl = () => {
                 deleteUserDeviceId: id,
               },
             });
-          } catch (err) {
+          } catch {
             // never block the profile switch if the device cleanup fails
-            console.log('[CHECK] [PPD-SWITCH] DeleteUserDevice failed', err);
           }
-        } else {
-          console.warn(
-            '[CHECK] [PPD-SWITCH] FcmTokenId cookie missing, skipping DeleteUserDevice'
-          );
         }
 
         window.localStorage.clear();
@@ -394,7 +389,6 @@ const ProfileControl = () => {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
         } catch (linkError: any) {
-          console.error('PayX link error:', linkError);
           toast.error(linkError?.message || 'Error linking PayX account');
         }
       } else {
@@ -402,7 +396,6 @@ const ProfileControl = () => {
         setOpenPayXLoginModal(false);
       }
     } catch (err: any) {
-      console.error('PayX login error:', err);
       toast.error(err?.message || 'Error signing in to PayX');
     } finally {
       setpayxLoading(false);
@@ -441,7 +434,6 @@ const ProfileControl = () => {
         toast.error(response?.data?.unlinkPayxAccount?.message);
       }
     } catch (err: any) {
-      console.error('PayX unlink error:', err);
       toast.error(err?.message || 'Error unlinking PayX account');
     } finally {
       setIsLoading(false);

@@ -29,8 +29,8 @@ export function PublicHeader() {
       // else{
       //   window.location.href = "/login"
       // }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      // reading the cookie is best effort - leave the user as signed out
     }
   }
 
@@ -51,14 +51,9 @@ export function PublicHeader() {
               deleteUserDeviceId:id
           }
         })
-      } catch (err) {
+      } catch {
         // never block logout if the device cleanup fails
-        console.log('[CHECK] [PPD-LOGOUT] DeleteUserDevice failed', err);
       }
-    } else {
-      console.warn(
-        '[CHECK] [PPD-LOGOUT] FcmTokenId cookie missing, skipping DeleteUserDevice'
-      );
     }
 
     localStorage.clear()

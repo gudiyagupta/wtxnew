@@ -102,22 +102,15 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
-        console.log(
-          '[CHECK] [PPD-LOGIN] social sign in success - auth cookies stored, starting device registration'
-        );
         // register device for push - runs after the tokens are stored and never
         // gates the redirect below
         await registerUserDeviceOnAuth(createPushNotification);
-        console.log(
-          '[CHECK] [PPD-LOGIN] social sign in - device registration finished, redirecting'
-        );
         if (data?.socialLogin?.onboardedStatus === false)
           window.location.href = '/onboarding';
         else router.push('/app/dashboard');
       }
-    } catch (err) {
-      console.log('[CHECK] [PPD-LOGIN] social sign in threw', err);
-      console.log('err', err);
+    } catch {
+      // social sign in failures leave the user on the login screen
     }
   };
 
@@ -174,7 +167,6 @@ export default function RegisterControl() {
     setLoading(true);
     const { email, password } = values;
     try {
-      console.log('[CHECK] [PPD-LOGIN] calling PpdSignin API');
       const { data } = await loginUser({
         variables: {
           input: {
@@ -182,10 +174,6 @@ export default function RegisterControl() {
             password,
           },
         },
-      });
-      console.log('[CHECK] [PPD-LOGIN] PpdSignin API responded', {
-        success: data?.ppdSignin?.success,
-        message: data?.ppdSignin?.message,
       });
       MixpanelUserIdentity(data?.ppdSignin?.userId)
       trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
@@ -217,19 +205,9 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
-        console.log(
-          '[CHECK] [PPD-LOGIN] PpdSignin success - auth cookies stored, starting device registration',
-          {
-            userId: Cookies.get('userId') || 'MISSING',
-            accessTokenPresent: Boolean(Cookies.get('accessToken')),
-          }
-        );
         // register device for push - runs after the tokens are stored and never
         // gates the redirects below
         await registerUserDeviceOnAuth(createPushNotification);
-        console.log(
-          '[CHECK] [PPD-LOGIN] device registration finished, redirecting now'
-        );
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href = '/app/dashboard';
         } else {
@@ -237,13 +215,6 @@ export default function RegisterControl() {
         }
         setLoading(false);
       } else {
-        console.log(
-          '[CHECK] [PPD-LOGIN] PpdSignin failed - no device registration will run',
-          {
-            message: data?.ppdSignin?.message,
-            isEmailVerified: data?.ppdSignin?.isEmailVerified,
-          }
-        );
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
         setInitialValues({ email: email, password: '' })
@@ -252,8 +223,6 @@ export default function RegisterControl() {
         setLoading(false);
       }
     } catch (err: any) {
-      console.log('[CHECK] [PPD-LOGIN] PpdSignin threw', err);
-      console.log(err);
       toast.error(err.message);
       setLoading(false);
     }
@@ -380,9 +349,11 @@ export default function RegisterControl() {
                                 .then((data: any) => {
                                   verifySignInWithSocials(data.user.accessToken);
                                 })
-                                .catch((err) => console.log('err', err));
-                            } catch (err) {
-                              console.log('err', err);
+                                .catch(() => {
+                                  // popup dismissed or sign in failed - stay put
+                                });
+                            } catch {
+                              // popup could not be opened - stay on the login screen
                             }
                           }}
                         >
@@ -404,11 +375,11 @@ export default function RegisterControl() {
                                 .then((data: any) => {
                                   verifySignInWithSocials(data.user.accessToken);
                                 })
-                                .catch((error) => {
-                                  console.log(error.message);
+                                .catch(() => {
+                                  // popup dismissed or sign in failed - stay put
                                 });
-                            } catch (err) {
-                              console.log('err', err);
+                            } catch {
+                              // popup could not be opened - stay on the login screen
                             }
                           }}
                         >

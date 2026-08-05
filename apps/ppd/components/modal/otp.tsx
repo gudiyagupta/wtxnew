@@ -84,10 +84,6 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
         onboardStatus: data?.signupOtpVerify?.onboardedStatus,
       });
       if (!data?.signupOtpVerify?.success) {
-        console.log(
-          '[CHECK] [PPD-OTP] OTP verify failed - no device registration will run',
-          data?.signupOtpVerify?.message
-        );
         toast.error(data?.signupOtpVerify?.message);
       } else {
         setFCMCalled(true);
@@ -114,21 +110,14 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           expires: 1,
           secure: true,
         });
-        console.log(
-          '[CHECK] [PPD-OTP] OTP verified - auth cookies stored, starting device registration'
-        );
         // register device for push - runs after the tokens are stored and never
         // gates the redirect below
         await registerUserDeviceOnAuth(createPushNotification);
-        console.log(
-          '[CHECK] [PPD-OTP] device registration finished, redirecting now'
-        );
         window.location.href = '/onboarding';
         // successHandler()
       }
       setLoading(false);
     } catch (err: any) {
-      console.log(err);
       toast.error(err.message);
       setLoading(false);
     }

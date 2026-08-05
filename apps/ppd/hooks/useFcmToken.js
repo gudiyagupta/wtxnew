@@ -20,18 +20,9 @@ const useFcmToken = () => {
     const retrieveToken = async () => {
       // Passive mount: the authentication screens already register the device for
       // the current session, so this only fills the gap when they could not.
-      console.log(
-        '[CHECK] [PPD-FCM-HOOK] useFcmToken mounted - starting passive device registration'
-      );
       const { permission, token: currentToken } = await registerUserDevice(
         createPushNotification
       );
-      console.log('[CHECK] [PPD-FCM-HOOK] passive registration finished', {
-        permission,
-        fcmToken: currentToken
-          ? `${currentToken.slice(0, 12)}... (len ${currentToken.length})`
-          : 'EMPTY',
-      });
       setNotificationPermissionStatus(permission);
       if (currentToken) setToken(currentToken);
     };

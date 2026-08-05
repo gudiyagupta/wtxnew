@@ -24,41 +24,6 @@ import {
  * failure never gates navigation.
  */
 
-// Every log in this flow is prefixed '[CHECK]' so the whole
-// login -> permission -> service worker -> FCM token -> CreateUserDevice chain can
-// be filtered in the browser console with a single search for "[CHECK]".
-const LOG = '[CHECK] [PPD-DEVICE]';
-
-// Tokens are credentials - log only enough to tell "present/absent/changed" apart.
-const preview = (value?: string | null) =>
-  value ? `${value.slice(0, 12)}... (len ${value.length})` : 'EMPTY';
-
-// A rejected CreateUserDevice arrives as an ApolloError whose useful parts sit on
-// three different properties: the server's GraphQL errors, the HTTP layer (status
-// code) and the raw response body. On an HTTP 400 the reason is in
-// networkError.result, which `console.log(error)` alone does not show - so print
-// all of them and keep the whole chain diagnosable from the console.
-const describeApolloError = (error: any) => ({
-  message: error?.message,
-  graphQLErrors: (error?.graphQLErrors || []).map((graphQLError: any) => ({
-    message: graphQLError?.message,
-    path: graphQLError?.path,
-    code: graphQLError?.extensions?.code,
-    extensions: graphQLError?.extensions,
-  })),
-  networkError: error?.networkError
-    ? {
-        message: error?.networkError?.message,
-        statusCode: error?.networkError?.statusCode,
-        // server validation messages for a 4xx live here
-        result: error?.networkError?.result,
-        bodyText: error?.networkError?.bodyText,
-      }
-    : null,
-  clientErrors: error?.clientErrors,
-  protocolErrors: error?.protocolErrors,
-});
-
 // Client generated device id, formatted "PPD:<uuidv4>" - a fresh id per login,
 // not a hardware id. DeleteUserDevice on logout deletes this same id.
 const createDeviceId = () => {
@@ -116,52 +81,31 @@ const runRegistration = async (
 ): Promise<RegisterResult> => {
   const result: RegisterResult = { permission: '', token: '' };
 
-  console.log(`${LOG} STEP 1/9 - registration started`, { force });
-
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-    console.log(
-      `${LOG} STEP 1/9 - ABORT: no window or no serviceWorker support in this browser`
-    );
     return result;
   }
 
   try {
     // Request notification permission
-    console.log(`${LOG} STEP 2/9 - requesting notification permission`, {
-      current: Notification.permission,
-    });
     const permission = await Notification.requestPermission();
     result.permission = permission;
-    console.log(`${LOG} STEP 3/9 - notification permission =`, permission);
 
     if (permission !== 'granted') {
-      console.log(
-        `${LOG} STEP 3/9 - ABORT: permission is "${permission}", so no FCM token can be issued and CreateUserDevice will NOT be called`
-      );
+      // no FCM token can be issued, so CreateUserDevice is not called
       return result;
     }
 
     // Resolving the push token is the failure-prone half of this flow (service
     // worker registration, VAPID key, network). It gets its own try/catch so a
-    // failure is logged but still falls through to CreateUserDevice below - a
-    // throw here used to skip device registration entirely, leaving no trace of
-    // the call in the network tab.
+    // failure still falls through to CreateUserDevice below - a throw here used
+    // to skip device registration entirely, leaving no trace of the call in the
+    // network tab.
     let currentToken = '';
     try {
       const messaging = getMessaging(firebaseApp);
 
-      console.log(
-        `${LOG} STEP 4/9 - registering firebase messaging service worker`,
-        { scope: MESSAGING_SW_SCOPE }
-      );
       const serviceWorkerRegistration = await registerMessagingServiceWorker();
-      console.log(`${LOG} STEP 5/9 - service worker registered`, {
-        scope: serviceWorkerRegistration?.scope,
-      });
 
-      console.log(`${LOG} STEP 6/9 - calling firebase getToken()`, {
-        vapidKeyPresent: Boolean(FIREBASR_VAPID_KEY),
-      });
       currentToken = await getToken(messaging, {
         vapidKey: FIREBASR_VAPID_KEY, // Replace with your Firebase project's VAPID key
         serviceWorkerRegistration,
@@ -169,24 +113,9 @@ const runRegistration = async (
 
       if (currentToken) {
         result.token = currentToken;
-        console.log(
-          `${LOG} STEP 7/9 - FCM token received:`,
-          preview(currentToken)
-        );
-      } else {
-        console.log(
-          `${LOG} STEP 7/9 - getToken() returned no token; continuing to CreateUserDevice with token=null`
-        );
-        console.log(
-          'No registration token available. Request permission to generate one.'
-        );
       }
-    } catch (error) {
-      console.log(
-        `${LOG} STEP 7/9 - getToken() failed; continuing to CreateUserDevice with token=null`,
-        error
-      );
-      console.log('Error retrieving token:', error);
+    } catch {
+      // continue to CreateUserDevice with token=null
     }
 
     // CreateUserDevice is a post-login call: userId is the payload and the stored
@@ -194,25 +123,14 @@ const runRegistration = async (
     // is not signed in instead of sending an empty userId.
     const userId = Cookies.get('userId');
     const accessToken = Cookies.get('accessToken');
-    console.log(`${LOG} STEP 8/9 - auth data check`, {
-      userId: userId || 'MISSING',
-      accessToken: preview(accessToken),
-      existingFcmTokenId: Cookies.get('FcmTokenId') || 'NONE',
-    });
     if (!userId || !accessToken) {
-      console.log(
-        `${LOG} STEP 8/9 - ABORT: user is not signed in, CreateUserDevice will NOT be called`
-      );
-      console.log('Skipping CreateUserDevice: user is not signed in');
+      // user is not signed in, so CreateUserDevice is not called
       return result;
     }
 
     // A device record already exists for this session and no auth event asked
     // for a new one.
     if (!force && Cookies.get('FcmTokenId')) {
-      console.log(
-        `${LOG} STEP 8/9 - SKIP: this session already registered a device (force=false), CreateUserDevice will NOT be called`
-      );
       return result;
     }
 
@@ -228,19 +146,8 @@ const runRegistration = async (
         type: 'WEB',
         userId: userId,
       };
-      console.log(`${LOG} STEP 9/9 - calling CreateUserDevice with payload`, {
-        ...input,
-        token: preview(input.token),
-      });
-
       const { data } = await createPushNotification({
         variables: { input },
-      });
-
-      console.log(`${LOG} STEP 9/9 - CreateUserDevice response`, {
-        success: data?.createUserDevice?.success,
-        message: data?.createUserDevice?.message,
-        data: data?.createUserDevice?.data,
       });
 
       // Store the device id only once the record actually exists - logout reads
@@ -250,30 +157,12 @@ const runRegistration = async (
           expires: 1,
           secure: true,
         });
-        console.log(
-          `${LOG} DONE - device registered successfully, FcmTokenId=${id}`
-        );
-      } else {
-        console.log(
-          `${LOG} STEP 9/9 - CreateUserDevice returned success=false`,
-          data?.createUserDevice?.message
-        );
-        console.log(
-          'Create User Device Error:-',
-          data?.createUserDevice?.message
-        );
       }
-    } catch (error) {
+    } catch {
       // device registration is best effort - it must never block the user
-      console.log(
-        `${LOG} STEP 9/9 - CreateUserDevice failed`,
-        describeApolloError(error)
-      );
-      console.log('Create User Device Error:-', error);
     }
-  } catch (error) {
-    console.log(`${LOG} registration failed`, error);
-    console.log('Error retrieving token:', error);
+  } catch {
+    // registration is best effort - never surface a failure to the caller
   }
 
   return result;
@@ -296,9 +185,7 @@ export const registerUserDevice = (
   { force = false }: { force?: boolean } = {}
 ): Promise<RegisterResult> => {
   if (pendingRegistration && !force) {
-    console.log(
-      `${LOG} reusing the registration already in flight (force=false)`
-    );
+    // reuse the registration already in flight
     return pendingRegistration;
   }
 
@@ -324,33 +211,21 @@ export const registerUserDevice = (
  * held back by it.
  */
 export const registerUserDeviceOnAuth = async (createPushNotification: any) => {
-  console.log(`${LOG} auth event - device registration requested`);
-
   if (typeof window === 'undefined' || typeof Notification === 'undefined') {
-    console.log(
-      `${LOG} auth event - ABORT: Notification API unavailable in this environment`
-    );
     return;
   }
 
   // Permission has not been answered yet: the browser prompt would block the
   // redirect for as long as the user ignores it, so let it run detached.
   if (Notification.permission !== 'granted') {
-    console.log(
-      `${LOG} auth event - permission is "${Notification.permission}", running registration detached so the prompt cannot hold up the redirect`
-    );
     registerUserDevice(createPushNotification, { force: true });
     return;
   }
 
   // Permission is already granted, so this is a non-interactive round trip.
   // Still capped, so a stalled service worker can never hold up the redirect.
-  console.log(
-    `${LOG} auth event - permission already granted, awaiting registration (2.5s cap)`
-  );
   await Promise.race([
     registerUserDevice(createPushNotification, { force: true }),
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
-  console.log(`${LOG} auth event - registration awaited, continuing redirect`);
 };

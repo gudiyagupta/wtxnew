@@ -22,14 +22,9 @@ export default function LogoutBtn() {
             deleteUserDeviceId: id,
           },
         });
-      } catch (err) {
+      } catch {
         // never block logout if the device cleanup fails
-        console.log('[CHECK] [PPD-LOGOUT] DeleteUserDevice failed', err);
       }
-    } else {
-      console.warn(
-        '[CHECK] [PPD-LOGOUT] FcmTokenId cookie missing, skipping DeleteUserDevice'
-      );
     }
 
     const keysToKeep = ["ppdKycCompleteSeen"];

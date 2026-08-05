@@ -60,15 +60,9 @@ const SwitchToPPD = () => {
             
             localStorage.setItem('userName', response?.generateAuthToken?.userName);
             localStorage.setItem('email', response?.generateAuthToken?.email);
-            console.log(
-              '[CHECK] [PPD-SWITCH] switch to PPD success - auth cookies stored, starting device registration'
-            );
             // register device for push - runs after the tokens are stored and
             // never gates the redirect below
             await registerUserDeviceOnAuth(createPushNotification);
-            console.log(
-              '[CHECK] [PPD-SWITCH] device registration finished, redirecting now'
-            );
             // redirect to dashboard
             window.location.href = '/app/dashboard';
           } else {
@@ -78,8 +72,8 @@ const SwitchToPPD = () => {
               window.location.href = '/login';
             }, 2000);
           }
-        } catch (error) {
-          console.error('Error fetching auth token:', error);
+        } catch {
+          // fall back to the login screen when the token cannot be exchanged
           setTimeout(() => {
             window.location.href = '/login';
           }, 2000);
