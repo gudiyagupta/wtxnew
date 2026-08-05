@@ -10,6 +10,21 @@ query ListTicket($sortOrder: searchTicket, $filters: filtersInput) {
   }
 }
 `
+export const GET_TICKET_STATUS_COUNTS = gql`
+query GetTicketStatusCounts {
+  getTicketStatusCounts {
+    success
+    message
+    totalCount
+    statusCounts {
+      pending
+      open
+      solved
+      closed
+    }
+  }
+}
+`
 
 export const ADD_MANUAL_BANK = gql`
   mutation AddBankAccount($input: AddBankAccountInput!) {
@@ -117,6 +132,12 @@ export const GET_TRANSACTIONS = gql`
       referenceId
       image
       paymentBy
+    }
+    pagination {
+      totalCount
+      hasMore
+      limit
+      skip
     }
   }
 }

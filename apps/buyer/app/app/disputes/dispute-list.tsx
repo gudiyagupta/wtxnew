@@ -15,7 +15,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 // custom
 import { tableRowVariants, cardVariants, gridContainerVariants, zeroResultsVariants, filterDrawerVariants, filterOverlayVariants } from 'apps/buyer/utils/motionVariants';
 import CreateRequestModal from './CreateRequestModal';
-import { capitalizeString, formatDate } from 'apps/buyer/utils/functions';
+import {
+  capitalizeString,
+  formatLocalDate,
+} from 'apps/buyer/utils/functions';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 // api
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
@@ -551,6 +554,7 @@ const DisputeList = () => {
                 </button>
               </div>
 
+              <div className={styles.filterModalBody}>
               <div className={styles.filterSection}>
                 <p className={styles.filterSectionTitle}>Sort Order</p>
                 <div className={styles.filterRadioList}>
@@ -630,6 +634,7 @@ const DisputeList = () => {
                     </label>
                   ))}
                 </div>
+              </div>
               </div>
 
               <div className={styles.filterFooter}>
@@ -734,7 +739,7 @@ const DisputeList = () => {
                             {/* Created On */}
                             <td>
                               {ticket?.created_at
-                                ? formatDate(ticket?.created_at)
+                                ? formatLocalDate(ticket?.created_at)
                                 : 'N/A'}
                             </td>
                             {/* action */}

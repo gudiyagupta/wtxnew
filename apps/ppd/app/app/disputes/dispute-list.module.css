@@ -162,6 +162,9 @@
 
 .filterModal {
   width: min(440px, 100%);
+  /* never taller than the viewport — the body scrolls instead */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   background: #ffffff;
   border-radius: 18px;
   padding: 18px;
@@ -170,10 +173,23 @@
   flex-direction: column;
   gap: 8px;
   position: relative;
+  overflow: hidden;
   z-index: 60000001;
 }
 
+/* scrollable region between the pinned header and footer */
+.filterModalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+
 .filterModalHeader {
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -243,6 +259,7 @@
   border-top: 1px solid #e5e7eb;
   padding-top: 12px;
   margin-top: 6px;
+  flex: 0 0 auto;
 }
 
 .filterResetButton {

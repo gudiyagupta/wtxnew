@@ -157,45 +157,46 @@ const createProductValidation = yup.object({
         .required('At least one health certificate is required'),
     otherwise: (schema) => schema.notRequired(),
   }),
-  livestockPickupStartDate: yup.string().when('selectedProductType', {
-    is: 'Livestock',
-    then: (schema) =>
-      schema
-        .required('Pickup window start date is required')
-        .test(
-          'pickup-start-not-past',
-          'Pickup window start date cannot be in the past',
-          function (value) {
-            if (!value) return true;
-            const selectedDate = moment(value).startOf('day');
-            const today = moment().startOf('day');
-            return !selectedDate.isBefore(today);
-          }
-        ),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  livestockPickupEndDate: yup.string().when(
-    ['selectedProductType', 'livestockPickupStartDate'],
-    {
-      is: (selectedProductType) => selectedProductType === 'Livestock',
-      then: (schema) =>
-        schema
-          .required('Pickup window end date is required')
-          .test(
-            'pickup-end-after-start',
-            'Pickup window end date cannot be before start date',
-            function (value) {
-              if (!value) return true;
-              const { livestockPickupStartDate } = this.parent;
-              if (!livestockPickupStartDate) return true;
-              const startDate = moment(livestockPickupStartDate).startOf('day');
-              const endDate = moment(value).startOf('day');
-              return !endDate.isBefore(startDate);
-            }
-          ),
-      otherwise: (schema) => schema.notRequired(),
-    }
-  ),
+  // Pickup window dates replaced by expected pick up duration (min/maxDuration) for Livestock
+  // livestockPickupStartDate: yup.string().when('selectedProductType', {
+  //   is: 'Livestock',
+  //   then: (schema) =>
+  //     schema
+  //       .required('Pickup window start date is required')
+  //       .test(
+  //         'pickup-start-not-past',
+  //         'Pickup window start date cannot be in the past',
+  //         function (value) {
+  //           if (!value) return true;
+  //           const selectedDate = moment(value).startOf('day');
+  //           const today = moment().startOf('day');
+  //           return !selectedDate.isBefore(today);
+  //         }
+  //       ),
+  //   otherwise: (schema) => schema.notRequired(),
+  // }),
+  // livestockPickupEndDate: yup.string().when(
+  //   ['selectedProductType', 'livestockPickupStartDate'],
+  //   {
+  //     is: (selectedProductType) => selectedProductType === 'Livestock',
+  //     then: (schema) =>
+  //       schema
+  //         .required('Pickup window end date is required')
+  //         .test(
+  //           'pickup-end-after-start',
+  //           'Pickup window end date cannot be before start date',
+  //           function (value) {
+  //             if (!value) return true;
+  //             const { livestockPickupStartDate } = this.parent;
+  //             if (!livestockPickupStartDate) return true;
+  //             const startDate = moment(livestockPickupStartDate).startOf('day');
+  //             const endDate = moment(value).startOf('day');
+  //             return !endDate.isBefore(startDate);
+  //           }
+  //         ),
+  //     otherwise: (schema) => schema.notRequired(),
+  //   }
+  // ),
   livestockLoadingFacilityAvailable: yup.string().when('selectedProductType', {
     is: 'Livestock',
     then: (schema) => schema.required('Loading Facility availability is required'),
@@ -213,24 +214,17 @@ const createProductValidation = yup.object({
       schema.oneOf([true], 'Please confirm the health status declaration'),
     otherwise: (schema) => schema.notRequired(),
   }),
-  minDuration: yup.number().when('selectedProductType', {
-    is: (selectedProductType) => selectedProductType !== 'Livestock',
-    then: (schema) =>
-      schema
-        .required('Required')
-        .min(1, 'The hours should be at least 1')
-        .max(999, 'The hours should be below 999'),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  maxDuration: yup.number().when('selectedProductType', {
-    is: (selectedProductType) => selectedProductType !== 'Livestock',
-    then: (schema) =>
-      schema
-        .required('Required')
-        .min(1, 'The hours should be at least 1')
-        .max(999, 'The hours should be below 999'),
-    otherwise: (schema) => schema.notRequired(),
-  }),
+  // Expected pick up duration applies to both Agricultural and Livestock products
+  minDuration: yup
+    .number()
+    .required('Required')
+    .min(1, 'The hours should be at least 1')
+    .max(999, 'The hours should be below 999'),
+  maxDuration: yup
+    .number()
+    .required('Required')
+    .min(1, 'The hours should be at least 1')
+    .max(999, 'The hours should be below 999'),
   // sample product
   sampleAvailability: yup.boolean(),
   samplePricePerPiece: yup.number().when('sampleAvailability', {

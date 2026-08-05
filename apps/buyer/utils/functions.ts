@@ -20,6 +20,7 @@ import {
   SET_AI_LOCAL_DATA,
 } from '../app/(store)/constant';
 import { convertPriceInstant } from './currency';
+import { DEVICE_ID_COOKIE } from './deviceId';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -610,7 +611,12 @@ export const clearAllCookies = () => {
 
   for (const cookie of cookies) {
     const eqPos = cookie.indexOf('=');
-    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
+    const name = (eqPos > -1 ? cookie.slice(0, eqPos) : cookie).trim();
+
+    // the device id identifies the browser, not the session - keep it so a
+    // returning user re-registers under the same id
+    if (name === DEVICE_ID_COOKIE) continue;
+
     document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
   }
 };

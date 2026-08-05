@@ -1820,8 +1820,9 @@ useEffect(()=>{
                         livestockMinHeadcountPerOrder: error.livestockMinHeadcountPerOrder,
                         livestockPricePerHead: error.livestockPricePerHead,
                         livestockDiscountedPricePerHead: error.livestockDiscountedPricePerHead,
-                        livestockPickupStartDate: error.livestockPickupStartDate,
-                        livestockPickupEndDate: error.livestockPickupEndDate,
+                        // Pickup window dates replaced by expected pick up duration (Hours)
+                        // livestockPickupStartDate: error.livestockPickupStartDate,
+                        // livestockPickupEndDate: error.livestockPickupEndDate,
                         livestockLoadingFacilityAvailable: error.livestockLoadingFacilityAvailable,
                         livestockSpecialHandlingInstructions: error.livestockSpecialHandlingInstructions,
                         livestockHealthStatusConfirmation: error.livestockHealthStatusConfirmation,
@@ -3138,6 +3139,8 @@ useEffect(()=>{
                               formData={formData}
                               error={mergedError}
                               setFormData={setFormData}
+                              minDurationInvalid={minDurationInvalid}
+                              maxDurationInvalid={maxDurationInvalid}
                             />
                           ) : (
                           <div className="card product-card logistics-card">

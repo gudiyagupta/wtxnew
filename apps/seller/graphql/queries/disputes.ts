@@ -10,6 +10,21 @@ query ListTicket($sortOrder: searchTicket, $filters: filtersInput) {
   }
 }`
 
+export const GET_TICKET_STATUS_COUNTS = gql`
+query GetTicketStatusCounts {
+  getTicketStatusCounts {
+    success
+    message
+    totalCount
+    statusCounts {
+      pending
+      open
+      solved
+      closed
+    }
+  }
+}`
+
 // LIST ORDERS
  export const LIST_ORDERS = gql`
   query ListOrders($searchText: String) {
@@ -87,6 +102,8 @@ export const GET_TRANSACTIONS = gql`
       totalCount
       hasMore
       page
+      limit
+      skip
     }
   }
 }

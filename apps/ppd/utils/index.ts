@@ -1,5 +1,6 @@
 export * from './address';
 export * from './constants';
+export * from './deviceId';
 export * from './functions';
 export * from './interface';
 export * from './useMessageSocketHook';

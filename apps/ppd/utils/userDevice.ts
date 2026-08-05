@@ -14,6 +14,7 @@ import {
   FIREBASR_VAPID_KEY,
   PPD_URL,
 } from '../constants/env';
+import { getDeviceId, persistDeviceId } from './deviceId';
 
 /**
  * CreateUserDevice registers the signed-in user's browser + web push token so the
@@ -24,20 +25,11 @@ import {
  * failure never gates navigation.
  */
 
-// Client generated device id, formatted "PPD:<uuidv4>" - a fresh id per login,
-// not a hardware id. DeleteUserDevice on logout deletes this same id.
-const createDeviceId = () => {
-  var dt = new Date().getTime();
-  var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
-    /[xy]/g,
-    function (c) {
-      var r = (dt + Math.random() * 16) % 16 | 0;
-      dt = Math.floor(dt / 16);
-      return (c == 'x' ? r : (r & 0x3) | 0x8).toString(16);
-    }
-  );
-  return `PPD:${uuid}`;
-};
+// The (device, token, user) combination already registered with the backend.
+// pendingRegistration only de-dupes within a page load; this survives reloads, so
+// returning to the app does not re-send CreateUserDevice for a device that is
+// already registered exactly as-is. Auth events pass force and bypass it.
+const REGISTERED_KEY = 'fcmRegistration';
 
 interface RegisterResult {
   permission: string;
@@ -91,15 +83,14 @@ const runRegistration = async (
     result.permission = permission;
 
     if (permission !== 'granted') {
-      // no FCM token can be issued, so CreateUserDevice is not called
       return result;
     }
 
     // Resolving the push token is the failure-prone half of this flow (service
     // worker registration, VAPID key, network). It gets its own try/catch so a
-    // failure still falls through to CreateUserDevice below - a throw here used
-    // to skip device registration entirely, leaving no trace of the call in the
-    // network tab.
+    // failure is logged but still falls through to CreateUserDevice below - a
+    // throw here used to skip device registration entirely, leaving no trace of
+    // the call in the network tab.
     let currentToken = '';
     try {
       const messaging = getMessaging(firebaseApp);
@@ -114,8 +105,8 @@ const runRegistration = async (
       if (currentToken) {
         result.token = currentToken;
       }
-    } catch {
-      // continue to CreateUserDevice with token=null
+    } catch (error) {
+      // token resolution is best effort - fall through to the guards below
     }
 
     // CreateUserDevice is a post-login call: userId is the payload and the stored
@@ -124,44 +115,53 @@ const runRegistration = async (
     const userId = Cookies.get('userId');
     const accessToken = Cookies.get('accessToken');
     if (!userId || !accessToken) {
-      // user is not signed in, so CreateUserDevice is not called
       return result;
     }
 
-    // A device record already exists for this session and no auth event asked
-    // for a new one.
-    if (!force && Cookies.get('FcmTokenId')) {
+    // token is String! on CreateUserDeviceInput, so a device without a resolved
+    // push token cannot be registered: sending null is rejected by variable
+    // coercion (BAD_USER_INPUT) before the mutation runs. The record would carry
+    // no push target anyway, so skip the call instead of sending an invalid one.
+    if (!currentToken) {
       return result;
     }
 
-    const id = createDeviceId();
+    // Stable per-browser id, reused on every later visit. DeleteUserDevice on
+    // logout removes this id and the next sign-in registers it again, so a browser
+    // holds one device record instead of one per login.
+    const id = getDeviceId('PPD');
+
+    // Already registered with exactly this device, token and user, and no auth
+    // event asked for a new record.
+    const signature = `${id}|${currentToken}|${userId}`;
+    if (!force && localStorage.getItem(REGISTERED_KEY) === signature) {
+      return result;
+    }
 
     try {
       const input = {
         app: 'PPD',
         id: id,
-        // nullable by contract - the record is still worth creating when the
-        // push token could not be resolved
-        token: currentToken || null,
+        token: currentToken,
         type: 'WEB',
         userId: userId,
       };
+
       const { data } = await createPushNotification({
         variables: { input },
       });
 
-      // Store the device id only once the record actually exists - logout reads
-      // it back to delete the record.
+      // Keep the id and what it registered only once the record actually
+      // exists, so a failed call is retried on the next visit and logout never
+      // reads back a cookie for a device the backend does not have.
       if (data?.createUserDevice?.success) {
-        Cookies.set('FcmTokenId', id, {
-          expires: 1,
-          secure: true,
-        });
+        persistDeviceId(id);
+        localStorage.setItem(REGISTERED_KEY, signature);
       }
-    } catch {
+    } catch (error) {
       // device registration is best effort - it must never block the user
     }
-  } catch {
+  } catch (error) {
     // registration is best effort - never surface a failure to the caller
   }
 
@@ -185,7 +185,6 @@ export const registerUserDevice = (
   { force = false }: { force?: boolean } = {}
 ): Promise<RegisterResult> => {
   if (pendingRegistration && !force) {
-    // reuse the registration already in flight
     return pendingRegistration;
   }
 

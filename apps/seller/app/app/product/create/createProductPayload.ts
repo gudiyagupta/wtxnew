@@ -83,10 +83,11 @@ export const buildCreateProductInput = ({
         holdingPenAvailable: parseBooleanLike(
           formData?.livestockHoldingPenAvailable
         ),
-        pickupWindow: {
-          startDate: formData?.livestockPickupStartDate || '',
-          endDate: formData?.livestockPickupEndDate || '',
-        },
+        // Pickup window dates replaced by expected pick up duration (Hours)
+        // pickupWindow: {
+        //   startDate: formData?.livestockPickupStartDate || '',
+        //   endDate: formData?.livestockPickupEndDate || '',
+        // },
         specialHandlingInstructions:
           formData?.livestockSpecialHandlingInstructions || '',
       }
@@ -114,18 +115,13 @@ export const buildCreateProductInput = ({
   const tradeUnitType = isLivestockSelected
     ? 'head'
     : normalizeUnitType(formData?.unitType);
-  const nonLivestockMinPickup = Number.parseInt(formData?.minDuration, 10);
-  const nonLivestockMaxPickup = Number.parseInt(formData?.maxDuration, 10);
-  const tradePickupTime = isLivestockSelected
-    ? { minimum: 1, maximum: 1 }
-    : {
-        minimum: Number.isFinite(nonLivestockMinPickup)
-          ? nonLivestockMinPickup
-          : 1,
-        maximum: Number.isFinite(nonLivestockMaxPickup)
-          ? nonLivestockMaxPickup
-          : 1,
-      };
+  // Expected pick up duration (Hours) applies to both Agricultural and Livestock
+  const minPickup = Number.parseInt(formData?.minDuration, 10);
+  const maxPickup = Number.parseInt(formData?.maxDuration, 10);
+  const tradePickupTime = {
+    minimum: Number.isFinite(minPickup) ? minPickup : 1,
+    maximum: Number.isFinite(maxPickup) ? maxPickup : 1,
+  };
 
   return {
     productInfo: {
@@ -149,9 +145,9 @@ export const buildCreateProductInput = ({
       discountedPrice: tradeDiscountedPrice,
       minQuantity: tradeMinQuantity,
       stock: tradeStock,
+      pickupTime: tradePickupTime,
       ...(!isLivestockSelected && {
         unitType: tradeUnitType,
-        pickupTime: tradePickupTime,
       }),
     },
     keySpecification: {
