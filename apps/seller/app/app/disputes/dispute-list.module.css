@@ -143,11 +143,15 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 1100;
+  /* must clear the draggable help button (999997) and voice nav (1000000) */
+  z-index: 60000000;
 }
 
 .filterModal {
   width: min(440px, 100%);
+  /* never taller than the viewport — the body scrolls instead */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   background: #ffffff;
   border-radius: 18px;
   padding: 24px;
@@ -156,6 +160,8 @@
   flex-direction: column;
   gap: 12px;
   position: relative;
+  overflow: hidden;
+  z-index: 60000001;
 }
 
 .filterModalHeader {
@@ -163,6 +169,18 @@
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 8px;
+  flex: 0 0 auto;
+}
+
+/* scrollable region between the pinned header and footer */
+.filterModalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-right: -8px;
+  padding-right: 8px;
 }
 
 .filterModalHeader h3 {
@@ -228,6 +246,7 @@
   border-top: 1px solid #e5e7eb;
   padding-top: 16px;
   margin-top: 6px;
+  flex: 0 0 auto;
 }
 
 .filterResetButton {

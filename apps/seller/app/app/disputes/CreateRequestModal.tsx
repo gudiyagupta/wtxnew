@@ -3,7 +3,9 @@
 import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Cookies from 'js-cookie';
+import Select, { components, MenuListProps, StylesConfig } from 'react-select';
 // custom
 import { ButtonSpinner } from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
@@ -27,21 +29,122 @@ interface Attachment {
   url: string;
 }
 
+type OptionType = {
+  label: string;
+  value: string;
+};
+
+const selectStyles: StylesConfig<OptionType, false> = {
+  control: (provided, state) => ({
+    ...provided,
+    minHeight: 56,
+    borderRadius: 12,
+    borderColor: state.isFocused ? '#0f324f' : '#d8d8d8',
+    boxShadow: state.isFocused ? '0 0 0 3px rgba(15, 50, 79, 0.12)' : 'none',
+    backgroundColor: '#ffffff',
+    padding: '2px 4px',
+    ':hover': {
+      borderColor: state.isFocused ? '#0f324f' : '#b8b8b8',
+    },
+  }),
+  valueContainer: (provided) => ({
+    ...provided,
+    padding: '0 12px',
+  }),
+  placeholder: (provided) => ({
+    ...provided,
+    color: '#6f6f6f',
+    fontSize: 16,
+    fontWeight: 500,
+  }),
+  singleValue: (provided) => ({
+    ...provided,
+    color: '#2b2b2b',
+    fontSize: 16,
+    fontWeight: 600,
+  }),
+  input: (provided) => ({
+    ...provided,
+    color: '#2b2b2b',
+  }),
+  indicatorSeparator: () => ({
+    display: 'none',
+  }),
+  dropdownIndicator: (provided, state) => ({
+    ...provided,
+    color: '#8a8a8a',
+    paddingRight: 12,
+    transition: 'transform 0.2s ease',
+    transform: state.selectProps.menuIsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+  }),
+  menu: (provided) => ({
+    ...provided,
+    borderRadius: 12,
+    padding: 4,
+    boxShadow: '0px 18px 40px rgba(15, 50, 79, 0.12)',
+    zIndex: 10,
+  }),
+  option: (provided, state) => ({
+    ...provided,
+    borderRadius: 8,
+    color: '#2b2b2b',
+    backgroundColor: state.isSelected ? '#e7eef5' : state.isFocused ? '#f4f7fb' : '#fff',
+    fontWeight: 500,
+    padding: 12,
+  }),
+  // menu is portalled to <body>, so it needs to clear the modal backdrop (1200)
+  menuPortal: (provided) => ({
+    ...provided,
+    zIndex: 60000002,
+  }),
+};
+
+// transactions are loaded a page at a time as the dropdown is scrolled
+const TRANSACTIONS_PAGE_SIZE = 20;
+
+// start the next page a little before the exact bottom
+const SCROLL_END_THRESHOLD_PX = 48;
+
+const TransactionMenuList = (props: MenuListProps<OptionType, false>) => (
+  <components.MenuList
+    {...props}
+    innerProps={{
+      ...props.innerProps,
+      onScroll: (event: React.UIEvent<HTMLDivElement>) => {
+        const el = event.currentTarget;
+        const distanceToBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+        if (distanceToBottom <= SCROLL_END_THRESHOLD_PX) {
+          props.selectProps.onMenuScrollToBottom?.(event as any);
+        }
+      },
+    }}
+  />
+);
+
 const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
   const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
-  const UserId = typeof window !== 'undefined' ? localStorage.getItem('userId') : '';
+  const UserId = typeof window !== 'undefined' ? Cookies.get('userId') : '';
 
 
   const [orders, setOrders] = useState([]);
-  const [transactions, setTransactions] = useState([]);
+  const [loadingMoreTransactions, setLoadingMoreTransactions] = useState(false);
 
   const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API);
   const { data: orderData } = useQuery(LIST_ORDERS);
-  const { data: transactionData } = useQuery(GET_TRANSACTIONS, {
+  const {
+    data: transactionData,
+    fetchMore: fetchMoreTransactions,
+  } = useQuery(GET_TRANSACTIONS, {
     variables: {
-      sellerId : UserId
+      sellerId : UserId,
+      limit: TRANSACTIONS_PAGE_SIZE
     },
-    skip : !UserId
+    skip : !UserId,
+    // the pages are merged onto this query by updateQuery below rather than into
+    // the shared cache, where each page would leave an entry nothing reads and
+    // replacing the merged list would trip the cache-data-loss warning
+    fetchPolicy: 'no-cache',
+    notifyOnNetworkStatusChange: true,
   });
   const [generateUpload] = useMutation(GENERATE_UPLOAD);
 
@@ -58,10 +161,80 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
     if (orderData?.listOrders?.data) {
       setOrders(orderData.listOrders.data);
     }
-    if (transactionData?.getPaymentDetailsBySellerId?.data) {
-      setTransactions(transactionData.getPaymentDetailsBySellerId?.data);
+  }, [orderData]);
+
+  const transactions: any[] = transactionData?.getPaymentDetailsBySellerId?.data ?? [];
+  const pagination = transactionData?.getPaymentDetailsBySellerId?.pagination;
+  const hasMoreTransactions = Boolean(pagination?.hasMore);
+
+  // scroll fires repeatedly during one gesture, so the in-flight flag and the next
+  // page live in refs - state and the derived list both still read as stale on the
+  // following event
+  const loadingMoreRef = useRef(false);
+  const nextPageRef = useRef<number | null>(null);
+
+  const loadMoreTransactions = async () => {
+    // page is echoed back in pagination, so the next page is derived from it
+    // rather than assuming a 0- or 1-based index
+    const nextPage =
+      nextPageRef.current ??
+      (typeof pagination?.page === 'number' ? pagination.page + 1 : null);
+
+    // hasMore is only ever true once the first page has been reported, which
+    // fetchMore requires - it reads the last result to merge onto
+    if (loadingMoreRef.current || !hasMoreTransactions || !UserId || nextPage === null) {
+      return;
     }
-  }, [orderData, transactionData]);
+    loadingMoreRef.current = true;
+    setLoadingMoreTransactions(true);
+    try {
+      await fetchMoreTransactions({
+        variables: {
+          sellerId: UserId,
+          page: nextPage,
+          limit: TRANSACTIONS_PAGE_SIZE,
+        },
+        updateQuery: (prev: any, { fetchMoreResult }: any) => {
+          const next = fetchMoreResult?.getPaymentDetailsBySellerId;
+          const prevItems = prev?.getPaymentDetailsBySellerId?.data ?? [];
+          const nextItems = next?.data ?? [];
+
+          // an empty page ends the list even if the API still reports hasMore
+          if (nextItems.length === 0) {
+            return {
+              ...prev,
+              getPaymentDetailsBySellerId: {
+                ...prev.getPaymentDetailsBySellerId,
+                pagination: {
+                  ...prev.getPaymentDetailsBySellerId?.pagination,
+                  hasMore: false,
+                },
+              },
+            };
+          }
+
+          nextPageRef.current = (next?.pagination?.page ?? nextPage) + 1;
+
+          const seen = new Set(prevItems.map((t: any) => t?.id));
+          return {
+            ...prev,
+            getPaymentDetailsBySellerId: {
+              ...next,
+              data: [
+                ...prevItems,
+                ...nextItems.filter((t: any) => !seen.has(t?.id)),
+              ],
+            },
+          };
+        },
+      });
+    } catch (err) {
+      // a failed page leaves the list as it is - the next scroll retries
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMoreTransactions(false);
+    }
+  };
 
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -176,8 +349,10 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
     value: t?.id,
   }));
 
+  const selectMenuPortalTarget = typeof document !== 'undefined' ? document.body : null;
+
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" id="exampleModalCenter">
+    <div className={styles.backdrop} role="dialog" aria-modal="true">
       <div className={styles.modal}>
         <button type="button" className={styles.closeButton} onClick={handleClose} aria-label="Close modal">
           <img src={CloseIcon.src} alt="close" />
@@ -194,6 +369,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                   <h5 className={styles.title}>Create New Support Ticket</h5>
                 </div>
 
+                {/* scrollable region between the pinned title and submit button */}
+                <div className={styles.modalBody}>
                 <div className={styles.fieldGroup}>
                   <input
                     id="email"
@@ -264,31 +441,26 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
                 {values.issueType === 'Payment related' && (
                   <div className={styles.fieldGroup}>
-                    <select
+                    <Select<OptionType>
+                      inputId="transaction-select"
+                      instanceId="transaction-select"
                       name="referenceId"
-                      value={values.referenceId || ''}
-                      onChange={(e) => setFieldValue('referenceId', e.target.value)}
-                      required
-                      className={`${styles.input} ${styles.select}`}
-                    >
-                      <option value="" disabled hidden>
-                        Select Transaction
-                      </option>
-                      {transactionOptions?.length > 0 ? (
-                        transactionOptions.map((opt) => (
-                          <option
-                            key={opt.value}
-                            value={opt.value}
-                            style={{ color: 'black', padding: '3px', textOverflow: 'ellipsis' }}
-                            title={opt.value}
-                          >
-                            {opt.label}
-                          </option>
-                        ))
-                      ) : (
-                        <option disabled>No transactions found</option>
-                      )}
-                    </select>
+                      options={transactionOptions}
+                      value={
+                        transactionOptions.find((opt) => opt.value === values.referenceId) ?? null
+                      }
+                      onChange={(option) => setFieldValue('referenceId', option?.value ?? '')}
+                      onMenuScrollToBottom={loadMoreTransactions}
+                    components={{ MenuList: TransactionMenuList }}
+                      isLoading={loadingMoreTransactions}
+                      placeholder="Select Transaction"
+                      noOptionsMessage={() => 'No transactions found'}
+                      loadingMessage={() => 'Loading transactions...'}
+                      styles={selectStyles}
+                      menuPortalTarget={selectMenuPortalTarget}
+                      menuPosition="fixed"
+                      aria-label="Select Transaction"
+                    />
 
                     {touched.referenceId && errors.referenceId && (
                       <div className={styles.error}>{errors.referenceId}</div>
@@ -358,6 +530,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                   </div>
                 </div>
 
+                </div>
                 <div className={styles.submitRow}>
                   <button type="submit" className={styles.submitButton} disabled={createTicketLoading}>
                     {!createTicketLoading ? 'Submit' : <ButtonSpinner />}

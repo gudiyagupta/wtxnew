@@ -7,18 +7,28 @@ interface LivestockLogisticsInformationProps {
   formData: any;
   error: any;
   setFormData: any;
+  minDurationInvalid?: boolean;
+  maxDurationInvalid?: boolean;
 }
 
 const LivestockLogisticsInformationComponent: React.FC<
   LivestockLogisticsInformationProps
-> = ({ disableForm, formData, error, setFormData }) => {
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-    2,
-    '0'
-  )}-${String(now.getDate()).padStart(2, '0')}`;
-  const pickupStartDate = formData?.livestockPickupStartDate || '';
-  const pickupEndDate = formData?.livestockPickupEndDate || '';
+> = ({
+  disableForm,
+  formData,
+  error,
+  setFormData,
+  minDurationInvalid,
+  maxDurationInvalid,
+}) => {
+  // Pickup window dates are replaced by the expected pick up duration (hours)
+  // const now = new Date();
+  // const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+  //   2,
+  //   '0'
+  // )}-${String(now.getDate()).padStart(2, '0')}`;
+  // const pickupStartDate = formData?.livestockPickupStartDate || '';
+  // const pickupEndDate = formData?.livestockPickupEndDate || '';
   const specialInstructions = formData?.livestockSpecialHandlingInstructions || '';
 
   return (
@@ -27,7 +37,8 @@ const LivestockLogisticsInformationComponent: React.FC<
         <h4>Logistics Information</h4>
       </div>
 
-      <div className="pi-grid-two mt-2">
+      {/* Expected Pickup Window Start / End Date replaced by expected pick up duration (Hours) */}
+      {/* <div className="pi-grid-two mt-2">
         <div className="form-group pb-3 mb-0">
           <label className="form-label">
             Expected Pickup Window Start Date <span className="text-danger">*</span>
@@ -71,7 +82,84 @@ const LivestockLogisticsInformationComponent: React.FC<
             <p className="text-danger mt-2 mb-0">{error.livestockPickupEndDate}</p>
           )}
         </div>
+      </div> */}
+
+      <div className="logistics-duration">
+        <div className="logistics-duration__label">
+          Expected pick up duration (Hours)
+          <span className="text-danger ms-1">*</span>
+        </div>
+        <div className="logistics-duration__inputs">
+          <div
+            className={`logistics-input-shell logistics-input-shell--compact ${
+              minDurationInvalid ? 'field-invalid' : ''
+            }`}
+          >
+            <input
+              className="logistics-input"
+              type="number"
+              name="minDuration"
+              value={formData?.minDuration}
+              min="1"
+              maxLength={2}
+              disabled={disableForm}
+              onChange={(e) => {
+                const inputValue = e.target.value;
+                if (
+                  parseFloat(inputValue) >= 0 ||
+                  inputValue === '' ||
+                  inputValue === '-'
+                ) {
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    minDuration: inputValue,
+                  }));
+                }
+              }}
+              placeholder="3"
+            />
+          </div>
+          <span className="logistics-duration__to">To</span>
+          <div
+            className={`logistics-input-shell logistics-input-shell--compact ${
+              maxDurationInvalid ? 'field-invalid' : ''
+            }`}
+          >
+            <input
+              className="logistics-input"
+              type="number"
+              name="maxDuration"
+              value={formData?.maxDuration}
+              min="1"
+              maxLength={2}
+              disabled={disableForm}
+              onChange={(e) => {
+                const inputValue = e.target.value;
+                if (
+                  parseFloat(inputValue) >= 0 ||
+                  inputValue === '' ||
+                  inputValue === '-'
+                ) {
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    maxDuration: inputValue,
+                  }));
+                }
+              }}
+              placeholder="7"
+            />
+          </div>
+        </div>
       </div>
+      {minDurationInvalid || maxDurationInvalid ? (
+        <p className="text-danger">
+          {minDurationInvalid
+            ? 'Minimum pickup duration is required'
+            : 'Maximum pickup duration is required'}
+        </p>
+      ) : error?.minDuration || error?.maxDuration ? (
+        <p className="text-danger">{error.minDuration || error.maxDuration}</p>
+      ) : null}
 
       <div className="pi-grid-two mt-4">
         <div className="form-group pb-3 mb-0">

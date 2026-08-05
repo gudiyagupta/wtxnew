@@ -236,39 +236,40 @@ const validateDiscountedPricePerHead = (
 };
 
 // Validate pickup dates
-const validatePickupDates = (
-  formData: any,
-  errors: typeof CREATE_PRODUCT_ERROR_STATE
-) => {
-  const pickupStartRaw = trim(formData?.livestockPickupStartDate);
-  const pickupEndRaw = trim(formData?.livestockPickupEndDate);
-  const today = getToday();
+// Pickup window dates replaced by expected pick up duration (min/maxDuration) for Livestock
+// const validatePickupDates = (
+//   formData: any,
+//   errors: typeof CREATE_PRODUCT_ERROR_STATE
+// ) => {
+//   const pickupStartRaw = trim(formData?.livestockPickupStartDate);
+//   const pickupEndRaw = trim(formData?.livestockPickupEndDate);
+//   const today = getToday();
 
-  if (!pickupStartRaw) {
-    errors.livestockPickupStartDate = 'Pickup window start date is required';
-  } else {
-    const pickupStartDate = parseLocalDate(pickupStartRaw);
-    if (!pickupStartDate) {
-      errors.livestockPickupStartDate = 'Please select a valid pickup window start date';
-    } else if (pickupStartDate < today) {
-      errors.livestockPickupStartDate = 'Pickup window start date cannot be in the past';
-    }
-  }
+//   if (!pickupStartRaw) {
+//     errors.livestockPickupStartDate = 'Pickup window start date is required';
+//   } else {
+//     const pickupStartDate = parseLocalDate(pickupStartRaw);
+//     if (!pickupStartDate) {
+//       errors.livestockPickupStartDate = 'Please select a valid pickup window start date';
+//     } else if (pickupStartDate < today) {
+//       errors.livestockPickupStartDate = 'Pickup window start date cannot be in the past';
+//     }
+//   }
 
-  if (!pickupEndRaw) {
-    errors.livestockPickupEndDate = 'Pickup window end date is required';
-  } else {
-    const pickupEndDate = parseLocalDate(pickupEndRaw);
-    if (!pickupEndDate) {
-      errors.livestockPickupEndDate = 'Please select a valid pickup window end date';
-    } else if (pickupStartRaw) {
-      const pickupStartDate = parseLocalDate(pickupStartRaw);
-      if (pickupStartDate && pickupEndDate < pickupStartDate) {
-        errors.livestockPickupEndDate = 'Pickup window end date cannot be before start date';
-      }
-    }
-  }
-};
+//   if (!pickupEndRaw) {
+//     errors.livestockPickupEndDate = 'Pickup window end date is required';
+//   } else {
+//     const pickupEndDate = parseLocalDate(pickupEndRaw);
+//     if (!pickupEndDate) {
+//       errors.livestockPickupEndDate = 'Please select a valid pickup window end date';
+//     } else if (pickupStartRaw) {
+//       const pickupStartDate = parseLocalDate(pickupStartRaw);
+//       if (pickupStartDate && pickupEndDate < pickupStartDate) {
+//         errors.livestockPickupEndDate = 'Pickup window end date cannot be before start date';
+//       }
+//     }
+//   }
+// };
 
 // Validate min headcount per order
 const validateMinHeadcountPerOrder = (
@@ -362,8 +363,8 @@ const validateLivestockFields = (
   // Discounted price per head
   validateDiscountedPricePerHead(formData, errors);
 
-  // Pickup dates
-  validatePickupDates(formData, errors);
+  // Pickup dates — replaced by expected pick up duration (Hours)
+  // validatePickupDates(formData, errors);
 
   // Loading facility
   if (!formData?.livestockLoadingFacilityAvailable) {

@@ -67,6 +67,13 @@ export const GET_TRANSACTIONS = gql`
       image
       paymentBy
     }
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
+      limit
+      skip
+    }
   }
 }
 `

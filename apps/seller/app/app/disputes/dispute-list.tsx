@@ -8,14 +8,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 // custom
 import { tableRowVariants, filterOverlayVariants, filterDrawerVariants, zeroResultsVariants, pageEnterVariants, pageChildVariants, statCardVariants } from 'apps/seller/utils/motionVariants';
 import CreateRequestModal from './CreateRequestModal';
-import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
+import {
+  capitalizeString,
+  formatLocalDate,
+} from 'apps/seller/utils/functions';
 import PaginatedItems from 'apps/seller/components/pagination/pagination';
 // api
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
-import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
+import {
+  LIST_TICKET_API,
+  GET_TICKET_STATUS_COUNTS,
+} from 'apps/seller/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
+import { SkeletonBone } from '@wtx/shared/ui';
 import { ArrowUpRight, CheckCircle2, Clock, Archive } from 'lucide-react';
 
 const columns = [
@@ -25,26 +32,30 @@ const columns = [
   { name: 'Created On', key: 'createdAt', status: false },
   { name: 'Action', key: 'action', status: false },
 ];
+const INLINE_BONE_STYLE: React.CSSProperties = {
+  display: 'inline-block',
+  verticalAlign: 'middle',
+};
 
 const summaryConfig = [
   {
     label: 'Open',
-    keys: ['open'],
+    key: 'open',
     icon: <ArrowUpRight size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Pending',
-    keys: ['in_progress', 'pending'],
+    key: 'pending',
     icon: <Clock size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Closed',
-    keys: ['closed'],
+    key: 'closed',
     icon: <Archive size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Resolved',
-    keys: ['solved', 'resolved'],
+    key: 'solved',
     icon: <CheckCircle2 size={22} strokeWidth={1.8} />,
   },
 ];
@@ -53,12 +64,10 @@ const summaryConfig = [
 type IssueTypeFilterValue = 'all' | 'payment related' | 'order related' | 'generic';
 type StatusFilterValue =
   | 'all'
-  | 'new'
   | 'open'
   | 'pending'
   | 'closed'
-  | 'hold'
-  | 'in_progress';
+  | 'solved';
 type SortOrderValue = 'asc' | 'desc';
 
 type SortOrderDraftValue = SortOrderValue | '';
@@ -70,12 +79,10 @@ const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = 
 ];
 
 const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
-  { label: 'New', value: 'new' },
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
-  { label: 'closed', value: 'closed' },
-  { label: 'Hold', value: 'hold' },
-  { label: 'In progress', value: 'in_progress' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Resolved', value: 'solved' },
 ];
 
 const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
@@ -182,6 +189,14 @@ const DisputeList = () => {
       sortOrder: sortingParam || 'desc',
       filters: {},
     },
+    skip: !clientCreated,
+    fetchPolicy: 'network-only',
+  });
+  const {
+    data: statusCountsData,
+    loading: statusCountsLoading,
+    refetch: refetchStatusCounts,
+  } = useQuery(GET_TICKET_STATUS_COUNTS, {
     skip: !clientCreated,
     fetchPolicy: 'network-only',
   });
@@ -333,24 +348,14 @@ const DisputeList = () => {
     }
   }, [filteredTickets.length, itemsPerPage, itemOffset]);
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    mergedList.forEach((ticket: any) => {
-      const key =
-        ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
-      counts[key] = (counts[key] || 0) + 1;
-    });
-    return counts;
-  }, [mergedList]);
+  const statusCounts = statusCountsData?.getTicketStatusCounts?.statusCounts;
+  const countsLoading = !clientCreated || statusCountsLoading;
 
   const formatCount = (count: number) => count.toString().padStart(2, '0');
-  const summaryCards = summaryConfig.map((item) => {
-    const count = item.keys.reduce((acc, key) => acc + (statusCounts[key] || 0), 0);
-    return {
-      ...item,
-      count: formatCount(count),
-    };
-  });
+  const summaryCards = summaryConfig.map((item) => ({
+    ...item,
+    count: formatCount(statusCounts?.[item.key] ?? 0),
+  }));
 
   const recordCount = filteredTickets.length;
 
@@ -399,13 +404,41 @@ const DisputeList = () => {
                   animate="visible"
                 >
                   <div>
-                    <p className={styles.summaryLabel}>{item.label}</p>
-                    {hasFetched
-                      ? <p className={styles.summaryValue}>{item.count}</p>
-                      : <span style={{ ...skeletonBone('40px', '28px', { borderRadius: 6, display: 'block', marginTop: 2 }) }} />
-                    }
+                    <p className={styles.summaryLabel}>
+                      {countsLoading ? (
+                        <SkeletonBone
+                          width={64}
+                          height={13}
+                          radius={6}
+                          style={INLINE_BONE_STYLE}
+                        />
+                      ) : (
+                        item.label
+                      )}
+                    </p>
+                    <p className={styles.summaryValue}>
+                      {countsLoading ? (
+                        <SkeletonBone
+                          width={40}
+                          height={26}
+                          radius={8}
+                          style={INLINE_BONE_STYLE}
+                        />
+                      ) : (
+                        item.count
+                      )}
+                    </p>
                   </div>
-                  {item?.icon}
+                  {countsLoading ? (
+                    <SkeletonBone
+                      width={22}
+                      height={22}
+                      radius={6}
+                      style={INLINE_BONE_STYLE}
+                    />
+                  ) : (
+                    item?.icon
+                  )}
                 </motion.div>
               );
             })}
@@ -479,6 +512,7 @@ const DisputeList = () => {
                 </button>
               </div>
 
+              <div className={styles.filterModalBody}>
               <div className={styles.filterSection}>
                 <p className={styles.filterSectionTitle}>Sort Order</p>
                 <div className={styles.filterRadioList}>
@@ -557,6 +591,7 @@ const DisputeList = () => {
                     </label>
                   ))}
                 </div>
+              </div>
               </div>
 
               <div className={styles.filterFooter}>
@@ -664,7 +699,7 @@ const DisputeList = () => {
                             {/* Created On */}
                             <td>
                               {ticket?.created_at
-                                ? formatDate(ticket?.created_at)
+                                ? formatLocalDate(ticket?.created_at)
                                 : 'N/A'}
                             </td>
                             {/* action */}
@@ -672,7 +707,7 @@ const DisputeList = () => {
                               <motion.button
                                 className={styles.viewButton}
                                 onClick={() => {
-                                  window.location.href = `/app/disputes/${ticket?.id}`;
+                                  router.push(`/app/disputes/${ticket?.id}`);
                                 }}
                                 type="button"
                                 whileTap={{ scale: 0.97 }}
@@ -730,6 +765,7 @@ const DisputeList = () => {
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
             // refetch to pick up server copy when ready
             refetchTicketList();
+            refetchStatusCounts();
           }}
           handleClose={() => setOpenCreateRequestModal(false)}
         />

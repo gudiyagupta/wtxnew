@@ -6,8 +6,9 @@ import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 // custom
-import { Spinner, TableHeader } from '@wtx/shared/ui';
+import { SkeletonBone, Spinner, TableHeader } from '@wtx/shared/ui';
 import {
   pageEnterVariants,
   pageChildVariants,
@@ -16,39 +17,41 @@ import {
   paginationVariants,
 } from 'apps/ppd/utils/motionVariants';
 import disputeListData from '../../../data/disputeList.json';
-import { capitalizeString, formatDate } from 'apps/ppd/utils';
+import { capitalizeString, formatLocalDate } from 'apps/ppd/utils';
 import CreateRequestModal from './CreateRequestModal';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
 // api
 import { CREATE_CLIENT_API } from 'apps/ppd/graphql/mutation/disputes';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
-import { LIST_TICKET_API } from 'apps/ppd/graphql/queries/disputes';
+import {
+  LIST_TICKET_API,
+  GET_TICKET_STATUS_COUNTS,
+} from 'apps/ppd/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
 import archiveIcon from '../../../assets/Vector.png';
 import progressIcon from '../../../assets/Progress.png';
-import newIcon from '../../../assets/NewIcon.png';
+const INLINE_BONE_STYLE: React.CSSProperties = {
+  display: 'inline-block',
+  verticalAlign: 'middle',
+};
 
 const summaryConfig = [
-  { label: 'New', keys: ['new'] },
-  { label: 'Open', keys: ['open'] },
-  { label: 'Pending', keys: ['in_progress', 'pending'] },
-  { label: 'Closed', keys: ['closed'] },
-  { label: 'Resolved', keys: ['solved', 'resolved'] },
+  { label: 'Open', key: 'open' },
+  { label: 'Pending', key: 'pending' },
+  { label: 'Closed', key: 'closed' },
+  { label: 'Resolved', key: 'solved' },
 ];
 
 const summaryIconMap: Record<string, JSX.Element> = {
-  New: (
-    <img src={newIcon.src} alt="New Icon" width={24} height={24} />
-  ),
   Open: (
     <ArrowUpRight size={22} strokeWidth={1.8} />
   ),
-  'In Progress': (
-    <img src={progressIcon.src} alt="In Progress Icon" width={24} height={24} />
+  Pending: (
+    <Image src={progressIcon} alt="Pending Icon" width={24} height={24} />
   ),
   Closed: (
-    <img src={archiveIcon.src} alt="Closed Icon" width={24} height={24} />
+    <Image src={archiveIcon} alt="Closed Icon" width={24} height={24} />
   ),
   Resolved: (
     <CheckCircle2 size={22} strokeWidth={1.8} />
@@ -214,31 +217,25 @@ const DisputeList = () => {
     fetchPolicy: 'network-only',
   });
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    filteredTickets.forEach((ticket: any) => {
-      const key = ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
-      if (!key) {
-        return;
-      }
-      counts[key] = (counts[key] || 0) + 1;
-    });
-    return counts;
-  }, [filteredTickets]);
+  const {
+    data: statusCountsData,
+    loading: statusCountsLoading,
+    refetch: refetchStatusCounts,
+  } = useQuery(GET_TICKET_STATUS_COUNTS, {
+    skip: !clientCreated,
+    fetchPolicy: 'network-only',
+  });
+
+  const statusCounts = statusCountsData?.getTicketStatusCounts?.statusCounts;
+  const countsLoading = !clientCreated || statusCountsLoading;
 
   const summaryCards = useMemo(
     () =>
-      summaryConfig.map((config) => {
-        const total = config.keys.reduce(
-          (acc, key) => acc + (statusCounts[key] || 0),
-          0
-        );
-        return {
-          ...config,
-          count: formatCount(total),
-          icon: summaryIconMap[config.label],
-        };
-      }),
+      summaryConfig.map((config) => ({
+        ...config,
+        count: formatCount(statusCounts?.[config.key] ?? 0),
+        icon: summaryIconMap[config.label],
+      })),
     [statusCounts]
   );
 
@@ -373,7 +370,6 @@ const DisputeList = () => {
         <motion.div className={styles.summaryRow} variants={pageChildVariants}>
           <div className={styles.summaryGrid}>
             {summaryCards.map((item, index) => (
-              item.label === 'New' ? null : (
               <motion.div
                 key={item.label}
                 className={styles.summaryCard}
@@ -383,14 +379,44 @@ const DisputeList = () => {
                 animate="visible"
               >
                 <div className={styles.summaryMeta}>
-                  <span className={styles.summaryLabel}>{item.label}</span>
-                  <span className={styles.summaryValue}>{item.count}</span>
+                  <span className={styles.summaryLabel}>
+                    {countsLoading ? (
+                      <SkeletonBone
+                        width={64}
+                        height={13}
+                        radius={6}
+                        style={INLINE_BONE_STYLE}
+                      />
+                    ) : (
+                      item.label
+                    )}
+                  </span>
+                  <span className={styles.summaryValue}>
+                    {countsLoading ? (
+                      <SkeletonBone
+                        width={40}
+                        height={26}
+                        radius={8}
+                        style={INLINE_BONE_STYLE}
+                      />
+                    ) : (
+                      item.count
+                    )}
+                  </span>
                 </div>
-                {item.icon && (
-                  <span className={styles.summaryIcon}>{item.icon}</span>
+                {countsLoading ? (
+                  <SkeletonBone
+                    width={24}
+                    height={24}
+                    radius={6}
+                    style={INLINE_BONE_STYLE}
+                  />
+                ) : (
+                  item.icon && (
+                    <span className={styles.summaryIcon}>{item.icon}</span>
+                  )
                 )}
               </motion.div>
-              )
             ))}
           </div>
         </motion.div>
@@ -438,6 +464,7 @@ const DisputeList = () => {
                 </button>
               </div>
 
+              <div className={styles.filterModalBody}>
               <div className={styles.filterSection}>
                 <p className={styles.filterSectionTitle}>Sort Order</p>
                 <div className={styles.filterRadioList}>
@@ -518,6 +545,7 @@ const DisputeList = () => {
                   ))}
                 </div>
               </div>
+              </div>
 
               <div className={styles.filterFooter}>
                 <button
@@ -578,7 +606,7 @@ const DisputeList = () => {
                           </td>
                           <td>
                             {ticket?.created_at
-                              ? formatDate(ticket?.created_at)
+                              ? formatLocalDate(ticket?.created_at)
                               : 'N/A'}
                           </td>
                           <td className={styles.actionCell}>
@@ -586,7 +614,7 @@ const DisputeList = () => {
                               type="button"
                               className={styles.viewButton}
                               onClick={() => {
-                                window.location.href = `/app/disputes/${ticket?.id}`;
+                                router.push(`/app/disputes/${ticket?.id}`);
                               }}
                             >
                               View
@@ -639,6 +667,7 @@ const DisputeList = () => {
           handleSuccess={(newTicket: any) => {
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
             refetchTicketList();
+            refetchStatusCounts();
           }}
           handleClose={() => setOpenCreateRequestModal(false)}
         />
