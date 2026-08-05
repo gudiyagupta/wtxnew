@@ -33,7 +33,6 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import Cookies from 'js-cookie';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import PrimaryOrderDetailsSection from './components/primary-order-details-section';
 import SecondaryOrderDetailsSection from './components/secondary-order-details-section';
 
@@ -182,7 +181,6 @@ export default function Id({ params }: Props) {
       setShowNft(true);
     }
   };
-  const { convertPrice } = useConvertedPrice();
   // function to handle ready for pickup buyer
   const handleReadyForPickUpBuyer = async (id: string) => {
     if (!id) {
@@ -306,7 +304,6 @@ export default function Id({ params }: Props) {
             handleGenerateLabel={handleGenerateLabel}
             handleViewCardClick={handleViewCardClick}
             getOrderStatus={getOrderStatus}
-            convertPrice={convertPrice}
           />
         )}
 

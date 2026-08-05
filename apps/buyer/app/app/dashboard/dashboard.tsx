@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import { GET_PROFILE_INFO, GET_DASHBOARD_DATA,BROWSING_HISTORY } from '../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_DASHBOARD_VIEW } from 'apps/buyer/constants/mix_panel_constant';
-import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
+import { formatDecimalPrice, getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import Cookies from 'js-cookie';
@@ -20,7 +20,6 @@ import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import { show } from '@intercom/messenger-js-sdk';
 import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import AitPaymentRequiredCards from 'apps/buyer/components/dashboard/ait-payment-required-cards';
 
 // Premium easing — fast start, controlled middle, gentle landing on the final 20%
@@ -353,7 +352,6 @@ const Dashboard = () => {
 
   const firstName =
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
-const { convertPrice } = useConvertedPrice();
 
   //A newly onboarded buyer with no activity yet — no RFQ metrics, no active
   // RFQs and nothing recently viewed. Resolved only once every source has
@@ -594,10 +592,10 @@ const { convertPrice } = useConvertedPrice();
                   const priceUnitLabel = unitLabel ? `Per ${unitLabel}` : null;
                   const discountedPriceValue:any =
                     item?.discountedPrice ?? item?.unitPrice;
-                  const primaryPrice = convertPrice(discountedPriceValue);
+                  const primaryPrice = formatDecimalPrice(discountedPriceValue);
                   const previousPrice =
                     item?.discountedPrice && item?.unitPrice
-                      ? convertPrice(item.unitPrice)
+                      ? formatDecimalPrice(item.unitPrice)
                       : null;
                   const minOrderText = item?.minQuantity
                     ? `Min order - ${item.minQuantity}${

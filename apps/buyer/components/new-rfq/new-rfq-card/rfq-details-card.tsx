@@ -5,7 +5,7 @@ import moment from 'moment';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import styles from './rfq-details-card.module.css';
 import { AttachmentList } from './attachment-List';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 interface RfqDetailsCardProps {
   rfqDetails?: {
@@ -101,7 +101,6 @@ export default function RfqDetailsCard({
   sourcing,
 }: RfqDetailsCardProps) {
   const [showMoreDetails, setShowMoreDetails] = useState(false);
-  const { convertPrice } = useConvertedPrice();
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isHeadUnit = rfqDetails?.unit?.trim().toLowerCase() === 'head';
   const isLivestockShipment = (() => {
@@ -316,7 +315,7 @@ const price =
           ? Number(rfqDetails.productUnitPrice) * Number(rfqDetails?.quantity ?? 0)
           : undefined);
     if (price == null) return 'N/A';
-    return convertPrice(price);
+    return formatDecimalPrice(price);
   };
 
   const cleanAddressValue = (value?: string | null) => {

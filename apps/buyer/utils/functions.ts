@@ -19,7 +19,6 @@ import {
   SET_AI_HISTORY_DATA,
   SET_AI_LOCAL_DATA,
 } from '../app/(store)/constant';
-import { convertPriceInstant } from './currency';
 import { DEVICE_ID_COOKIE } from './deviceId';
 
 export function cn(...inputs: ClassValue[]) {
@@ -544,10 +543,15 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: st
   }
 };
 
+// Formats a price in USD. Currency conversion is deliberately NOT applied:
+// every caller renders inside the signed-in /app area, where amounts must match
+// what the backend settles in. Conversion is limited to the public browse and
+// search pages, which use useConvertedPrice directly.
 export const formatDecimalPrice = (price: any) => {
   if (!price) return 'N/A';
-  // Use convertPriceInstant for currency conversion (non-hook version)
-  return convertPriceInstant(price);
+  const amount = parseFloat(price);
+  if (isNaN(amount)) return 'N/A';
+  return `$${amount % 1 === 0 ? amount.toFixed(0) : amount.toFixed(2)}`;
 };
 
 export const parseHtmlString = (content: string) => {

@@ -51,6 +51,14 @@ export const currencySymbols: Record<string, string> = {};
 
 type CachedCurrency = { name: string; symbol: string };
 
+
+const SYMBOL_OVERRIDES: Record<string, string> = {
+  INR: '₹',
+};
+
+const resolveCurrencySymbol = (code: string, apiSymbol?: string): string =>
+  SYMBOL_OVERRIDES[code] || apiSymbol || code;
+
 // Hardcoded local fallback commented out — currency list is fully handled by the API
 // const getLocalCurrencyFallback = (): Record<string, string> => {
 //   const formatter = getDisplayNameFormatter();
@@ -182,7 +190,7 @@ export const fetchCurrencies = async (): Promise<Record<string, string>> => {
     Object.entries(cached).forEach(([code, { name, symbol }]) => {
       result[code] = name;
       if (!currencySymbols[code]) {
-        currencySymbols[code] = symbol || code;
+        currencySymbols[code] = resolveCurrencySymbol(code, symbol);
       }
     });
     return result;
@@ -203,11 +211,13 @@ export const fetchCurrencies = async (): Promise<Record<string, string>> => {
       const normalizedCode = code.toUpperCase();
       const { name, symbol } = details as { name?: string; symbol?: string };
 
+      const resolvedSymbol = resolveCurrencySymbol(normalizedCode, symbol);
+
       result[normalizedCode] = name || normalizedCode;
-      currencySymbols[normalizedCode] = symbol || normalizedCode;
+      currencySymbols[normalizedCode] = resolvedSymbol;
       cacheable[normalizedCode] = {
         name: name || normalizedCode,
-        symbol: symbol || normalizedCode,
+        symbol: resolvedSymbol,
       };
     });
 
