@@ -4,7 +4,7 @@ import { formatUnit } from '@wtx/helper';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
-import { convertPriceInstant } from 'apps/buyer/utils/currency';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { useRouter } from 'next/navigation';
 
 interface SupplierMatchingCardProps {
@@ -56,8 +56,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
 
   // Helper function to safely display price
   const displayPrice = (price: string | number | null | undefined): string => {
-    const result = convertPriceInstant(price ?? 0);
-    return result === 'Invalid price' ? 'N/A' : result;
+    return formatDecimalPrice(price ?? 0);
   };
 
   // Calculate if there's a discount

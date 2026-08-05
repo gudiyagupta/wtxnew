@@ -36,7 +36,6 @@ type Props = {
   handleGenerateLabel: () => void;
   handleViewCardClick: () => void;
   getOrderStatus: () => { name: string; class: string } | undefined;
-  convertPrice: (value: any) => any;
 };
 
 export default function PrimaryOrderDetailsSection(props: Props) {
@@ -53,7 +52,6 @@ export default function PrimaryOrderDetailsSection(props: Props) {
     handleGenerateLabel,
     handleViewCardClick,
     getOrderStatus,
-    convertPrice,
   } = props;
 
   return (
@@ -565,7 +563,7 @@ export default function PrimaryOrderDetailsSection(props: Props) {
                             </span>
                           </td>
                         )}
-                        <td>{convertPrice(order?.item?.price || convertPrice(order?.total) || 'N/A')}</td>
+                        <td>{formatDecimalPrice(order?.item?.price || order?.total)}</td>
                         <td>{order?.item?.quantity} {order?.item?.unit}</td>
                       </tr>
                     </tbody>

@@ -17,6 +17,7 @@ import { CustomPagination } from '../../components';
 import { SELLERS_BY_PRODUCT } from '../../graphql/queries';
 import { BECOME_SELLER, WTX_LOGO_2 } from '../../assets';
 import { useDebounce } from '../../hooks/useDebounce';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
 import {
@@ -54,11 +55,15 @@ const formatLocationAddress = (
 };
 
 // Helper function to map API response to Vendor interface
-const mapApiResponseToVendor = (item: {
-  seller: any;
-  products: any[];
-  farms?: any[];
-}): Vendor => {
+const mapApiResponseToVendor = (
+  item: {
+    seller: any;
+    products: any[];
+    farms?: any[];
+  },
+  // Supplied by the page so prices follow the buyer's selected display currency.
+  formatPrice: (value: number | string) => string
+): Vendor => {
   const seller = item.seller;
   const products = item.products || [];
   const farms = item.farms || [];
@@ -133,9 +138,9 @@ const mapApiResponseToVendor = (item: {
       image: productImage,
       title: product.name || 'Product',
       category: product.keywords || 'Category',
-      currentPrice: `$${price}`,
+      currentPrice: formatPrice(price),
       originalPrice: originalPrice
-        ? `$${originalPrice} Per ${formatUnit(product.unitType) || 'Unit'}`
+        ? `${formatPrice(originalPrice)} Per ${formatUnit(product.unitType) || 'Unit'}`
         : undefined,
       minOrder,
       rating: product.rating || 0,
@@ -170,6 +175,7 @@ const mapApiResponseToVendor = (item: {
 const SellerSearchPage = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { convertPrice } = useConvertedPrice();
   const initialSearchQuery = searchParams.get('q') || '';
   const showCategories = !initialSearchQuery;
 
@@ -288,9 +294,9 @@ const SellerSearchPage = () => {
   const vendors = useMemo(() => {
     if (!data?.sellersByProduct?.items) return [];
     return data.sellersByProduct.items.map((item: any) =>
-      mapApiResponseToVendor(item)
+      mapApiResponseToVendor(item, convertPrice)
     );
-  }, [data]);
+  }, [data, convertPrice]);
 
   const totalItems = data?.sellersByProduct?.totalSellerCount || 0;
   const pageInfo = data?.sellersByProduct?.pageInfo;

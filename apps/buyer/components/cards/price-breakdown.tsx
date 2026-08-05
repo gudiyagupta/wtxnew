@@ -1,4 +1,4 @@
-import { useConvertedPrice } from "apps/buyer/utils/currency";
+﻿import { formatDecimalPrice } from "apps/buyer/utils/functions";
 
 export const PriceBreakDownCard = ({
   orderType,
@@ -11,7 +11,6 @@ export const PriceBreakDownCard = ({
   orderAmoount,
   type,
 }: any) => {
-  const { convertPrice } = useConvertedPrice();
   return (
     <>
       <div className="container mt-4">
@@ -21,7 +20,7 @@ export const PriceBreakDownCard = ({
             <div className="d-flex justify-content-between py-1">
               <span>Order Amount</span>
               {poType === 'Order' ? (
-                <span> {convertPrice(orderAmoount)}</span>
+                <span> {formatDecimalPrice(orderAmoount)}</span>
               ) : (
                 <span>
                   ${' '}
@@ -35,20 +34,20 @@ export const PriceBreakDownCard = ({
           {orderType === 'primary' && IntegrityTracker && (
             <div className="d-flex justify-content-between py-1">
               <span>Tracker Cost</span>
-              <span>{convertPrice(trackerCost)}</span>
+              <span>{formatDecimalPrice(trackerCost)}</span>
             </div>
           )}
           {orderType === 'secondary' && platformFee > 0 ? (
             <div className="d-flex justify-content-between py-1">
               <span>Dsr fee </span>
-              <span> {convertPrice(platformFee)}</span>
+              <span> {formatDecimalPrice(platformFee)}</span>
             </div>
           ) : (
             <>
               {platformFee > 0 && (
                 <div className="d-flex justify-content-between py-1">
                   <span>Platform fee</span>
-                  <span> {convertPrice(platformFee)}</span>
+                  <span> {formatDecimalPrice(platformFee)}</span>
                 </div>
               )}
             </>
@@ -56,7 +55,7 @@ export const PriceBreakDownCard = ({
           <hr />
           <div className="d-flex justify-content-between fw-bold py-1">
             <span>To Pay</span>
-            <span className="text-success"> {convertPrice(total)}</span>
+            <span className="text-success"> {formatDecimalPrice(total)}</span>
           </div>
         </div>
       </div>

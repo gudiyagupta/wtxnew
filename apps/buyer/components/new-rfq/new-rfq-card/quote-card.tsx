@@ -6,7 +6,7 @@ import { WTX_LOGO_2 } from 'apps/buyer/assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import VERIFIED_CHECK from '../../../assets/rightVerified.png';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { formatUnit } from '@wtx/helper';
 import Tooltip from '../../tooltip/DynamicTooltip';
 
@@ -143,7 +143,6 @@ export const QuoteCard = ({
   if (quote.isHighlighted) {
     cardClasses.push(styles.quoteCardHighlighted);
   }
-  const { convertPrice } = useConvertedPrice();
   const [productImageError, setProductImageError] = useState(false);
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
@@ -547,8 +546,8 @@ export const QuoteCard = ({
 
                   {
                     isTransxRFQ && quote.transportQuotePrice !== undefined
-                      ? convertPrice(quote.transportQuotePrice)
-                      : convertPrice(quote.productQuotePrice)
+                      ? formatDecimalPrice(quote.transportQuotePrice)
+                      : formatDecimalPrice(quote.productQuotePrice)
                   }
                 </span>
               </div>
@@ -559,7 +558,7 @@ export const QuoteCard = ({
               </span>
               <span className={styles.detailValue}>
 
-                {convertPrice(quote.overallInvoiceAmount)}
+                {formatDecimalPrice(quote.overallInvoiceAmount)}
               </span>
             </div>
             {isTransxRFQ && quote.quantity !== undefined && (

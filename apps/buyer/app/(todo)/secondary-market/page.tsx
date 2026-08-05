@@ -483,6 +483,7 @@ export default function SecondaryProductData(props: any) {
                 return (
                   <ProductListingCard
                     key={mappedItem.key}
+                    applyCurrencyConversion
                     id={mappedItem.id}
                     productName={mappedItem.productName}
                     productId={mappedItem.productId}

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
@@ -23,6 +23,7 @@ import {
   formattedAddress,
   getKycStatus,
   handleRequestKyc,
+  formatDecimalPrice,
 } from 'apps/buyer/utils/functions';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
@@ -46,7 +47,6 @@ import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
 import Cookies from 'js-cookie';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import { ImageGallery } from '../../../components/image-gallery';
 import { RFQDetailsCard, TransportDetailsCard, ContentCard, PageHeader, Badge } from '@wtx/shared/ui';
 import { AdditionalNotesBySeller } from '../../../components/additional-notes-by-seller';
@@ -381,7 +381,6 @@ export default function ProductDetailsPage() {
     // Cleanup listeners on unmount or socket change
     return cleanup;
   }, [socket]);
-  const { convertPrice } = useConvertedPrice();
 
   const sanitizeAndDedupeImageUrls = (rawImages: unknown[]): string[] => {
     const uniqueImages: string[] = [];
@@ -509,7 +508,7 @@ export default function ProductDetailsPage() {
   const totalShipmentPrice = hasValidHeadcount ? unitPriceForShipment * numericHeadcount : null;
   const totalShipmentPriceText =
     totalShipmentPrice !== null && Number.isFinite(totalShipmentPrice)
-      ? convertPrice(totalShipmentPrice)
+      ? formatDecimalPrice(totalShipmentPrice)
       : '-';
   const pickupAddressSource = SecondaryProductDetail?.poDetails?.pickupAddress || {};
   const deliveryAddressSource =
@@ -958,7 +957,7 @@ export default function ProductDetailsPage() {
                     <>
                       <div className={styles.priceSection}>
                         <p className={styles.price}>
-                          {convertPrice(
+                          {formatDecimalPrice(
                             SecondaryProductDetail.highestBid === '0'
                               ? SecondaryProductDetail?.auctionDetails?.startingBid
                               : SecondaryProductDetail?.highestBid
@@ -1035,7 +1034,7 @@ export default function ProductDetailsPage() {
                             <span className={styles.purchaseStatusTag}>IN TRANSIT</span>
                           )}
                           <div className={styles.priceSection}>
-                            <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
+                            <p className={styles.price}>{formatDecimalPrice(price) || 'N/A'}</p>
                             <span className={styles.perUnitText}>Per Head</span>
                           </div>
                           <div className={styles.totalShipmentPriceText}>
@@ -1057,7 +1056,7 @@ export default function ProductDetailsPage() {
                       ) : (
                         <>
                           <div className={styles.priceSection}>
-                            <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
+                            <p className={styles.price}>{formatDecimalPrice(price) || 'N/A'}</p>
                           </div>
                           <div className={styles.quantitySection}>
                             <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>

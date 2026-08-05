@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { NFTCard } from '../nft-card/NftCard';
 // import { MoreVertical } from 'lucide-react';
 import moment from 'moment';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import styles from './ProductListingCard.module.css';
 
 export interface ProductListingCardProps {
@@ -61,6 +62,13 @@ export interface ProductListingCardProps {
 
   // Styling
   className?: string;
+
+  /**
+   * Opt in to the buyer's selected display currency. Only the public browse and
+   * search pages set this; inside /app amounts stay in USD to match what the
+   * backend settles in.
+   */
+  applyCurrencyConversion?: boolean;
 }
 
 // Utility function to format time ago
@@ -158,11 +166,13 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   onClick,
   onMenuClick,
   className = '',
+  applyCurrencyConversion = false,
 }) => {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isDescriptionOverflowing, setIsDescriptionOverflowing] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement | null>(null);
   const { convertPrice } = useConvertedPrice();
+  const displayPrice = applyCurrencyConversion ? convertPrice : formatDecimalPrice;
   const daysUntilExpiry = calculateDaysUntilExpiry(expiresIn);
   const isInTransitVariant = cardVariant === 'in-transit';
   const isActive = status === 'active';
@@ -264,7 +274,7 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
     };
   }, [description, enableDescriptionToggle, isDescriptionExpanded]);
 
-  const convertedListedPrice = convertPrice(listedPrice) || 'N/A';
+  const convertedListedPrice = displayPrice(listedPrice) || 'N/A';
   const inTransitPrice =
     resalePriceLabel || `${convertedListedPrice}${unit ? ` / ${unit}` : ''}`;
   const formattedOrderStatusLabel = formatOrderStatusLabel(orderStatus);
@@ -415,7 +425,7 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
                 <div className={styles.metricItem}>
                   <span className={styles.metricLabel}>Listed Price</span>
                   <span className={`${styles.metricValue} ${styles.metricPrice}`}>
-                    {convertPrice(listedPrice)}
+                    {displayPrice(listedPrice)}
                     {unit ? ` / ${unit.charAt(0).toUpperCase()}${unit.slice(1)}` : ''}
                   </span>
                 </div>
@@ -426,7 +436,7 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
                   <div className={styles.metricItem}>
                     <span className={styles.metricLabel}>Your Actual Cost</span>
                     <span className={`${styles.metricValue} ${styles.metricPrice}`}>
-                      {convertPrice(actualCost)}
+                      {displayPrice(actualCost)}
                     </span>
                   </div>
                 ) : (
@@ -456,7 +466,7 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
                 <div className={styles.metricItem}>
                   <span className={styles.metricLabel}>Listed Price</span>
                   <span className={`${styles.metricValue} ${styles.metricPrice}`}>
-                    {convertPrice(listedPrice)}
+                    {displayPrice(listedPrice)}
                   </span>
                 </div>
               </>
