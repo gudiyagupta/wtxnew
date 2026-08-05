@@ -787,7 +787,7 @@ const ProfileControl = () => {
     },
     {
       label: 'Change Password',
-      visible: true,
+      visible: !userDetail?.isSocialSignedUp,
       onClick: () => setForgotPasswordOpen(true),
     },
     {

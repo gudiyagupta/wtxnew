@@ -675,15 +675,17 @@ const BuyerProfile = () => {
                         {buyerData?.payxAccountId ? 'Update PayX' : 'Link PayX'}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className={profileStyles.menuItem}
-                      onClick={() =>
-                        handleMenuSelection(() => setOpenChangePassword(true))
-                      }
-                    >
-                      Change Password
-                    </button>
+                    {!buyerData?.isSocialSignedUp && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() =>
+                          handleMenuSelection(() => setOpenChangePassword(true))
+                        }
+                      >
+                        Change Password
+                      </button>
+                    )}
                     {/* Manage Address: only available once KYC/KYB is verified. */}
                     {getKycStatus(buyerData?.kyc) === false && (
                       <button
@@ -823,7 +825,12 @@ const BuyerProfile = () => {
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
           >
-            <div className={clsx(profileStyles.pairedColumn, profileStyles.withDivider)}>
+            <div
+              className={clsx(
+                profileStyles.pairedColumn,
+                !buyerData?.isSocialSignedUp && profileStyles.withDivider
+              )}
+            >
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Company Information</h4>
                 {isVerificationPending && buyerData?.onboardedStatus && (
@@ -843,12 +850,14 @@ const BuyerProfile = () => {
               </div>
               <ProfileInfoGrid fields={companyFields} columns={1} layout="inline" />
             </div>
-            <div className={profileStyles.pairedColumn}>
-              <div className={profileStyles.columnHeader}>
-                <h4 className={profileStyles.columnTitle}>Login Details</h4>
+            {!buyerData?.isSocialSignedUp && (
+              <div className={profileStyles.pairedColumn}>
+                <div className={profileStyles.columnHeader}>
+                  <h4 className={profileStyles.columnTitle}>Login Details</h4>
+                </div>
+                <ProfileInfoGrid fields={loginFields} columns={1} layout="inline" />
               </div>
-              <ProfileInfoGrid fields={loginFields} columns={1} layout="inline" />
-            </div>
+            )}
           </ProfileCard>
         </motion.div>
       </motion.section>

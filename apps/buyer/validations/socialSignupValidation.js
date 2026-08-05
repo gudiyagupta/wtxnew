@@ -30,6 +30,11 @@ const registerValidationSchema = yup.object({
       EMAIL_VALID
     )
     .required(EMAIL_REQUIRED),
+  mobileNumber: yup
+    .string()
+    .min(8, PHONE_VALID)
+    .max(13, PHONE_VALID)
+    .required(PHONE_REQUIRED),
   country: yup.string().required(COUNTRY_REQUIRED),
   isMobileVerified: yup.bool().oneOf([true], PHONE_NOT_VERIFIED),
   tc: yup.bool().oneOf([true], TC_REQUIRED),

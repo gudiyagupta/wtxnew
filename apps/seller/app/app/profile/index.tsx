@@ -980,7 +980,7 @@ const UserProfile = () => {
     },
     {
       label: 'Change Password',
-      visible: true,
+      visible: !SellerDetail?.isSocialSignedUp,
       onClick: () => setOpenChangePassword(true),
     },
     {

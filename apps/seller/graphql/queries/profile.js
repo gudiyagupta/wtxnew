@@ -176,6 +176,7 @@ export const GET_USER_DETAILS = gql`
         }
       }
       ssoConsent
+      isSocialSignedUp
       isStoreFrontEnabled
       wtxApprovedSeller
       wtxApprovedSellerStatus
