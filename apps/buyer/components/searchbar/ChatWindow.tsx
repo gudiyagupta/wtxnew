@@ -39,7 +39,7 @@ interface Message {
   text: string;
   sender: 'user' | 'ai';
   response?: any;
-  source?: 'elasticsearch' | 'gpt' | 'dynamodb' | 'supplier-matching';
+  source?: 'elasticsearch' | 'gpt' | 'rag' | 'dynamodb' | 'supplier-matching';
   intent?: any;
   sessionId?: string;
   matched_suppliers?: any[];
@@ -721,7 +721,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
 
     // GPT Response (Generic - checked after specific intents)
-    if (msg.source === 'gpt') {
+    if (msg.source === 'gpt' || msg.source === 'rag') {
       return (
         <div className="message-content">
           <div className="d-flex justify-content-end mb-3 gap-2">

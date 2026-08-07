@@ -124,7 +124,10 @@ export const GetAiHistory = async () => {
       id: item.id || `${item.source}-${idx}`,
       text: item.message,
       sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
-      response: item.source === 'gpt' ? item.message : undefined,
+      response:
+        item.source === 'gpt' || item.source === 'rag'
+          ? item.message
+          : undefined,
       source: item.source,
     })) || [];
 

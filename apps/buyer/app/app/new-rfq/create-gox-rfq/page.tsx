@@ -46,7 +46,10 @@ import {
   DEFAULT_SHIPMENT_TYPE_OPTIONS,
   type ShipmentTypeOption,
 } from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
-import { formatCalendarDateTimeUtcForApi } from '@wtx/helper';
+import {
+  formatCalendarDateTimeUtcForApi,
+  getMinRfqExpiryDate,
+} from '@wtx/helper';
 
 // Small "?" badge that reveals a helper tooltip on hover.
 const HelpBadge = ({ text }: { text: string }) => {
@@ -935,7 +938,7 @@ const CreateGoxPage = () => {
       .nullable()
       .required('RFQ expiry date is required')
       .typeError('Please select a valid expiry date')
-       .min(new Date(new Date().setHours(0, 0, 0, 0)), 'RFQ expiry date must be today or in the future'),
+      .min(getMinRfqExpiryDate(), 'RFQ expiry date must be a future date'),
     livestockHeadcount: isLivestockShipmentType
       ? Yup.number()
           .typeError('Number of animals must be a number')
@@ -3484,7 +3487,7 @@ const CreateGoxPage = () => {
                         if (!isDetailMode) setFieldValue('rfqExpiryDate', date);
                       }}
                       placeholder="RFQ Expiry Date"
-                      minDate={new Date(new Date().setHours(0, 0, 0, 0))}
+                      minDate={getMinRfqExpiryDate()}
                       error={
                         touched.rfqExpiryDate && errors.rfqExpiryDate
                           ? String(errors.rfqExpiryDate)

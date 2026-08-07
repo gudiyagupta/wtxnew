@@ -36,7 +36,7 @@ interface Message {
   text: string;
   sender: 'user' | 'ai';
   response?: any;
-  source?: 'gpt';
+  source?: 'gpt' | 'rag';
   intent?: any;
   prompts?: string[];
   navigation?: NavigationData;
@@ -450,7 +450,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       );
     }
 
-    if (msg.source === 'gpt') {
+    if (msg.source === 'gpt' || msg.source === 'rag') {
       return (
         <div className="message-content">
           <div className="d-flex justify-content-end mb-3 gap-2">
@@ -614,7 +614,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               <div className="message user-message" translate="no">
                 <div className="message-content">{msg.text}</div>
               </div>
-            ) : msg.source === 'gpt' || msg.intent ? (
+            ) : msg.source === 'gpt' || msg.source === 'rag' || msg.intent ? (
               <div className="message ai-message">
                 {renderMessageContent(msg, index)}
               </div>

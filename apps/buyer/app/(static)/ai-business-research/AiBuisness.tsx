@@ -81,7 +81,10 @@ const AiBuisness = () => {
   const isInitialLoadRef = useRef<boolean>(true);
   const isLoadingHistoryRef = useRef<boolean>(false);
   const buisnessSearch = chatHistory?.filter(
-    (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
+    (item: any) =>
+      item?.source === 'gpt' ||
+      item?.source === 'rag' ||
+      item?.intent === 'Supplier-Matching'
   );
 
   const getToken = () => typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : '';
@@ -402,7 +405,11 @@ const AiBuisness = () => {
             );
           }
 
-          if (it?.source === 'gpt' || it?.intent === 'Supplier-Matching') {
+          if (
+            it?.source === 'gpt' ||
+            it?.source === 'rag' ||
+            it?.intent === 'Supplier-Matching'
+          ) {
             return (
               <div key={idx} ref={isLast ? latestRef : null}>
                 <h1 className="research-title">{it?.query}</h1>

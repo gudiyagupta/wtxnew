@@ -365,7 +365,10 @@ export const GetAiHistory = async (dispatch?: any) => {
             (m: any) => m.promptId === userMsg.id && m.source
           );
           let response: any = '';
-          if (matchedResponse?.source === 'gpt') {
+          if (
+            matchedResponse?.source === 'gpt' ||
+            matchedResponse?.source === 'rag'
+          ) {
             response = matchedResponse.message;
           } else if (matchedResponse?.source === 'supplier') {
             response = matchedResponse.message;

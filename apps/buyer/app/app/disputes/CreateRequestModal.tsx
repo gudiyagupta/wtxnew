@@ -336,7 +336,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId,
   const issueTypes = ['Order related', 'Payment related', 'Generic'];
 
   const orderOptions = orders.map((o: any) => ({
-    label: `${o?.id} - [${o?.poType === 'Transx' ? o?.productName || 'N/A' : o?.item?.name || 'N/A'}]`,
+    label: `${o?.id} - [${o?.productName || o?.item?.name || 'N/A'}]`,
     value: o?.id,
   }));
 
