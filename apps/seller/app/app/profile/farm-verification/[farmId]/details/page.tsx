@@ -6,25 +6,26 @@ import { useQuery } from '@apollo/client';
 import { useRouter, useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { Spinner, PageHeader } from '@wtx/shared/ui';
-import { GoogleMap, Marker, useLoadScript } from '@react-google-maps/api';
+import { GoogleMap, Marker } from '@react-google-maps/api';
 import Cookies from 'js-cookie';
 import styles from './page.module.css';
 import { GET_SELLER_FARM_DETAIL } from 'apps/seller/graphql/queries/profile';
 import { GET_PRODUCTS_BY_FARM_ID } from 'apps/seller/graphql';
 import { formatDate, formattedAddress } from 'apps/seller/utils';
+import { FarmDetailsSkeleton } from './FarmDetailsSkeleton';
 
 const mapContainerStyle = {
   width: '100%',
   height: '400px',
 };
 
-const libraries: ('places' | 'drawing' | 'geometry' | 'visualization')[] = ['places'];
-
 const FarmDetailsPage: React.FC = () => {
   const router = useRouter();
   const params = useParams();
   const farmId = params?.farmId as string;
   const [sellerId, setSellerId] = useState<string | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   // Get sellerId on client side only
   useEffect(() => {
@@ -34,11 +35,35 @@ const FarmDetailsPage: React.FC = () => {
     }
   }, []);
 
-  // Load Google Maps
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
-    libraries,
-  });
+  // The seller layout already injects the Google Maps script for every non
+  // storefront page, so loading it again here made the API load twice (with a
+  // different key) and Google replaced the map with its own "Oops! Something
+  // went wrong" panel. Wait for the shared instance instead — same approach as
+  // LocationSelectModal.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ((window as any).google?.maps) {
+      setIsLoaded(true);
+      return;
+    }
+    let timeout = 0;
+    const interval = window.setInterval(() => {
+      if ((window as any).google?.maps) {
+        setIsLoaded(true);
+        window.clearInterval(interval);
+        window.clearTimeout(timeout);
+      }
+    }, 100);
+    // Stop polling and fall back to the error message if the script never lands.
+    timeout = window.setTimeout(() => {
+      window.clearInterval(interval);
+      if (!(window as any).google?.maps) setLoadError(true);
+    }, 10000);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(timeout);
+    };
+  }, []);
 
   // Fetch farm details
   const {
@@ -67,10 +92,19 @@ const FarmDetailsPage: React.FC = () => {
     },
     skip: !farmId,
     fetchPolicy: 'network-only',
+    // The API can return field-level GraphQL errors (e.g. a bad enum value on
+    // one product) alongside valid rows. Keep the partial data instead of
+    // letting Apollo discard the whole response.
+    errorPolicy: 'all',
   });
 
-  const farm = farmData?.getFarmDetails?.data;
-  const products = productsData?.getProductsByFarmId?.data || [];
+  // getFarmDetails returns a list, so pick the entry for this farm.
+  const farmList = farmData?.getFarmDetails?.data;
+  const farm = Array.isArray(farmList)
+    ? farmList.find((item: any) => item?.id === farmId) || farmList[0] || null
+    : farmList || null;
+  // A partial response can null out a whole row, so drop the empty ones.
+  const products = (productsData?.getProductsByFarmId?.data || []).filter(Boolean);
   const hasProducts = products.length > 0;
 
   useEffect(() => {
@@ -105,12 +139,11 @@ const FarmDetailsPage: React.FC = () => {
         lng: -74.0060,
       };
 
-  if (farmLoading) {
-    return (
-      <div className={styles.pageContainer}>
-        <Spinner show={true} />
-      </div>
-    );
+  // Show the skeleton until the farm API responds (the query is skipped until
+  // the sellerId cookie is read), so the page never flashes an empty / "not
+  // found" state and a loader before the real data arrives.
+  if (farmLoading || !farmData) {
+    return <FarmDetailsSkeleton onBack={() => router.back()} />;
   }
 
   if (!farm) {

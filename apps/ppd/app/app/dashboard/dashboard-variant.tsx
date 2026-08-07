@@ -33,6 +33,17 @@ import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
 
+// Order Received date filter — same option set as the seller dashboard
+// (ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, YEAR, CUSTOM).
+const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
+  'all',
+  'week',
+  'month',
+  'last6months',
+  'year',
+  'custom',
+];
+
 // ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
 
 // Premium easing — fast start, controlled middle, gentle landing on the final 20%
@@ -367,6 +378,7 @@ const Dashboard = () => {
                 <DashboardDateFilter
                   value={orderReceivedPreset}
                   customRange={orderReceivedCustomRange}
+                  presets={DASHBOARD_DATE_PRESETS}
                   onChange={handleOrderReceivedFilterChange}
                 />
               </div>

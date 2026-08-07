@@ -1138,6 +1138,10 @@ export default function SellerOrderSummary({
               revieweeId={currentReviewQueueItem.revieweeId || undefined}
               productId={currentReviewQueueItem.productId}
               orderFlow={reviewOrderFlow}
+              commentsRequired={false}
+              mediaRequired={false}
+              commentsPlaceholder="Type your Comments"
+              uploadNoteText="Attach any supporting document Note you can upload maximum 5 document"
               onSuccess={() => {
                 void handleQueuedReviewSuccess();
               }}

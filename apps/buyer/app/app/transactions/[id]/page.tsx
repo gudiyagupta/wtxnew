@@ -145,13 +145,6 @@ export default function TransactionDetailPage({ params }: Props) {
           ? orderDetails?.transx
           : orderDetails?.seller;
 
-    const vendorId = vendor?.id;
-
-    if (!vendorId) {
-      toast.error('Vendor information is not available');
-      return;
-    }
-
     const idField =
       poType === 'Ppd'
         ? 'ppdId'
@@ -159,10 +152,27 @@ export default function TransactionDetailPage({ params }: Props) {
           ? 'transxId'
           : 'sellerId';
 
+    // id comes from the root-level scalar (ppdId/transxId/sellerId), not the
+    // vendor sub-object — the SellerOrder type has no id/image fields.
+    const vendorId = orderDetails?.[idField];
+
+    if (!vendorId) {
+      toast.error('Vendor information is not available');
+      return;
+    }
+
+    // image also comes from the root-level scalar; seller image is not available.
+    const vendorImage =
+      poType === 'Ppd'
+        ? orderDetails?.ppdImage
+        : poType === 'Transx'
+          ? orderDetails?.transxImage
+          : null;
+
     // Consumed by the buyer message page to auto-open/create the chat.
     const mDetails: Record<string, string | null> = {
       name: vendor?.businessName ?? 'Vendor',
-      image: vendor?.image ?? null,
+      image: vendorImage ?? null,
       [idField]: vendorId,
     };
 

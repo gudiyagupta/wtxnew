@@ -27,7 +27,9 @@ const Notifications = () => {
 
   // function to call api - mark as read all notification
   const handleMarkAsRead = async (index?: string) => {
-    const variables = index ? { index: index } : {};
+    // Mark-all sends an empty index rather than omitting the argument — the API
+    // returns success: false when the `index` key is absent from the payload.
+    const variables = index ? { index: index } : { index: '' };
     try {
       const { data } = await markAsReadAction({ variables });
       if (data?.markNotificationAsRead?.success) {
