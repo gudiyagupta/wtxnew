@@ -285,7 +285,7 @@ export const RfqCard = ({
                   </span>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className={styles.badge}>{rfq.rfqStatus === 'Ongoing_Discussion' ? 'Ongoing Discussion' : rfq.rfqStatus}</span>
+                  <span className={styles.badge}>{rfq.rfqStatus === 'Ongoing_Discussion' ? 'Ongoing Discussion' : rfq.rfqStatus?.replace(/_/g, ' ')}</span>
                 </div>
                 {!hideViewAndQuotationBadges && (
                   <span className={styles.badge}>

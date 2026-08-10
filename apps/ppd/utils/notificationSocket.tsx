@@ -60,4 +60,54 @@ const NotificationListener = (
   };
 };
 
-export { NotificationListener, NotificationSocket, notificationInitiateSocket };
+const ChangeRequestCountListener = (
+  socket: Socket | undefined,
+  onRefetch: (actorType?: string) => void
+) => {
+  if (!socket) return;
+
+  const handleChangeRequestCountUpdated = (payload: {
+    shouldRefetch?: boolean;
+    actorType?: string;
+  }) => {
+    if (payload?.shouldRefetch === true) {
+      onRefetch(payload?.actorType);
+    }
+  };
+
+  socket.on('changeRequestCountUpdated', handleChangeRequestCountUpdated);
+
+  return () => {
+    socket.off('changeRequestCountUpdated', handleChangeRequestCountUpdated);
+  };
+};
+
+const OrderNotificationCountListener = (
+  socket: Socket | undefined,
+  onRefetch: (orderId?: string) => void
+) => {
+  if (!socket) return;
+
+  const handleOrderNotificationCountUpdated = (payload: {
+    shouldRefetch?: boolean;
+    orderId?: string;
+  }) => {
+    if (payload?.shouldRefetch === true) {
+      onRefetch(payload?.orderId);
+    }
+  };
+
+  socket.on('orderNotificationCountUpdated', handleOrderNotificationCountUpdated);
+
+  return () => {
+    socket.off('orderNotificationCountUpdated', handleOrderNotificationCountUpdated);
+  };
+};
+
+export {
+  NotificationListener,
+  ChangeRequestCountListener,
+  OrderNotificationCountListener,
+  NotificationSocket,
+  notificationInitiateSocket,
+};

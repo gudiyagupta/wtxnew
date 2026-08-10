@@ -260,6 +260,9 @@ export default function CheckoutPage() {
         // card, then it counts down and redirects to /app/active-order itself.
         setCardMove(false);
         setApiSuccess(true);
+        setTimeout(() => {
+          router.push('/app/active-order');
+        }, 1500);
       } else {
         // Confirm failed: allow the PayX poll fallback to settle a later
         // confirmation for this order.

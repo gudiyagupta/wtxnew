@@ -3,12 +3,16 @@ import Image from 'next/image';
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
-import { usePathname } from 'next/navigation';
 import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
 import { GET_PROFILE_INFO } from '../../graphql/queries';
-import { GET_ALL_RFQS_LIST, GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_BUYER_NOTIFICATION_COUNTS } from '../../graphql/queries/notification-counts';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
+import { useNotificationSocketHook } from '../../utils/useNotificationSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import {
+  QuoteCountListener,
+  OrderNotificationCountListener,
+} from 'apps/buyer/utils/notificationSocket';
 import SellerProfileSection from './SellerProfileSection';
 import MenuCategory from './MenuCategory';
 import MenuItem from './MenuItem';
@@ -21,14 +25,12 @@ import './admin.css';
 import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, LISTED_ORDER_ICON, MANAGE_RFQ_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
-  const pathname = usePathname();
-  const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
-  const isCancelDisputeOrderPage = pathname === '/app/cancel-dispute-order' || pathname?.startsWith('/app/cancel-dispute-order/');
   const [unreadCount, setUnreadCount] = useState(0);
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
+  const notificationSocket = useNotificationSocketHook();
 
   //Get seller ID from cookies
   useEffect(() => {
@@ -54,37 +56,19 @@ export function AdminMenu() {
     fetchPolicy: 'network-only',
   });
 
-  // Get new RFQ count
-  const { data: rfqData } = useQuery(GET_ALL_RFQS_LIST, {
-    variables: {
-      input: {
-        buyerId:sellerId,
-        createdFor: ['Seller', 'PPD', 'Transx'],
-        sort: 'NEW_TO_OLD',
-        status: ["Raised"], // Always pass status array (all statuses or single status)
-        size: 10,
-        from: 0,
-
+  // Get sidebar notification counts (Manage RFQs / Active Orders badges)
+  const { data: notificationCountsData, refetch: refetchNotificationCounts } = useQuery(
+    GET_BUYER_NOTIFICATION_COUNTS,
+    {
+      variables: {
+        input: {
+          buyerId: sellerId,
+        },
       },
-    },
-    skip: !sellerId,
-    fetchPolicy: 'network-only',
-  });
-
-  // Get active order unread notification count for sidebar badge
-  const { data: activeOrderData } = useQuery(GET_ORDER_LIST, {
-    variables: {
-      input: {
-        buyerId: sellerId,
-        isCompleted: false,
-        limit: 1,
-        skip: 0,
-        asc: false,
-      },
-    },
-    skip: !sellerId || isActiveOrderPage || isCancelDisputeOrderPage,
-    fetchPolicy: 'no-cache',
-  });
+      skip: !sellerId,
+      fetchPolicy: 'network-only',
+    }
+  );
 
   // Update unread message count
   useEffect(() => {
@@ -100,39 +84,31 @@ export function AdminMenu() {
     return cleanup;
   }, [Messagesocket]);
 
-  // Update new RFQ count
+  // Update Manage RFQs / Active Orders sidebar badge counts
   useEffect(() => {
-    if (rfqData?.getAllRFQs) {
-      const total = rfqData.getAllRFQs.total || rfqData.getAllRFQs.items?.length || 0;
-      setNewRfqCount(total);
+    if (notificationCountsData?.getBuyerNotificationCounts) {
+      const { newQuotationsCount, unreadOrderNotificationsCount } = notificationCountsData.getBuyerNotificationCounts;
+      setNewRfqCount(newQuotationsCount || 0);
+      setActiveOrderUnreadCount(unreadOrderNotificationsCount || 0);
     }
-  }, [rfqData]);
+  }, [notificationCountsData]);
 
-  // Update active order unread notification badge
+  // Refetch sidebar badge counts in real time when the server signals a change
   useEffect(() => {
-    if (activeOrderData?.searchOrders) {
-      const count = activeOrderData.searchOrders.hasUnreadOrderNotifications;
-      if (typeof count === 'number') {
-        setActiveOrderUnreadCount(count);
-      } else if (count === true) {
-        setActiveOrderUnreadCount(1);
-      }
-    }
-  }, [activeOrderData]);
+    if (!notificationSocket || !sellerId) return;
 
-  // On the active-order page the query above is skipped to avoid a duplicate API call.
-  // The active-order page dispatches this event after its own searchOrders completes.
-  useEffect(() => {
-    if (!isActiveOrderPage) return;
-    const handler = (e: Event) => {
-      const count = (e as CustomEvent<number>).detail;
-      if (typeof count === 'number') {
-        setActiveOrderUnreadCount(count);
-      }
+    const cleanupQuoteCount = QuoteCountListener(notificationSocket, () => {
+      refetchNotificationCounts();
+    });
+    const cleanupOrderNotificationCount = OrderNotificationCountListener(notificationSocket, () => {
+      refetchNotificationCounts();
+    });
+
+    return () => {
+      cleanupQuoteCount?.();
+      cleanupOrderNotificationCount?.();
     };
-    window.addEventListener('buyerActiveOrderUnreadCount', handler);
-    return () => window.removeEventListener('buyerActiveOrderUnreadCount', handler);
-  }, [isActiveOrderPage]);
+  }, [notificationSocket, sellerId, refetchNotificationCounts]);
 
   // Extract seller data
   const seller = sellerData?.getBuyer?.data || null;

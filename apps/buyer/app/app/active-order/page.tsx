@@ -230,9 +230,6 @@ const ActiveOrderPage = () => {
       if (data?.searchOrders?.items) {
         setOrders(data.searchOrders.items.filter((o: any) => o.orderStatus !== 'DELIVERED'));
       }
-      if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
-        window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
-      }
       setHasLoadedOnce(true);
     },
     onError: () => {

@@ -8,6 +8,11 @@ import { GET_MSG_UNREAD_COUNT, GET_USER_DATA } from '../../graphql/queries';
 import { GET_ORDER_LIST } from '../../graphql/queries/new-rfq';
 import { GET_COMBINED_RFQS } from '../../graphql/queries/rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
+import { useNotificationSocketHook } from '../../utils/useNotificationSocketHook';
+import {
+  ChangeRequestCountListener,
+  OrderNotificationCountListener,
+} from '../../utils/notificationSocket';
 import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
 import SellerProfileSection from './SellerProfileSection';
 import MenuCategory from './MenuCategory';
@@ -41,8 +46,8 @@ export function AdminMenu() {
   const [ppdId, setPpdId] = useState<string | null>(null);
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const [ongoingChangeRequestCount, setOngoingChangeRequestCount] = useState(0);
-  const [newRfqCount, setNewRfqCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
+  const notificationSocket = useNotificationSocketHook();
 
   // Get PPD ID from cookies
   useEffect(() => {
@@ -78,21 +83,6 @@ export function AdminMenu() {
     fetchPolicy: 'no-cache',
   });
 
-  // Get new RFQ count
-  const { data: rfqData } = useQuery(GET_COMBINED_RFQS, {
-    variables: {
-      input: {
-        status: 'Raised',
-        ppdId: ppdId,
-        sort: 'NEW_TO_OLD',
-        size: 1,
-        from: 0,
-      },
-    },
-    skip: !ppdId,
-    fetchPolicy: 'network-only',
-  });
-
   // Get ongoing RFQ unread change request count
   const { data: ongoingRfqData } = useQuery(GET_COMBINED_RFQS, {
     variables: {
@@ -107,14 +97,6 @@ export function AdminMenu() {
     skip: !ppdId,
     fetchPolicy: 'network-only',
   });
-
-  // Update new RFQ count
-  useEffect(() => {
-    if (rfqData?.getCombinedRFQs) {
-      const total = rfqData.getCombinedRFQs.totalRfqCount || rfqData.getCombinedRFQs.total || 0;
-      setNewRfqCount(total);
-    }
-  }, [rfqData]);
 
   // Update ongoing change request badge count
   useEffect(() => {
@@ -179,12 +161,12 @@ export function AdminMenu() {
     const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
     
     return [
-      { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
+      { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON },
       // { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: NEW_RFQ_ICON },
       { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON, badge: ongoingChangeRequestCount > 0 ? ongoingChangeRequestCount : null },
       // { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON },
     ];
-  }, [newRfqCount, ongoingChangeRequestCount]);
+  }, [ongoingChangeRequestCount]);
 
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');

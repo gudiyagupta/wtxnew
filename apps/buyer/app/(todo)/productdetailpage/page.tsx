@@ -810,16 +810,20 @@ export default function ProductDetailsPage() {
             // onBack={() => router.push('/secondary-market')}
             leftBadges={
               <>
-                <Badge>
-                  {isLivestockProduct
-                    ? `Category: ${livestockCategoryBadge}`
-                    : SecondaryProductDetail?.poDetails?.item?.categoryName || 'N/A'}
-                </Badge>
-                <Badge>
-                  {isLivestockProduct
-                    ? `Subcategory: ${livestockSubcategoryBadge}`
-                    : SecondaryProductDetail?.poDetails?.item?.subCategoryName || 'N/A'}
-                </Badge>
+                {(isLivestockProduct || SecondaryProductDetail?.poDetails?.item?.categoryName) && (
+                  <Badge>
+                    {isLivestockProduct
+                      ? `Category: ${livestockCategoryBadge}`
+                      : SecondaryProductDetail?.poDetails?.item?.categoryName}
+                  </Badge>
+                )}
+                {(isLivestockProduct || SecondaryProductDetail?.poDetails?.item?.subCategoryName) && (
+                  <Badge>
+                    {isLivestockProduct
+                      ? `Subcategory: ${livestockSubcategoryBadge}`
+                      : SecondaryProductDetail?.poDetails?.item?.subCategoryName}
+                  </Badge>
+                )}
               </>
             }
             rightBadges={
@@ -1057,6 +1061,27 @@ export default function ProductDetailsPage() {
                         zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
                         contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
                         phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
+                      } : null)}
+                      deliveryAddress={SecondaryProductDetail?.poDetails?.deliveryAddress?.[0] ? {
+                        firmName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
+                        addressLine1: SecondaryProductDetail.poDetails.deliveryAddress[0].addressLine1,
+                        addressLine2: SecondaryProductDetail.poDetails.deliveryAddress[0].addressLine2,
+                        city: SecondaryProductDetail.poDetails.deliveryAddress[0].city,
+                        state: SecondaryProductDetail.poDetails.deliveryAddress[0].state,
+                        country: SecondaryProductDetail.poDetails.deliveryAddress[0].country,
+                        zipCode: SecondaryProductDetail.poDetails.deliveryAddress[0].postalCode || SecondaryProductDetail.poDetails.deliveryAddress[0].zipCode,
+                        contactPerson: SecondaryProductDetail.poDetails.deliveryAddress[0].contactName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
+                        phoneNumber: SecondaryProductDetail.poDetails.deliveryAddress[0].phoneNumber || SecondaryProductDetail.poDetails.deliveryAddress[0].phone,
+                      } : (SecondaryProductDetail?.poDetails?.buyer?.address ? {
+                        firmName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail.poDetails.buyer?.fullName,
+                        addressLine1: SecondaryProductDetail.poDetails.buyer.address.addressLine1,
+                        addressLine2: SecondaryProductDetail.poDetails.buyer.address.addressLine2,
+                        city: SecondaryProductDetail.poDetails.buyer.address.city,
+                        state: SecondaryProductDetail.poDetails.buyer.address.state,
+                        country: SecondaryProductDetail.poDetails.buyer.address.country,
+                        zipCode: SecondaryProductDetail.poDetails.buyer.address.zipCode,
+                        contactPerson: SecondaryProductDetail.poDetails.buyer?.fullName,
+                        phoneNumber: SecondaryProductDetail.poDetails.buyer?.phone,
                       } : null)}
                       integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
                       farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}

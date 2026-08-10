@@ -470,6 +470,7 @@ export const GET_ORDER_LIST = gql`
     }
     success
     message
+    hasUnreadOrderNotifications
   }
 }
 `;

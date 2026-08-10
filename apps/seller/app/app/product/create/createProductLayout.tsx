@@ -1400,13 +1400,6 @@ const CreateProductLayout = () => {
     if(ModeType==='ai' && AIData){
     setLoading(true);
      getAIProductData()
-    const setProductName = AIData;
-      const dropdownData = {
-        id: setProductName?.id,
-        label: setProductName?.productName,
-        value: setProductName?.productName,
-      };
-      setSelectedAdminProduct(dropdownData);
     }
   },[ModeType,AIData,aitype])
 
@@ -1526,11 +1519,17 @@ useEffect(()=>{
       });
       setFormData(nextFormData);
       setSelectedUnitType(res?.units);
-    
- if(res.id==='null'){
 
-        setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' });
-          setRequestApproval(true);
+      if(res.id==='null'){
+        const matchedAdminProduct = adminProductNamesList?.find(
+          (item: any) =>
+            typeof res?.product === 'string' &&
+            item?.value?.toLowerCase() === res.product.toLowerCase()
+        );
+        setSelectedAdminProduct(
+          matchedAdminProduct || { id: '', label: 'Other', value: 'Other' }
+        );
+        setRequestApproval(true);
       }
       else{
          setSelectedCategory(res?.categoryId);
@@ -1538,6 +1537,16 @@ useEffect(()=>{
        if (res?.categoryId) {
         handleGetSubCategoryList(res?.categoryId);
       }
+        const matchedAdminProduct = adminProductNamesList?.find(
+          (item: any) => item?.id === res?.id
+        );
+        setSelectedAdminProduct(
+          matchedAdminProduct || {
+            id: res?.id,
+            label: res?.productName,
+            value: res?.productName,
+          }
+        );
       }
       const updatedAttributes = mapAiAttributes({
         attributes,
