@@ -30,6 +30,7 @@ import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import {
   formatCalendarDateTimeUtcForApi,
+  getMinRfqExpiryDate,
   parseDatePreservingLocalDate,
   UNIT_OPTIONS,
 } from '@wtx/helper';
@@ -1068,6 +1069,16 @@ const ViewRaisedDetails = () => {
     // Expiry Date validation
     if (!values.expiryDate) {
       errors.expiryDate = 'This is a required field';
+    } else {
+      const selectedExpiryDate = parseDatePreservingLocalDate(
+        values.expiryDate
+      );
+      if (
+        !selectedExpiryDate ||
+        selectedExpiryDate.getTime() < getMinRfqExpiryDate().getTime()
+      ) {
+        errors.expiryDate = 'RFQ expiry date must be a future date';
+      }
     }
 
     // Delivery Address validation
@@ -2298,7 +2309,7 @@ const ViewRaisedDetails = () => {
                           <div className={styles.footerDatePickerWrapper}>
                             <ReactDatePicker
                               showIcon={false}
-                              minDate={new Date()}
+                              minDate={getMinRfqExpiryDate()}
                               autoComplete="off"
                               placeholderText="RFQ Expiry Date*"
                               name="expiryDate"

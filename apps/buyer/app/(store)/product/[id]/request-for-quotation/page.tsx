@@ -1,7 +1,7 @@
 'use client';
 
 import { Formik } from 'formik';
-import { formatUnit } from '@wtx/helper';
+import { formatUnit, getMinRfqExpiryDate } from '@wtx/helper';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,7 +10,6 @@ import { useQuery, useMutation } from '@apollo/client';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
-import datepickerImage from '../../../../../assets/datepicker.png';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import cloudUploadIcon from '../../../../../assets/cloudUploadIcon.png';
 import deleteIcon from '../../../../../assets/deleteIcon.png';
@@ -30,7 +29,7 @@ import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { ArrowLeft } from 'lucide-react';
-import { IoWarning } from 'react-icons/io5';
+import { IoCalendarOutline, IoWarning } from 'react-icons/io5';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -639,31 +638,26 @@ const RequestForQuotation = (props: any) => {
                     <div className="rfq-specify-body">
                       <div className="rfq-specify-field">
                         <div className={`rfq-specify-input rfq-inline-input${errors?.expectedDeliveryDate && touched?.expectedDeliveryDate ? ' rfq-pill-error' : ''}`}>
-                          <span className="rfq-inline-label">
-                            Expected Delivery Date
-                          </span>
-                          <div className="rfq-specify-divider" />
                           <div className="rfq-inline-date">
                             <DatePicker
-                              showIcon
-                              toggleCalendarOnIconClick
                               minDate={new Date()}
                               name="expectedDeliveryDate"
-                              dateFormat="dd/MM/yy"
-                              placeholderText="DD/MM/YY"
-                              icon={
-                                <img
-                                  src={datepickerImage.src}
-                                  alt="calendar"
-                                  className="cursor-pointer"
-                                />
-                              }
+                              dateFormat="dd/MM/yyyy"
+                              placeholderText="Expected Delivery Date*"
                               selected={values.expectedDeliveryDate}
                               className="rfq-inline-date-input"
                               onBlur={() => setFieldTouched('expectedDeliveryDate', true)}
                               onChange={(date: any) => {
                                 setFieldValue('expectedDeliveryDate', date);
                               }}
+                            />
+                          </div>
+                          <div className="rfq-specify-divider" />
+                          <div className="rfq-date-hint">
+                            <span className="rfq-date-hint-text">DDMMYY</span>
+                            <IoCalendarOutline
+                              className="rfq-date-hint-icon"
+                              size={20}
                             />
                           </div>
                         </div>
@@ -820,32 +814,15 @@ const RequestForQuotation = (props: any) => {
                         showTimeSelect
                         timeFormat="HH:mm:ss"
                         timeIntervals={15}
-                        minDate={new Date()}
+                        minDate={getMinRfqExpiryDate()}
                         autoComplete="off"
-                        filterTime={(time) => {
-                          const now = new Date();
-                          const selectedDate = new Date(time);
-
-                          const isToday =
-                            selectedDate.toDateString() ===
-                            now.toDateString();
-
-                          // If today, allow only future times
-                          if (isToday) {
-                            return selectedDate.getTime() > now.getTime();
-                          }
-
-                          // If not today, allow all times
-                          return true;
-                        }}
                         name="date"
                         dateFormat="dd/MM/YYYY HH:mm:ss"
                         placeholderText="RFQ Expiry Date"
                         icon={
-                          <img
-                            src={datepickerImage.src}
-                            alt="datepicker"
-                            className="cursor-pointer"
+                          <IoCalendarOutline
+                            className="rfq-date-hint-icon cursor-pointer"
+                            size={20}
                           />
                         }
                         selected={
@@ -853,21 +830,6 @@ const RequestForQuotation = (props: any) => {
                         }
                         className="rfq-footer-date-input"
                         onChange={(date: any) => {
-                          const now = new Date();
-
-                          const selected = new Date(date);
-
-                          // If selected date is today and time is in the past, adjust to now
-                          const isToday =
-                            date.toDateString() === now.toDateString();
-                          if (isToday && selected.getTime() <= now.getTime()) {
-                            date = new Date(now.getTime()); // Or add 5 mins if needed
-                          } else if (!isToday) {
-                            // Optional: Reset time to 00:00:00 for future dates
-                            // selected.setHours(0, 0, 0, 0);
-                            date = selected;
-                          }
-
                           setFieldValue('date', date);
                         }}
                       />

@@ -20,16 +20,23 @@ import {
   formatLocalDate,
 } from 'apps/buyer/utils/functions';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { SkeletonBone } from '@wtx/shared/ui';
 // api
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { CREATE_CLIENT_API } from 'apps/buyer/graphql/mutation/disputes';
-import { LIST_TICKET_API } from 'apps/buyer/graphql/queries/disputes';
+import {
+  LIST_TICKET_API,
+  GET_TICKET_STATUS_COUNTS,
+} from 'apps/buyer/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
 import archiveIcon from "../../../assets/Vector.png"
 import progressIcon from "../../../assets/Progress.png"
 
-
+const INLINE_BONE_STYLE: React.CSSProperties = {
+  display: 'inline-block',
+  verticalAlign: 'middle',
+};
 
 const columns = [
   { name: 'Ticket ID', key: 'ticketID', status: false },
@@ -40,17 +47,17 @@ const columns = [
 ];
 
 const summaryConfig = [
-  { label: 'Open', keys: ['open'] },
-  { label: 'Pending', keys: ['in_progress', 'pending'] },
-  { label: 'Closed', keys: ['closed'] },
-  { label: 'Resolved', keys: ['solved', 'resolved'] },
+  { label: 'Open', key: 'open' },
+  { label: 'Pending', key: 'pending' },
+  { label: 'Closed', key: 'closed' },
+  { label: 'Resolved', key: 'solved' },
 ];
 
 const summaryIconMap: Record<string, JSX.Element> = {
   Open: (
     <ArrowUpRight size={22} strokeWidth={1.8} />
   ),
-  'In Progress': (
+  Pending: (
     <img src={progressIcon.src} alt="progress Icon" width={24} height={24}/>
   ),
   Closed: (
@@ -264,6 +271,15 @@ const DisputeList = () => {
     fetchPolicy: 'network-only',
   });
 
+  const {
+    data: statusCountsData,
+    loading: statusCountsLoading,
+    refetch: refetchStatusCounts,
+  } = useQuery(GET_TICKET_STATUS_COUNTS, {
+    skip: !clientCreated,
+    fetchPolicy: 'network-only',
+  });
+
   // Get details from local storage
   const userEmail =
     typeof window !== 'undefined' && localStorage.getItem('email') !== 'null'
@@ -416,25 +432,15 @@ const DisputeList = () => {
     }
   }, [filteredTickets.length, itemsPerPage, itemOffset]);
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    filteredTickets.forEach((ticket: any) => {
-      const key =
-        ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
-      counts[key] = (counts[key] || 0) + 1;
-    });
-    return counts;
-  }, [filteredTickets]);
+  const statusCounts = statusCountsData?.getTicketStatusCounts?.statusCounts;
+  const countsLoading = !clientCreated || statusCountsLoading;
 
   const formatCount = (count: number) => count.toString().padStart(2, '0');
-  const summaryCards = summaryConfig.map((item) => {
-    const count = item.keys.reduce((acc, key) => acc + (statusCounts[key] || 0), 0);
-    return {
-      ...item,
-      count: formatCount(count),
-      icon: summaryIconMap[item.label],
-    };
-  });
+  const summaryCards = summaryConfig.map((item) => ({
+    ...item,
+    count: formatCount(statusCounts?.[item.key] ?? 0),
+    icon: summaryIconMap[item.label],
+  }));
 
   const recordCount = filteredTickets.length;
 
@@ -469,14 +475,42 @@ const DisputeList = () => {
               return (
                 <div key={item.label} className={styles.summaryCard}>
                   <div>
-                    <p className={styles.summaryLabel}>{item.label}</p>
-                    {hasFetched
-                      ? <p className={styles.summaryValue}>{item.count}</p>
-                      : <span style={{ ...skeletonBone('40px', '28px', { borderRadius: 6, display: 'block', marginTop: 2 }) }} />
-                    }
+                    <p className={styles.summaryLabel}>
+                      {countsLoading ? (
+                        <SkeletonBone
+                          width={64}
+                          height={13}
+                          radius={6}
+                          style={INLINE_BONE_STYLE}
+                        />
+                      ) : (
+                        item.label
+                      )}
+                    </p>
+                    <p className={styles.summaryValue}>
+                      {countsLoading ? (
+                        <SkeletonBone
+                          width={40}
+                          height={26}
+                          radius={8}
+                          style={INLINE_BONE_STYLE}
+                        />
+                      ) : (
+                        item.count
+                      )}
+                    </p>
                   </div>
-                  {item.icon && (
-                    <span className={styles.summaryIcon}>{item.icon}</span>
+                  {countsLoading ? (
+                    <SkeletonBone
+                      width={22}
+                      height={22}
+                      radius={6}
+                      style={INLINE_BONE_STYLE}
+                    />
+                  ) : (
+                    item.icon && (
+                      <span className={styles.summaryIcon}>{item.icon}</span>
+                    )
                   )}
                 </div>
               );
@@ -817,6 +851,7 @@ const DisputeList = () => {
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
             // refetch to pick up server copy when ready
             refetchTicketList();
+            refetchStatusCounts();
           }}
           handleClose={() => {
             setOpenCreateRequestModal(false);

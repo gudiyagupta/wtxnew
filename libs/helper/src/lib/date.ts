@@ -28,6 +28,12 @@ export const parseDatePreservingLocalDate = (
   return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
 };
 
+export const getMinRfqExpiryDate = (referenceDate: Date = new Date()): Date => {
+  const minimumDate = normalizeToStartOfDay(referenceDate);
+  minimumDate.setDate(minimumDate.getDate() + 1);
+  return minimumDate;
+};
+
 export const getCalendarDayDifference = (
   value?: string | Date | null,
   referenceDate: Date = new Date()

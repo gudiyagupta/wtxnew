@@ -102,8 +102,6 @@ export const GET_TRANSACTIONS = gql`
       totalCount
       hasMore
       page
-      limit
-      skip
     }
   }
 }

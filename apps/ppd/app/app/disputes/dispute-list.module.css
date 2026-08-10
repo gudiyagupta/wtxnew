@@ -303,8 +303,10 @@
 .tableContainer {
   border: 1px solid #e7eaf0;
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   background: #ffffff;
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -434,12 +436,6 @@
 @media (max-width: 768px) {
   .table {
     min-width: 620px;
-  }
-
-  .tableContainer {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
   }
 
   .actionRow {
