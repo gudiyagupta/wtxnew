@@ -16,6 +16,14 @@ export const SOCKET_EVENTS = {
   PAYX_ERROR: 'error',
   PAYX_STATUS: 'orderStatusUpdated',
   PAYX_ORDER_PURCHASE:'orderPurchased',
+  // Emitted on reject. The backend now sends it; before this it existed only in a
+  // socket handler no client ever called, so a rejection produced nothing at all
+  // and the waiting dialog hung forever.
+  PAYX_ORDER_FAILED: 'orderFailed',
+  // Pushed the moment the backend's server-side accept worker finishes. Inert
+  // while that flag is off (it simply never fires), so it is safe to bind now —
+  // which is what makes flipping the flag a pure config change with no release.
+  PAYX_ORDER_ACCEPTED: 'orderAccepted',
   ERROR: 'Error',
   USER_SUSPENDED: 'userSuspended',
   USER_UNSUSPENDED: 'userUnsuspended',

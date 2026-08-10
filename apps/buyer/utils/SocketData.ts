@@ -102,6 +102,51 @@ export const initializeSocketListeners = (
     socket.off(SOCKET_EVENTS?.CONFIRM_SECONDARY_ORDER_EVENT);
   };
 };
+/**
+ * Every socket authenticated with the buyer's linked PayX account joins **one
+ * room**, and the backend broadcasts to the room rather than to a socket. So this
+ * client receives every `orderStatusUpdated` / `orderPurchased` / `orderFailed`
+ * for that PayX account — including events caused by a payment started on the
+ * Flutter app, or on another quote entirely.
+ *
+ * Hence: an incoming event means "something happened to this account", not "my
+ * payment progressed". Every handler below is gated on the `rfqId || orderId`
+ * key match before it is allowed to touch this screen's state.
+ */
+export type PayxTerminalKind = 'expired' | 'cancelled' | 'declined';
+
+export type PayxEventHandlers = {
+  /** A non-terminal `orderStatusUpdated` (i.e. PENDING) for this quote. */
+  onPending?: (data: any) => void;
+  /** EXPIRED / cancelled / DECLINE — close the waiting UI and re-derive state. */
+  onTerminal?: (info: {
+    kind: PayxTerminalKind;
+    reason?: string;
+    data: any;
+  }) => void;
+  /** `orderPurchased` for this quote. Fires twice on CRB — dedupe downstream. */
+  onPurchased?: (data: any) => void;
+  /** `orderAccepted` — the server-side accept worker finished. */
+  onAccepted?: (data: any) => void;
+  onError?: (data: any) => void;
+};
+
+const decryptPayxEvent = async (data: any) => {
+  try {
+    // `orderStatusUpdated` cancel payloads used to arrive as plaintext with an
+    // `iv` attached, which made every client fail to decrypt and silently drop
+    // them. That is fixed backend-side, but a payload without `data` can still
+    // reach us, so fall back to the raw envelope rather than throwing.
+    if (!data?.data) return data ?? null;
+    const decrypted: any = await decryptAES256CBC(data?.data, data?.iv);
+    if (!decrypted) return null;
+    return JSON.parse(decrypted);
+  } catch (err) {
+    console.error('[payx] failed to decrypt event payload', err);
+    return null;
+  }
+};
+
 export const PayxSocketListeners = (
   socket: any,
   OrderId: any,
@@ -109,25 +154,98 @@ export const PayxSocketListeners = (
   amount: any,
   createdAt?: any,
   PayxExtraBody?:any,
-  setPayxResponse?:any
+  setPayxResponse?:any,
+  handlers?: PayxEventHandlers
 ) => {
   if (!socket) return;
-  console.log("payx socket connect",socket)
-  //  Listen Different events based on DSR Use Cases Like create ,Delete and confirm Order
-  const erroHandle = (data: any) => {
-    console.log("error",data)
+
+  // The key the backend dedupes on, built from exactly the values we are about to
+  // send in `orderCreate`. Matching on `rfqId` alone silently ignores our own
+  // event on GoX/TransX, where `rfqId` and `orderId` hold different ids.
+  const screenKey = rfqId || OrderId;
+
+  /**
+   * Two different payments for two different quotes can be in flight on one PayX
+   * account, so never assume the next event is ours. When the payload carries no
+   * usable key at all we let it through — dropping it would break the CRB
+   * `orderPurchased` payloads that only carry a transaction id.
+   */
+  const belongsToThisScreen = (payload: any) => {
+    const eventKey = payload?.rfqId || payload?.orderId;
+    if (!eventKey || !screenKey) return true;
+    if (String(eventKey) === String(screenKey)) return true;
+    // `orderAccepted` / `orderFailed` carry `quoteId` explicitly as well.
+    if (payload?.quoteId && String(payload.quoteId) === String(screenKey)) {
+      return true;
+    }
+    return false;
   };
-  const handleOrderStatusUpdated = async(data: any) => {
-    const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
-    const NewData=JSON.parse(orderstatusData)
-    console.log("NewData",NewData)
-    setPayxResponse(NewData)
-};
-    const handleOrderPurchase = async(data: any) => {
-    const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
-    const NewData=JSON.parse(orderstatusData)
-    setPayxResponse(NewData)
+
+  const erroHandle = async (data: any) => {
+    const payload = await decryptPayxEvent(data);
+    console.log('[payx] error', payload ?? data);
+    handlers?.onError?.(payload ?? data);
   };
+
+  const handleOrderStatusUpdated = async (data: any) => {
+    const NewData = await decryptPayxEvent(data);
+    if (!NewData) return;
+    if (!belongsToThisScreen(NewData)) return;
+
+    // The expiry cron emits 'EXPIRED' (uppercase) while the cancel path emits
+    // lowercase, so compare case-insensitively or one casing is always missed.
+    const status = String(NewData?.status ?? '').trim().toUpperCase();
+
+    if (status === 'EXPIRED') {
+      handlers?.onTerminal?.({ kind: 'expired', data: NewData });
+      return;
+    }
+    if (status === 'CANCELLED' || status === 'CANCELED') {
+      handlers?.onTerminal?.({ kind: 'cancelled', data: NewData });
+      return;
+    }
+    if (status === 'DECLINE' || status === 'DECLINED' || status === 'FAILED') {
+      handlers?.onTerminal?.({
+        kind: 'declined',
+        reason: NewData?.reason,
+        data: NewData,
+      });
+      return;
+    }
+
+    // Adopt a `transactionId` we did not create: the buyer may have started this
+    // payment on the Flutter app, and the backend now returns that same in-flight
+    // payment rather than creating a second one.
+    setPayxResponse?.(NewData);
+    handlers?.onPending?.(NewData);
+  };
+
+  const handleOrderPurchase = async (data: any) => {
+    const NewData = await decryptPayxEvent(data);
+    if (!NewData) return;
+    if (!belongsToThisScreen(NewData)) return;
+    setPayxResponse?.(NewData);
+    handlers?.onPurchased?.(NewData);
+  };
+
+  const handleOrderFailed = async (data: any) => {
+    const NewData = await decryptPayxEvent(data);
+    if (!NewData) return;
+    if (!belongsToThisScreen(NewData)) return;
+    handlers?.onTerminal?.({
+      kind: 'declined',
+      reason: NewData?.reason,
+      data: NewData,
+    });
+  };
+
+  const handleOrderAccepted = async (data: any) => {
+    const NewData = await decryptPayxEvent(data);
+    if (!NewData) return;
+    if (!belongsToThisScreen(NewData)) return;
+    handlers?.onAccepted?.(NewData);
+  };
+
   const requestId = uuidv4();
   const orderData = {
     orderId: OrderId,
@@ -136,15 +254,20 @@ export const PayxSocketListeners = (
     currency: 'USD',
     createdAt: createdAt,
     extraParams:PayxExtraBody
-    
-  }; 
-  console.log("orderData",orderData)
+
+  };
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
   socket.off(SOCKET_EVENTS.PAYX_ERROR);
   socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE);
+  socket.off(SOCKET_EVENTS.PAYX_ORDER_FAILED);
+  socket.off(SOCKET_EVENTS.PAYX_ORDER_ACCEPTED);
 
-  // Attach listeners
+  // Attach listeners.
+  // Keep emitting `orderCreate` exactly as before: duplicate prevention is
+  // server-side (find-or-create + re-emit) and is race-free on its own. A
+  // client-side pre-check cannot help — two clients always race between the
+  // check and the emit.
   socket.emit(SOCKET_EVENTS.ORDER_CREATE, {
     encOrderData: encryptAES256CBC(orderData)?.encryptedData,
     requestId: requestId,
@@ -152,12 +275,17 @@ export const PayxSocketListeners = (
   socket.on(SOCKET_EVENTS.PAYX_ERROR, erroHandle);
   socket.on(SOCKET_EVENTS.PAYX_STATUS, handleOrderStatusUpdated);
   socket.on(SOCKET_EVENTS.PAYX_ORDER_PURCHASE,handleOrderPurchase);
+  socket.on(SOCKET_EVENTS.PAYX_ORDER_FAILED, handleOrderFailed);
+  socket.on(SOCKET_EVENTS.PAYX_ORDER_ACCEPTED, handleOrderAccepted);
 
-  // Return a cleanup function
+  // Return a cleanup function. Remove by handler reference so a re-run of the
+  // effect cannot tear down a listener another mount just attached.
   return () => {
-    socket.off(SOCKET_EVENTS.PAYX_STATUS);
-    socket.off(SOCKET_EVENTS.PAYX_ERROR);
-     socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE);
+    socket.off(SOCKET_EVENTS.PAYX_STATUS, handleOrderStatusUpdated);
+    socket.off(SOCKET_EVENTS.PAYX_ERROR, erroHandle);
+    socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE, handleOrderPurchase);
+    socket.off(SOCKET_EVENTS.PAYX_ORDER_FAILED, handleOrderFailed);
+    socket.off(SOCKET_EVENTS.PAYX_ORDER_ACCEPTED, handleOrderAccepted);
   };
 };
 export const MessageSocketListener = (

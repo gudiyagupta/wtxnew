@@ -56,8 +56,11 @@ import BuyerProfileModal from 'apps/buyer/components/new-rfq/BuyerProfileModal';
 // Import animations and utilities
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { PayxSocketListeners, PayxEventHandlers } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
+import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
+import { buildPayxKey } from 'apps/buyer/utils/payx-payment-status';
+import type { PayxTerminalState } from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import {
   BUYER_RFQ_SELLER_ONGOING_CHANGE_REQUEST,
@@ -269,6 +272,21 @@ export default function QuoteDetailPage({
   // Order status captured when the PayX modal opens, so the poll only reacts to
   // a *change* (i.e. the payment actually settling), not a pre-existing status.
   const payxBaselineStatusRef = useRef<string | undefined>(undefined);
+
+  // A terminal PayX event (EXPIRED / cancelled / DECLINE) for this quote. Before
+  // this the page reacted only to `status: 'pending'` and `orderPurchased`, so a
+  // rejected or expired payment left the waiting dialog open forever.
+  const [payxTerminal, setPayxTerminal] = useState<PayxTerminalState | null>(null);
+  // `orderPurchased` fires twice on CRB (pay-in + escrow) and the room broadcast
+  // can redeliver it, so dedupe the accept per transaction. Within-session guard
+  // only — never a source of truth for what the screen shows.
+  const handledTransactionsRef = useRef<Set<string>>(new Set());
+  // Lets the socket handlers and acceptRFQHandler (both declared before the hook
+  // below) call refreshPaymentState() without a forward reference.
+  const payxRefreshRef = useRef<(() => Promise<void> | void) | null>(null);
+  const payxRefresh = useCallback(async () => {
+    await payxRefreshRef.current?.();
+  }, []);
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -643,6 +661,59 @@ export default function QuoteDetailPage({
       : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
     platformfeeamount,
   );
+  /**
+   * Every terminal path ends the same way: close the waiting UI, then re-derive
+   * state from the server. The refresh is what puts the Pay button back — never a
+   * manual flag reset, because a flag does not survive a reload and the server
+   * state does.
+   */
+  const handlePayxTerminal = useCallback(
+    (info: { kind: PayxTerminalState['kind']; reason?: string }) => {
+      setPayxTerminal({ kind: info.kind, reason: info.reason });
+      setIsComponentVisible(false);
+      payxRefreshRef.current?.();
+    },
+    []
+  );
+
+  const payxHandlers: PayxEventHandlers = useMemo(
+    () => ({
+      onTerminal: ({ kind, reason }) => handlePayxTerminal({ kind, reason }),
+      /**
+       * The server-side accept worker finished. Bound in phase 4 while it is still
+       * inert (the flag is off, so it never fires) — which is what makes phase 5 a
+       * pure config flip with no app release.
+       */
+      onAccepted: (payload: any) => {
+        if (payload?.accepted === false) {
+          handlePayxTerminal({
+            kind: 'declined',
+            reason: payload?.error || 'The order could not be created.',
+          });
+          return;
+        }
+        setPAyxOpen(false);
+        setPayxTerminal(null);
+        // `poId` is normalised across all three flows in this payload — use it.
+        if (payload?.poId) setPoIdData(payload.poId);
+        payxSettledRef.current = true;
+        setShowPayButton(false);
+        setShowPaymentSection(false);
+        if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
+          setIsComponentVisible(true);
+          setCardMove(false);
+          setApiSuccess(true);
+        }
+        payxRefreshRef.current?.();
+      },
+      onError: (payload: any) => {
+        const message = payload?.message || payload?.error;
+        if (message) toast.error(String(message));
+      },
+    }),
+    [handlePayxTerminal, sourcing]
+  );
+
   useEffect(() => {
     if (PayxOpen && QuoteDetail) {
       // Calculate amount based on tracker cost
@@ -664,12 +735,13 @@ export default function QuoteDetailPage({
           .format('YYYY-MM-DD')
           .toString(),
         PayxExtraBody,
-        setPayxResponse
+        setPayxResponse,
+        payxHandlers
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
     }
-  }, [socket, PayxOpen, sourcing, quoteId, rfqId]);
+  }, [socket, PayxOpen, sourcing, quoteId, rfqId, payxHandlers]);
 
   const makeDirectTransferApiCall = async ({
     transactionId,
@@ -747,9 +819,42 @@ export default function QuoteDetailPage({
     }
   };
 
+  /**
+   * Renders the success state. Called only after refreshPaymentState() has
+   * confirmed the order actually exists — never straight from a mutation
+   * response. The response tells you what one call did; the refresh tells you
+   * what is true, which is the only thing that survives the backend flipping to
+   * server-side accept.
+   */
+  const showAcceptSuccess = useCallback(
+    (poId?: string | null) => {
+      payxSettledRef.current = true;
+      setPayxTerminal(null);
+      setPAyxOpen(false);
+      setShowPayButton(false);
+      setShowPaymentSection(false);
+      if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
+        if (poId) setPoIdData(poId);
+        setShowRedirectButton(true);
+        setIsComponentVisible(true);
+        setCardMove(false);
+        setApiSuccess(true);
+      } else {
+        window.location.href = '/app/active-order';
+      }
+    },
+    [sourcing]
+  );
+
   // Accept RFQ Handler
   const acceptRFQHandler = async (paymentId: any) => {
     if (!quoteId) return;
+
+    // `orderPurchased` fires twice on CRB and the room broadcast can redeliver it.
+    // Dedupe per transaction so we never send two accepts for one payment.
+    const dedupeKey = String(paymentId ?? '');
+    if (dedupeKey && handledTransactionsRef.current.has(dedupeKey)) return;
+    if (dedupeKey) handledTransactionsRef.current.add(dedupeKey);
 
     // The `orderPurchased` socket flow is settling this payment; keep the PayX
     // Manual Bank Transfer poll fallback from also firing for the same order.
@@ -821,41 +926,51 @@ export default function QuoteDetailPage({
         type: 'open',
       });
 
+      // `poId` is now normalised backend-side across all three flows; the legacy
+      // per-flow fields stay as fallbacks for older responses.
+      const poId = sourcing === 'SellerRFQ'
+        ? data?.acceptRFQ?.data?.poId || data?.acceptRFQ?.data?.sellerPoId
+        : sourcing === 'TransxRFQ'
+          ? data?.acceptTransxRFQ?.data?.poId || data?.acceptTransxRFQ?.data?.sellerPoId
+          : data?.acceptRFQPPD?.poId || data?.acceptRFQPPD?.id;
+
+      // Every branch ends in refreshPaymentState(): the server, not this response,
+      // decides what the user sees.
+      await payxRefresh();
+
       if (isSuccess) {
-        // Set PoIdData based on sourcing type
-        const poId = sourcing === 'SellerRFQ'
-          ? data?.acceptRFQ?.data?.sellerPoId
-          : sourcing === 'TransxRFQ'
-            ? data?.acceptTransxRFQ?.data?.sellerPoId
-            : data?.acceptRFQPPD?.id;
-        if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
-          setPoIdData(poId || '');
-          setShowRedirectButton(true);
-          setIsComponentVisible(true);
-
-          // Animation handling
-          setCardMove(false);
-          setApiSuccess(true);
-        }
-        else {
-          window.location.href = '/app/active-order';
-        }
-
+        showAcceptSuccess(poId);
         // window.localStorage.setItem('rfqTabIndex', '2');
+      } else if (/already\s+accepted/i.test(String(message ?? ''))) {
+        // NOT an error. The backend worker (or the buyer's other device) got there
+        // first — the order exists. Treating this as a failure is the single most
+        // likely way to ship a confusing regression during the flag transition.
+        showAcceptSuccess(poId);
       } else {
-        // Accept failed: allow the poll fallback to settle a later confirmation.
+        // Accept failed: allow the poll fallback — and a redelivered
+        // `orderPurchased` — to settle a later confirmation, so release the
+        // dedupe key rather than burning this transaction.
         payxSettledRef.current = false;
+        if (dedupeKey) handledTransactionsRef.current.delete(dedupeKey);
         toast.error(message || 'Failed to accept RFQ');
         setIsComponentVisible(false);
       }
       setLoading(false);
     } catch (err: any) {
       console.error(err);
-      // Accept errored: allow the poll fallback to settle a later confirmation.
-      payxSettledRef.current = false;
-      toast.error(err.message || 'An error occurred while accepting RFQ');
-      setLoading(false);
-      setIsComponentVisible(false);
+      const errMessage = String(err?.message ?? '');
+      await payxRefresh();
+      if (/already\s+accepted/i.test(errMessage)) {
+        showAcceptSuccess();
+        setLoading(false);
+      } else {
+        // Accept errored: allow the poll fallback to settle a later confirmation.
+        payxSettledRef.current = false;
+        if (dedupeKey) handledTransactionsRef.current.delete(dedupeKey);
+        toast.error(err.message || 'An error occurred while accepting RFQ');
+        setLoading(false);
+        setIsComponentVisible(false);
+      }
     }
     toast.dismiss(toastId);
     setTranferLoader(false);
@@ -1095,6 +1210,103 @@ export default function QuoteDetailPage({
   // Get current order status
   const currentOrderStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
 
+  /**
+   * ── refreshPaymentState() ────────────────────────────────────────────────────
+   * Bug 1: the page learned that a payment succeeded ONLY from a live
+   * `orderPurchased` socket event. Close the tab before it fires and the event is
+   * gone — nothing re-delivers it — so the Pay button was rendered from session
+   * state that said "I never saw a completion".
+   *
+   * The fix is to derive the button from a server fetch on every entry to the
+   * screen: two calls, four triggers (first open, tab re-focus, route re-enter,
+   * and any terminal socket event for this quote). `refetchDetail` below is call 1;
+   * the hook runs `GET /wtx/payment-status` as call 2.
+   *
+   * `GetPlatFormFee` / `FetchPaymentDetails` are deliberately not re-run — they
+   * only matter at Pay time and would be wasted latency here.
+   */
+  // The key the backend dedupes on, identical to the value sent in `orderCreate`.
+  // GoX/TransX swaps which id lands in which field, so build it the same way here
+  // rather than reaching for `rfqId` alone.
+  const payxPaymentKey = useMemo(
+    () =>
+      sourcing === 'TransxRFQ'
+        ? buildPayxKey(quoteId, rfqId)
+        : buildPayxKey(rfqId, quoteId),
+    [sourcing, quoteId, rfqId]
+  );
+
+  /**
+   * The per-flow order id — the server's answer to "does an order exist yet?".
+   *
+   * These are NOT interchangeable. On each response the *other* PO id refers to
+   * the upstream order the RFQ was raised against and is populated at RFQ
+   * creation, so using it here would hide the Pay button forever:
+   *   - GoX  → `poId` is this RFQ's order; `ppdPoId` is the upstream PPD order.
+   *   - PPD  → `ppdPoId` is this RFQ's order; `sellerPoId` is the upstream one.
+   *   - Seller → `sellerPoId`.
+   *
+   * `status === 'Accepted'` and `isPaid` are the other two ORDER_CREATED signals
+   * and are handled inside the hook.
+   */
+  const linkedOrderId =
+    PoIDData ||
+    (sourcing === 'TransxRFQ'
+      ? Rfq_Quote_Detail?.poId
+      : sourcing === 'PpdrRFQ'
+        ? Rfq_Quote_Detail?.ppdPoId
+        : Rfq_Quote_Detail?.sellerPoId) ||
+    null;
+
+  // Call 1 of refreshPaymentState(): the detail query for this flow (which is
+  // what carries `status` and the PO id above), plus the order-status query so
+  // the status tracker below re-renders in step. Both are re-reads of queries the
+  // page already runs, not new endpoints.
+  const refetchPayxDetail = useCallback(
+    () =>
+      Promise.all([
+        sourcing === 'TransxRFQ'
+          ? refetchTransxRFQDetails()
+          : sourcing === 'PpdrRFQ'
+            ? refetchPPDRFQDetails()
+            : refetchRFQDetails(),
+        refetchOrderStatus?.(),
+      ]),
+    [
+      sourcing,
+      refetchTransxRFQDetails,
+      refetchPPDRFQDetails,
+      refetchRFQDetails,
+      refetchOrderStatus,
+    ]
+  );
+
+  const {
+    phase: payxPhase,
+    refresh: refreshPaymentState,
+    isRefreshing: payxRefreshing,
+    pollExhausted: payxPollExhausted,
+  } = usePayxPaymentState({
+    paymentKey: payxPaymentKey,
+    // RFQ-level `data.status`, not `quote.quoteStatus`: all three accepts write
+    // 'Accepted' here, and quoteStatus does not exist on the GoX quote type.
+    rfqStatus: Rfq_Quote_Detail?.status,
+    linkedOrderId,
+    refetchDetail: refetchPayxDetail,
+    enabled: Boolean(payxPaymentKey),
+  });
+
+  // Publish it for the socket handlers and acceptRFQHandler declared above.
+  payxRefreshRef.current = refreshPaymentState;
+
+  // Trigger 3 — route re-enter. A client-side navigation back onto this screen
+  // remounts nothing in Next's app router if only the query string changed, so
+  // hook the pathname too rather than relying on mount alone.
+  useEffect(() => {
+    if (!payxPaymentKey) return;
+    refreshPaymentState();
+  }, [pathName, payxPaymentKey, refreshPaymentState]);
+
   // PayX Manual Bank Transfer auto-refresh.
   // With an instant PayX payment the `orderPurchased` socket event arrives quickly
   // and drives acceptRFQHandler. With a Manual Bank Transfer the payment is confirmed
@@ -1106,6 +1318,8 @@ export default function QuoteDetailPage({
   useEffect(() => {
     if (!PayxOpen) return;
     payxSettledRef.current = false;
+    // A decline from a previous attempt must not greet the next one.
+    setPayxTerminal(null);
     payxBaselineStatusRef.current = currentOrderStatus;
     startOrderStatusPolling?.(5000);
     return () => {
@@ -1447,14 +1661,23 @@ export default function QuoteDetailPage({
                     || rfqData?.isSelectedForPayment}
                   totalAmount={totalAmount}
                   currency="$"
-                  showPayButton={showPayButton && !showPaymentSection}
+                  // Derived from the server, not from `showPayButton` alone.
+                  // PROCESSING must never offer Pay: the money is already taken
+                  // and the backend worker is still running, so a Pay button here
+                  // is exactly the double payment being fixed. The pre-resolution
+                  // window is UNKNOWN and also withholds Pay; a *failed* lookup
+                  // deliberately falls through to CAN_PAY so an unreachable PayX
+                  // cannot brick the button — duplicate prevention is server-side.
+                  showPayButton={
+                    showPayButton && !showPaymentSection && payxPhase === 'CAN_PAY'
+                  }
                   onPayButtonClick={() => {
                     // Validation intentionally removed for now: clicking simply
                     // initiates the next step (reveals the payment/rail section).
                     setShowPayButton(false);
                     setShowPaymentSection(true);
                   }}
-                  poId={PoIDData || Rfq_Quote_Detail?.poId}
+                  poId={linkedOrderId || undefined}
                   sourcing={sourcing}
                   ppdrData={ppdrData}
                   onStatusUpdate={() => {
@@ -1471,9 +1694,38 @@ export default function QuoteDetailPage({
           }
 
 
+          {/* There is a real window where the payment is taken but the order is
+              not yet created (the backend worker is still running). Say so instead
+              of rendering the payment rails again. */}
+          {
+            (quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) &&
+            payxPhase === 'PROCESSING' && !PayxOpen && (
+              <div className={styles.workflowSection}>
+                <h4 className={styles.sectionTitle}>Payment in progress</h4>
+                <p style={{ margin: 0, color: '#6b7280' }}>
+                  We have received your payment request and are still creating the
+                  order. This page updates itself — no action is needed.
+                  {payxPollExhausted && ' Taking longer than expected.'}
+                </p>
+                {payxPollExhausted && (
+                  <button
+                    type="button"
+                    className={styles.statusButton}
+                    onClick={() => refreshPaymentState()}
+                    disabled={payxRefreshing}
+                    style={{ marginTop: 12 }}
+                  >
+                    {payxRefreshing ? 'Checking…' : 'Refresh status'}
+                  </button>
+                )}
+              </div>
+            )
+          }
+
           {/* Payment Completion Section */}
           {
-            (quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && showPaymentSection && (
+            (quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) &&
+            showPaymentSection && payxPhase === 'CAN_PAY' && (
               <PaymentSection
                 onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
                 selectedPaymentMode={selectedPaymentMode}
@@ -1497,7 +1749,7 @@ export default function QuoteDetailPage({
                 setplatformamount={setplatformamount}
                 hasBankAccount={Rfq_Quote_Detail?.sellerBankAccountAdded || Rfq_Quote_Detail?.ppdBankAccountAdded || Rfq_Quote_Detail?.transxBankAccountAdded}
                 hasPayXAccount={Rfq_Quote_Detail?.sellerPlaidAccountAdded || Rfq_Quote_Detail?.ppdPlaidAccountAdded || Rfq_Quote_Detail?.transxPlaidAccountAdded}
-                poId={PoIDData || Rfq_Quote_Detail?.poId}
+                poId={linkedOrderId || undefined}
                 hideStatusTracker={true}
                 onStatusUpdate={() => {
                   // Refetch RFQ details after status update
@@ -1737,12 +1989,25 @@ export default function QuoteDetailPage({
             onClose={() => {
               setPAyxOpen(false);
               setOptionMethod(false);
+              setPayxTerminal(null);
+              // Closing re-derives state from the server, which is what decides
+              // whether Pay comes back.
+              refreshPaymentState();
             }}
             acceptOrder={(transactionId: string) =>
               acceptRFQHandler(transactionId)
             }
             setIsComponentVisible={setIsComponentVisible}
             animation={true}
+            terminal={payxTerminal}
+            // ~11-minute backstop. A timeout is not a failure — the payment may
+            // have succeeded with the event lost, so let the refresh decide.
+            onTimeout={() => {
+              setPAyxOpen(false);
+              refreshPaymentState();
+            }}
+            onRefreshStatus={() => refreshPaymentState()}
+            isRefreshing={payxRefreshing}
           />
         )
       }

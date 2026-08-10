@@ -180,6 +180,17 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
         farmName
         detailRequirements
         isSelectedForPayment
+        # PayX Pay-button state machine (usePayxPaymentState). All three accepts
+        # write status: 'Accepted' onto the RFQ record, so this is the one
+        # accepted-signal that works identically across flows — unlike
+        # quoteStatus, which is nested on Seller and absent on GoX.
+        status
+        # Order id for this flow. NOT interchangeable across flows: Seller uses
+        # sellerPoId, PPD uses ppdPoId, GoX uses poId.
+        sellerPoId
+        # Part of the guide's call-1 contract. Quote selection is already gated on
+        # isSelectedForPayment above, so this is not in the state derivation.
+        selectedQuoteId
         attachments {
           url
           name
@@ -1176,6 +1187,12 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         estimateTime
         integrityTracker
         ppdPoId
+        # PayX Pay-button state machine. poId is THIS RFQ's GoX order; the
+        # ppdPoId above is the upstream PPD order the RFQ was raised against and
+        # must not be used as an order-exists signal here.
+        status
+        poId
+        selectedQuoteId
         totalView
         exceptedAmount
         expectedDeliveryDate
@@ -2321,6 +2338,12 @@ export const GET_PPDRFQ_DETAILS = gql`
           isDefault
         }
         sellerPoId
+        # PayX Pay-button state machine. ppdPoId is THIS RFQ's PPD order; the
+        # sellerPoId above is the upstream seller order and must not be used as
+        # an order-exists signal here.
+        status
+        ppdPoId
+        selectedQuoteId
         quantity
         unit
         expiryDate
