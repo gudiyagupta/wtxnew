@@ -35,6 +35,35 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
     <>
       <div className="row mb-2">
         <div className="col-md-12">
+          {/* addressLableName */}
+          <div className="row  mt-3">
+            <div className="col-6">
+              <label className="form-label-custom mb-0" htmlFor="addressLableName">
+                <span className="form-label-custom">Label Name</span>
+              </label>
+            </div>
+            <div className="">
+              <input
+                type="text"
+                id="addressLableName"
+                placeholder="e.g. Home, Office"
+                className="form-control custom-input"
+                name="addressLableName"
+                value={values?.addressLableName}
+                onChange={(e) => {
+                  handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    addressLableName: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+          </div>
+          {errors.addressLableName && touched.addressLableName && (
+            <p className="text-danger">{errors.addressLableName as string}</p>
+          )}
+
           {/* addressLine1 */}
           <div className="row  mt-3">
             <div className="col-6">

@@ -140,6 +140,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
   const [smartFillNoProductMatch, setSmartFillNoProductMatch] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
+    addressLableName: '',
     addressLine1: '',
     addressLine2: '',
     country: '',
@@ -1777,6 +1778,7 @@ const RfqOpenSendQuote = (props: any) => {
                                         <div className="col-12 col-md-6 col-lg-5">
                                           <AddressComponent
                                             values={{
+                                              addressLableName: newAddressData.addressLableName,
                                               addressLine1: newAddressData.addressLine1,
                                               addressLine2: newAddressData.addressLine2,
                                               country: newAddressData.country,
@@ -1824,6 +1826,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   const newAddress = {
                                                     id: 'address-' + Date.now(),
                                                     companyName: newAddressData.companyName || '',
+                                                    addressLableName: newAddressData.addressLableName || '',
                                                     addressLine1: newAddressData.addressLine1,
                                                     addressLine2: newAddressData.addressLine2 || '',
                                                     city: newAddressData.city,
@@ -1839,6 +1842,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                     const { data: addAddrData } = await addStep1Address({
                                                       variables: {
                                                         input: {
+                                                          addressLableName: newAddressData.addressLableName || null,
                                                           addressLine1: newAddressData.addressLine1,
                                                           addressLine2: newAddressData.addressLine2 || null,
                                                           city: newAddressData.city,
@@ -1874,6 +1878,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   }));
                                                   // Reset form
                                                   setNewAddressData({
+                                                    addressLableName: '',
                                                     addressLine1: '',
                                                     addressLine2: '',
                                                     country: '',
@@ -1899,6 +1904,7 @@ const RfqOpenSendQuote = (props: any) => {
                                               onClick={() => {
                                                 setShowAddAddressForm(false);
                                                 setNewAddressData({
+                                                  addressLableName: '',
                                                   addressLine1: '',
                                                   addressLine2: '',
                                                   country: '',
