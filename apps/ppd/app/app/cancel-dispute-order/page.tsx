@@ -199,9 +199,10 @@ const CancelDisputeOrderPage = () => {
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
 
-  // Build the orderStatus filter — PPD's getOrderHistory has no
-  // includeCancelledDisputed flag, so restrict to the cancelled / disputed
-  // statuses explicitly (mirrors the seller listing's intent — guide §7).
+  // Build the orderStatus filter and request cancelled / disputed orders via the
+  // getOrderHistory `includeCancelledDisputed` flag (sent inside the filter,
+  // sibling to isCompleted). Statuses are still restricted to the cancelled /
+  // disputed values explicitly (mirrors the seller listing's intent — guide §7).
   const filterValues = useMemo(() => {
     // Send only canonical OrderStatus enum values — the legacy "CANCEL" alias is
     // not a valid query-input enum, so it is omitted here (still normalised to
@@ -214,7 +215,7 @@ const CancelDisputeOrderPage = () => {
     } else {
       statuses = ['CANCELLED', 'DISPUTED'];
     }
-    return { orderStatus: statuses };
+    return { orderStatus: statuses, includeCancelledDisputed: true };
   }, [statusFilter]);
 
   const sortValue = useMemo(() => {

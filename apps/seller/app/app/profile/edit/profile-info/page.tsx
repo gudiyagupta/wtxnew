@@ -20,6 +20,7 @@ import * as yup from 'yup';
 import { Storage } from 'aws-amplify';
 
 import styles from './page.module.css';
+import { SellerProfileEditSkeleton } from './SellerProfileEditSkeleton';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/seller/assets';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
@@ -605,6 +606,12 @@ const SellerProfileEditPage = () => {
     }
     return <FileText size={16} />;
   };
+
+  // Show the skeleton until the profile API responds, so the page never flashes
+  // an empty form before the real data (and its loader) arrive.
+  if (!data) {
+    return <SellerProfileEditSkeleton />;
+  }
 
   return (
     <Spinner show={profileLoading}>

@@ -34,6 +34,18 @@ import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
 import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
 
+// Total Orders date filter — one entry per value accepted by
+// DashboardIntervalEnum on GetDashboardDataBySellerId (ALL_TIME, WEEK, MONTH,
+// LAST_6_MONTHS, YEAR, CUSTOM).
+const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
+  'all',
+  'week',
+  'month',
+  'last6months',
+  'year',
+  'custom',
+];
+
 // ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
 
 // Premium easing — fast start, controlled middle, gentle landing on the final 20%
@@ -322,6 +334,23 @@ const DashboardControl = () => {
   };
 
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
+
+  // ordersPerYearAndMonth changes shape with the selected interval: All time /
+  // Year arrive nested as { year: { January: n } }, while Month, Week and
+  // Last 6 months arrive flat as { '1-5': n }. The month reduce above only
+  // understands the nested form, so read the flat buckets straight from the
+  // response and let the chart label itself with those keys.
+  const flatOrderBuckets = Object.entries(ordersPerYearAndMonth).filter(
+    ([, bucketValue]) => bucketValue !== null && typeof bucketValue !== 'object'
+  );
+  const hasFlatOrderBuckets = flatOrderBuckets.length > 0;
+  const barChartLabels = hasFlatOrderBuckets
+    ? flatOrderBuckets.map(([bucketKey]) => bucketKey)
+    : undefined;
+  const barChartValues = hasFlatOrderBuckets
+    ? flatOrderBuckets.map(([, bucketValue]) => Number(bucketValue) || 0)
+    : valuesArray;
+
   const labels = PieChartData ? Object.keys(PieChartData) : [];
   const dataSet = PieChartData ? Object.values(PieChartData) : [];
   const PieDataResult: any = { dataSet, labels };
@@ -441,6 +470,7 @@ const DashboardControl = () => {
             <DashboardDateFilter
               value={dashboardDatePreset}
               customRange={dashboardCustomRange}
+              presets={DASHBOARD_DATE_PRESETS}
               onChange={handleDashboardDateChange}
             />
           </div>
@@ -448,7 +478,11 @@ const DashboardControl = () => {
             {isDashboardLoading ? (
               <div className="seller-skeleton-block" style={{ width: '100%', height: 220 }} />
             ) : (
-              <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
+              <BarChart
+                data={(barChartValues && barChartValues) || []}
+                labels={barChartLabels}
+                total={barChartValues?.length}
+              />
             )}
           </div>
         </motion.div>

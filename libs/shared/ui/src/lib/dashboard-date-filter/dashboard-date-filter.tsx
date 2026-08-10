@@ -11,6 +11,7 @@ export type DashboardDateFilterPreset =
   | 'day'
   | 'week'
   | 'month'
+  | 'last6months'
   | 'year'
   | 'custom';
 
@@ -28,6 +29,8 @@ export interface DashboardDateFilterProps {
   value?: DashboardDateFilterPreset;
   customRange?: DashboardDateFilterCustomRange;
   disabled?: boolean;
+  /** Which presets to offer, in order. Defaults to the original list. */
+  presets?: DashboardDateFilterPreset[];
   onChange: (
     preset: DashboardDateFilterPreset,
     range: DashboardDateFilterIsoRange,
@@ -85,6 +88,16 @@ const getMonthRange = (): DashboardDateFilterCustomRange => {
   };
 };
 
+// Six whole calendar months ending with the current one, matching the way the
+// month / year presets above cover complete periods.
+const getLast6MonthsRange = (): DashboardDateFilterCustomRange => {
+  const now = new Date();
+  return {
+    startDate: new Date(now.getFullYear(), now.getMonth() - 5, 1),
+    endDate: endOfDay(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+  };
+};
+
 const getYearRange = (): DashboardDateFilterCustomRange => {
   const now = new Date();
   return {
@@ -117,6 +130,8 @@ export const getDashboardDateInterval = (
       return 'WEEK';
     case 'month':
       return 'MONTH';
+    case 'last6months':
+      return 'LAST_6_MONTHS';
     case 'year':
       return 'YEAR';
     case 'custom':
@@ -147,6 +162,10 @@ export const getDashboardDatePresetRange = (
     return toIsoRange(getMonthRange());
   }
 
+  if (preset === 'last6months') {
+    return toIsoRange(getLast6MonthsRange());
+  }
+
   if (preset === 'year') {
     return toIsoRange(getYearRange());
   }
@@ -169,6 +188,10 @@ const getPresetDateRange = (
     return getMonthRange();
   }
 
+  if (preset === 'last6months') {
+    return getLast6MonthsRange();
+  }
+
   if (preset === 'year') {
     return getYearRange();
   }
@@ -176,10 +199,32 @@ const getPresetDateRange = (
   return EMPTY_RANGE;
 };
 
+// Labels for the radio list. The trigger keeps its own wording below.
+const PRESET_LABELS: Record<DashboardDateFilterPreset, string> = {
+  all: 'All time',
+  day: 'Days',
+  week: 'Week',
+  month: 'Month',
+  last6months: 'Last 6 months',
+  year: 'Year',
+  custom: 'Custom',
+};
+
+// Default list preserves the options every existing consumer already renders.
+const DEFAULT_PRESETS: DashboardDateFilterPreset[] = [
+  'all',
+  'day',
+  'week',
+  'month',
+  'year',
+  'custom',
+];
+
 export const DashboardDateFilter = ({
   value = 'month',
   customRange = EMPTY_RANGE,
   disabled = false,
+  presets = DEFAULT_PRESETS,
   onChange,
 }: DashboardDateFilterProps) => {
   const radioName = useId();
@@ -230,6 +275,7 @@ export const DashboardDateFilter = ({
     if (selectedPreset === 'day') return 'Daily';
     if (selectedPreset === 'week') return 'Weekly';
     if (selectedPreset === 'month') return 'Monthly';
+    if (selectedPreset === 'last6months') return 'Last 6 months';
     if (selectedPreset === 'year') return 'Yearly';
     if (localRange.startDate && localRange.endDate) {
       return `${formatRangeLabel(localRange.startDate)} - ${formatRangeLabel(
@@ -281,68 +327,22 @@ export const DashboardDateFilter = ({
       {isOpen && (
         <div className={styles.panel} role="dialog" aria-label="Dashboard date filter">
           <div className={styles.options}>
-            <label className={styles.option}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={selectedPreset === 'all'}
-                onChange={() => handlePresetSelect('all')}
-              />
-              <span className={styles.optionText}>All time</span>
-            </label>
-
-            <label className={styles.option}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={selectedPreset === 'day'}
-                onChange={() => handlePresetSelect('day')}
-              />
-              <span className={styles.optionText}>Days</span>
-            </label>
-
-            <label className={styles.option}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={selectedPreset === 'week'}
-                onChange={() => handlePresetSelect('week')}
-              />
-              <span className={styles.optionText}>Week</span>
-            </label>
-
-            <label className={styles.option}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={selectedPreset === 'month'}
-                onChange={() => handlePresetSelect('month')}
-              />
-              <span className={styles.optionText}>Month</span>
-            </label>
-
-            <label className={styles.option}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={selectedPreset === 'year'}
-                onChange={() => handlePresetSelect('year')}
-              />
-              <span className={styles.optionText}>Year</span>
-            </label>
-
-            <label className={styles.option}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={selectedPreset === 'custom'}
-                onChange={() => handlePresetSelect('custom')}
-              />
-              <span className={styles.optionText}>
-                Custom
-                <IoCalendarOutline className={styles.calendarIcon} aria-hidden="true" />
-              </span>
-            </label>
+            {presets.map((preset) => (
+              <label className={styles.option} key={preset}>
+                <input
+                  type="radio"
+                  name={radioName}
+                  checked={selectedPreset === preset}
+                  onChange={() => handlePresetSelect(preset)}
+                />
+                <span className={styles.optionText}>
+                  {PRESET_LABELS[preset]}
+                  {preset === 'custom' && (
+                    <IoCalendarOutline className={styles.calendarIcon} aria-hidden="true" />
+                  )}
+                </span>
+              </label>
+            ))}
           </div>
 
           {selectedPreset === 'custom' && (

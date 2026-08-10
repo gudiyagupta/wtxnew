@@ -97,6 +97,11 @@ export default function ShipmentTrackingCard({
     orderData?.isBuyerToBuyerDelivery || orderData?.isBuyerToPPDDelivery
   );
   const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && isDirectDeliveryFlow;
+  // Track Order only depends on the shipment being picked up — BSPG orders are not
+  // flagged as direct delivery, so gating it on isDirectDeliveryFlow hid the button there.
+  const canTrackOrder = ['IN_TRANSIT', 'IN_TRANSIT_BUYER', 'IN_TRANSIT_PPD'].includes(
+    orderStatus
+  );
 
   // orderData.packageDetails sometimes arrives as a raw JSON string rather than an array
   const parsePackageDetails = (packageDetails: any): any[] => {
@@ -221,7 +226,7 @@ export default function ShipmentTrackingCard({
               {qrLoading ? 'Generating...' : 'Generate QR Code'}
             </button>
           )}
-          {isInTransit && (
+          {canTrackOrder && (
             <button
               className={styles.actionButton}
               onClick={() => {

@@ -21,13 +21,18 @@ const Notifications = () => {
 
   const notificationList =
     notificationData?.listNotifications?.notificationList;
+  const unreadCount = Number(
+    notificationData?.listNotifications?.unreadCount ?? 0
+  );
 
   // api - mark as read
   const [markAsReadAction] = useMutation(MARK_AS_READ_NOTIFICATION);
 
   // function to call api - mark as read all notification
   const handleMarkAsRead = async (index?: string) => {
-    const variables = index ? { index: index } : {};
+    // Mark-all sends an empty index rather than omitting the argument — the API
+    // returns success: false when the `index` key is absent from the payload.
+    const variables = index ? { index: index } : { index: '' };
     try {
       const { data } = await markAsReadAction({ variables });
       if (data?.markNotificationAsRead?.success) {
@@ -80,7 +85,7 @@ const Notifications = () => {
               <h2 className="header-main-2">Notifications</h2>
             </div>
             {/* Mark as all read */}
-            {notificationList && notificationList?.length > 0 && (
+            {unreadCount > 0 && (
               <div
                 className="cursor-pointer mb-3"
                 onClick={() => handleMarkAsRead()}
