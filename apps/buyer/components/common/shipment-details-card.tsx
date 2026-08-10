@@ -9,6 +9,7 @@ interface ShipmentDetailsCardProps {
   businessName: string;
   address: string;
   isInTransitStatus: boolean;
+  isTrackableTransit?: boolean;
   isOnHold: boolean;
   isDelivered: boolean;
   isReviewAdded: boolean;
@@ -40,6 +41,7 @@ export default function ShipmentDetailsCard({
   businessName,
   address,
   isInTransitStatus,
+  isTrackableTransit = false,
   isOnHold,
   isDelivered,
   isReviewAdded,
@@ -101,6 +103,16 @@ export default function ShipmentDetailsCard({
             Accept Order
           </button>
         </div>
+      );
+    }
+    // Legs that are in transit to another party (e.g. seller -> PPD in the BSPG flow)
+    // stay trackable for the buyer, but the buyer is not the receiver of that leg so
+    // Accept Order must not appear here.
+    if (isTrackableTransit) {
+      return (
+        <button className={styles.secondaryButton} onClick={onTrackOrder}>
+          Track Order
+        </button>
       );
     }
     if (isOnHold) {

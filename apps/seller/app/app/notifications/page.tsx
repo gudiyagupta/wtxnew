@@ -21,6 +21,9 @@ const Notifications = () => {
 
   const notificationList =
     notificationData?.listNotifications?.notificationList;
+  const unreadCount = Number(
+    notificationData?.listNotifications?.unreadCount ?? 0
+  );
 
   // api - mark as read
   const [markAsReadAction] = useMutation(MARK_AS_READ_NOTIFICATION);
@@ -82,7 +85,7 @@ const Notifications = () => {
               <h2 className="header-main-2">Notifications</h2>
             </div>
             {/* Mark as all read */}
-            {notificationList && notificationList?.length > 0 && (
+            {unreadCount > 0 && (
               <div
                 className="cursor-pointer mb-3"
                 onClick={() => handleMarkAsRead()}
