@@ -17,6 +17,7 @@ import {
   PageHeaderSkeleton,
   DetailCardSkeleton,
   SkeletonBone,
+  PayxBankAccountRequiredModal,
 } from '@wtx/shared/ui';
 import { pageEnterVariants } from 'apps/buyer/utils/motionVariants';
 import { GET_RFQ_QUOTE_DETAIL, GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK, FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
@@ -233,6 +234,7 @@ export default function QuoteDetailPage({
   const [showBankDetailModal, setShowBankDetailModal] = useState(false);
   // PayX not-linked prompt (Yes/No) -> PayX login modal.
   const [showPayxNotLinkedAlert, setShowPayxNotLinkedAlert] = useState(false);
+  const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
   const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
   const [payxLoginLoading, setPayxLoginLoading] = useState(false);
   // Countries list for the bank-add modal.
@@ -459,6 +461,12 @@ export default function QuoteDetailPage({
         // Sender's PayX account is not linked -> prompt to link it.
         if (payx?.isSenderPayxLinked === false) {
           setShowPayxNotLinkedAlert(true);
+          return;
+        }
+        // Linked, but no primary bank account on the sender side -> show the
+        // how-to-add-a-bank-account steps instead of a toast.
+        if (payx?.isSenderPrimaryAccount !== true) {
+          setShowBankAccountRequired(true);
           return;
         }
         if (payx?.message) {
@@ -1791,6 +1799,12 @@ export default function QuoteDetailPage({
           />
         )
       }
+      {/* PayX linked but no primary bank account set on the sender side */}
+      <PayxBankAccountRequiredModal
+        open={showBankAccountRequired}
+        panelName="Buyer"
+        onClose={() => setShowBankAccountRequired(false)}
+      />
       {
         showPayxLoginModal && (
           <PayXLoginModal
