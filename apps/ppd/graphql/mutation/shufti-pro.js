@@ -17,3 +17,19 @@ export const REQUEST_KYC = gql`
     }
   }
 `;
+
+// Marks the PayX install popup as shown for the logged-in user. Takes no input
+// (the user comes from the auth token) and is idempotent — only the first call
+// writes payxPopupShownAt.
+export const ACKNOWLEDGE_PAYX_POPUP = gql`
+  mutation AcknowledgePayxPopup {
+    acknowledgePayxPopup {
+      success
+      message
+      data {
+        kycFirstApprovedAt
+        payxPopupShownAt
+      }
+    }
+  }
+`;

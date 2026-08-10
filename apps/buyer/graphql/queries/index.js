@@ -2611,6 +2611,8 @@ export const GET_PROFILE_INFO = gql`
           event
           timestamp
         }
+        kycFirstApprovedAt
+        payxPopupShownAt
       }
       success
       message

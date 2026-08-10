@@ -1,9 +1,10 @@
 'use client';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
+import { PayxBankAccountRequiredModal } from '@wtx/shared/ui';
 import { CenteredLoader } from 'apps/buyer/components';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import AitPaymentAddressCard, {
@@ -13,7 +14,10 @@ import AitPaymentAddressCard, {
 import DirectPaymentSection from 'apps/buyer/components/direct-payment/DirectPaymentSection';
 import UploadReceiptModal from 'apps/buyer/components/modal/upload-receipt-modal';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
-import { GET_AIT_PURCHASE_FLOW } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
+import PayXLoginModal from 'apps/buyer/components/modal/PayXLoginModal';
+import { GET_AIT_PURCHASE_FLOW, FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 import { CREATE_DIRECT_PAYMENT, GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { COMPLETE_AIT_PURCHASE_PAYMENT } from 'apps/buyer/graphql/mutation/secondary-market';
 import styles from './page.module.css';
@@ -152,6 +156,12 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
   const [showPaymentMode, setShowPaymentMode] = useState(false);
   const [directOpen, setDirectOpen] = useState(false);
   const [payXOpen, setPayXOpen] = useState(false);
+  // PayX not-linked prompt (Yes/No) -> PayX login modal (mirrors the submit-quotation Pay flow).
+  const [showPayxNotLinkedAlert, setShowPayxNotLinkedAlert] = useState(false);
+  const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
+  const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
+  const [payxLoginLoading, setPayxLoginLoading] = useState(false);
+  const [paymentDetails, setPaymentDetails] = useState<any>(null);
   const [, setSelectedAddress] = useState<RequestedDeliveryAddress | null>(null);
   const [, setTick] = useState(0);
 
@@ -163,6 +173,15 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [completeAitPurchasePayment] = useMutation(COMPLETE_AIT_PURCHASE_PAYMENT);
+
+  // PayX sign-in + link (used by the "link PayX" prompt on the Pay flow).
+  const [SignIn] = useMutation(LOGIN_PAYX_USER, {
+    context: { clientName: 'payx' },
+  });
+  const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
+  const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    fetchPolicy: 'network-only',
+  });
 
   const { data: platformFeeData, loading: platformFeeLoading } = useQuery(GET_PLATFORM_FEE);
 
@@ -226,6 +245,107 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
       setTimeout(() => router.push(`/app/ait-reroute-rfq/${listingId}`), 1200);
     } catch (err: any) {
       toast.error(err.message || 'An error occurred', { id: toastId });
+    }
+  };
+
+  // Pre-payment readiness check for the PayX rail. If the buyer's PayX account
+  // is not linked, prompt them to link it (instead of leaving them stuck).
+  const runFetchPaymentDetails = async () => {
+    const senderId = Cookies.get('userId') || '';
+    const flow = data?.getAitPurchaseFlow?.data;
+    const receiverId = flow?.buyer1Details?.id || flow?.buyerId || '';
+    try {
+      const { data: details } = await fetchPaymentDetails({
+        variables: {
+          input: {
+            senderId,
+            senderUserType: 'BUYER',
+            receiverId,
+            receiverUserType: 'BUYER',
+          },
+        },
+      });
+      const paymentInfo = details?.fetchPaymentDetails || null;
+      setPaymentDetails(paymentInfo);
+      return paymentInfo;
+    } catch (err) {
+      console.error('[fetchPaymentDetails] ait buyer error', err);
+      return null;
+    }
+  };
+
+  // PayX selected on the payment-mode section: gate on the readiness check.
+  const handlePayxReadinessCheck = async () => {
+    const details = await runFetchPaymentDetails();
+    const payx = details?.payx;
+    // Buyer's PayX account is not linked -> prompt to link it.
+    if (payx?.isSenderPayxLinked === false) {
+      setShowPayxNotLinkedAlert(true);
+      return;
+    }
+    // Linked, but no primary bank account on the sender side -> show the
+    // how-to-add-a-bank-account steps instead of a toast.
+    if (payx?.isSenderPrimaryAccount !== true) {
+      setShowBankAccountRequired(true);
+      return;
+    }
+    if (payx?.message) {
+      toast.error(payx.message);
+      return;
+    }
+    setPayXOpen(true);
+  };
+
+  // Sign in to PayX and link the account (used from the "link PayX" prompt).
+  const handleLinkPayxAccount = async (values: any) => {
+    const wtxUserId = Cookies.get('userId') || '';
+    const wtxJwtToken = Cookies.get('accessToken') || '';
+    if (!wtxUserId) {
+      toast.error('Unable to link PayX account');
+      return;
+    }
+    setPayxLoginLoading(true);
+    try {
+      const { data: loginData } = await SignIn({
+        variables: {
+          input: {
+            email: values?.email,
+            password: values?.password,
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
+            wtxUserId,
+            wtxJwtToken,
+          },
+        },
+      });
+
+      if (loginData?.signIn?.status === 'success') {
+        const linkResponse = await verifyAndLinkPayxAccount({
+          variables: {
+            input: {
+              email: values?.email,
+              token: loginData?.signIn?.token,
+              refreshAccessToken: loginData?.signIn?.refreshToken,
+              tokenExpiredIn: loginData?.signIn?.tokenExpiredIn,
+              refreshTokenExpiresIn: loginData?.signIn?.refreshTokenExpiresIn,
+            },
+          },
+        });
+
+        if (linkResponse?.data?.verifyAndLinkPayxAccount?.success) {
+          toast.success(linkResponse?.data?.verifyAndLinkPayxAccount?.message);
+          setShowPayxLoginModal(false);
+        } else {
+          toast.error(linkResponse?.data?.verifyAndLinkPayxAccount?.message);
+        }
+      } else {
+        toast.error(loginData?.signIn?.message);
+      }
+    } catch (err: any) {
+      console.error('[PayX link] ait buyer error', err);
+      toast.error(err?.message || 'Error signing in to PayX');
+    } finally {
+      setPayxLoginLoading(false);
     }
   };
 
@@ -347,8 +467,10 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
                 if (paymentMode === 'bank') {
                   setDirectOpen(true);
                 } else {
-                  // PayX - open PayX modal (not receipt modal)
-                  setPayXOpen(true);
+                  // PayX - gate on the readiness check: if the buyer's PayX
+                  // account isn't linked, prompt to link it instead of opening
+                  // the PayX modal.
+                  handlePayxReadinessCheck();
                 }
               }}
             />
@@ -360,6 +482,36 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
         <UploadReceiptModal
           onClose={() => setDirectOpen(false)}
           onSubmit={handleDirectTransfer}
+        />
+      )}
+
+      {showPayxNotLinkedAlert && (
+        <AlertWarningModal
+          textLine1={
+            paymentDetails?.payx?.message ||
+            "Your PayX account isn't linked yet."
+          }
+          textLine2="Would you like to link it now?"
+          handleAlert={() => {
+            setShowPayxNotLinkedAlert(false);
+            setShowPayxLoginModal(true);
+          }}
+          handleClose={() => setShowPayxNotLinkedAlert(false)}
+        />
+      )}
+
+      {/* PayX linked but no primary bank account set on the sender side */}
+      <PayxBankAccountRequiredModal
+        open={showBankAccountRequired}
+        panelName="Buyer"
+        onClose={() => setShowBankAccountRequired(false)}
+      />
+
+      {showPayxLoginModal && (
+        <PayXLoginModal
+          handleClose={() => setShowPayxLoginModal(false)}
+          handleSuccess={handleLinkPayxAccount}
+          payxloading={payxLoginLoading}
         />
       )}
 

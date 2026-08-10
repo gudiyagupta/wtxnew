@@ -12,6 +12,7 @@ import {
   DashboardDateFilterPreset,
   getDashboardDatePresetRange,
   getDashboardDateInterval,
+  PayxAccountCreatedModal,
 } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
@@ -21,7 +22,9 @@ import { getKycStatus } from 'apps/seller/utils/functions';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
+import { ACKNOWLEDGE_PAYX_POPUP } from 'apps/seller/graphql/mutation/payx';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import KycCompleteModal from 'apps/seller/components/modal/KycCompleteModal';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
@@ -169,6 +172,9 @@ const DashboardControl = () => {
   // KYB gate uses AddressModal (same modal as /app/tracker-manager and the other
   // gated pages); AlertWarningModal is only for the onboarding-incomplete case.
   const [showKybModal, setShowKybModal] = useState<boolean>(false);
+  // First-KYB-approval walkthrough: success modal -> PayX app-install modal.
+  const [showKycCompleteModal, setShowKycCompleteModal] = useState(false);
+  const [showPayxCreatedModal, setShowPayxCreatedModal] = useState(false);
   const [alertText, setAlertText] = useState<{ title: string; line1: string; line2?: string; ctaLabel?: string }>({
     title: 'Complete Onboarding',
     line1: 'Please complete your onboarding to continue.',
@@ -232,6 +238,10 @@ const DashboardControl = () => {
   });
 
   const [updateStockMutation] = useMutation(UPDATE_STOCK);
+  const [acknowledgePayxPopup] = useMutation(ACKNOWLEDGE_PAYX_POPUP);
+  // The mutation is idempotent server-side; this only avoids firing it twice
+  // within a single mount.
+  const payxAckSent = useRef(false);
   // Per-section skeletons: also treat the pre-cookie tick (query skipped) as loading
   const isDashboardLoading = loading || !currentSeller;
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
@@ -286,6 +296,30 @@ const DashboardControl = () => {
     if (!SellerDetail) return;
     handleCheckOnboarding();
   }, [SellerDetail]);
+
+  useEffect(() => {
+    if (!SellerDetail) return;
+    // First-ever KYB approval that the user has not been walked through yet.
+    // Both flags live server-side, so this runs once per user — not once per
+    // device — and survives logout/login. kyc.status can cycle back to accepted
+    // after a decline, so it can't be used to detect "first time".
+    if (SellerDetail?.kycFirstApprovedAt && !SellerDetail?.payxPopupShownAt) {
+      setShowKycCompleteModal(true);
+    }
+  }, [SellerDetail]);
+
+  // KYB success modal hands over to the PayX app-install modal, and the ack is
+  // sent as soon as that modal is on screen.
+  const handleKycCompleteClose = () => {
+    setShowKycCompleteModal(false);
+    setShowPayxCreatedModal(true);
+
+    if (payxAckSent.current) return;
+    payxAckSent.current = true;
+    acknowledgePayxPopup().catch((error) => {
+      console.error('[acknowledgePayxPopup] seller', error);
+    });
+  };
 
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   const labels = PieChartData ? Object.keys(PieChartData) : [];
@@ -681,6 +715,18 @@ const DashboardControl = () => {
 
       {/* KYB verification modal (verification gate) */}
       {showKybModal && <AddressModal onClose={() => setShowKybModal(false)} />}
+
+      {/* The PayX modal supersedes the KYB one — the two must never be on screen
+          together, or the KYB card shows through behind the PayX dialog and
+          reads as a gray halo around it. */}
+      {showKycCompleteModal && !showPayxCreatedModal && (
+        <KycCompleteModal onClose={handleKycCompleteClose} />
+      )}
+
+      <PayxAccountCreatedModal
+        open={showPayxCreatedModal}
+        onClose={() => setShowPayxCreatedModal(false)}
+      />
 
       <UpdateStockModal
         show={showUpdateStockModal}

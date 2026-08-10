@@ -12,6 +12,8 @@ interface DirectPaymentSectionProps {
   payCtaLabel: string;
   country?: string | null;
   disabled?: boolean;
+  /** Shows an in-button spinner while a pay action is in flight. */
+  loading?: boolean;
   onPayClick: (paymentMode: 'bank' | 'payx') => void;
 }
 
@@ -19,6 +21,7 @@ const DirectPaymentSection = ({
   payCtaLabel,
   country,
   disabled,
+  loading = false,
   onPayClick,
 }: DirectPaymentSectionProps) => {
   const [paymentMode, setPaymentMode] = useState<'bank' | 'payx'>('bank');
@@ -157,9 +160,16 @@ const DirectPaymentSection = ({
       <button
         className={styles.payButton}
         onClick={() => onPayClick(paymentMode)}
-        disabled={disabled || bankLoading}
+        disabled={disabled || bankLoading || loading}
       >
-        {payCtaLabel}
+        {loading ? (
+          <span className={styles.payButtonLoading}>
+            <span className={styles.spinner} aria-hidden="true" />
+            Processing...
+          </span>
+        ) : (
+          payCtaLabel
+        )}
       </button>
     </div>
   );
