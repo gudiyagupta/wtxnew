@@ -14,6 +14,7 @@ import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { ProductListingCard } from '../../../components/cards/ProductListingCard';
 import { ProductListingCardSkeletonList } from '../../../components/cards/ProductListingCardSkeleton';
+import { formatLabel } from '@wtx/helper';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
@@ -291,7 +292,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
       customBadges: isInTransitMarketplace
         ? [
             { label: 'Active', tone: 'Success' },
-            { label: 'IN_TRANSIT' },
+            { label: formatLabel('IN_TRANSIT') },
             { label: `${views} Viewed` },
             { label: `${quotations} New Quotations` },
             { label: 'AIT Enabled' },

@@ -17,6 +17,36 @@ export const formatUnit = (unit: string | undefined | null): string => {
   return unit.replace(/_/g, ' ');
 };
 
+export interface FormatLabelOptions {
+  titleCase?: boolean;
+  acronyms?: readonly string[];
+}
+
+export const formatLabel = (
+  value: string | undefined | null,
+  { titleCase = true, acronyms = [] }: FormatLabelOptions = {}
+): string => {
+  if (!value) return '';
+
+  const text = String(value)
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text || !titleCase) return text;
+
+  const upper = new Set(acronyms.map((a) => a.toUpperCase()));
+
+  return text
+    .split(' ')
+    .map((word) =>
+      upper.has(word.toUpperCase())
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join(' ');
+};
+
 export const UNIT_OPTIONS = [
   { value: 'Kilograms', label: 'Kilograms' },
   { value: 'Metric_Tons', label: 'Metric Tons' },
