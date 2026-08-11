@@ -4,6 +4,7 @@ import React, { useState, useRef, memo } from 'react';
 import { getIn } from 'formik';
 import { AlertTriangle, Eye, EyeOff, HelpCircle } from 'lucide-react';
 import { FieldInputProps, FormikProps } from 'formik';
+import styles from './dynamic-input.module.css';
 
 export interface DynamicInputProps {
   // Basic props
@@ -26,7 +27,11 @@ export interface DynamicInputProps {
   
   // Tooltip
   tooltip?: string | React.ReactNode;
-  
+
+  // Prefix shown inside the field, before the value (e.g. "$").
+  // Only rendered once the field has a value, so the placeholder stays intact.
+  prefix?: React.ReactNode;
+
   // Password visibility toggle
   showPasswordToggle?: boolean;
   passwordVisible?: boolean;
@@ -81,6 +86,7 @@ const DynamicInputComponent = ({
   isRequired = false,
   errorMessage,
   tooltip,
+  prefix,
   showPasswordToggle = false,
   passwordVisible: controlledPasswordVisible,
   onPasswordToggle,
@@ -179,7 +185,15 @@ const DynamicInputComponent = ({
   const inputValue = field 
     ? (field.value ?? '')  // Formik field - use field.value, default to empty string
     : (value !== undefined ? value : '');
-  
+
+  // Only show the prefix once something has been typed, so the placeholder
+  // (which usually already spells out the unit) is left as-is when empty.
+  const hasPrefix =
+    prefix !== undefined &&
+    prefix !== null &&
+    prefix !== '' &&
+    String(inputValue ?? '').trim() !== '';
+
   // Merge field props with custom handlers
   // Critical: Don't override field's onChange/onBlur/value if field exists - Formik needs these
   const inputProps: any = {
@@ -211,7 +225,7 @@ const DynamicInputComponent = ({
       } : {}),
       ...style
     },
-    className: `form-control ${inputClassName} ${hasError ? 'is-invalid' : ''}`.trim()
+    className: `form-control ${inputClassName} ${hasError ? 'is-invalid' : ''} ${hasPrefix ? styles.inputWithPrefix : ''}`.trim()
   };
 
   // Handle Formik integration
@@ -292,15 +306,34 @@ const DynamicInputComponent = ({
         )}
         
         {/* Input field */}
-        <div className={hasRightIcon ? 'position-relative' : ''}>
-          <input 
+        <div className={hasRightIcon || hasPrefix ? 'position-relative' : ''}>
+          {/* Prefix rendered inside the field, ahead of the value */}
+          {hasPrefix && (
+            <span
+              className="position-absolute d-flex align-items-center"
+              style={{
+                left: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                fontSize: '1rem',
+                lineHeight: 1.5,
+                fontFamily: 'inherit',
+                color: hasError ? '#dc3545' : (inputProps.style?.color ?? 'inherit'),
+                pointerEvents: 'none',
+                zIndex: 2,
+              }}
+            >
+              {prefix}
+            </span>
+          )}
+          <input
             {...inputProps}
             style={{
               ...inputProps.style,
               ...(hasRightIcon ? { paddingRight: shouldShowPasswordToggle && tooltip ? '70px' : '40px' } : {})
             }}
           />
-          
+
           {/* Right side icons container */}
           {hasRightIcon && (
             <div 

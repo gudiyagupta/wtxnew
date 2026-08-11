@@ -36,14 +36,12 @@ import KycCompleteModal from 'apps/ppd/components/modal/KycCompleteModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
 
-// Order Received date filter — same option set as the seller dashboard
-// (ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, YEAR, CUSTOM).
+// Order Received date filter — ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, CUSTOM.
 const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
   'all',
   'week',
   'month',
   'last6months',
-  'year',
   'custom',
 ];
 
@@ -188,10 +186,17 @@ const Dashboard = () => {
   }, []);
 
   // api to get dashboard stats
+  // startDate / endDate are only meaningful for the Custom range — every other
+  // preset (ALL_TIME / WEEK / MONTH / LAST_6_MONTHS) is resolved server-side
+  // from `interval`, so the dates are left out of the payload for those.
   const { data: dashboardStatsData, loading: dashboardLoader } = useQuery(GET_DASHBOARD_STATS, {
     variables: {
-      startDate: orderReceivedRange.startDate,
-      endDate: orderReceivedRange.endDate,
+      ...(orderReceivedPreset === 'custom'
+        ? {
+            startDate: orderReceivedRange.startDate,
+            endDate: orderReceivedRange.endDate,
+          }
+        : {}),
       interval: getDashboardDateInterval(orderReceivedPreset),
     },
   });

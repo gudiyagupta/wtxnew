@@ -475,7 +475,7 @@ export function MaterialProvisioningCardContent({
                             window.location.href = `/app/new-rfq/create-gox-rfq?ppdPOIDForRawMaterial=${ppdPoId}&productIdIndex=${productIdIndex}`;
                           }}
                         >
-                          Post New GoX Requirement
+                          Request new quote from Open Logistics Network
                         </button>
                       )}
                       <button

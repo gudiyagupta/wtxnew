@@ -143,7 +143,7 @@ const AddressModal = (props: any) => {
   const headingText =
     typeof props?.title === 'string' && props.title.trim().length > 0
       ? props.title
-      : 'KYC Verification';
+      : 'KYB Verification';
 
   // Works for both Next (object with .src) and Vite/CRA (string)
   const imageSrc =
@@ -196,7 +196,7 @@ const AddressModal = (props: any) => {
 
             <div style={{display:"flex", justifyContent:"center"}}>
                           <p style={subtitleStyle}>
-              KYC verification is required to activate your profile.
+              KYB verification is required to activate your profile.
             </p>
             </div>
 

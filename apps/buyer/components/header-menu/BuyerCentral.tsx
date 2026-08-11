@@ -33,7 +33,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
                   href="/get-started"
                   className="dropdown-item py-1 small text-dark"
                 >
-                  Why World TradeX
+                  Learn More
                 </a>
               </div>
             </div>
