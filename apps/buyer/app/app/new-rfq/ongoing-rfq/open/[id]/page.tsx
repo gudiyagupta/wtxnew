@@ -212,6 +212,9 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
 };
 
 
+const toMoneyNumber = (value: any): number =>
+  Math.round((Number(value) || 0) * 100) / 100;
+
 export default function QuoteDetailPage({
   params,
 }: {
@@ -645,11 +648,14 @@ export default function QuoteDetailPage({
     'RFQ',
     "BUYER",
     getUserId(),
-    sendamount,
-    totalTrackerCost > 0
-      ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
-      : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
-    platformfeeamount,
+    toMoneyNumber(sendamount),
+    toMoneyNumber(
+      sendamount ||
+        (totalTrackerCost > 0
+          ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
+          : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2))
+    ),
+    toMoneyNumber(platformfeeamount),
   );
   useEffect(() => {
     if (PayxOpen && QuoteDetail) {
@@ -666,7 +672,7 @@ export default function QuoteDetailPage({
         socket,
         sourcing === 'TransxRFQ' ? rfqId : quoteId,
         sourcing === 'TransxRFQ' ? quoteId : rfqId,
-        sendamount || amount,
+        toMoneyNumber(sendamount || amount),
         moment(Rfq_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')

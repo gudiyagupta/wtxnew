@@ -9,7 +9,7 @@ import {
 } from 'apps/buyer/graphql/queries';
 // import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client';
-import CenteredLoader from 'apps/buyer/components/loader/CenteredLoader';
+import ProductDetailSkeleton from './product-detail-skeleton';
 // import CrbBankModal from '../../../components/modal/CrbBankModal';
 // import toast from 'react-hot-toast';
 // import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
@@ -792,7 +792,7 @@ export default function ProductDetailsPage() {
   return (
     <>
       {loading ? (
-        <CenteredLoader size="lg" minHeight="60vh" />
+        <ProductDetailSkeleton />
       ) : (
         <div className={`container-fluid mt-14 ${styles.productDetailContainer}`}>
           {/* Breadcrumb */}
