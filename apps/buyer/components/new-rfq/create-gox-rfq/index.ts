@@ -10,7 +10,7 @@ export { default as TransportTypeSelect } from './TransportTypeSelect'
 export { default as OrderDropdown } from './OrderDropdown'
 export { default as RequiredPackagesModal } from './RequiredPackagesModal'
 export { default as RequiredPackageItem } from './RequiredPackageItem'
-export { fetchRequiredPackages, convertToPackageFormData } from './requiredPackagesData'
+export { fetchRequiredPackages, convertToPackageFormData, useOrderPackageAssignments } from './requiredPackagesData'
 
 export type { Package, PackageType, PackageTypeField } from './PackageDimensionsForm'
 export { FIELD_KEY_MAP } from './PackageDimensionsForm'
