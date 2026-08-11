@@ -89,8 +89,13 @@ export default function PaymentSection({
     setPaymentMode(selectedPaymentMode);
   }, [selectedPaymentMode]);
 
-  // API: Get Current Order Status for Track Order Section
-  const { data: orderStatusData, loading: orderStatusLoading } = useQuery(
+  // API: Get Current Order Status for Track Order Section.
+  // The result feeds `finalCurrentStatus`, which is consumed ONLY by the
+  // RFQStatusTracker rendered below under `!hideStatusTracker`. Callers that
+  // render their own tracker (and pass hideStatusTracker) were paying for this
+  // network-only request and throwing the response away, duplicating a query the
+  // parent already runs. Skip it when nothing will read it.
+  const { data: orderStatusData } = useQuery(
     GET_CURRENT_ORDER_STATUS,
     {
       variables: {
@@ -98,7 +103,7 @@ export default function PaymentSection({
         rfqId: rfqId || null,
         rfqType: rfqType || null,
       },
-      skip: !orderId && !rfqId,
+      skip: hideStatusTracker || (!orderId && !rfqId),
       fetchPolicy: 'network-only',
     }
   );

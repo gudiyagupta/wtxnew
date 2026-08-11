@@ -57,6 +57,12 @@ type UsePayxPaymentStateArgs = {
 
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 30000;
+/**
+ * Floor between full (two-call) refreshes. Tab return fires `visibilitychange`
+ * AND `focus`, and a socket event can arrive in the same instant — without this
+ * one return trip costs several duplicate round trips.
+ */
+const MIN_FULL_REFRESH_GAP_MS = 1500;
 
 export const usePayxPaymentState = ({
   paymentKey,
@@ -79,6 +85,7 @@ export const usePayxPaymentState = ({
   const inFlightRef = useRef<Promise<void> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
+  const lastFullRefreshRef = useRef(0);
   // Latest values, so the memoised refresh() never closes over a stale key.
   const argsRef = useRef({ paymentKey, refetchDetail, enabled });
   argsRef.current = { paymentKey, refetchDetail, enabled };
@@ -92,48 +99,111 @@ export const usePayxPaymentState = ({
   }, []);
 
   /**
-   * refreshPaymentState() — exactly two calls, run together:
+   * refreshPaymentState() — the two calls:
    *   1. the RFQ/quote detail query you already call on first build, and
    *   2. GET /wtx/payment-status?key=<rfqId || orderId>.
-   * Nothing else on the screen needs re-running. `GetPlatFormFee` and
-   * `FetchPaymentDetails` are deliberately NOT refetched — they only matter at
-   * Pay time and re-running them is wasted latency on a screen the user just
-   * came back to.
+   * `GetPlatFormFee` and `FetchPaymentDetails` are deliberately NOT refetched —
+   * they only matter at Pay time and re-running them is wasted latency on a
+   * screen the user just came back to.
+   *
+   * `statusOnly` runs call 2 alone. The PROCESSING poll uses it: the only
+   * question a poll tick asks is "has the payment settled yet?", and that is
+   * answered entirely by payment-status. Re-running the detail query on every
+   * tick made a 30s wait cost ~20 GraphQL requests to learn nothing — the RFQ
+   * cannot change while we sit there. Once payment-status reports `isPaid` we do
+   * one full refresh to pick up the order the detail query now carries.
    */
-  const refresh = useCallback(async (): Promise<void> => {
-    const { paymentKey: key, refetchDetail: refetch, enabled: on } =
-      argsRef.current;
-    if (!on || !key) return;
-    if (inFlightRef.current) return inFlightRef.current;
+  const runRefresh = useCallback(
+    async (opts?: { statusOnly?: boolean; force?: boolean }): Promise<void> => {
+      const statusOnly = opts?.statusOnly ?? false;
+      const force = opts?.force ?? false;
+      const { paymentKey: key, refetchDetail: refetch, enabled: on } =
+        argsRef.current;
+      if (!on || !key) return;
+      if (inFlightRef.current) return inFlightRef.current;
 
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    const run = (async () => {
-      if (mountedRef.current) setIsRefreshing(true);
-      try {
-        const [, status] = await Promise.all([
-          Promise.resolve(refetch?.()).catch((err: any) => {
-            console.error('[payx] detail refetch failed', err);
-            return null;
-          }),
-          fetchPayxPaymentStatus(key, controller.signal),
-        ]);
-        if (!mountedRef.current || controller.signal.aborted) return;
-        // A null status means "unknown", not "no payment" — keep the last known
-        // value rather than downgrading a real PROCESSING to CAN_PAY.
-        if (status) setPaymentStatus(status);
-        setHasResolvedOnce(true);
-      } finally {
-        if (mountedRef.current) setIsRefreshing(false);
-        inFlightRef.current = null;
+      // `visibilitychange` and `focus` both fire when a tab is returned to, and a
+      // socket event can land in the same instant. inFlightRef only collapses
+      // genuinely concurrent calls, so add a short floor to collapse back-to-back
+      // ones too. Explicit user action (`force`) always goes through.
+      if (!statusOnly && !force) {
+        const since = Date.now() - lastFullRefreshRef.current;
+        if (since < MIN_FULL_REFRESH_GAP_MS) return;
       }
-    })();
 
-    inFlightRef.current = run;
-    return run;
-  }, []);
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      const run = (async () => {
+        let followUpNeeded = false;
+
+        // Background poll ticks must not flicker the button into "Checking…".
+        if (mountedRef.current && !statusOnly) setIsRefreshing(true);
+        try {
+          let status: PayxPaymentStatus | null = null;
+
+          if (statusOnly) {
+            status = await fetchPayxPaymentStatus(key, controller.signal);
+          } else {
+            lastFullRefreshRef.current = Date.now();
+            [, status] = await Promise.all([
+              Promise.resolve(refetch?.()).catch((err: any) => {
+                console.error('[payx] detail refetch failed', err);
+                return null;
+              }),
+              fetchPayxPaymentStatus(key, controller.signal),
+            ]);
+          }
+
+          if (!mountedRef.current || controller.signal.aborted) return;
+          // A null status means "unknown", not "no payment" — keep the last known
+          // value rather than downgrading a real PROCESSING to CAN_PAY.
+          if (status) setPaymentStatus(status);
+          setHasResolvedOnce(true);
+
+          // The poll just saw the payment settle. The order id lives on the detail
+          // query, so read it now — once, rather than on every tick.
+          if (statusOnly && status?.isPaid) followUpNeeded = true;
+        } finally {
+          if (mountedRef.current && !statusOnly) setIsRefreshing(false);
+          inFlightRef.current = null;
+        }
+
+        // Deliberately after the `finally` cleared inFlightRef, so this cannot be
+        // swallowed as "already in flight" by its own parent call.
+        if (followUpNeeded && mountedRef.current) {
+          await runRefreshRef.current?.({ force: true });
+        }
+      })();
+
+      inFlightRef.current = run;
+      return run;
+    },
+    []
+  );
+
+  // Lets the settle follow-up above re-enter runRefresh without a forward ref.
+  const runRefreshRef = useRef<typeof runRefresh | null>(null);
+  runRefreshRef.current = runRefresh;
+
+  /**
+   * refreshPaymentState() for explicit, correctness-critical callers: socket
+   * events, the accept handler, the user pressing "Check again". Always forced —
+   * every accept branch has to actually re-read the server, so these must never
+   * be swallowed by the throttle.
+   */
+  const refresh = useCallback(
+    () => runRefresh({ force: true }),
+    [runRefresh]
+  );
+
+  /**
+   * The entry triggers (mount, tab return, route re-enter). Throttled, because
+   * these are the ones that arrive in bursts — a single tab return fires
+   * `visibilitychange` and `focus` back to back.
+   */
+  const refreshOnEntry = useCallback(() => runRefresh(), [runRefresh]);
 
   // Trigger 1 — first open / key change.
   useEffect(() => {
@@ -146,19 +216,22 @@ export const usePayxPaymentState = ({
   // Triggers 2 & 3 — the web equivalents of `AppLifecycleState.resumed` and
   // `didPopNext`. Returning from the PayX app is exactly a tab re-focus, and
   // these two paths are what actually fix bug 1.
+  //
+  // Both events fire on a single tab return, so they go through the throttled
+  // entry path — otherwise one return costs two full refreshes.
   useEffect(() => {
     if (!enabled || !paymentKey) return;
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refresh();
+      if (document.visibilityState === 'visible') refreshOnEntry();
     };
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', refresh);
+    window.addEventListener('focus', refreshOnEntry);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', refresh);
+      window.removeEventListener('focus', refreshOnEntry);
     };
-  }, [enabled, paymentKey, refresh]);
+  }, [enabled, paymentKey, refreshOnEntry]);
 
   /**
    * §2.3 of the guide, in order:
@@ -201,7 +274,8 @@ export const usePayxPaymentState = ({
         clearInterval(interval);
         return;
       }
-      refresh();
+      // One request per tick, not three. See runRefresh().
+      runRefresh({ statusOnly: true });
     }, pollIntervalMs);
 
     return () => {
@@ -217,6 +291,8 @@ export const usePayxPaymentState = ({
     paymentStatus,
     /** refreshPaymentState() — safe to call repeatedly and concurrently. */
     refresh,
+    /** Throttled variant for entry triggers (route re-enter). */
+    refreshOnEntry,
     isRefreshing,
     /** True once polling gave up; show a manual refresh affordance. */
     pollExhausted,

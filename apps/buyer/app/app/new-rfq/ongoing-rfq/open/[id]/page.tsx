@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import moment from 'moment';
-import { ArrowLeft, MoreVertical } from 'lucide-react';
+import { ArrowLeft, MoreVertical, RefreshCw } from 'lucide-react';
 import printIcon from 'apps/buyer/assets/print-icon.png';
 import { motion } from 'framer-motion';
 import {
@@ -1258,32 +1258,28 @@ export default function QuoteDetailPage({
         : Rfq_Quote_Detail?.sellerPoId) ||
     null;
 
-  // Call 1 of refreshPaymentState(): the detail query for this flow (which is
-  // what carries `status` and the PO id above), plus the order-status query so
-  // the status tracker below re-renders in step. Both are re-reads of queries the
-  // page already runs, not new endpoints.
+  // Call 1 of refreshPaymentState(): the detail query for this flow, which is
+  // what carries `status` and the PO id above. Just that one query.
+  //
+  // This used to also refetch `getCurrentOrderStatus`, which was wasted: the
+  // state machine stopped reading it once the real per-flow PO id landed, and
+  // RFQStatusTracker runs its OWN getCurrentOrderStatus, so refetching the
+  // page's copy never refreshed the tracker anyway — it was a duplicate request
+  // that updated nothing anyone rendered.
   const refetchPayxDetail = useCallback(
     () =>
-      Promise.all([
-        sourcing === 'TransxRFQ'
-          ? refetchTransxRFQDetails()
-          : sourcing === 'PpdrRFQ'
-            ? refetchPPDRFQDetails()
-            : refetchRFQDetails(),
-        refetchOrderStatus?.(),
-      ]),
-    [
-      sourcing,
-      refetchTransxRFQDetails,
-      refetchPPDRFQDetails,
-      refetchRFQDetails,
-      refetchOrderStatus,
-    ]
+      sourcing === 'TransxRFQ'
+        ? refetchTransxRFQDetails()
+        : sourcing === 'PpdrRFQ'
+          ? refetchPPDRFQDetails()
+          : refetchRFQDetails(),
+    [sourcing, refetchTransxRFQDetails, refetchPPDRFQDetails, refetchRFQDetails]
   );
 
   const {
     phase: payxPhase,
     refresh: refreshPaymentState,
+    refreshOnEntry: refreshPaymentStateOnEntry,
     isRefreshing: payxRefreshing,
     pollExhausted: payxPollExhausted,
   } = usePayxPaymentState({
@@ -1301,11 +1297,13 @@ export default function QuoteDetailPage({
 
   // Trigger 3 — route re-enter. A client-side navigation back onto this screen
   // remounts nothing in Next's app router if only the query string changed, so
-  // hook the pathname too rather than relying on mount alone.
+  // hook the pathname too rather than relying on mount alone. Throttled: on a
+  // genuine mount the hook has already refreshed, and this would otherwise
+  // duplicate it on every single page load.
   useEffect(() => {
     if (!payxPaymentKey) return;
-    refreshPaymentState();
-  }, [pathName, payxPaymentKey, refreshPaymentState]);
+    refreshPaymentStateOnEntry();
+  }, [pathName, payxPaymentKey, refreshPaymentStateOnEntry]);
 
   // PayX Manual Bank Transfer auto-refresh.
   // With an instant PayX payment the `orderPurchased` socket event arrives quickly
@@ -1696,28 +1694,57 @@ export default function QuoteDetailPage({
 
           {/* There is a real window where the payment is taken but the order is
               not yet created (the backend worker is still running). Say so instead
-              of rendering the payment rails again. */}
+              of rendering the payment rails again — an unexplained gap where the
+              Pay button used to be reads as a broken page. */}
           {
             (quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) &&
             payxPhase === 'PROCESSING' && !PayxOpen && (
-              <div className={styles.workflowSection}>
-                <h4 className={styles.sectionTitle}>Payment in progress</h4>
-                <p style={{ margin: 0, color: '#6b7280' }}>
-                  We have received your payment request and are still creating the
-                  order. This page updates itself — no action is needed.
-                  {payxPollExhausted && ' Taking longer than expected.'}
-                </p>
-                {payxPollExhausted && (
+              <div className={styles.paymentProcessing} role="status" aria-live="polite">
+                <div className={styles.paymentProcessingIcon} aria-hidden="true">
+                  <span className={styles.paymentProcessingSpinner} />
+                </div>
+
+                <div className={styles.paymentProcessingBody}>
+                  {/* `isPending` means a request is LIVE in PayX — it does not mean
+                      the money has moved. So this must not claim the payment was
+                      received; it names the state and the one action that resolves
+                      it (approve it in PayX). */}
+                  <h4 className={styles.paymentProcessingTitle}>
+                    Payment request in progress
+                  </h4>
+                  <p className={styles.paymentProcessingText}>
+                    A request for this order is already open in your PayX app.
+                    Complete it there and this page will update on its own. You
+                    can&apos;t start a second payment while it&apos;s open.
+                  </p>
+                  {/* Only after the 30s poll gives up. Deliberately does not say
+                      "failed": the payment may well have succeeded with the
+                      confirmation event lost, so the copy must not imply either. */}
+                  {payxPollExhausted && (
+                    <p className={styles.paymentProcessingHint}>
+                      Still waiting on PayX. If you&apos;ve already approved it, use
+                      Check again. Requests expire after about 10 minutes, and then
+                      you can retry.
+                    </p>
+                  )}
+                </div>
+
+                <div className={styles.paymentProcessingActions}>
                   <button
                     type="button"
-                    className={styles.statusButton}
+                    className={styles.paymentProcessingButton}
                     onClick={() => refreshPaymentState()}
                     disabled={payxRefreshing}
-                    style={{ marginTop: 12 }}
                   >
-                    {payxRefreshing ? 'Checking…' : 'Refresh status'}
+                    <RefreshCw
+                      size={15}
+                      className={`${styles.paymentProcessingButtonIcon} ${
+                        payxRefreshing ? styles.paymentProcessingButtonIconSpinning : ''
+                      }`}
+                    />
+                    {payxRefreshing ? 'Checking…' : 'Check again'}
                   </button>
-                )}
+                </div>
               </div>
             )
           }
