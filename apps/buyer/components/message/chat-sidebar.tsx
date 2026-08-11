@@ -91,8 +91,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
           : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
-        const isMuted =
-          muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
+        const isMuted = muted?.buyer;
         const unreadMessages = isMuted ? 0 : unreadCount?.buyer || 0;
         
         const initials = getInitials(fullName);

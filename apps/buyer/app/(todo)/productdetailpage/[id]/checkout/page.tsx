@@ -14,7 +14,7 @@ import {
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 import { DistanceOverride } from 'apps/buyer/components/new-rfq/ai-reroute-rfq/ait-payment-address-card';
 import { CONFIRM_SECONDARY_ORDER, SUBMIT_AIT_INTENT_FEE } from 'apps/buyer/graphql/mutation/secondary-market';
-import CenteredLoader from 'apps/buyer/components/loader/CenteredLoader';
+import CheckoutSkeleton from './checkout-skeleton';
 import { Breadcrumb } from '../../../../../components/breadcrumb';
 import { PageHeader } from '@wtx/shared/ui';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
@@ -790,7 +790,7 @@ export default function CheckoutPage() {
   );
 
   if (loading) {
-    return <CenteredLoader size="lg" minHeight="60vh" />;
+    return <CheckoutSkeleton />;
   }
 
   if (!SecondaryProductDetail) {
@@ -938,14 +938,6 @@ export default function CheckoutPage() {
                               : paymentBreakdown.itemSubtotal.toFixed(2))}
                         </span>
                       </div>
-                      {integrityTracker && trackerCost && (
-                        <div className={styles.priceItem}>
-                          <span className={styles.priceLabel}>Tracker Cost:</span>
-                          <span className={styles.priceValue}>
-                            ${parseFloat(String(trackerCost)).toFixed(2)}
-                          </span>
-                        </div>
-                      )}
                       {dsrFeeItem && dsrFeeItem.feeValue > 0 && (
                         <div className={styles.priceItem}>
                           <span className={styles.priceLabel}>
