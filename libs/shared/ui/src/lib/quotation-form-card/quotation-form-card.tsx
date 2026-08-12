@@ -192,6 +192,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   name="productQuotePrice"
                   type="number"
                   placeholder={productQuotePricePlaceholder}
+                  prefix="$"
                   value={productQuotePrice}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -250,6 +251,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   name="estimatedInvoiceAmount"
                   type="number"
                   placeholder="Total Estimated Value ($)*"
+                  prefix="$"
                   value={totalEstimatedValue}
                   onChange={(e) => {
                     if (!totalEstimatedValueReadOnly) {

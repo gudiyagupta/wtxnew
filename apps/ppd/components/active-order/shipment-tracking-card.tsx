@@ -144,7 +144,7 @@ const ppdSteps = [
   'Accepted',
   'Payment Initiated',
   'Payment Verified',
-  // 'On Hold',
+  'On Hold',
   'Process',
   'Deliver to PPD',
   'Processing',

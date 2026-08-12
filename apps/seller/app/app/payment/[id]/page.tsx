@@ -20,6 +20,7 @@ import {
 } from 'apps/seller/graphql/queries/payment';
 import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/order';
 import { GET_ORDER_DOCUMENTS_LIST } from 'apps/seller/graphql/queries/order-documents';
+import { useMessageSocketHook, SOCKET_MESSAGE_EVENTS } from 'apps/seller/utils';
 import styles from './transaction-detail.module.css';
 import {
   type DocumentItem,
@@ -42,6 +43,7 @@ type Props = {
 
 export default function SellerPaymentDetailPage({ params }: Props) {
   const router = useRouter();
+  const Messagesocket = useMessageSocketHook();
   const [downloadingIndex, setDownloadingIndex] = useState(-1);
 
   const sellerID = Cookies.get('userId') || '';
@@ -146,18 +148,62 @@ export default function SellerPaymentDetailPage({ params }: Props) {
       return;
     }
 
-    // Consumed by the seller message page to auto-open/create the chat.
-    const mDetails = {
-      name:
-        orderDetail?.buyer?.fullName ??
-        orderDetail?.buyer?.businessName ??
-        'Buyer',
-      image: orderDetail?.buyer?.image ?? null,
-      buyerId,
+    const buyerName =
+      orderDetail?.buyer?.fullName ??
+      orderDetail?.buyer?.businessName ??
+      'Buyer';
+    const buyerImage = orderDetail?.buyer?.image ?? null;
+
+    // Consumed by the seller message page to auto-open the chat. Handing over
+    // the created chat (rather than only the buyer id) is what lets the message
+    // page match it in the chat list and open it directly; without it a buyer
+    // with no prior conversation just lands on the chat list.
+    const openMessagePage = (createdChat?: any) => {
+      const mDetails = createdChat
+        ? {
+            ...createdChat,
+            receiverUser: {
+              ...createdChat.receiverUser,
+              fullName: buyerName,
+              image: buyerImage ?? createdChat.receiverUser?.image,
+            },
+          }
+        : { name: buyerName, image: buyerImage, buyerId };
+
+      localStorage.setItem('mDetails', JSON.stringify(mDetails));
+      window.location.href = '/app/message';
     };
 
-    localStorage.setItem('mDetails', JSON.stringify(mDetails));
-    window.location.href = '/app/message';
+    // Socket not up yet — fall back to handing over the buyer alone.
+    if (!Messagesocket) {
+      openMessagePage();
+      return;
+    }
+
+    // createChat returns the existing conversation when there already is one,
+    // so this covers both the "has chatted before" and "first chat" cases.
+    const successHandler = (data: any) => {
+      cleanupChatListeners();
+      openMessagePage(data?.success && data?.data ? data.data : undefined);
+    };
+
+    const errorHandler = (err: any) => {
+      console.error('[handleMessageVendor] Received error:', err);
+      cleanupChatListeners();
+      openMessagePage();
+    };
+
+    function cleanupChatListeners() {
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    }
+
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, {
+      sellerId: sellerID,
+      buyerId,
+    });
   };
 
   const handleViewProfile = () => {
@@ -199,6 +245,11 @@ export default function SellerPaymentDetailPage({ params }: Props) {
               onRaiseDispute={handleRaiseDispute}
               onMessageVendor={handleMessageVendor}
               onViewProfile={handleViewProfile}
+              messageRecipientName={
+                mappedOrder?.buyerName && mappedOrder.buyerName !== 'N/A'
+                  ? mappedOrder.buyerName
+                  : undefined
+              }
             />
             <TransactionInfoPanel
               transactionId={

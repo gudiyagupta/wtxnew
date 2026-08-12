@@ -8,6 +8,8 @@ interface ActionsPanelProps {
   onRaiseDispute?: () => void;
   onMessageVendor?: () => void;
   onViewProfile?: () => void;
+  /** Name shown on the message button; falls back to the generic "Vendor". */
+  messageRecipientName?: string;
   className?: string;
 }
 
@@ -15,6 +17,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
   onRaiseDispute,
   onMessageVendor,
   onViewProfile,
+  messageRecipientName,
   className = '',
 }) => {
   return (
@@ -35,7 +38,9 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
           onClick={onMessageVendor}
         >
           <MessageSquare size={18} />
-          <span className={styles.buttonText}>Message Vendor</span>
+          <span className={styles.buttonText}>
+            Message {messageRecipientName?.trim() || 'Vendor'}
+          </span>
         </button>
         <button
           type="button"

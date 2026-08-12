@@ -1,0 +1,7 @@
+/* Extra left space for the prefix (e.g. "$") rendered inside the field.
+   Qualified with the element selector so it wins over the global
+   `.custom-input { padding: 10px !important }` rule for padding-left only,
+   leaving the other three sides untouched. */
+input.inputWithPrefix {
+  padding-left: 26px !important;
+}

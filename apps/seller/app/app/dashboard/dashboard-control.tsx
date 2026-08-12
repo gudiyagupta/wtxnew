@@ -34,15 +34,13 @@ import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
 import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
 
-// Total Orders date filter — one entry per value accepted by
-// DashboardIntervalEnum on GetDashboardDataBySellerId (ALL_TIME, WEEK, MONTH,
-// LAST_6_MONTHS, YEAR, CUSTOM).
+// Total Orders date filter — values accepted by DashboardIntervalEnum on
+// GetDashboardDataBySellerId (ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, CUSTOM).
 const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
   'all',
   'week',
   'month',
   'last6months',
-  'year',
   'custom',
 ];
 
@@ -235,11 +233,18 @@ const DashboardControl = () => {
     if (getToken) setCurrentSeller(getToken);
   }, []);
 
+  // startDate / endDate are only meaningful for the Custom range — every other
+  // preset (ALL_TIME / WEEK / MONTH / LAST_6_MONTHS) is resolved server-side
+  // from `interval`, so the dates are left out of the payload for those.
   const { loading, data: DashboardData, refetch: refetchDashboard } = useQuery(GET_SELLER_DASHBOARD, {
     variables: {
       sellerId: currentSeller,
-      startDate: dashboardDateRange.startDate,
-      endDate: dashboardDateRange.endDate,
+      ...(dashboardDatePreset === 'custom'
+        ? {
+            startDate: dashboardDateRange.startDate,
+            endDate: dashboardDateRange.endDate,
+          }
+        : {}),
       interval: getDashboardDateInterval(dashboardDatePreset),
     },
     skip: !currentSeller,
@@ -336,20 +341,47 @@ const DashboardControl = () => {
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
 
   // ordersPerYearAndMonth changes shape with the selected interval: All time /
-  // Year arrive nested as { year: { January: n } }, while Month, Week and
-  // Last 6 months arrive flat as { '1-5': n }. The month reduce above only
+  // Last 6 months arrive nested as { year: { January: n } }, while Month and
+  // Week arrive flat as { '1-5': n }. The month reduce above only
   // understands the nested form, so read the flat buckets straight from the
   // response and let the chart label itself with those keys.
   const flatOrderBuckets = Object.entries(ordersPerYearAndMonth).filter(
     ([, bucketValue]) => bucketValue !== null && typeof bucketValue !== 'object'
   );
   const hasFlatOrderBuckets = flatOrderBuckets.length > 0;
+
+  // A bounded window (Last 6 months / Custom) still comes back nested, but only
+  // carries the months inside that window — plot exactly those buckets, oldest
+  // first, instead of the fixed Jan–Dec axis All time keeps using. Sorting by
+  // year then month keeps a window that straddles a year boundary in order.
+  const nestedMonthBuckets = Object.entries(ordersPerYearAndMonth)
+    .filter(([, yearData]) => yearData !== null && typeof yearData === 'object')
+    .flatMap(([year, yearData]: [string, any]) =>
+      Object.keys(yearData)
+        .filter((month) => months.includes(month))
+        .map((month) => ({
+          year: Number(year),
+          monthIndex: months.indexOf(month),
+          label: month,
+          value: Number(yearData[month]) || 0,
+        }))
+    )
+    .sort((a, b) => a.year - b.year || a.monthIndex - b.monthIndex);
+  const useNestedWindowBuckets =
+    !hasFlatOrderBuckets &&
+    dashboardDatePreset !== 'all' &&
+    nestedMonthBuckets.length > 0;
+
   const barChartLabels = hasFlatOrderBuckets
     ? flatOrderBuckets.map(([bucketKey]) => bucketKey)
-    : undefined;
+    : useNestedWindowBuckets
+      ? nestedMonthBuckets.map((bucket) => bucket.label)
+      : undefined;
   const barChartValues = hasFlatOrderBuckets
     ? flatOrderBuckets.map(([, bucketValue]) => Number(bucketValue) || 0)
-    : valuesArray;
+    : useNestedWindowBuckets
+      ? nestedMonthBuckets.map((bucket) => bucket.value)
+      : valuesArray;
 
   const labels = PieChartData ? Object.keys(PieChartData) : [];
   const dataSet = PieChartData ? Object.values(PieChartData) : [];

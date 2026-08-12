@@ -188,7 +188,7 @@ export const ThirdPartySection = ({
               router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}&productType=livestock`);
             }}
           >
-            Post New GoX Requirement
+            Request new quote from Open Logistics Network
           </button>
           <button
             className={styles.assignButton}
@@ -232,7 +232,7 @@ export const ThirdPartySection = ({
                   window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`;
                 }}
               >
-                    Post New GoX Requirement
+                    Request new quote from Open Logistics Network
               </button>
               <button
                 className={styles.assignButton}

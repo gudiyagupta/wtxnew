@@ -644,45 +644,92 @@ const Message = () => {
   // Listen Socket on Chat List event Data
   useEffect(() => {
     const mDetails = localStorage.getItem('mDetails');
-    if (mDetails) {
-      const parsedDetails = JSON.parse(mDetails);
-      const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
+    if (!mDetails) return;
+    // Wait until both chat sources have settled, otherwise a user who does have a
+    // conversation would be treated as brand new.
+    if (loading || directChatsLoading || selectedUser) return;
 
-      const findUser = (item: any) =>
-        (buyerId && item.buyerId === buyerId) ||
-        (sellerId && item.sellerId === sellerId) ||
-        (ppdId && item.ppdId === ppdId) ||
-        (transxId && item.transxId === transxId);
+    const parsedDetails = JSON.parse(mDetails);
 
-      const existingUser = chatList.find(findUser);
+    const {
+      id: handedOverChatId,
+      buyerId,
+      sellerId,
+      transxId,
+      image,
+      name,
+    } = parsedDetails;
 
-      if (existingUser) {
-        if (!loading && !selectedUser) {
-          selectAndJoinChat(existingUser, chatList.findIndex(findUser));
-          localStorage.removeItem('mDetails');
-        }
-      } else if (!loading) {
-        // Add pending target once; keep sidebar view until user opens/creates chat.
-        const newUser = {
-          id: '',
-          buyerId: buyerId || null,
-          sellerId: sellerId || null,
-          ppdId: ppdId || null,
-          transxId: transxId || null,
-          updatedAt: '',
-          chatMessageId: '',
-          receiverUser: { image, fullName: name },
-          muted: { buyer: false, seller: false, ppd: false, transx: false },
-          lastMessage: {},
-          unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
-        };
-        setChatList((prev: any[]) => {
-          if (prev.some(findUser)) return prev;
-          return [newUser, ...prev];
-        });
+    // Our own id sits on every row of this list, so it can never identify the
+    // counterparty — matching on it opened whichever chat happened to come
+    // first. Only keep `ppdId` when it points at another ppd.
+    const myUserId = Cookies.get('userId');
+    const ppdId =
+      parsedDetails?.ppdId && parsedDetails.ppdId !== myUserId
+        ? parsedDetails.ppdId
+        : null;
+
+    const findUser = (item: any) =>
+      (handedOverChatId && item.id === handedOverChatId) ||
+      (buyerId && item.buyerId === buyerId) ||
+      (sellerId && item.sellerId === sellerId) ||
+      (ppdId && item.ppdId === ppdId) ||
+      (transxId && item.transxId === transxId);
+
+    const indexInChatList = chatList.findIndex(findUser);
+    const existingUser =
+      indexInChatList >= 0 ? chatList[indexInChatList] : directChats.find(findUser);
+
+    if (existingUser) {
+      if (indexInChatList >= 0) {
+        selectAndJoinChat(existingUser, indexInChatList);
+      } else {
+        // Known only to the API-backed list: mirror the row into chatList so the
+        // conversation view renders against the same entry it is opened with.
+        setChatList((prev: any[]) =>
+          prev.some(findUser) ? prev : [existingUser, ...prev]
+        );
+        selectAndJoinChat(existingUser, 0);
       }
+      localStorage.removeItem('mDetails');
+      return;
     }
-  }, [chatList, loading, selectedUser]);
+
+    // No conversation with this user yet: open an empty chat for exactly this
+    // user (header + "No chat found") instead of leaving the sidebar — or, worse,
+    // some other user's thread — on screen.
+    const newUser = {
+      id: handedOverChatId || '',
+      buyerId: buyerId || null,
+      sellerId: sellerId || null,
+      ppdId: ppdId || null,
+      transxId: transxId || null,
+      updatedAt: '',
+      chatMessageId: '',
+      receiverUser: {
+        image: image ?? parsedDetails?.receiverUser?.image,
+        fullName: name ?? parsedDetails?.receiverUser?.fullName,
+      },
+      muted: { buyer: false, seller: false, ppd: false, transx: false },
+      lastMessage: {},
+      unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+    };
+    setChatList((prev: any[]) => {
+      if (prev.some(findUser)) return prev;
+      return [newUser, ...prev];
+    });
+    setSelectedUser(newUser);
+    setActiveChatIndex(0);
+    setUserName({ name: newUser.receiverUser.fullName, index: 0 });
+    setIsChatOpen(true);
+    setMessageList([]);
+    // A chat row already created on the server still has to be joined so its
+    // (possibly empty) thread is the one rendered.
+    if (newUser.id) {
+      joinGroupHandler(newUser.id);
+    }
+    localStorage.removeItem('mDetails');
+  }, [chatList, directChats, directChatsLoading, loading, selectedUser]);
 
   const handleUserClick = (user: any, index: number) => {
     if (selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
