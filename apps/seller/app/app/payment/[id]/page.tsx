@@ -21,6 +21,7 @@ import {
 import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/order';
 import { GET_ORDER_DOCUMENTS_LIST } from 'apps/seller/graphql/queries/order-documents';
 import { useMessageSocketHook, SOCKET_MESSAGE_EVENTS } from 'apps/seller/utils';
+import BuyerProfileModal from 'apps/seller/components/new-rfq/BuyerProfileModal';
 import styles from './transaction-detail.module.css';
 import {
   type DocumentItem,
@@ -45,6 +46,8 @@ export default function SellerPaymentDetailPage({ params }: Props) {
   const router = useRouter();
   const Messagesocket = useMessageSocketHook();
   const [downloadingIndex, setDownloadingIndex] = useState(-1);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileBuyerId, setProfileBuyerId] = useState<string>('');
 
   const sellerID = Cookies.get('userId') || '';
 
@@ -207,7 +210,17 @@ export default function SellerPaymentDetailPage({ params }: Props) {
   };
 
   const handleViewProfile = () => {
-    toast.error('Vendor profile is not available');
+    // Same id resolution as handleMessageVendor — on a seller order the
+    // counterpart is always the buyer.
+    const buyerId = orderDetail?.buyer?.id ?? orderDetail?.buyerId;
+
+    if (!buyerId) {
+      toast.error('Vendor profile is not available');
+      return;
+    }
+
+    setProfileBuyerId(buyerId);
+    setIsProfileModalOpen(true);
   };
 
   // ============================================================================
@@ -268,6 +281,16 @@ export default function SellerPaymentDetailPage({ params }: Props) {
           isDownloading={downloadingIndex >= 0}
           downloadingIndex={downloadingIndex}
         />
+
+        {/* Buyer Profile Modal */}
+        {isProfileModalOpen && profileBuyerId && (
+          <BuyerProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+            buyerId={profileBuyerId}
+            userType="buyer"
+          />
+        )}
       </div>
     </Spinner>
   );

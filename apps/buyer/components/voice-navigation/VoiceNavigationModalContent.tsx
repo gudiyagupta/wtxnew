@@ -151,7 +151,7 @@ const VoiceNavigationModalContent: React.FC<VoiceNavigationModalContentProps> = 
               </div>
               <div className="category-examples ">
                 <span className='blue'>"Go to Dashboard"</span>
-                <span className='blue'>"Open RFQ"</span>
+                <span className='blue'>"Open new-rfq"</span>
                 <span className='blue'>"Open disputes"</span>
               </div>
             </div>

@@ -51,6 +51,10 @@ const recommendationBadgeDescriptions: Record<RfqRecommendationBadge, string> = 
 const MATCH_SCORE_DESCRIPTION =
   'How closely this RFQ matches your listings — scored on product match, available stock, MOQ and price range. A higher score means a stronger fit.';
 
+// The % Match pill is only surfaced for strong fits; anything below this stays
+// hidden rather than advertising a weak match on the card.
+const MATCH_SCORE_DISPLAY_THRESHOLD = 85;
+
 // Badge pill with a hover/focus tooltip describing what the badge means.
 // Kept as a wrapper + sibling tooltip (not nested inside the pill) so the
 // pill's own text content stays exactly the badge label.
@@ -222,6 +226,9 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   const isNew = isNewRfq(rfq.createdAt);
   const relativeTime = formatRelativeTime(rfq.createdAt);
   const rfqId = formatRfqId(rfq.id);
+  const showMatchScore =
+    typeof rfq.matchScorePercent === 'number' &&
+    rfq.matchScorePercent >= MATCH_SCORE_DISPLAY_THRESHOLD;
 
   const handleSubmitQuotation = () => {
     if (isSubmittingQuotation) {
@@ -305,7 +312,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
             // BRD §10: at most two badges — slot 1 % Match, slot 2 one BRD
             // badge (Risk wins when risky). Status/views become plain text.
             <>
-              {typeof rfq.matchScorePercent === 'number' && (
+              {showMatchScore && (
                 <BadgeWithTooltip
                   className={`${styles.badge} ${styles.badgeMatch}`}
                   description={MATCH_SCORE_DESCRIPTION}
@@ -337,7 +344,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
             </>
           ) : (
             <>
-              {typeof rfq.matchScorePercent === 'number' && (
+              {showMatchScore && (
                 <BadgeWithTooltip
                   className={`${styles.badge} ${styles.badgeMatch}`}
                   description={MATCH_SCORE_DESCRIPTION}

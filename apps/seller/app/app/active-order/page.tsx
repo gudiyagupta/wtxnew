@@ -29,7 +29,6 @@ const STATUS_OPTIONS = [
   { label: 'Payment Failed', value: 'PAYMENT_FAILED' },
   { label: 'Open', value: 'OPEN' },
   { label: 'Ready for Pickup (Seller)', value: 'READY_FOR_PICKUP_SELLER' },
-  { label: 'Ready for Pickup (Buyer)', value: 'READY_FOR_PICKUP_BUYER' },
   { label: 'In Transit (PPD)', value: 'IN_TRANSIT_PPD' },
   { label: 'In Transit', value: 'IN_TRANSIT' },
   { label: 'Process', value: 'PROCESS' },
