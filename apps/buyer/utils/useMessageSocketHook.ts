@@ -1,14 +1,24 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import type { Socket } from 'socket.io-client';
 import { messageInitiatesocket, Messagesocket } from './messageSocket';
 
 export const useMessageSocketHook = () => {
-  // Initialise Initial socket conenction and console the connection check
+  // Hold the socket in state: the module-level `Messagesocket` is assigned outside of
+  // React, so without this a component that rendered before the connection existed
+  // never re-runs its effects and its listeners are never attached.
+  const [socket, setSocket] = useState<Socket | undefined>(Messagesocket);
+
   useEffect(() => {
-    if (!Messagesocket) {
-      messageInitiatesocket(() => {
-        console.log('Message socket Connected', Messagesocket);
-      });
+    if (Messagesocket) {
+      setSocket(Messagesocket);
+      return;
     }
-  }, [Messagesocket]);
-  return Messagesocket;
+    messageInitiatesocket(() => {
+      setSocket(Messagesocket);
+    });
+    // `io()` assigns synchronously, so publish the instance without waiting for connect.
+    setSocket(Messagesocket);
+  }, []);
+
+  return socket;
 };

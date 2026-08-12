@@ -11,6 +11,7 @@ export * from './socket';
 export * from './socketData';
 export * from './socketFunctions';
 export * from './useMessageSocketHook';
+export * from './useMessageUnreadCount';
 export * from './useNotificationSocketHook';
 export * from './useSocketHook';
 

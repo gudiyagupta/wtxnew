@@ -15,8 +15,7 @@ import {
   handleGlobalLogout,
   NotificationListener,
   trackMixpanelEvent,
-  UnReadCountListener,
-  useMessageSocketHook,
+  useMessageUnreadCount,
   useNotificationSocketHook,
 } from 'apps/seller/utils';
 import { resolveSellerNotificationType } from 'apps/seller/utils/notificationType';
@@ -25,7 +24,6 @@ import { TRACK_PREFERRED_LANGUAGE } from 'apps/seller/constants';
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
-import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
 import VoiceNavigation from 'apps/seller/components/voice-navigation';
 import { BELL_ICON } from 'libs/shared/new-rfq/assets';
 import { Globe } from 'lucide-react';
@@ -55,14 +53,10 @@ const SellerController = () => {
   const router = useRouter();
   const client = useApolloClient();
   const pathname = usePathname();
-  // message count
-  const [unreadCount, setUnreadCount] = useState<number>(0);
-
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
-  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const [languageOptions, setLanguageOptions] = useState<LanguageOption[]>(
     FALLBACK_LANGUAGE_OPTIONS
   );
@@ -81,41 +75,15 @@ const SellerController = () => {
     }
   }, []);
 
-  const Messagesocket = useMessageSocketHook(); // Always call the hook
   const notificationSocket = useNotificationSocketHook();
 
-  useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
-    const handleUnreadCount = (count: number) => {
-      setUnreadCount(count);
-      setSocketUnreadActive(true); // Only set true when event is received
-    };
-
-    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
-    return cleanup;
-  }, [Messagesocket, pathname]);
-
-  // api - msg unread count
-  const { data: unreadCountData, refetch: refetchCount } = useQuery(
-    GET_MSG_UNREAD_COUNT,
-    {
-      // pollInterval: isLoggedIn ? 10000 : 0,
-      fetchPolicy: 'network-only',
-    }
-  );
-
-  useEffect(() => {
-    if (
-      pathname !== '/app/message' &&
-      unreadCountData?.unreadCount?.total !== undefined &&
-      !socketUnreadActive
-    ) {
-      setUnreadCount(unreadCountData.unreadCount.total);
-    }
-  }, [pathname, unreadCountData, socketUnreadActive]);
-
-  // notification count
-  const CountNumber = Number(unreadCountData?.unreadCount?.notificationCount);
+  // Badge value comes from the GraphQL count; the socket only triggers a refresh
+  // (the raw `unReadCount` payload is unreliable — see useMessageUnreadCount).
+  const {
+    unreadMessageCount: unreadCount,
+    notificationCount: CountNumber,
+    refetchUnreadCount: refetchCount,
+  } = useMessageUnreadCount();
 
   // api - get notification list
   const {

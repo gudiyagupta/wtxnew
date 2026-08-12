@@ -21,6 +21,7 @@ interface ChatSearchProps {
   onTabChange?: (tab: 'direct' | 'groups') => void;
   onDirectSearch?: (query: string) => void;
   directChatsUnread?: number;
+  groupsUnread?: number;
 }
 
 const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
@@ -34,6 +35,7 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   onTabChange,
   onDirectSearch,
   directChatsUnread = 0,
+  groupsUnread = 0,
 }) => {
   const [searchChatLocal, setSearchChatLocal] = useState('');
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -91,9 +93,9 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
               {String(directChatsUnread).padStart(2, '0')}
             </span>
           )}
-          {activeTab === 'groups' && chatList.reduce((total, chat) => total + (chat.unreadCount?.seller || 0), 0) > 0 && (
+          {activeTab === 'groups' && groupsUnread > 0 && (
             <span className="badge bg-danger rounded-pill ms-2">
-              {String(chatList.reduce((total, chat) => total + (chat.unreadCount?.seller || 0), 0)).padStart(2, '0')}
+              {String(groupsUnread).padStart(2, '0')}
             </span>
           )}
         </div>
