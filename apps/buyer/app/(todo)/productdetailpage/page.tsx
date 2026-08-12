@@ -2,23 +2,24 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
-import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
-import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
+// import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
+// import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import {
   SECONDARY_PRODUCT_DETAIL,
 } from 'apps/buyer/graphql/queries';
+// import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client';
-import CenteredLoader from 'apps/buyer/components/loader/CenteredLoader';
-import CrbBankModal from '../../../components/modal/CrbBankModal';
-import toast from 'react-hot-toast';
-import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import ProductDetailSkeleton from './product-detail-skeleton';
+// import CrbBankModal from '../../../components/modal/CrbBankModal';
+// import toast from 'react-hot-toast';
+// import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 import {
-  CONFIRM_SECONDARY_ORDER,
-  PLACE_BID,
-} from 'apps/buyer/graphql/mutation/secondary-market';
-import CountTimer from 'apps/buyer/components/timer/timer';
-import {
-  buildPayxExtraBody,
+  // CONFIRM_SECONDARY_ORDER,
+  // PLACE_BID,
+// } from 'apps/buyer/graphql/mutation/secondary-market';
+// import CountTimer from 'apps/buyer/components/timer/timer';
+// import {
+  // buildPayxExtraBody,
   formatDate,
   formattedAddress,
   getKycStatus,
@@ -27,26 +28,32 @@ import {
 } from 'apps/buyer/utils/functions';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import {
-  initializeSocketListeners,
-  PayxSocketListeners,
-} from 'apps/buyer/utils/SocketData';
-import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
-import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+// import {
+  // initializeSocketListeners,
+  // PayxSocketListeners,
+// } from 'apps/buyer/utils/SocketData';
+// import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+// import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+// import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
+// import PayXLoginModal from 'apps/buyer/components/modal/PayXLoginModal';
+// import { FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+// import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import moment from 'moment';
-import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
-import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+// import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+// import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import {
-  BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE,
-  BUYER_SECONDARY_ORDER_BUYNOW,
-} from 'apps/buyer/constants/mix_panel_constant';
+// import {
+  // BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE,
+  // BUYER_SECONDARY_ORDER_BUYNOW,
+// } from 'apps/buyer/constants/mix_panel_constant';
+import { BUYER_SECONDARY_ORDER_BUYNOW } from 'apps/buyer/constants/mix_panel_constant';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
-import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+// import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
-import Cookies from 'js-cookie';
+// import Cookies from 'js-cookie';
 import { ImageGallery } from '../../../components/image-gallery';
 import { RFQDetailsCard, TransportDetailsCard, ContentCard, PageHeader, Badge } from '@wtx/shared/ui';
 import { AdditionalNotesBySeller } from '../../../components/additional-notes-by-seller';
@@ -59,54 +66,96 @@ import styles from './productdetailpage.module.css';
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
 
+const normalizePackageDetails = (raw: any): any[] => {
+  let value = raw;
+
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (!value) return [];
+
+  const list = Array.isArray(value) ? value : [value];
+
+  return list
+    .filter((pkg: any) => pkg && typeof pkg === 'object')
+    .map((pkg: any) => {
+      // "12 x 10 x 8" / "12x10x8" -> ['12', '10', '8']
+      const dimensionParts =
+        typeof pkg.dimension === 'string'
+          ? pkg.dimension.split(/[x×*]/i).map((part: string) => part.trim())
+          : [];
+
+      return {
+        packageType: pkg.packageType ?? pkg.boxType,
+        length: pkg.length ?? dimensionParts[0],
+        width: pkg.width ?? dimensionParts[1],
+        height: pkg.height ?? dimensionParts[2],
+        measurementUnit: pkg.measurementUnit ?? pkg.dimensionUnit,
+        weight: pkg.weight ?? pkg.totalWeight,
+        unit: pkg.unit ?? pkg.weightUnit,
+        boxCount: pkg.boxCount ?? pkg.noOfBoxes,
+      };
+    });
+};
+
 
 export default function ProductDetailsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id: any = searchParams.get('id');
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [bankListOpen, setBankListOpen] = useState(false);
-  const [DirectOpen, setDirectOpen] = useState(false);
-  const [acceptOpen, setAcceptOpen] = useState(false);
-  const [PayxOpen, setPAyxOpen] = useState(false);
-  const [optionMethod, setOptionMethod] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
-  const [time, setTime] = useState<any>(null);
-  const [amount, setamount] = useState('');
-  const [transferLoader, setTranferLoader] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [bidAmount, setBidAmount] = useState('');
+  // const [bankListOpen, setBankListOpen] = useState(false);
+  // const [DirectOpen, setDirectOpen] = useState(false);
+  // const [acceptOpen, setAcceptOpen] = useState(false);
+  // const [PayxOpen, setPAyxOpen] = useState(false);
+  // // PayX not-linked prompt (Yes/No) -> PayX login modal (mirrors the submit-quotation Pay flow).
+  // const [showPayxNotLinkedAlert, setShowPayxNotLinkedAlert] = useState(false);
+  // const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
+  // const [payxLoginLoading, setPayxLoginLoading] = useState(false);
+  // const [paymentDetails, setPaymentDetails] = useState<any>(null);
+  // const [optionMethod, setOptionMethod] = useState(false);
+  // const [selectedBank, setSelectedBank] = useState<any>(null);
+  // const [time, setTime] = useState<any>(null);
+  // const [amount, setamount] = useState('');
+  // const [transferLoader, setTranferLoader] = useState(false);
+  // const [isModalOpen, setIsModalOpen] = useState(false);
+  // const [bidAmount, setBidAmount] = useState('');
   const [SecondaryProductDetail, setSecondaryListProductDetail] =
     useState<any>(undefined);
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [modalType, setModalType] = useState<'onboarding' | 'kyc' | 'bank' | null>(null);
-  const [sendamount, setsendamount] = useState('');
-  const [platformfeeamount, setplatformamount] = useState('')
-  const [payxResponse, setPayxResponse] = useState<any>([])
-  const [open, setOpen] = useState(false);
+  // const [modalType, setModalType] = useState<'onboarding' | 'kyc' | 'bank' | null>(null);
+  // const [sendamount, setsendamount] = useState('');
+  // const [platformfeeamount, setplatformamount] = useState('')
+  // const [payxResponse, setPayxResponse] = useState<any>([])
+  // const [open, setOpen] = useState(false);
+  const [modalType, setModalType] = useState<'onboarding' | 'kyc' | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string>('');
   const [profileUserType, setProfileUserType] = useState<string>('buyer');
   const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
-  const currentTime = new Date();
+  // const currentTime = new Date();
   const pathName = usePathname();
-  const getUserId = () => {
-    const UserId = Cookies.get('userId') || '';
-    return UserId;
-  };
-  const PaXUserId = () => {
-    const PayxId = Cookies.get('PayxId') || '';
-
-    return PayxId;
-  };
+  // const getUserId = () => {
+    // const UserId = Cookies.get('userId') || '';
+    // return UserId;
+  // };
+  // const PaXUserId = () => {
+    // const PayxId = Cookies.get('PayxId') || '';
+//
+    // return PayxId;
+  // };
   // Called custom socket connection Hook based on path
   useSocketHook(pathName);
-  let toastId: any;
+  // let toastId: any;
 
   const {
     data,
     loading,
-    refetch: secondaryRefetch,
+    // refetch: secondaryRefetch,
   } = useQuery(SECONDARY_PRODUCT_DETAIL, {
     variables: {
       secondaryProductDetailsId: id,
@@ -132,9 +181,9 @@ export default function ProductDetailsPage() {
         } else if (getKycStatus(parsed?.kyc)) {
           setModalType('kyc');
           setShowModal(true);
-        } else if (!parsed?.isAccountAdded) {
-          setModalType('bank');
-          setShowModal(true);
+        // } else if (!parsed?.isAccountAdded) {
+          // setModalType('bank');
+          // setShowModal(true);
         }
       } catch (error) {
         console.error(error);
@@ -149,9 +198,9 @@ export default function ProductDetailsPage() {
     } else if (modalType === 'kyc') {
       await handleRequestKyc(RequestKYC);
       setShowModal(false);
-    } else if (modalType === 'bank') {
-      window.location.href = '/app/profile';
-      setShowModal(false);
+    // } else if (modalType === 'bank') {
+      // window.location.href = '/app/profile';
+      // setShowModal(false);
     }
   };
 
@@ -159,216 +208,321 @@ export default function ProductDetailsPage() {
     setShowModal(false);
   };
 
-  // Default values
-  const handleSuccess = (bidAmount: string) => {
-    setIsModalOpen(false);
-    setAcceptOpen(true);
-  };
-  const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
-  const [placeBid] = useMutation(PLACE_BID);
-  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
-
-  const handleConfirmOrder = async (bank: any = selectedBank) => {
-    if (!bank?.accountId) {
-      toast.error('Select a verified bank account');
-      return;
-    }
-    toastId = toast.loading('Payment Initiated');
-    setTranferLoader(true);
-    try {
-      const { data } = await confirmOrder({
-        variables: {
-          input: {
-            accountId: bank?.accountId,
-            orderId: id,
-            paymentBy: 'PLAID',
-          },
-        },
-      });
-      if (data?.confirmOrder?.success) {
-        setTranferLoader(false);
-        toast.dismiss(toastId);
-        setOpen(true);
-        setTimeout(() => {
-          window.location.href = '/secondary-market';
-        }, 1500);
-      } else {
-        toast.error(data?.confirmOrder?.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      toast.dismiss(toastId);
-      setTranferLoader(false);
-    }
-  };
-  const handlePlaceBid = async (bank: any = selectedBank) => {
-    if (!bank?.accountId) {
-      toast.error('Select a verified bank account');
-      return;
-    }
-    toastId = toast.loading('Payment Initiated');
-    setTranferLoader(true);
-    try {
-      const { data } = await placeBid({
-        variables: {
-          input: {
-            accountId: bank?.accountId,
-            orderId: id,
-            bidPrice: parseFloat(bidAmount),
-          },
-        },
-      });
-      if (data?.placeBid?.success) {
-        setTranferLoader(false);
-        toast.dismiss(toastId);
-        setOpen(true);
-        secondaryRefetch({
-          secondaryProductDetailsId: id, // Optionally update variables here
-        });
-        setTimeout(() => {
-          window.location.href = '/secondary-market';
-        }, 1500);
-      } else {
-        toast.error(data?.placeBid?.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      toast.dismiss(toastId);
-      setTranferLoader(false);
-    }
-  };
-  const HandleConfirmOrder = async (paymentId: any) => {
-    const UserId = getUserId();
-    try {
-      const { data: confirm } = await confirmOrder({
-        variables: {
-          input: {
-            accountId: UserId,
-            orderId: id,
-            paymentBy: 'MANUAL',
-            paymentId: paymentId,
-          },
-        },
-      });
-      trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
-        orderId: id,
-        status: confirm?.confirmOrder?.success,
-      });
-      if (confirm?.confirmOrder?.success) {
-        setTranferLoader(false);
-        toast.dismiss(toastId);
-        setOpen(true);
-        setTimeout(() => {
-          window.location.href = '/secondary-market';
-        }, 1500);
-      } else {
-        toast.error(confirm?.confirmOrder?.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      toast.dismiss(toastId);
-      setTranferLoader(false);
-
-    }
-  }
-
-  const makeDirectTransferApiCall = async ({
-    transactionId,
-    receiptUrl,
-  }: {
-    transactionId: string;
-    receiptUrl: string;
-  }) => {
-    toastId = toast.loading('Payment Initiated');
-    setTranferLoader(true);
-    const UserId = getUserId();
-    try {
-      const { data } = await createPayment({
-        variables: {
-          input: {
-            paymentBy: 'SECONDARY_ORDER',
-            accountId: UserId,
-            amount: parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
-              .toFixed(2)
-              ?.toString(),
-            receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
-            receipientId: SecondaryProductDetail?.createdBy,
-            receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
-            receipientType: 'BUYER',
-            image: receiptUrl,
-            referenceId: transactionId,
-          },
-        },
-      });
-      if (data?.createPayment?.success) {
-        HandleConfirmOrder(data?.createPayment?.paymentId)
-        setTranferLoader(false);
-      } else {
-        toast.error(data?.createPayment?.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      toast.dismiss(toastId);
-      setTranferLoader(false);
-    }
-  };
-  const PayxExtraBody = buildPayxExtraBody(
-    PaXUserId(),
-    SecondaryProductDetail?.createdBy,
-    SecondaryProductDetail?.poDetails?.buyer?.fullName,
-    'BUYER',
-    'SECONDARY_ORDER',
-    "BUYER",
-    getUserId(),
-    sendamount,
-    parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
-      .toFixed(2)
-      ?.toString(),
-    platformfeeamount,
-    SecondaryProductDetail?.poDetails?.buyer?.email,
-  );
-  const addBankHandler = () => {
-    setAcceptOpen(false);
-    setBankListOpen(true);
-  };
-  useEffect(() => {
-    if (!SecondaryProductDetail) {
-      return;
-    }
-
-    if (PayxOpen) {
-      const price =
-        SecondaryProductDetail?.orderType === 'AUCTION'
-          ? SecondaryProductDetail?.highestBid === '0'
-            ? SecondaryProductDetail?.auctionDetails?.startingBid
-            : SecondaryProductDetail?.highestBid
-          : SecondaryProductDetail?.fixedPriceDetails?.price;
-      // Initialize socket listeners
-      const cleanup = PayxSocketListeners(
-        socket,
-        id,
-        null,
-        parseFloat(price).toFixed(2).toString(),
-
-        moment(SecondaryProductDetail?.poDetails?.createdAt)
-          .local()
-          .format('YYYY-MM-DD')
-          .toString(),
-        PayxExtraBody,
-        setPayxResponse
-      );
-      // Cleanup listeners on unmount or socket change
-      return cleanup;
-    }
-  }, [socket, PayxOpen, SecondaryProductDetail, PayxExtraBody, id]);
+  // // Default values
+  // const handleSuccess = (bidAmount: string) => {
+    // setIsModalOpen(false);
+    // setAcceptOpen(true);
+  // };
+  // const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
+  // const [placeBid] = useMutation(PLACE_BID);
+  // const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
+//
+  // // PayX sign-in + link (used by the "link PayX" prompt on the Pay flow).
+  // const [SignIn] = useMutation(LOGIN_PAYX_USER, {
+    // context: { clientName: 'payx' },
+  // });
+  // const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
+  // const [fetchPaymentDetails] = useLazyQuery(FETCH_PAYMENT_DETAILS, {
+    // fetchPolicy: 'network-only',
+  // });
+//
+  // // Pre-payment readiness check for the PayX rail. If the buyer's PayX account
+  // // is not linked, prompt them to link it (instead of leaving them stuck).
+  // const runFetchPaymentDetails = async () => {
+    // const senderId = Cookies.get('userId') || '';
+    // const receiverId = SecondaryProductDetail?.createdBy;
+    // try {
+      // const { data: details } = await fetchPaymentDetails({
+        // variables: {
+          // input: {
+            // senderId,
+            // senderUserType: 'BUYER',
+            // receiverId,
+            // receiverUserType: 'BUYER',
+          // },
+        // },
+      // });
+      // const paymentInfo = details?.fetchPaymentDetails || null;
+      // setPaymentDetails(paymentInfo);
+      // return paymentInfo;
+    // } catch (err) {
+      // console.error('[fetchPaymentDetails] secondary buyer error', err);
+      // return null;
+    // }
+  // };
+//
+  // // PayX selected on the payment-options modal: gate on the readiness check.
+  // const handlePayxReadinessCheck = async () => {
+    // const details = await runFetchPaymentDetails();
+    // const payx = details?.payx;
+    // // Buyer's PayX account is not linked -> prompt to link it.
+    // if (payx?.isSenderPayxLinked === false) {
+      // setShowPayxNotLinkedAlert(true);
+      // return;
+    // }
+    // if (payx?.message) {
+      // toast.error(payx.message);
+      // return;
+    // }
+    // setPAyxOpen(true);
+    // setAcceptOpen(false);
+    // setOptionMethod(false);
+  // };
+//
+  // // Sign in to PayX and link the account (used from the "link PayX" prompt).
+  // const handleLinkPayxAccount = async (values: any) => {
+    // const wtxUserId = Cookies.get('userId') || '';
+    // const wtxJwtToken = Cookies.get('accessToken') || '';
+    // if (!wtxUserId) {
+      // toast.error('Unable to link PayX account');
+      // return;
+    // }
+    // setPayxLoginLoading(true);
+    // try {
+      // const { data: loginData } = await SignIn({
+        // variables: {
+          // input: {
+            // email: values?.email,
+            // password: values?.password,
+            // grantType: 'PASSWORD',
+            // platformType: 'wtx',
+            // wtxUserId,
+            // wtxJwtToken,
+          // },
+        // },
+      // });
+//
+      // if (loginData?.signIn?.status === 'success') {
+        // const response = await verifyAndLinkPayxAccount({
+          // variables: {
+            // input: {
+              // email: values?.email,
+              // token: loginData?.signIn?.token,
+              // refreshAccessToken: loginData?.signIn?.refreshToken,
+              // tokenExpiredIn: loginData?.signIn?.tokenExpiredIn,
+              // refreshTokenExpiresIn: loginData?.signIn?.refreshTokenExpiresIn,
+            // },
+          // },
+        // });
+//
+        // if (response?.data?.verifyAndLinkPayxAccount?.success) {
+          // toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+          // setShowPayxLoginModal(false);
+        // } else {
+          // toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+        // }
+      // } else {
+        // toast.error(loginData?.signIn?.message);
+      // }
+    // } catch (err: any) {
+      // console.error('[PayX link] secondary buyer error', err);
+      // toast.error(err?.message || 'Error signing in to PayX');
+    // } finally {
+      // setPayxLoginLoading(false);
+    // }
+  // };
+//
+  // const handleConfirmOrder = async (bank: any = selectedBank) => {
+    // if (!bank?.accountId) {
+      // toast.error('Select a verified bank account');
+      // return;
+    // }
+    // toastId = toast.loading('Payment Initiated');
+    // setTranferLoader(true);
+    // try {
+      // const { data } = await confirmOrder({
+        // variables: {
+          // input: {
+            // accountId: bank?.accountId,
+            // orderId: id,
+            // paymentBy: 'PLAID',
+          // },
+        // },
+      // });
+      // if (data?.confirmOrder?.success) {
+        // setTranferLoader(false);
+        // toast.dismiss(toastId);
+        // setOpen(true);
+        // setTimeout(() => {
+          // window.location.href = '/secondary-market';
+        // }, 1500);
+      // } else {
+        // toast.error(data?.confirmOrder?.message);
+        // toast.dismiss(toastId);
+        // setTranferLoader(false);
+      // }
+    // } catch (err: any) {
+      // console.log(err.message);
+      // toast.dismiss(toastId);
+      // setTranferLoader(false);
+    // }
+  // };
+  // const handlePlaceBid = async (bank: any = selectedBank) => {
+    // if (!bank?.accountId) {
+      // toast.error('Select a verified bank account');
+      // return;
+    // }
+    // toastId = toast.loading('Payment Initiated');
+    // setTranferLoader(true);
+    // try {
+      // const { data } = await placeBid({
+        // variables: {
+          // input: {
+            // accountId: bank?.accountId,
+            // orderId: id,
+            // bidPrice: parseFloat(bidAmount),
+          // },
+        // },
+      // });
+      // if (data?.placeBid?.success) {
+        // setTranferLoader(false);
+        // toast.dismiss(toastId);
+        // setOpen(true);
+        // secondaryRefetch({
+          // secondaryProductDetailsId: id, // Optionally update variables here
+        // });
+        // setTimeout(() => {
+          // window.location.href = '/secondary-market';
+        // }, 1500);
+      // } else {
+        // toast.error(data?.placeBid?.message);
+        // toast.dismiss(toastId);
+        // setTranferLoader(false);
+      // }
+    // } catch (err: any) {
+      // console.log(err.message);
+      // toast.dismiss(toastId);
+      // setTranferLoader(false);
+    // }
+  // };
+  // const HandleConfirmOrder = async (paymentId: any) => {
+    // const UserId = getUserId();
+    // try {
+      // const { data: confirm } = await confirmOrder({
+        // variables: {
+          // input: {
+            // accountId: UserId,
+            // orderId: id,
+            // paymentBy: 'MANUAL',
+            // paymentId: paymentId,
+          // },
+        // },
+      // });
+      // trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
+        // orderId: id,
+        // status: confirm?.confirmOrder?.success,
+      // });
+      // if (confirm?.confirmOrder?.success) {
+        // setTranferLoader(false);
+        // toast.dismiss(toastId);
+        // setOpen(true);
+        // setTimeout(() => {
+          // window.location.href = '/secondary-market';
+        // }, 1500);
+      // } else {
+        // toast.error(confirm?.confirmOrder?.message);
+        // toast.dismiss(toastId);
+        // setTranferLoader(false);
+      // }
+    // } catch (err: any) {
+      // console.log(err.message);
+      // toast.dismiss(toastId);
+      // setTranferLoader(false);
+//
+    // }
+  // }
+//
+  // const makeDirectTransferApiCall = async ({
+    // transactionId,
+    // receiptUrl,
+  // }: {
+    // transactionId: string;
+    // receiptUrl: string;
+  // }) => {
+    // toastId = toast.loading('Payment Initiated');
+    // setTranferLoader(true);
+    // const UserId = getUserId();
+    // try {
+      // const { data } = await createPayment({
+        // variables: {
+          // input: {
+            // paymentBy: 'SECONDARY_ORDER',
+            // accountId: UserId,
+            // amount: parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
+              // .toFixed(2)
+              // ?.toString(),
+            // receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
+            // receipientId: SecondaryProductDetail?.createdBy,
+            // receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
+            // receipientType: 'BUYER',
+            // image: receiptUrl,
+            // referenceId: transactionId,
+          // },
+        // },
+      // });
+      // if (data?.createPayment?.success) {
+        // HandleConfirmOrder(data?.createPayment?.paymentId)
+        // setTranferLoader(false);
+      // } else {
+        // toast.error(data?.createPayment?.message);
+        // toast.dismiss(toastId);
+        // setTranferLoader(false);
+      // }
+    // } catch (err: any) {
+      // console.log(err.message);
+      // toast.dismiss(toastId);
+      // setTranferLoader(false);
+    // }
+  // };
+  // const PayxExtraBody = buildPayxExtraBody(
+    // PaXUserId(),
+    // SecondaryProductDetail?.createdBy,
+    // SecondaryProductDetail?.poDetails?.buyer?.fullName,
+    // 'BUYER',
+    // 'SECONDARY_ORDER',
+    // "BUYER",
+    // getUserId(),
+    // sendamount,
+    // parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
+      // .toFixed(2)
+      // ?.toString(),
+    // platformfeeamount,
+    // SecondaryProductDetail?.poDetails?.buyer?.email,
+  // );
+  // const addBankHandler = () => {
+    // setAcceptOpen(false);
+    // setBankListOpen(true);
+  // };
+  // useEffect(() => {
+    // if (!SecondaryProductDetail) {
+      // return;
+    // }
+//
+    // if (PayxOpen) {
+      // const price =
+        // SecondaryProductDetail?.orderType === 'AUCTION'
+          // ? SecondaryProductDetail?.highestBid === '0'
+            // ? SecondaryProductDetail?.auctionDetails?.startingBid
+            // : SecondaryProductDetail?.highestBid
+          // : SecondaryProductDetail?.fixedPriceDetails?.price;
+      // // Initialize socket listeners
+      // const cleanup = PayxSocketListeners(
+        // socket,
+        // id,
+        // null,
+        // parseFloat(price).toFixed(2).toString(),
+//
+        // moment(SecondaryProductDetail?.poDetails?.createdAt)
+          // .local()
+          // .format('YYYY-MM-DD')
+          // .toString(),
+        // PayxExtraBody,
+        // setPayxResponse
+      // );
+      // // Cleanup listeners on unmount or socket change
+      // return cleanup;
+    // }
+  // }, [socket, PayxOpen, SecondaryProductDetail, PayxExtraBody, id]);
   // Using Socket Function and Update APi Data based on different Event
   useEffect(() => {
     // Initialize socket listeners
@@ -638,7 +792,7 @@ export default function ProductDetailsPage() {
   return (
     <>
       {loading ? (
-        <CenteredLoader size="lg" minHeight="60vh" />
+        <ProductDetailSkeleton />
       ) : (
         <div className={`container-fluid mt-14 ${styles.productDetailContainer}`}>
           {/* Breadcrumb */}
@@ -656,16 +810,20 @@ export default function ProductDetailsPage() {
             // onBack={() => router.push('/secondary-market')}
             leftBadges={
               <>
-                <Badge>
-                  {isLivestockProduct
-                    ? `Category: ${livestockCategoryBadge}`
-                    : SecondaryProductDetail?.poDetails?.item?.categoryName || 'N/A'}
-                </Badge>
-                <Badge>
-                  {isLivestockProduct
-                    ? `Subcategory: ${livestockSubcategoryBadge}`
-                    : SecondaryProductDetail?.poDetails?.item?.subCategoryName || 'N/A'}
-                </Badge>
+                {(isLivestockProduct || SecondaryProductDetail?.poDetails?.item?.categoryName) && (
+                  <Badge>
+                    {isLivestockProduct
+                      ? `Category: ${livestockCategoryBadge}`
+                      : SecondaryProductDetail?.poDetails?.item?.categoryName}
+                  </Badge>
+                )}
+                {(isLivestockProduct || SecondaryProductDetail?.poDetails?.item?.subCategoryName) && (
+                  <Badge>
+                    {isLivestockProduct
+                      ? `Subcategory: ${livestockSubcategoryBadge}`
+                      : SecondaryProductDetail?.poDetails?.item?.subCategoryName}
+                  </Badge>
+                )}
               </>
             }
             rightBadges={
@@ -876,17 +1034,9 @@ export default function ProductDetailsPage() {
                 ) : (
                   <div className="mt-4">
                     <TransportDetailsCard
-                      packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
-                        ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
-                          length: pkg.length,
-                          width: pkg.width,
-                          height: pkg.height,
-                          measurementUnit: pkg.measurementUnit,
-                          weight: pkg.weight,
-                          unit: pkg.unit,
-                          boxCount: pkg.boxCount,
-                        }))
-                        : []}
+                      packages={normalizePackageDetails(
+                        SecondaryProductDetail?.poDetails?.packageDetails
+                      )}
                       trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
                         trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
                         trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
@@ -911,6 +1061,27 @@ export default function ProductDetailsPage() {
                         zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
                         contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
                         phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
+                      } : null)}
+                      deliveryAddress={SecondaryProductDetail?.poDetails?.deliveryAddress?.[0] ? {
+                        firmName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
+                        addressLine1: SecondaryProductDetail.poDetails.deliveryAddress[0].addressLine1,
+                        addressLine2: SecondaryProductDetail.poDetails.deliveryAddress[0].addressLine2,
+                        city: SecondaryProductDetail.poDetails.deliveryAddress[0].city,
+                        state: SecondaryProductDetail.poDetails.deliveryAddress[0].state,
+                        country: SecondaryProductDetail.poDetails.deliveryAddress[0].country,
+                        zipCode: SecondaryProductDetail.poDetails.deliveryAddress[0].postalCode || SecondaryProductDetail.poDetails.deliveryAddress[0].zipCode,
+                        contactPerson: SecondaryProductDetail.poDetails.deliveryAddress[0].contactName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
+                        phoneNumber: SecondaryProductDetail.poDetails.deliveryAddress[0].phoneNumber || SecondaryProductDetail.poDetails.deliveryAddress[0].phone,
+                      } : (SecondaryProductDetail?.poDetails?.buyer?.address ? {
+                        firmName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail.poDetails.buyer?.fullName,
+                        addressLine1: SecondaryProductDetail.poDetails.buyer.address.addressLine1,
+                        addressLine2: SecondaryProductDetail.poDetails.buyer.address.addressLine2,
+                        city: SecondaryProductDetail.poDetails.buyer.address.city,
+                        state: SecondaryProductDetail.poDetails.buyer.address.state,
+                        country: SecondaryProductDetail.poDetails.buyer.address.country,
+                        zipCode: SecondaryProductDetail.poDetails.buyer.address.zipCode,
+                        contactPerson: SecondaryProductDetail.poDetails.buyer?.fullName,
+                        phoneNumber: SecondaryProductDetail.poDetails.buyer?.phone,
                       } : null)}
                       integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
                       farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
@@ -952,6 +1123,7 @@ export default function ProductDetailsPage() {
               <div className={styles.rightSidebarSticky}>
                 {/* Right Section - Purchase Card */}
                 <div className={styles.purchaseCard}>
+                  {/*
                   {SecondaryProductDetail?.orderType === 'AUCTION' ? (
                     // Auction Product Layout
                     <>
@@ -978,7 +1150,7 @@ export default function ProductDetailsPage() {
                           </span>
                         </div>
                         <div className={styles.detailItem}>
-                          {/* Empty space for alignment */}
+                          {/* Empty space for alignment *\/}
                         </div>
                       </div>
                       <button
@@ -1028,6 +1200,7 @@ export default function ProductDetailsPage() {
                   ) : (
                     // Fixed Price Product Layout
                     <>
+                  */}
                       {isLivestockProduct ? (
                         <>
                           {isInTransitOrder && (
@@ -1077,6 +1250,7 @@ export default function ProductDetailsPage() {
                           </div>
                         </>
                       )}
+                      {/* was: disabled={transferLoader || isExpired} */}
                       <button
                         onClick={() => {
                           const storedProfile = window.localStorage.getItem('profile');
@@ -1093,11 +1267,11 @@ export default function ProductDetailsPage() {
                                 setShowModal(true);
                                 return;
                               }
-                              if (!parsed?.isAccountAdded) {
-                                setModalType('bank');
-                                setShowModal(true);
-                                return;
-                              }
+                              // if (!parsed?.isAccountAdded) {
+                                // setModalType('bank');
+                                // setShowModal(true);
+                                // return;
+                              // }
                             } catch (error) {
                               console.error(error);
                             }
@@ -1107,13 +1281,15 @@ export default function ProductDetailsPage() {
                           });
                           router.push(`/productdetailpage/${id}/checkout`);
                         }}
-                        disabled={transferLoader || isExpired}
+                        disabled={isExpired}
                         className={`${styles.buyButton} ${isLivestockProduct ? styles.buyButtonLivestock : ''}`}
                       >
                         {isLivestockProduct ? 'Submit Purchase Offer' : 'Buy Now'}
                       </button>
+                    {/*
                     </>
                   )}
+                    */}
                 </div>
 
                 {/* How it works */}
@@ -1162,6 +1338,7 @@ export default function ProductDetailsPage() {
               </div>
             </aside>
           </div>
+          {/*
           {isModalOpen && (
             <PlaceBidModal
               successHandler={handleSuccess}
@@ -1223,15 +1400,36 @@ export default function ProductDetailsPage() {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                setPAyxOpen(true);
-                setAcceptOpen(false);
-                setOptionMethod(false);
+                // Gate PayX on the readiness check: if the buyer's PayX account
+                // isn't linked, prompt to link it instead of opening the PayX modal.
+                handlePayxReadinessCheck();
               }}
               DirectBankSuccessHandler={() => {
                 setDirectOpen(true);
                 setAcceptOpen(false);
                 setOptionMethod(false);
               }}
+            />
+          )}
+          {showPayxNotLinkedAlert && (
+            <AlertWarningModal
+              textLine1={
+                paymentDetails?.payx?.message ||
+                "Your PayX account isn't linked yet."
+              }
+              textLine2="Would you like to link it now?"
+              handleAlert={() => {
+                setShowPayxNotLinkedAlert(false);
+                setShowPayxLoginModal(true);
+              }}
+              handleClose={() => setShowPayxNotLinkedAlert(false)}
+            />
+          )}
+          {showPayxLoginModal && (
+            <PayXLoginModal
+              handleClose={() => setShowPayxLoginModal(false)}
+              handleSuccess={handleLinkPayxAccount}
+              payxloading={payxLoginLoading}
             />
           )}
           {PayxOpen && (
@@ -1288,6 +1486,7 @@ export default function ProductDetailsPage() {
               }}
             />
           )}
+          */}
           {showModal && modalType === 'onboarding' && (
             <WarningModal
               handleAlert={handleModal}
@@ -1306,9 +1505,11 @@ export default function ProductDetailsPage() {
               image={kycStartIllustration.src}
             />
           )}
+          {/*
           {showModal && modalType === 'bank' && (
             <BankConfirmationModal content='Please add your bank account before purchasing.' onClose={handleClose} />
           )}
+          */}
           <BuyerProfileModal
             isOpen={isProfileModalOpen}
             onClose={() => setIsProfileModalOpen(false)}

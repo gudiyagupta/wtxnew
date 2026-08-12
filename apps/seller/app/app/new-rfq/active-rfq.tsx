@@ -22,6 +22,7 @@ import {
   SkeletonBone,
   EmptyState,
   EMPTY_STATE_MESSAGES,
+  PayxBankAccountRequiredModal,
 } from '@wtx/shared/ui';
 import { RfqCardSkeletonList } from 'apps/seller/components/new-rfq/rfq-card-skeleton';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
@@ -451,6 +452,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [submittingRfqId, setSubmittingRfqId] = useState<string | null>(null);
   // PayX not-linked prompt: confirm popup -> PayX login modal.
   const [showPayxLinkAlert, setShowPayxLinkAlert] = useState(false);
+  const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
   const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
   // RFQ to resume once the PayX account is linked.
   const [payxPending, setPayxPending] = useState<
@@ -885,9 +887,14 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         return;
       }
 
-      // PayX is linked but the sender has no primary account set (or another
-      // blocker applies): surface the message (PayX first, then direct bank)
-      // via toast instead of the link prompt.
+      // No primary account on the sender's PayX: they have to add a bank
+      // account in the PayX app, so show the how-to modal.
+      if (paymentDetails?.payx?.isSenderPrimaryAccount !== true) {
+        setShowBankAccountRequired(true);
+        return;
+      }
+
+      // Any other blocker: surface the message (PayX first, then direct bank).
       toast.error(payxMessage || directMessage);
     } catch (err) {
       console.error('[fetchPaymentDetails] seller error', err);
@@ -1527,6 +1534,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             handleClose={handleCancelPayxLink}
           />
         )}
+        {/* PayX linked but no primary bank account set on the sender side */}
+        <PayxBankAccountRequiredModal
+          open={showBankAccountRequired}
+          panelName="Seller"
+          onClose={() => setShowBankAccountRequired(false)}
+        />
         {showPayxLoginModal && (
           <PayXLoginModal
             handleClose={() => {

@@ -2534,6 +2534,9 @@ const CreateGoxPage = () => {
                             : ''
                         }`}
                       >
+                        {String(expectedPrice ?? '').trim() !== '' && (
+                          <span className={styles.currencyPrefix}>$</span>
+                        )}
                         <input
                           type="number"
                           id="expectedPrice"

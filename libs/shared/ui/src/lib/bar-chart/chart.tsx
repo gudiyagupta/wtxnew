@@ -13,10 +13,13 @@ import './chart.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const defaultLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const BarChart = (props: any) => {
   const monthlyData = props?.data || [];
+  // Callers that bucket by something other than calendar months (day ranges,
+  // weekdays, …) can pass their own labels; everyone else keeps Jan–Dec.
+  const labels = props?.labels?.length ? props.labels : defaultLabels;
 
   const chartData = {
     labels,

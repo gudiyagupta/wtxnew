@@ -245,6 +245,12 @@ export default function SellerOrderSummary({
     orderStatus === 'OPEN';
   const isInTransitStatus =
     orderStatus === 'IN_TRANSIT' || orderStatus === 'INTRANSIT' || isInTransit;
+  // Pickup legs handed to another party keep their own in-transit status
+  // (IN_TRANSIT_PPD / IN_TRANSIT_BUYER). They were not treated as in transit at all,
+  // which hid Track Order once the driver picked the shipment up in the BSPG flow.
+  const isTrackableTransit =
+    !isInTransitStatus &&
+    (orderStatus === 'IN_TRANSIT_PPD' || orderStatus === 'IN_TRANSIT_BUYER');
   const isDelivered = orderData?.orderStatus === 'DELIVERED';
   const reviewFlowSignal = [
     isBspgFlow ? 'BSPG' : '',
@@ -1102,6 +1108,7 @@ export default function SellerOrderSummary({
               businessName={activeCardHeaderMeta.businessName}
               address={activeCardHeaderMeta.address}
               isInTransitStatus={isInTransitStatus}
+              isTrackableTransit={isTrackableTransit}
               isOnHold={isOnHold}
               isDelivered={orderData?.orderStatus === 'DELIVERED'}
               isReviewAdded={false}
@@ -1138,6 +1145,10 @@ export default function SellerOrderSummary({
               revieweeId={currentReviewQueueItem.revieweeId || undefined}
               productId={currentReviewQueueItem.productId}
               orderFlow={reviewOrderFlow}
+              commentsRequired={false}
+              mediaRequired={false}
+              commentsPlaceholder="Type your Comments"
+              uploadNoteText="Attach any supporting document Note you can upload maximum 5 document"
               onSuccess={() => {
                 void handleQueuedReviewSuccess();
               }}
@@ -1150,6 +1161,7 @@ export default function SellerOrderSummary({
               businessName={settledCardHeaderMeta.businessName}
               address={settledCardHeaderMeta.address}
               isInTransitStatus={isInTransitStatus}
+              isTrackableTransit={isTrackableTransit}
               isOnHold={isOnHold}
               isDelivered={orderData?.orderStatus === 'DELIVERED'}
               isReviewAdded={isReviewAlreadySubmitted}

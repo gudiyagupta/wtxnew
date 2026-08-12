@@ -17,6 +17,7 @@ import {
   PageHeaderSkeleton,
   DetailCardSkeleton,
   SkeletonBone,
+  PayxBankAccountRequiredModal,
 } from '@wtx/shared/ui';
 import { pageEnterVariants } from 'apps/buyer/utils/motionVariants';
 import { GET_RFQ_QUOTE_DETAIL, GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK, FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
@@ -214,6 +215,9 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
 };
 
 
+const toMoneyNumber = (value: any): number =>
+  Math.round((Number(value) || 0) * 100) / 100;
+
 export default function QuoteDetailPage({
   params,
 }: {
@@ -236,6 +240,7 @@ export default function QuoteDetailPage({
   const [showBankDetailModal, setShowBankDetailModal] = useState(false);
   // PayX not-linked prompt (Yes/No) -> PayX login modal.
   const [showPayxNotLinkedAlert, setShowPayxNotLinkedAlert] = useState(false);
+  const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
   const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
   const [payxLoginLoading, setPayxLoginLoading] = useState(false);
   // Countries list for the bank-add modal.
@@ -479,6 +484,12 @@ export default function QuoteDetailPage({
           setShowPayxNotLinkedAlert(true);
           return;
         }
+        // Linked, but no primary bank account on the sender side -> show the
+        // how-to-add-a-bank-account steps instead of a toast.
+        if (payx?.isSenderPrimaryAccount !== true) {
+          setShowBankAccountRequired(true);
+          return;
+        }
         if (payx?.message) {
           toast.error(payx.message);
           return;
@@ -655,11 +666,14 @@ export default function QuoteDetailPage({
     'RFQ',
     "BUYER",
     getUserId(),
-    sendamount,
-    totalTrackerCost > 0
-      ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
-      : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
-    platformfeeamount,
+    toMoneyNumber(sendamount),
+    toMoneyNumber(
+      sendamount ||
+        (totalTrackerCost > 0
+          ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
+          : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2))
+    ),
+    toMoneyNumber(platformfeeamount),
   );
   /**
    * Every terminal path ends the same way: close the waiting UI, then re-derive
@@ -729,7 +743,7 @@ export default function QuoteDetailPage({
         socket,
         sourcing === 'TransxRFQ' ? rfqId : quoteId,
         sourcing === 'TransxRFQ' ? quoteId : rfqId,
-        sendamount || amount,
+        toMoneyNumber(sendamount || amount),
         moment(Rfq_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
@@ -2083,6 +2097,12 @@ export default function QuoteDetailPage({
           />
         )
       }
+      {/* PayX linked but no primary bank account set on the sender side */}
+      <PayxBankAccountRequiredModal
+        open={showBankAccountRequired}
+        panelName="Buyer"
+        onClose={() => setShowBankAccountRequired(false)}
+      />
       {
         showPayxLoginModal && (
           <PayXLoginModal

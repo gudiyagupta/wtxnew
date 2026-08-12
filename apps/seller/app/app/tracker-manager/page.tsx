@@ -7,6 +7,7 @@ import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import { PayxBankAccountRequiredModal } from '@wtx/shared/ui';
 import { FilterToolbar } from '../../../components/table-header/filter-toolbar';
 import { DynamicTable, DynamicTableColumn } from '../../../components/table/dynamic-table';
 import CustomPaginationSeller from '../../../components/pagination/CustomPaginationSeller';
@@ -77,6 +78,7 @@ const TrackerManagerPage = () => {
   const [countriesList, setCountriesList] = useState<any[]>([]);
   // PayX: not linked -> Yes/No prompt -> PayXLoginModal.
   const [showPayxLinkAlert, setShowPayxLinkAlert] = useState(false);
+  const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
   const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
   const [payxOrderId, setPayxOrderId] = useState<string | null>(null);
   const [payxResponse, setPayxResponse] = useState<any>(null);
@@ -308,8 +310,6 @@ const TrackerManagerPage = () => {
       const { data: pd } = await fetchPaymentDetails({ variables: { input: {} } });
       const details = pd?.fetchPaymentDetails ?? null;
       setPaymentDetails(details);
-      const directMessage = details?.direct?.message ?? '';
-      const payxMessage = details?.payx?.message ?? '';
 
       if (
         details?.direct?.isSenderManual === true ||
@@ -326,9 +326,15 @@ const TrackerManagerPage = () => {
         return;
       }
 
-      // PayX is linked but the sender has no primary account set (or another
-      // blocker applies): surface the message (PayX first, then direct bank).
-      toast.error(payxMessage || directMessage);
+      // No primary account on the sender's PayX: they have to add a bank
+      // account in the PayX app, so show the how-to modal.
+      if (details?.payx?.isSenderPrimaryAccount !== true) {
+        setShowBankAccountRequired(true);
+        return;
+      }
+
+      // Any other blocker: surface the message (PayX first, then direct bank).
+      toast.error(details?.payx?.message || details?.direct?.message || '');
     } catch (err) {
       console.error('[fetchPaymentDetails] seller tracker error', err);
       toast.error('Something went wrong. Please try again.');
@@ -1185,6 +1191,13 @@ const TrackerManagerPage = () => {
           handleClose={() => setShowPayxLinkAlert(false)}
         />
       )}
+
+      {/* PayX linked but no primary bank account set on the sender side */}
+      <PayxBankAccountRequiredModal
+        open={showBankAccountRequired}
+        panelName="Seller"
+        onClose={() => setShowBankAccountRequired(false)}
+      />
 
       {/* PayX login modal (self-contained: sign in + link) — re-run the
           readiness check once linked so the buy flow resumes. */}

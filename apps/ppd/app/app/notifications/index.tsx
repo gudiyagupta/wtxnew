@@ -23,6 +23,7 @@ const Notification = () => {
   const router = useRouter();
 
   const list = data?.listNotifications?.notificationList;
+  const unreadCount = Number(data?.listNotifications?.unreadCount ?? 0);
   const isNotificationLoading = loading && !data?.listNotifications;
   const isSoftening = loading && (list?.length ?? 0) > 0;
 
@@ -72,7 +73,7 @@ const Notification = () => {
         <div className="col">
           <div className="card p-0 chat-card  ">
             <div className="border-bottom text-end">
-              {list?.length && (
+              {unreadCount > 0 && (
                 <button className="bg-transparent border-0 " type="button">
                   <h6
                     className="see-all mb-0 p-3 cursor-pointer"

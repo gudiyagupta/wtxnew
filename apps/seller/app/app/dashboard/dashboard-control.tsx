@@ -12,6 +12,7 @@ import {
   DashboardDateFilterPreset,
   getDashboardDatePresetRange,
   getDashboardDateInterval,
+  PayxAccountCreatedModal,
 } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
@@ -21,7 +22,9 @@ import { getKycStatus } from 'apps/seller/utils/functions';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
+import { ACKNOWLEDGE_PAYX_POPUP } from 'apps/seller/graphql/mutation/payx';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import KycCompleteModal from 'apps/seller/components/modal/KycCompleteModal';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
@@ -30,6 +33,16 @@ import './dashboard-control.css';
 import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
 import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
+
+// Total Orders date filter — values accepted by DashboardIntervalEnum on
+// GetDashboardDataBySellerId (ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, CUSTOM).
+const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
+  'all',
+  'week',
+  'month',
+  'last6months',
+  'custom',
+];
 
 // ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
 
@@ -169,6 +182,9 @@ const DashboardControl = () => {
   // KYB gate uses AddressModal (same modal as /app/tracker-manager and the other
   // gated pages); AlertWarningModal is only for the onboarding-incomplete case.
   const [showKybModal, setShowKybModal] = useState<boolean>(false);
+  // First-KYB-approval walkthrough: success modal -> PayX app-install modal.
+  const [showKycCompleteModal, setShowKycCompleteModal] = useState(false);
+  const [showPayxCreatedModal, setShowPayxCreatedModal] = useState(false);
   const [alertText, setAlertText] = useState<{ title: string; line1: string; line2?: string; ctaLabel?: string }>({
     title: 'Complete Onboarding',
     line1: 'Please complete your onboarding to continue.',
@@ -217,11 +233,18 @@ const DashboardControl = () => {
     if (getToken) setCurrentSeller(getToken);
   }, []);
 
+  // startDate / endDate are only meaningful for the Custom range — every other
+  // preset (ALL_TIME / WEEK / MONTH / LAST_6_MONTHS) is resolved server-side
+  // from `interval`, so the dates are left out of the payload for those.
   const { loading, data: DashboardData, refetch: refetchDashboard } = useQuery(GET_SELLER_DASHBOARD, {
     variables: {
       sellerId: currentSeller,
-      startDate: dashboardDateRange.startDate,
-      endDate: dashboardDateRange.endDate,
+      ...(dashboardDatePreset === 'custom'
+        ? {
+            startDate: dashboardDateRange.startDate,
+            endDate: dashboardDateRange.endDate,
+          }
+        : {}),
       interval: getDashboardDateInterval(dashboardDatePreset),
     },
     skip: !currentSeller,
@@ -232,6 +255,10 @@ const DashboardControl = () => {
   });
 
   const [updateStockMutation] = useMutation(UPDATE_STOCK);
+  const [acknowledgePayxPopup] = useMutation(ACKNOWLEDGE_PAYX_POPUP);
+  // The mutation is idempotent server-side; this only avoids firing it twice
+  // within a single mount.
+  const payxAckSent = useRef(false);
   // Per-section skeletons: also treat the pre-cookie tick (query skipped) as loading
   const isDashboardLoading = loading || !currentSeller;
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
@@ -287,7 +314,75 @@ const DashboardControl = () => {
     handleCheckOnboarding();
   }, [SellerDetail]);
 
+  useEffect(() => {
+    if (!SellerDetail) return;
+    // First-ever KYB approval that the user has not been walked through yet.
+    // Both flags live server-side, so this runs once per user — not once per
+    // device — and survives logout/login. kyc.status can cycle back to accepted
+    // after a decline, so it can't be used to detect "first time".
+    if (SellerDetail?.kycFirstApprovedAt && !SellerDetail?.payxPopupShownAt) {
+      setShowKycCompleteModal(true);
+    }
+  }, [SellerDetail]);
+
+  // KYB success modal hands over to the PayX app-install modal, and the ack is
+  // sent as soon as that modal is on screen.
+  const handleKycCompleteClose = () => {
+    setShowKycCompleteModal(false);
+    setShowPayxCreatedModal(true);
+
+    if (payxAckSent.current) return;
+    payxAckSent.current = true;
+    acknowledgePayxPopup().catch((error) => {
+      console.error('[acknowledgePayxPopup] seller', error);
+    });
+  };
+
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
+
+  // ordersPerYearAndMonth changes shape with the selected interval: All time /
+  // Last 6 months arrive nested as { year: { January: n } }, while Month and
+  // Week arrive flat as { '1-5': n }. The month reduce above only
+  // understands the nested form, so read the flat buckets straight from the
+  // response and let the chart label itself with those keys.
+  const flatOrderBuckets = Object.entries(ordersPerYearAndMonth).filter(
+    ([, bucketValue]) => bucketValue !== null && typeof bucketValue !== 'object'
+  );
+  const hasFlatOrderBuckets = flatOrderBuckets.length > 0;
+
+  // A bounded window (Last 6 months / Custom) still comes back nested, but only
+  // carries the months inside that window — plot exactly those buckets, oldest
+  // first, instead of the fixed Jan–Dec axis All time keeps using. Sorting by
+  // year then month keeps a window that straddles a year boundary in order.
+  const nestedMonthBuckets = Object.entries(ordersPerYearAndMonth)
+    .filter(([, yearData]) => yearData !== null && typeof yearData === 'object')
+    .flatMap(([year, yearData]: [string, any]) =>
+      Object.keys(yearData)
+        .filter((month) => months.includes(month))
+        .map((month) => ({
+          year: Number(year),
+          monthIndex: months.indexOf(month),
+          label: month,
+          value: Number(yearData[month]) || 0,
+        }))
+    )
+    .sort((a, b) => a.year - b.year || a.monthIndex - b.monthIndex);
+  const useNestedWindowBuckets =
+    !hasFlatOrderBuckets &&
+    dashboardDatePreset !== 'all' &&
+    nestedMonthBuckets.length > 0;
+
+  const barChartLabels = hasFlatOrderBuckets
+    ? flatOrderBuckets.map(([bucketKey]) => bucketKey)
+    : useNestedWindowBuckets
+      ? nestedMonthBuckets.map((bucket) => bucket.label)
+      : undefined;
+  const barChartValues = hasFlatOrderBuckets
+    ? flatOrderBuckets.map(([, bucketValue]) => Number(bucketValue) || 0)
+    : useNestedWindowBuckets
+      ? nestedMonthBuckets.map((bucket) => bucket.value)
+      : valuesArray;
+
   const labels = PieChartData ? Object.keys(PieChartData) : [];
   const dataSet = PieChartData ? Object.values(PieChartData) : [];
   const PieDataResult: any = { dataSet, labels };
@@ -407,6 +502,7 @@ const DashboardControl = () => {
             <DashboardDateFilter
               value={dashboardDatePreset}
               customRange={dashboardCustomRange}
+              presets={DASHBOARD_DATE_PRESETS}
               onChange={handleDashboardDateChange}
             />
           </div>
@@ -414,7 +510,11 @@ const DashboardControl = () => {
             {isDashboardLoading ? (
               <div className="seller-skeleton-block" style={{ width: '100%', height: 220 }} />
             ) : (
-              <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
+              <BarChart
+                data={(barChartValues && barChartValues) || []}
+                labels={barChartLabels}
+                total={barChartValues?.length}
+              />
             )}
           </div>
         </motion.div>
@@ -681,6 +781,18 @@ const DashboardControl = () => {
 
       {/* KYB verification modal (verification gate) */}
       {showKybModal && <AddressModal onClose={() => setShowKybModal(false)} />}
+
+      {/* The PayX modal supersedes the KYB one — the two must never be on screen
+          together, or the KYB card shows through behind the PayX dialog and
+          reads as a gray halo around it. */}
+      {showKycCompleteModal && !showPayxCreatedModal && (
+        <KycCompleteModal onClose={handleKycCompleteClose} />
+      )}
+
+      <PayxAccountCreatedModal
+        open={showPayxCreatedModal}
+        onClose={() => setShowPayxCreatedModal(false)}
+      />
 
       <UpdateStockModal
         show={showUpdateStockModal}

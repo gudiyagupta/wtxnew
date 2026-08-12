@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
 import OngoingRfqSkeletonCard from 'apps/seller/components/spinner/OngoingRfqSkeletonCard';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import { useNotificationSocketHook } from 'apps/seller/utils/useNotificationSocketHook';
+import { OrderNotificationCountListener } from 'apps/seller/utils/notificationSocket';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { OngoingRfqCard, RfqItem, RfqStatus, SkeletonBone, EmptyState, EMPTY_STATE_MESSAGES } from '@wtx/shared/ui';
@@ -243,6 +245,8 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
   });
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
+  const notificationSocket = useNotificationSocketHook();
+  const orderNotificationDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const userid = Cookies.get('userId') || '';
@@ -307,6 +311,23 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
       }
     },
   });
+
+  // Refetch this list in real time when the server signals an order-notification change
+  useEffect(() => {
+    if (!notificationSocket || !sellerId) return;
+
+    const cleanup = OrderNotificationCountListener(notificationSocket, () => {
+      if (orderNotificationDebounceRef.current) clearTimeout(orderNotificationDebounceRef.current);
+      orderNotificationDebounceRef.current = setTimeout(() => {
+        refetch();
+      }, 600);
+    });
+
+    return () => {
+      cleanup?.();
+      if (orderNotificationDebounceRef.current) clearTimeout(orderNotificationDebounceRef.current);
+    };
+  }, [notificationSocket, sellerId, refetch]);
 
   // Use real pagination metadata from API; fall back to estimate if absent
   const totalCount = useMemo(() => {

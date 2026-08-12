@@ -3,6 +3,7 @@ import { RfqItem, RfqStatus } from '../types';
 import parse from 'html-react-parser';
 import moment from 'moment';
 import {
+  formatLabel,
   getCalendarDayDifference,
   parseDatePreservingLocalDate,
 } from '@wtx/helper';
@@ -112,14 +113,6 @@ const getCreatedForLabel = (createdFor?: string, typename?: string): string => {
   return 'Seller'; // Default fallback
 };
 
-const formatRfqStatusLabel = (status?: string): string => {
-  if (!status) {
-    return 'N/A';
-  }
-
-  return status.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-};
-
 type CardVariant = 'default' | 'ongoing';
 
 export const RfqCard = ({
@@ -209,9 +202,8 @@ export const RfqCard = ({
                 Post on Secondary Market
               </button>
             )}
-            {!isNewRfqMode && (
+            {!isNewRfqMode && !showPostButton && (
               <button className={styles.menuButton} aria-label="RFQ options">
-                {/* <MoreIcon /> */}
                 <EllipsisVertical size={20} />
               </button>
             )}
@@ -285,7 +277,7 @@ export const RfqCard = ({
                   </span>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className={styles.badge}>{rfq.rfqStatus === 'Ongoing_Discussion' ? 'Ongoing Discussion' : rfq.rfqStatus}</span>
+                  <span className={styles.badge}>{formatLabel(rfq.rfqStatus)}</span>
                 </div>
                 {!hideViewAndQuotationBadges && (
                   <span className={styles.badge}>

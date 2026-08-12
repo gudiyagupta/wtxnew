@@ -19,6 +19,9 @@ import {
   GET_DOWNLOAD_PO,
   GENERATE_INVOICE_PDF,
 } from 'apps/ppd/graphql/queries';
+import { Messagesocket } from 'apps/ppd/utils/messageSocket';
+import { SOCKET_MESSAGE_EVENTS } from 'apps/ppd/constants/socket_constant';
+import Cookies from 'js-cookie';
 import styles from './transaction-detail.module.css';
 import {
   type DocumentItem,
@@ -42,6 +45,8 @@ type Props = {
 export default function PPDTransactionDetailPage({ params }: Props) {
   const router = useRouter();
   const [downloadingIndex, setDownloadingIndex] = useState(-1);
+
+  const ppdID = Cookies.get('userId') || '';
 
   const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
   const [downloadPo] = useLazyQuery(GET_DOWNLOAD_PO);
@@ -147,15 +152,59 @@ export default function PPDTransactionDetailPage({ params }: Props) {
       return;
     }
 
-    // Consumed by the ppd message page to auto-open/create the chat.
-    const mDetails = {
-      name: orderHistory?.buyer?.fullName ?? 'Buyer',
-      image: orderHistory?.buyer?.image ?? null,
-      buyerId,
+    const buyerName = orderHistory?.buyer?.fullName ?? 'Buyer';
+    const buyerImage = orderHistory?.buyer?.image ?? null;
+
+    // Consumed by the ppd message page to auto-open the chat. Handing over the
+    // created chat (rather than only the buyer id) is what lets the message page
+    // match it in the chat list and open it directly; without it a buyer with no
+    // prior conversation just lands on the chat list.
+    const openMessagePage = (createdChat?: any) => {
+      const mDetails = createdChat
+        ? {
+            ...createdChat,
+            receiverUser: {
+              ...createdChat.receiverUser,
+              fullName: buyerName,
+              image: buyerImage ?? createdChat.receiverUser?.image,
+            },
+          }
+        : { name: buyerName, image: buyerImage, buyerId };
+
+      localStorage.setItem('mDetails', JSON.stringify(mDetails));
+      window.location.href = '/app/message';
     };
 
-    localStorage.setItem('mDetails', JSON.stringify(mDetails));
-    window.location.href = '/app/message';
+    // Socket not up yet — fall back to handing over the buyer alone.
+    if (!Messagesocket) {
+      openMessagePage();
+      return;
+    }
+
+    // createChat returns the existing conversation when there already is one,
+    // so this covers both the "has chatted before" and "first chat" cases.
+    const successHandler = (data: any) => {
+      cleanupChatListeners();
+      openMessagePage(data?.success && data?.data ? data.data : undefined);
+    };
+
+    const errorHandler = (err: any) => {
+      console.error('[handleMessageVendor] Received error:', err);
+      cleanupChatListeners();
+      openMessagePage();
+    };
+
+    function cleanupChatListeners() {
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    }
+
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, {
+      ppdId: ppdID,
+      buyerId,
+    });
   };
 
   const handleViewProfile = () => {
@@ -230,6 +279,11 @@ export default function PPDTransactionDetailPage({ params }: Props) {
               onRaiseDispute={handleRaiseDispute}
               onMessageVendor={handleMessageVendor}
               onViewProfile={handleViewProfile}
+              messageRecipientName={
+                mappedOrder?.buyerName && mappedOrder.buyerName !== 'N/A'
+                  ? mappedOrder.buyerName
+                  : undefined
+              }
             />
             <TransactionInfoPanel
               transactionId={

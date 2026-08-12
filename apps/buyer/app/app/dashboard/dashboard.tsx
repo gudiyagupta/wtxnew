@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { motion } from 'framer-motion';
@@ -10,6 +10,8 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_DASHBOARD_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { formatDecimalPrice, getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
+import { ACKNOWLEDGE_PAYX_POPUP } from '../../../graphql/mutation/payx';
+import { PayxAccountCreatedModal } from '@wtx/shared/ui';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
@@ -204,6 +206,7 @@ const Dashboard = () => {
   const [kycLoading, setKycLoading] = useState(false);
   const [ShowOnboardingModal, setShowOnboardingModal] = useState<boolean>(false)
   const [showKycCompleteModal, setShowKycCompleteModal] = useState(false);
+  const [showPayxCreatedModal, setShowPayxCreatedModal] = useState(false);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -218,6 +221,10 @@ const Dashboard = () => {
     useQuery(GET_DASHBOARD_DATA);
 
   const [RequestKYC] = useMutation(REQUEST_KYC);
+  const [acknowledgePayxPopup] = useMutation(ACKNOWLEDGE_PAYX_POPUP);
+  // The mutation is idempotent server-side; this only avoids firing it twice
+  // within a single mount.
+  const payxAckSent = useRef(false);
   const { fetchRFQs } = useGetAllRFQs();
   const [activeRfqList, setActiveRfqList] = useState<any[]>([]);
   const [activeRfqLoading, setActiveRfqLoading] = useState(false);
@@ -315,22 +322,28 @@ const Dashboard = () => {
       return;
     }
 
-    if (buyerData.kyc.status === "verification.accepted") {
-
-      const alreadyShown = localStorage.getItem("kycCompleted");
-
-      if (!alreadyShown) {
-        setShowKycModal(false);
-        setShowKycCompleteModal(true);
-
-        localStorage.setItem("kycCompleted", "true");
-
-        setTimeout(() => {
-          setShowKycCompleteModal(false);
-        }, 5000);
-      }
+    // First-ever KYC approval that the user has not been walked through yet.
+    // Both flags live server-side, so this runs once per user — not once per
+    // device — and survives logout/login. kyc.status can cycle back to accepted
+    // after a decline, so it can't be used to detect "first time".
+    if (buyerData.kycFirstApprovedAt && !buyerData.payxPopupShownAt) {
+      setShowKycModal(false);
+      setShowKycCompleteModal(true);
     }
   }, [buyerData]);
+
+  // KYC success modal hands over to the PayX app-install modal, and the ack is
+  // sent as soon as that modal is on screen.
+  const handleKycCompleteClose = () => {
+    setShowKycCompleteModal(false);
+    setShowPayxCreatedModal(true);
+
+    if (payxAckSent.current) return;
+    payxAckSent.current = true;
+    acknowledgePayxPopup().catch((error) => {
+      console.error('[acknowledgePayxPopup] buyer', error);
+    });
+  };
 
 
   const validateAuth = () => {
@@ -692,12 +705,17 @@ const Dashboard = () => {
           />
       )}
 
-      {showKycCompleteModal && (
-        <KycCompleteModal close={() => {
-          setShowKycCompleteModal(false)
-
-        }}/>
+      {/* The PayX modal supersedes the KYB one — the two must never be on screen
+          together, or the KYB card shows through behind the PayX dialog and
+          reads as a gray halo around it. */}
+      {showKycCompleteModal && !showPayxCreatedModal && (
+        <KycCompleteModal close={handleKycCompleteClose} />
       )}
+
+      <PayxAccountCreatedModal
+        open={showPayxCreatedModal}
+        onClose={() => setShowPayxCreatedModal(false)}
+      />
     {/* KYC modal - shown when KYC not completed */}
     <KycStartModal
       open={showKycModal}

@@ -97,6 +97,34 @@
   cursor: not-allowed;
 }
 
+.payButtonLoading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: payButtonSpin 0.7s linear infinite;
+}
+
+@keyframes payButtonSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
 .payButton:not(:disabled):hover {
   background: #1a3560;
 }

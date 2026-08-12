@@ -864,6 +864,28 @@ select.specifySelectInline {
   padding-left: 0;
 }
 
+.currencyPrefix {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 160%;
+  color: #404040;
+  padding-left: 20px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.specifyPillContainer:has(.currencyPrefix) .specifyInputFull {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+.pillError .currencyPrefix {
+  color: #ff383c !important;
+}
+
 .expectedDatePickerInline :global(.react-datepicker-wrapper) {
   width: 100%;
   flex: 1;

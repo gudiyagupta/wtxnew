@@ -2,13 +2,14 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { motion, useInView } from 'framer-motion';
 import {
   GET_DASHBOARD_STATS,
   GET_ORDER_HISTORY,
   GET_USER_DATA,
 } from '../../../../ppd/graphql/queries';
+import { ACKNOWLEDGE_PAYX_POPUP } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import {
@@ -18,6 +19,7 @@ import {
   DashboardDateFilterPreset,
   getDashboardDatePresetRange,
   getDashboardDateInterval,
+  PayxAccountCreatedModal,
 } from '@wtx/shared/ui';
 import {
   PPD_DASHBOARD_VIEW,
@@ -30,8 +32,18 @@ import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 import moment from 'moment';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import KycCompleteModal from 'apps/ppd/components/modal/KycCompleteModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
+
+// Order Received date filter — ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, CUSTOM.
+const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
+  'all',
+  'week',
+  'month',
+  'last6months',
+  'custom',
+];
 
 // ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
 
@@ -159,6 +171,12 @@ const Dashboard = () => {
   // view — a legitimately empty filtered range must not be misread as a new
   // account (mirrors the Flutter PPD `hasFilterBeenChanged` guard).
   const [hasFilterBeenChanged, setHasFilterBeenChanged] = useState(false);
+  // First-KYB-approval walkthrough: success modal -> PayX app-install modal.
+  const [showKycCompleteModal, setShowKycCompleteModal] = useState(false);
+  const [showPayxCreatedModal, setShowPayxCreatedModal] = useState(false);
+  // The mutation is idempotent server-side; this only avoids firing it twice
+  // within a single mount.
+  const payxAckSent = useRef(false);
 
   const validateAuth = () => Cookies.get('accessToken');
 
@@ -168,10 +186,17 @@ const Dashboard = () => {
   }, []);
 
   // api to get dashboard stats
+  // startDate / endDate are only meaningful for the Custom range — every other
+  // preset (ALL_TIME / WEEK / MONTH / LAST_6_MONTHS) is resolved server-side
+  // from `interval`, so the dates are left out of the payload for those.
   const { data: dashboardStatsData, loading: dashboardLoader } = useQuery(GET_DASHBOARD_STATS, {
     variables: {
-      startDate: orderReceivedRange.startDate,
-      endDate: orderReceivedRange.endDate,
+      ...(orderReceivedPreset === 'custom'
+        ? {
+            startDate: orderReceivedRange.startDate,
+            endDate: orderReceivedRange.endDate,
+          }
+        : {}),
       interval: getDashboardDateInterval(orderReceivedPreset),
     },
   });
@@ -179,6 +204,7 @@ const Dashboard = () => {
     variables: { getUserId: userId },
     skip: !userId,
   });
+  const [acknowledgePayxPopup] = useMutation(ACKNOWLEDGE_PAYX_POPUP);
   const { data, loading } = useQuery(GET_ORDER_HISTORY, {
     variables: { filter: {}, sort: 'NEW_TO_OLD' },
     errorPolicy: 'all',
@@ -219,6 +245,30 @@ const Dashboard = () => {
       setShowAddressPopup(true);
     }
   }, [PpdUserDetail]);
+
+  useEffect(() => {
+    if (!PpdUserDetail) return;
+    // First-ever KYB approval that the user has not been walked through yet.
+    // Both flags live server-side, so this runs once per user — not once per
+    // device — and survives logout/login. kyc.status can cycle back to accepted
+    // after a decline, so it can't be used to detect "first time".
+    if (PpdUserDetail?.kycFirstApprovedAt && !PpdUserDetail?.payxPopupShownAt) {
+      setShowKycCompleteModal(true);
+    }
+  }, [PpdUserDetail]);
+
+  // KYB success modal hands over to the PayX app-install modal, and the ack is
+  // sent as soon as that modal is on screen.
+  const handleKycCompleteClose = () => {
+    setShowKycCompleteModal(false);
+    setShowPayxCreatedModal(true);
+
+    if (payxAckSent.current) return;
+    payxAckSent.current = true;
+    acknowledgePayxPopup().catch((error) => {
+      console.error('[acknowledgePayxPopup] ppd', error);
+    });
+  };
 
   useSocketHook();
 
@@ -367,6 +417,7 @@ const Dashboard = () => {
                 <DashboardDateFilter
                   value={orderReceivedPreset}
                   customRange={orderReceivedCustomRange}
+                  presets={DASHBOARD_DATE_PRESETS}
                   onChange={handleOrderReceivedFilterChange}
                 />
               </div>
@@ -572,6 +623,18 @@ const Dashboard = () => {
             handleClose={handleClose}
           />
         )}
+
+        {/* The PayX modal supersedes the KYB one — the two must never be on
+            screen together, or the KYB card shows through behind the PayX
+            dialog and reads as a gray halo around it. */}
+        {showKycCompleteModal && !showPayxCreatedModal && (
+          <KycCompleteModal onClose={handleKycCompleteClose} />
+        )}
+
+        <PayxAccountCreatedModal
+          open={showPayxCreatedModal}
+          onClose={() => setShowPayxCreatedModal(false)}
+        />
       </div>
     </>
   );

@@ -562,6 +562,77 @@
   line-height: 1.4;
 }
 
+/* Loading skeleton
+   Layout-only classes for ProductDetailSkeleton. The shimmer comes from the
+   shared SkeletonBone, so the animation matches every other skeleton in the app.
+   .skeletonGallery mirrors the 12-col x 2-row grid in ImageGallery.module.css so
+   the placeholder tiles land where the real images will. */
+.skeletonBreadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.skeletonCrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skeletonGallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: calc((350px - 10px) / 2) calc((350px - 10px) / 2);
+  gap: 10px;
+  height: 350px;
+  width: 100%;
+  min-width: 0;
+}
+
+.skeletonGalleryItem:nth-child(1) {
+  grid-column: 1 / 5;
+  grid-row: 1;
+}
+
+.skeletonGalleryItem:nth-child(2) {
+  grid-column: 5 / 9;
+  grid-row: 1;
+}
+
+.skeletonGalleryItem:nth-child(3) {
+  grid-column: 1 / 6;
+  grid-row: 2;
+}
+
+.skeletonGalleryItem:nth-child(4) {
+  grid-column: 6 / 9;
+  grid-row: 2;
+}
+
+.skeletonGalleryItem:nth-child(5) {
+  grid-column: 9 / 13;
+  grid-row: 1 / 3;
+}
+
+.skeletonLines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeletonSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skeletonStep {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* Responsive Design */
 @media (max-width: 1200px) {
   .pageLayout {
@@ -617,6 +688,11 @@
     height: auto;
   }
 
+  .skeletonGallery {
+    height: auto;
+    min-height: 400px;
+  }
+
   .buyerInfoLayout {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -644,6 +720,19 @@
     grid-template-rows: repeat(3, 1fr);
     gap: 8px;
     min-height: 350px;
+  }
+
+  .skeletonGallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(130px, 1fr);
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .skeletonGalleryItem:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .purchaseCard {

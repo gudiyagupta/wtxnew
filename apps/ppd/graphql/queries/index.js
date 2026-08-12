@@ -1248,6 +1248,8 @@ export const GET_USER_DATA = gql`
           event
           timestamp
         }
+        kycFirstApprovedAt
+        payxPopupShownAt
         payxAccountId
         totalRatingCount
         averageRating

@@ -2611,6 +2611,8 @@ export const GET_PROFILE_INFO = gql`
           event
           timestamp
         }
+        kycFirstApprovedAt
+        payxPopupShownAt
       }
       success
       message
@@ -2857,29 +2859,24 @@ export const GET_ORDER_DETAILS = gql`
           rating
         }
         seller {
-          id
           businessName
           email
           phone
           kyc
-          image
+          # image not available for seller on SellerOrder type
         }
         transx {
-          id
           businessName
           email
           phone
           kyc
-          image
         }
         transxRfqDetails
         ppd {
-          id
           businessName
           email
           phone
           kyc
-          image
         }
         transportedBy
         orderStatus

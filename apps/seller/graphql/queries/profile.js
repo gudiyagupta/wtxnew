@@ -95,6 +95,8 @@ export const GET_USER_DETAILS = gql`
         event
         timestamp
       }
+      kycFirstApprovedAt
+      payxPopupShownAt
       payxAccountId
       payxAccounts {
         payxAccount
