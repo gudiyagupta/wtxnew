@@ -23,6 +23,8 @@ import {
   MessageSocketListener,
   SOCKET_MESSAGE_EVENTS,
   useMessageSocketHook,
+  useMessageUnreadCount,
+  useUnreadCountSignal,
 } from 'apps/seller/utils';
 import {
   getGroupsTab,
@@ -108,6 +110,28 @@ const Message = () => {
   const [directChatsCurrentPage, setDirectChatsCurrentPage] = useState<number>(0);
 
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
+
+  // "Messages" heading badge. Uses the server's own unread total (the same number the
+  // left-nav badge shows) instead of summing `directChats`: that sum only ever covered
+  // the current page of 10 chats and drifted from the server as local counts were
+  // patched, so the heading could disagree with the API.
+  const { unreadMessageCount } = useMessageUnreadCount();
+
+  // Groups tab badge: sum the groups' own unread counts. It used to sum `chatList`,
+  // which holds direct chats, so the Groups heading was showing direct-chat unreads.
+  const groupsUnread = useMemo(
+    () =>
+      groupsTabData.reduce(
+        (total: number, po: any) =>
+          total +
+          (po?.groups?.reduce(
+            (sum: number, group: any) => sum + (group?.unreadCount || 0),
+            0
+          ) || 0),
+        0
+      ),
+    [groupsTabData]
+  );
 
   // Group chats from API
   const getGroupChatsFromAPI = () => {
@@ -247,23 +271,48 @@ const Message = () => {
     }
   }, []);
 
-  const fetchDirectChatsFromAPI = useCallback(async (page = 1, search = '') => {
-    setDirectChatsLoading(true);
+  // `silent` skips the skeleton — used by the background refresh below, which runs on
+  // every unread change and would otherwise flash the whole list on each message.
+  const fetchDirectChatsFromAPI = useCallback(async (page = 1, search = '', silent = false) => {
+    if (!silent) setDirectChatsLoading(true);
     try {
       const response = await getDirectChats({ page, limit: 10, search });
       const transformedChats = (response.items || []).map(transformDirectChatData);
 
-      setDirectChats(transformedChats);
+      // The list API's `lastMessage` can lag behind a message the socket already
+      // delivered, so keep whichever preview is newer — a refresh must never revert
+      // the row to an older message.
+      setDirectChats((prev: any[]) =>
+        transformedChats.map((chat: any) => {
+          const local = prev?.find((p: any) => p?.id === chat?.id);
+          const localAt = new Date(local?.lastMessage?.createdAt || 0).getTime();
+          const apiAt = new Date(chat?.lastMessage?.createdAt || 0).getTime();
+          return localAt > apiAt ? { ...chat, lastMessage: local.lastMessage } : chat;
+        })
+      );
       setDirectChatsTotal(response.total);
       setDirectChatsCurrentPage(page - 1);
     } catch (error) {
       console.error('Failed to fetch direct chats:', error);
-      setDirectChats([]);
-      setDirectChatsTotal(0);
+      // A failed background refresh must not wipe the list the user is looking at.
+      if (!silent) {
+        setDirectChats([]);
+        setDirectChatsTotal(0);
+      }
     } finally {
-      setDirectChatsLoading(false);
+      if (!silent) setDirectChatsLoading(false);
     }
   }, []);
+
+  // Re-read the per-chat unread counts from the server whenever the unread count
+  // changes. The local `newMessage` increment is optimistic: the server may already
+  // consider that message read (it keeps us joined to the chat room after we go back to
+  // the list), so the row badges have to be reconciled with the server the same way the
+  // heading is. Only while the list is on screen — a chat being open hides it.
+  useUnreadCountSignal(() => {
+    if (selectedUser || activeTab !== 'direct') return;
+    fetchDirectChatsFromAPI(directChatsCurrentPage + 1, searchChat, true);
+  });
 
   const fetchDirectChats = useCallback(() => {
     if (!Messagesocket) return;
@@ -376,16 +425,30 @@ const Message = () => {
         if (existingChatIndex !== -1) {
           // Update existing chat
           const chat = prevChats[existingChatIndex];
-          const isMuted = chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx || false;
-          const newUnreadCount = isCurrentChat || isMuted ? 0 : (chat.unreadCount?.seller || 0) + 1;
+          // Our own mute flag — the counterparty muting the chat must not silence our
+          // unread count (same role-scoping as the `unreadCount.seller` bucket).
+          const isMuted = chat?.muted?.seller || false;
+          // `newMessage` also fires for the seller's own outgoing message. Sending must
+          // not change how many unread messages we have, so keep the count as it is.
+          const isOwnMessage =
+            newMsg?.sender === 'seller' || newMsg?.senderRole === 'seller';
+          const currentUnreadCount = chat.unreadCount?.seller || 0;
+          const newUnreadCount = isOwnMessage
+            ? currentUnreadCount
+            : isCurrentChat || isMuted
+            ? 0
+            : currentUnreadCount + 1;
 
           const updatedChat = {
             ...chat,
             lastMessage: {
               content: { text: newMsg?.content?.text || '' },
               createdAt: newMsg?.createdAt,
-              sender: newMsg?.sender,
+              // The role is what the row reads for the "You:" prefix, and media is what
+              // makes an attachment-only message render as "Attachment" instead of blank.
+              sender: newMsg?.senderRole || newMsg?.sender,
               senderRole: newMsg?.senderRole,
+              media: newMsg?.media || [],
             },
             unreadCount: { ...chat.unreadCount, seller: newUnreadCount },
           };
@@ -1306,6 +1369,11 @@ const Message = () => {
       let resynced = false;
       const resyncThread = () => {
         if (resynced) return;
+        // Never re-join a chat the user has already left: `joinGroup` is what tells the
+        // server we are viewing this thread, so a late resync (the 700ms safety net
+        // below, or a slow ack) marks later messages read and the counterparty sees
+        // blue ticks for messages we never opened.
+        if (selectedUserIdRef.current !== CreateMessageBody.chatId) return;
         resynced = true;
         if (CreateMessageBody.chatId) {
           Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
@@ -1497,7 +1565,8 @@ const Message = () => {
                             activeTab={activeTab}
                             onTabChange={setActiveTab}
                             onDirectSearch={(query) => fetchDirectChatsFromAPI(1, query)}
-                            directChatsUnread={directChats.reduce((total, chat) => total + (chat.unreadCount?.seller || 0), 0)}
+                            directChatsUnread={unreadMessageCount}
+                            groupsUnread={groupsUnread}
                           />
                           {activeTab === 'direct' ? (
                             <>

@@ -116,17 +116,25 @@ export const MessageSocketListener = (
         // Update existing chat
         const updatedChats = prevChats?.map((chat) => {
           if (chat?.id === newMsg?.chatId) {
-            const isMuted = chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx || false;
+            // Our own mute flag — the counterparty muting the chat must not silence our
+            // unread count (same role-scoping as the `unreadCount.seller` bucket).
+            const isMuted = chat?.muted?.seller || false;
+            // `newMessage` also fires for the seller's own outgoing message — sending
+            // must not add to our own unread count.
+            const isOwnMessage =
+              newMsg?.sender === 'seller' || newMsg?.senderRole === 'seller';
+            const currentUnreadCount = chat?.unreadCount?.seller || 0;
 
             return {
               ...chat,
               lastMessage: newMsg,
               unreadCount: {
                 ...chat?.unreadCount,
-                seller:
-                  openChatId === newMsg?.chatId || isMuted
-                    ? 0
-                    : (chat?.unreadCount?.seller || 0) + 1,
+                seller: isOwnMessage
+                  ? currentUnreadCount
+                  : openChatId === newMsg?.chatId || isMuted
+                  ? 0
+                  : currentUnreadCount + 1,
               },
             };
           }
@@ -159,7 +167,12 @@ export const MessageSocketListener = (
           muted: { buyer: false, seller: false, ppd: false, transx: false },
           lastMessage: newMsg,
           unreadCount: {
-            seller: openChatId === newMsg?.chatId ? 0 : 1,
+            seller:
+              openChatId === newMsg?.chatId ||
+              newMsg?.sender === 'seller' ||
+              newMsg?.senderRole === 'seller'
+                ? 0
+                : 1,
             buyer: 0,
             ppd: 0,
             transx: 0,
@@ -190,17 +203,7 @@ export const MessageSocketListener = (
     socket.off(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
   };
 };
-export const UnReadCountListener = (socket: any, setUnreadCount: any) => {
-  if (!socket) return;
-  //function to handle Unread COunt
-  const handleUnReadCount = (data: any) => {
-    if (data?.success) {
-      setUnreadCount(data?.total);
-    }
-  };
-  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
-  // Return a cleanup function
-  return () => {
-    socket.off(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
-  };
-};
+// The `unReadCount` socket payload is not used as a badge value any more: it pushed a
+// stale/scoped total (e.g. 0 right after a chat was opened) over the correct count. The
+// badges now live in `useMessageUnreadCount`, which uses the event only as a signal to
+// re-read the GraphQL `unreadCount` query.

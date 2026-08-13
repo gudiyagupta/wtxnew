@@ -5,7 +5,6 @@ import { useMutation, useQuery } from '@apollo/client';
 import { usePathname, useRouter } from 'next/navigation';
 
 import {
-  GET_MSG_UNREAD_COUNT,
   GET_PROFILE_INFO,
   LOGOUTFCMTOEKN,
   READ_NOTIFICATION,
@@ -16,8 +15,7 @@ import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
-import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
-import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { useMessageUnreadCount } from 'apps/buyer/utils/useMessageUnreadCount';
 import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
 import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
@@ -37,25 +35,14 @@ const SellerController = () => {
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
 
-  const [unreadCount, setUnreadCount] = useState(0);
-  const { data, refetch: refetchUnreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    fetchPolicy: 'network-only',
-  });
-  const Messagesocket = useMessageSocketHook(); // Always call the hook
+  // Badge value comes from the GraphQL count; the socket only triggers a refresh
+  // (the raw `unReadCount` payload is unreliable — see useMessageUnreadCount).
+  const {
+    unreadMessageCount: unreadCount,
+    notificationCount,
+    refetchUnreadCount,
+  } = useMessageUnreadCount();
   const notificationSocket = useNotificationSocketHook();
-
-  useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
-
-    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
-    return cleanup;
-  }, [Messagesocket, pathname]);
-
-  useEffect(() => {
-    if (data && data.unreadCount) {
-      setUnreadCount(data.unreadCount.total);
-    }
-  }, [data]);
 
   useEffect(() => {
     if (!notificationSocket) return;
@@ -73,7 +60,7 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  const CountNumber = Number(data?.unreadCount?.notificationCount);
+  const CountNumber = notificationCount;
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
