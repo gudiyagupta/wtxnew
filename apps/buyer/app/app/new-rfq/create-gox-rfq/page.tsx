@@ -21,6 +21,8 @@ import { AddressSelector } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { TransportTypeSelect } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { OrderDropdown } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { RequiredPackagesModal } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import { useOrderPackageAssignments } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import type { RequiredPackageData } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Package, PackageType } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { FIELD_KEY_MAP } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq';
@@ -268,6 +270,12 @@ const CreateGoxPage = () => {
     available: number;
     selected: number;
   } | null>(null);
+  // Highlights the Required Packages button after the mismatch modal is closed
+  const [highlightRequiredPackages, setHighlightRequiredPackages] =
+    useState(false);
+  const requiredPackagesButtonRef = useRef<HTMLButtonElement>(null);
+  const packageSectionRef = useRef<HTMLDivElement>(null);
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pendingPickupAddressId, setPendingPickupAddressId] = useState<
     string | null
   >(null);
@@ -1754,6 +1762,159 @@ const CreateGoxPage = () => {
     setBoxCountError({ available: safeAvailable, selected: selectedBoxes });
   };
 
+  /* ---- Package information mismatch modal (view helpers only) ---- */
+  const formatMismatchSize = (
+    values: Array<string | number | null | undefined>,
+    unit?: string | null
+  ) => {
+    const parts = values
+      .map((value) =>
+        value === null || value === undefined ? '' : String(value).trim()
+      )
+      .filter((value) => value !== '');
+    if (parts.length === 0) return null;
+    const suffix = unit ? ` ${String(unit).toLowerCase()}` : '';
+    return `${parts.join(' × ')}${suffix}`;
+  };
+
+  const formatMismatchWeight = (
+    weight?: string | number | null,
+    unit?: string | null
+  ) => {
+    const value =
+      weight === null || weight === undefined ? '' : String(weight).trim();
+    if (value === '') return null;
+    return `${value}${unit ? ` ${String(unit).toLowerCase()}` : ''}`;
+  };
+
+  const isSameMeasurement = (
+    a: string | number | null | undefined,
+    b: string | number | null | undefined
+  ) => {
+    const numA = Number(a);
+    const numB = Number(b);
+    const hasA = a !== '' && a !== null && a !== undefined;
+    const hasB = b !== '' && b !== null && b !== undefined;
+    if (hasA && hasB && Number.isFinite(numA) && Number.isFinite(numB)) {
+      return numA === numB;
+    }
+    return (
+      String(a ?? '')
+        .trim()
+        .toLowerCase() ===
+      String(b ?? '')
+        .trim()
+        .toLowerCase()
+    );
+  };
+
+  // Compares a buyer entered package with an unassigned package of the order,
+  // following the same type aware rules used by the Required Packages modal
+  const isSamePackageSpec = (
+    pkg: Package,
+    availablePkg: RequiredPackageData
+  ) => {
+    if (
+      !pkg.packageTypeName ||
+      pkg.packageTypeName.toLowerCase() !==
+        (availablePkg.packageType ?? '').toLowerCase()
+    ) {
+      return false;
+    }
+    const weightMatches =
+      isSameMeasurement(pkg.weight, availablePkg.weight) &&
+      isSameMeasurement(pkg.weightUnit, availablePkg.weightUnit);
+    if (availablePkg.packageType === 'Bag') {
+      return weightMatches;
+    }
+    if (availablePkg.packageType === 'Barrel') {
+      return (
+        weightMatches &&
+        isSameMeasurement(pkg.diameter, availablePkg.length) &&
+        isSameMeasurement(pkg.height, availablePkg.height) &&
+        isSameMeasurement(pkg.dimensionUnit, availablePkg.dimensionUnit)
+      );
+    }
+    return (
+      weightMatches &&
+      isSameMeasurement(pkg.length, availablePkg.length) &&
+      isSameMeasurement(pkg.width, availablePkg.width) &&
+      isSameMeasurement(pkg.height, availablePkg.height) &&
+      isSameMeasurement(pkg.dimensionUnit, availablePkg.dimensionUnit)
+    );
+  };
+
+  // Unassigned packages of the order, from the same API the Required Packages
+  // modal uses. Only fetched while the mismatch modal is open.
+  const {
+    data: mismatchPackagesResponse,
+    loading: mismatchPackagesLoading,
+  } = useOrderPackageAssignments(boxCountError ? ppdPoId : null);
+
+  const mismatchAvailablePackages =
+    mismatchPackagesResponse?.data?.packagesLeftToAssign ?? [];
+  const mismatchEnteredPackages = boxCountError ? packages : [];
+  const hasSingleMismatchPackage = mismatchEnteredPackages.length <= 1;
+
+  const matchingAvailableCount = mismatchAvailablePackages.reduce(
+    (sum, availablePkg) =>
+      mismatchEnteredPackages.some((pkg) =>
+        isSamePackageSpec(pkg, availablePkg)
+      )
+        ? sum + (Number(availablePkg.boxCount) || 0)
+        : sum,
+    0
+  );
+
+  const listedUnassignedCount = mismatchAvailablePackages.reduce(
+    (sum, availablePkg) => sum + (Number(availablePkg.boxCount) || 0),
+    0
+  );
+  const apiUnassignedCount =
+    mismatchPackagesResponse?.data?.unassignedCount ?? 0;
+  let totalUnassignedCount = apiUnassignedCount;
+  if (totalUnassignedCount <= 0) totalUnassignedCount = listedUnassignedCount;
+  if (totalUnassignedCount <= 0) {
+    totalUnassignedCount = boxCountError?.available ?? 0;
+  }
+
+  // Closes the mismatch modal, brings the package section into view and glows
+  // the Required Packages button so the buyer knows where to look next
+  const handleReviewPackageDetails = () => {
+    setBoxCountError(null);
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+    }
+    setHighlightRequiredPackages(true);
+    setTimeout(() => {
+      const target =
+        requiredPackagesButtonRef.current || packageSectionRef.current;
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 0);
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightRequiredPackages(false);
+      highlightTimerRef.current = null;
+    }, 4000);
+  };
+
+  useEffect(
+    () => () => {
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+    },
+    []
+  );
+
+  // An entered package is flagged when no unassigned package of the order
+  // shares its specification with enough quantity left
+  const isEnteredPackageMatched = (pkg: Package) =>
+    mismatchAvailablePackages.some(
+      (availablePkg) =>
+        isSamePackageSpec(pkg, availablePkg) &&
+        (Number(availablePkg.boxCount) || 0) >= (Number(pkg.numberOfBoxes) || 0)
+    );
+
   const handleSubmit = async (values: FormValues) => {
     // Mark livestock order as touched if it's required
     if (isLivestockShipmentType && shouldShowLivestockOrderSelector) {
@@ -2724,7 +2885,7 @@ const CreateGoxPage = () => {
               )}
 
               {!isLivestockShipmentType && (
-                <div className="create-gox-card my-4">
+                <div className="create-gox-card my-4" ref={packageSectionRef}>
                  <div className="create-gox-card-content">
                   <PackageDimensionsForm
                     packages={packages}
@@ -2740,7 +2901,12 @@ const CreateGoxPage = () => {
                         ppdPoId ? (
                           <button
                             type="button"
-                            className="required-packages-button"
+                            ref={requiredPackagesButtonRef}
+                            className={`required-packages-button${
+                              highlightRequiredPackages
+                                ? ' required-packages-button--highlight'
+                                : ''
+                            }`}
                             onClick={() => setIsRequiredPackagesModalOpen(true)}
                           >
                             <i className="bi bi-box-seam"></i>
@@ -3551,7 +3717,7 @@ const CreateGoxPage = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="box-count-modal">
+          <div className="box-count-modal package-mismatch-modal">
             <button
               type="button"
               className="box-count-modal-close"
@@ -3560,32 +3726,187 @@ const CreateGoxPage = () => {
             >
               <i className="bi bi-x"></i>
             </button>
-            <div className="box-count-modal-icon">
-              <i className="bi bi-x"></i>
+            <div className="box-count-modal-icon box-count-modal-icon--warning">
+              <i className="bi bi-exclamation-triangle"></i>
             </div>
-            <h4 className="box-count-modal-title">Box Count Exceeded</h4>
-            <div className="box-count-modal-stats">
-              <div className="box-count-modal-row">
-                <span>Boxes available</span>
-                <strong>{boxCountError.available}</strong>
-              </div>
-              <div className="box-count-modal-row">
-                <span>Boxes selected</span>
-                <strong className="box-count-modal-selected">
-                  {boxCountError.selected}
-                </strong>
-              </div>
-            </div>
-            <p className="box-count-modal-note">
-              Please reduce the number of boxes and review your order to
-              continue.
+            <h4 className="box-count-modal-title">
+              Package Information Mismatch
+            </h4>
+            <p className="package-mismatch-subtitle">
+              The entered package information does not match the available
+              packages for this order. Please review the details and update them
+              to continue.
             </p>
+
+            <div className="package-mismatch-body">
+              <div className="package-mismatch-section">
+                <h5 className="package-mismatch-section-title">
+                  Entered Package Details
+                </h5>
+                <div className="package-mismatch-list">
+                  {mismatchEnteredPackages.map((pkg, index) => {
+                    const size = formatMismatchSize(
+                      [pkg.length || pkg.diameter, pkg.width, pkg.height],
+                      pkg.dimensionUnit
+                    );
+                    const weight = formatMismatchWeight(
+                      pkg.weight,
+                      pkg.weightUnit
+                    );
+                    const isMatched = isEnteredPackageMatched(pkg);
+                    return (
+                      <div
+                        key={pkg.id ?? index}
+                        className="package-mismatch-card package-mismatch-card--entered"
+                      >
+                        <span className="package-mismatch-card-icon">
+                          <i className="bi bi-box-seam"></i>
+                        </span>
+                        <div className="package-mismatch-card-body">
+                          <div className="package-mismatch-card-head">
+                            <span className="package-mismatch-card-title">
+                              {pkg.packageTypeName ||
+                                `Package Type ${index + 1}`}
+                            </span>
+                            {!isMatched && (
+                              <span className="package-mismatch-badge">
+                                Does not match
+                              </span>
+                            )}
+                          </div>
+                          {(size || weight) && (
+                            <p className="package-mismatch-card-meta">
+                              {size && <span>Size: {size}</span>}
+                              {size && weight && (
+                                <span className="package-mismatch-meta-divider">
+                                  |
+                                </span>
+                              )}
+                              {weight && <span>Weight: {weight}</span>}
+                            </p>
+                          )}
+                          <p className="package-mismatch-card-meta">
+                            Quantity: {pkg.numberOfBoxes || 0}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {hasSingleMismatchPackage && (
+                <div className="package-mismatch-tip">
+                  <span className="package-mismatch-tip-icon">
+                    <i className="bi bi-lightbulb-fill"></i>
+                  </span>
+                  <span>
+                    Tip: Check the available package dimensions or weight and
+                    update the details.
+                  </span>
+                </div>
+              )}
+
+              <div className="package-mismatch-section">
+                <h5 className="package-mismatch-section-title">
+                  Available Matching Packages
+                </h5>
+                {mismatchPackagesLoading ? (
+                  <p className="package-mismatch-empty">
+                    Loading available packages...
+                  </p>
+                ) : mismatchAvailablePackages.length > 0 ? (
+                  <div className="package-mismatch-list">
+                    {mismatchAvailablePackages.map((availablePkg, index) => {
+                      const isBarrel = availablePkg.packageType === 'Barrel';
+                      const size = formatMismatchSize(
+                        isBarrel
+                          ? [availablePkg.length, availablePkg.height]
+                          : [
+                              availablePkg.length,
+                              availablePkg.width,
+                              availablePkg.height,
+                            ],
+                        availablePkg.dimensionUnit
+                      );
+                      const weight = formatMismatchWeight(
+                        availablePkg.weight,
+                        availablePkg.weightUnit
+                      );
+                      return (
+                        <div
+                          key={availablePkg.id}
+                          className="package-mismatch-card package-mismatch-card--available"
+                        >
+                          <span className="package-mismatch-card-icon">
+                            <i className="bi bi-box-seam"></i>
+                          </span>
+                          <div className="package-mismatch-card-body">
+                            <div className="package-mismatch-card-head">
+                              <span className="package-mismatch-card-title">
+                                {availablePkg.packageType ||
+                                  availablePkg.packageName ||
+                                  `Package Type ${index + 1}`}
+                              </span>
+                              <span className="package-mismatch-available">
+                                <span className="package-mismatch-available-label">
+                                  Available
+                                </span>
+                                <span className="package-mismatch-available-count">
+                                  {availablePkg.boxCount}
+                                </span>
+                              </span>
+                            </div>
+                            {(size || weight) && (
+                              <p className="package-mismatch-card-meta">
+                                {size && <span>Size: {size}</span>}
+                                {size && weight && (
+                                  <span className="package-mismatch-meta-divider">
+                                    |
+                                  </span>
+                                )}
+                                {weight && <span>Weight: {weight}</span>}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="package-mismatch-empty">
+                    No unassigned packages are available for this order.
+                  </p>
+                )}
+              </div>
+
+              <div className="package-mismatch-section">
+                <h5 className="package-mismatch-section-title">Summary</h5>
+                <div className="package-mismatch-summary">
+                  <div className="package-mismatch-summary-row">
+                    <span className="package-mismatch-summary-label">
+                      <i className="bi bi-box-seam"></i>
+                      Matching packages available
+                    </span>
+                    <strong>{matchingAvailableCount}</strong>
+                  </div>
+                  <div className="package-mismatch-summary-row">
+                    <span className="package-mismatch-summary-label">
+                      <i className="bi bi-briefcase"></i>
+                      Total unassigned packages in order
+                    </span>
+                    <strong>{totalUnassignedCount}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <button
               type="button"
-              className="box-count-modal-action"
-              onClick={() => setBoxCountError(null)}
+              className="box-count-modal-action package-mismatch-action"
+              onClick={handleReviewPackageDetails}
             >
-              Okay
+              Review Package Details
             </button>
           </div>
         </div>

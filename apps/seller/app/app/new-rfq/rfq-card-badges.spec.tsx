@@ -22,13 +22,13 @@ describe('RfqCard — BRD §10 two-badge rule', () => {
         rfq={{
           ...baseRfq,
           isAiRecommended: true,
-          matchScorePercent: 75,
+          matchScorePercent: 90,
           oversellRisk: true,
           recommendationBadge: 'OVERSELL_RISK',
         }}
       />
     );
-    expect(getByText('75% Match')).toBeTruthy();
+    expect(getByText('90% Match')).toBeTruthy();
     expect(getByText('Oversell Risk')).toBeTruthy();
     expect(queryByText('Best Match')).toBeNull();
     expect(queryByText('Stock Fit')).toBeNull();
@@ -60,17 +60,43 @@ describe('RfqCard — BRD §10 two-badge rule', () => {
         rfq={{
           ...baseRfq,
           isAiRecommended: true,
-          matchScorePercent: 80,
+          matchScorePercent: 88,
           oversellRisk: null,
           recommendationBadge: null,
         }}
       />
     );
-    expect(getByText('80% Match')).toBeTruthy();
+    expect(getByText('88% Match')).toBeTruthy();
     expect(queryByText('Oversell Risk')).toBeNull();
     expect(queryByText('Stock Fit')).toBeNull();
     // Only the % Match badge; no secondary badge.
     expect(container.querySelectorAll('.badge').length).toBe(1);
+  });
+
+  it('hides the % Match badge below the 85% display threshold', () => {
+    const { queryByText, getByText } = render(
+      <RfqCard
+        rfq={{
+          ...baseRfq,
+          isAiRecommended: true,
+          matchScorePercent: 75,
+          oversellRisk: true,
+          recommendationBadge: 'OVERSELL_RISK',
+        }}
+      />
+    );
+    expect(queryByText('75% Match')).toBeNull();
+    // The rest of the card is untouched — the risk badge still shows.
+    expect(getByText('Oversell Risk')).toBeTruthy();
+  });
+
+  it('shows the % Match badge exactly at the 85% threshold', () => {
+    const { getByText } = render(
+      <RfqCard
+        rfq={{ ...baseRfq, isAiRecommended: true, matchScorePercent: 85 }}
+      />
+    );
+    expect(getByText('85% Match')).toBeTruthy();
   });
 
   it('ordinary (non-recommended) card keeps status + Viewed badges, no recommendation badge', () => {

@@ -19,6 +19,7 @@ import {
   GENERATE_INVOICE_PDF,
   GET_DOWNLOAD_PO,
 } from 'apps/buyer/graphql/queries';
+import BuyerProfileModal from 'apps/buyer/components/new-rfq/BuyerProfileModal';
 import styles from './transaction-detail.module.css';
 import {
   type DocumentItem,
@@ -43,6 +44,9 @@ type Props = {
 export default function TransactionDetailPage({ params }: Props) {
   const router = useRouter();
   const [downloadingIndex, setDownloadingIndex] = useState(-1);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileUserId, setProfileUserId] = useState<string>('');
+  const [profileUserType, setProfileUserType] = useState<string>('seller');
 
   const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
   const [downloadPo] = useLazyQuery(GET_DOWNLOAD_PO);
@@ -181,7 +185,28 @@ export default function TransactionDetailPage({ params }: Props) {
   };
 
   const handleViewProfile = () => {
-    toast.error('Vendor profile is not available');
+    // Mirrors handleMessageVendor's poType branching — the counterpart on this
+    // order can be a seller, a PPD or a TransX vendor.
+    const idField =
+      poType === 'Ppd'
+        ? 'ppdId'
+        : poType === 'Transx'
+          ? 'transxId'
+          : 'sellerId';
+
+    const vendorId = orderDetails?.[idField];
+
+    if (!vendorId) {
+      toast.error('Vendor profile is not available');
+      return;
+    }
+
+    const vendorType =
+      poType === 'Ppd' ? 'ppd' : poType === 'Transx' ? 'transx' : 'seller';
+
+    setProfileUserId(vendorId);
+    setProfileUserType(vendorType);
+    setIsProfileModalOpen(true);
   };
 
   // ============================================================================
@@ -275,6 +300,11 @@ export default function TransactionDetailPage({ params }: Props) {
               onRaiseDispute={handleRaiseDispute}
               onMessageVendor={handleMessageVendor}
               onViewProfile={handleViewProfile}
+              messageRecipientName={
+                mappedOrder?.vendorName && mappedOrder.vendorName !== 'N/A'
+                  ? mappedOrder.vendorName
+                  : undefined
+              }
             />
             <TransactionInfoPanel
               transactionId={transactionDetail?.id ?? 'N/A'}
@@ -291,6 +321,16 @@ export default function TransactionDetailPage({ params }: Props) {
           isDownloading={downloadingIndex >= 0}
           downloadingIndex={downloadingIndex}
         />
+
+        {/* Vendor Profile Modal */}
+        {isProfileModalOpen && profileUserId && (
+          <BuyerProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+            userId={profileUserId}
+            userType={profileUserType}
+          />
+        )}
       </div>
   );
 }
