@@ -605,8 +605,17 @@ export default function ProductDetailsPage() {
     return `${qty} ${unit}`;
   };
 
-  const daysUntilExpiry = SecondaryProductDetail?.expiresIn;
-  const expiryDate = SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime;
+  // Expiry is derived from productData.attributes.expiryDate, not from the API's expiresIn
+  const attributesExpiryDate =
+    SecondaryProductDetail?.poDetails?.productData?.attributes?.expiryDate;
+  const daysUntilExpiry = (() => {
+    if (!attributesExpiryDate) return null;
+    const expiry = moment(attributesExpiryDate);
+    if (!expiry.isValid()) return null;
+    const diffInDays = expiry.diff(moment(), 'days');
+    return diffInDays > 0 ? diffInDays : 0;
+  })();
+  const expiryDate = attributesExpiryDate || SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime;
   const isExpired = daysUntilExpiry === 0 && expiryDate ? true : false;
   const resolvedLivestockData =
     SecondaryProductDetail?.livestockData ||
@@ -773,6 +782,10 @@ export default function ProductDetailsPage() {
 
     preparationTime = SecondaryProductDetail?.preparationTime || SecondaryProductDetail?.estimatedPreparationTime || 0;
   const price = unitPriceForShipment;
+  const expiresInText =
+    daysUntilExpiry !== null
+      ? `${daysUntilExpiry} ${daysUntilExpiry === 1 ? 'Day' : 'Days'}`
+      : '-';
   const livestockExpiresInText = (() => {
     if (daysUntilExpiry !== null && daysUntilExpiry !== undefined && `${daysUntilExpiry}`.trim() !== '') {
       return `${daysUntilExpiry} ${Number(daysUntilExpiry) === 1 ? 'Day' : 'Days'}`;
@@ -1243,9 +1256,7 @@ export default function ProductDetailsPage() {
                             </div>
                             <div className={styles.detailItem}>
                               <span className={styles.detailLabel}>Expires In</span>
-                              <span className={styles.detailValue}>
-                                {daysUntilExpiry} {daysUntilExpiry === 1 ? 'Day' : 'Days'}
-                              </span>
+                              <span className={styles.detailValue}>{expiresInText}</span>
                             </div>
                           </div>
                         </>

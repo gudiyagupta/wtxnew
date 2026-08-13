@@ -14,6 +14,13 @@ const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick, PoType } = props;
 
+  // Payment type from the order response (getOrder returns it in a few shapes)
+  const paymentType = (() => {
+    const method = order?.paymentMode;
+    if (!method) return 'N/A';
+    return method === 'Online' ? 'Credit/debit card' : method;
+  })();
+
   const isDisabled =
     order?.orderStatus === 'OPEN' ||
     order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
@@ -168,7 +175,7 @@ const NftCardPreview = (props: any) => {
                     )}
                   </div>
                   <div className="mt-3">
-                    <div>Payment Type: Wire Transfer </div>
+                    <div>Payment Type: {paymentType} </div>
                   </div>
                   <div className="mt-3">
                     <button
