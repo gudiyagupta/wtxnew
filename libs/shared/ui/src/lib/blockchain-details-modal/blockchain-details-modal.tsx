@@ -16,6 +16,62 @@ const STATUS_DOT_COLOR: Record<string, string> = {
 const getStatusDotColor = (status: string) =>
   STATUS_DOT_COLOR[status?.toUpperCase().replace(/\s+/g, '_')] || '#F59E0B';
 
+const STATUS_LABEL: Record<string, string> = {
+  OPEN: 'Open',
+  ON_HOLD: 'On Hold',
+  ACCEPTED: 'Accepted',
+  AWAITING_PAYMENT: 'Awaiting Payment',
+  PAYMENT_INITIATED: 'Payment Initiated',
+  PAYMENT_PROCESSING: 'Payment Processing',
+  PAYMENT_VERIFIED: 'Payment Verified',
+  PAYMENT_FAILED: 'Payment Failed',
+  PROCESS: 'Process',
+  PROCESSING: 'Processing',
+  PROCESSING_NOT_STARTED: 'Processing Not Started',
+  COMMISSIONING_STAGE: 'Commissioning Stage',
+  DSR_MINTED: 'DSR Minted',
+  READY_FOR_PICKUP: 'Ready for Pickup',
+  READY_FOR_PICKUP_SELLER: 'Ready for Pickup (Seller)',
+  READY_FOR_PICKUP_BUYER: 'Ready for Pickup (Buyer)',
+  READY_FOR_PICKUP_PPD: 'Ready for Pickup (PPD)',
+  IN_TRANSIT: 'In Transit',
+  IN_TRANSIT_PPD: 'In Transit (PPD)',
+  OUT_FOR_DELIVERY: 'Out for Delivery',
+  DELIVER_TO_PPD: 'Deliver to PPD',
+  DELIVERED_TO_PPD: 'Delivered to PPD',
+  DELIVERED: 'Delivered',
+  RETURNED: 'Returned',
+  CANCELLED: 'Cancelled',
+  CANCELED: 'Cancelled',
+};
+
+const STATUS_ACRONYMS = new Set(['PPD', 'DSR', 'GOX', 'WTX', 'PO', 'ID', 'BSGP', 'BSPG']);
+const STATUS_MINOR_WORDS = new Set(['for', 'to', 'of', 'and', 'in', 'on', 'at', 'by']);
+
+/** Turns raw enum names (READY_FOR_PICKUP_SELLER) into readable text (Ready for Pickup (Seller)). */
+const formatStatusLabel = (status: string) => {
+  const raw = (status || '').trim();
+  if (!raw) return '—';
+
+  const key = raw.toUpperCase().replace(/\s+/g, '_');
+  if (STATUS_LABEL[key]) return STATUS_LABEL[key];
+
+  // Leave already-readable values (no underscores, mixed case) untouched.
+  if (!raw.includes('_') && raw !== raw.toUpperCase()) return raw;
+
+  return raw
+    .split('_')
+    .filter(Boolean)
+    .map((word, idx) => {
+      const upper = word.toUpperCase();
+      if (STATUS_ACRONYMS.has(upper)) return upper;
+      const lower = word.toLowerCase();
+      if (idx > 0 && STATUS_MINOR_WORDS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+};
+
 const formatTxHash = (hash: string) => {
   if (!hash) return '—';
   if (hash.length <= 12) return hash;
@@ -59,6 +115,7 @@ export interface BlockchainApiLog {
 
 interface NormalizedRow {
   status: string;
+  statusLabel: string;
   changedBy: string;
   dateTime: string;
   txHash: string;
@@ -70,6 +127,7 @@ interface NormalizedRow {
 const normalizeApiLogs = (logs: BlockchainApiLog[]): NormalizedRow[] =>
   logs.map((log) => ({
     status: log.orderStatus || '—',
+    statusLabel: formatStatusLabel(log.orderStatus),
     changedBy: log.changedBy || '—',
     dateTime: formatDateTime(log.createdAt),
     txHash: formatTxHash(log.txHash),
@@ -329,7 +387,7 @@ export function BlockchainDetailsModal({
                             flexShrink: 0,
                           }}
                         />
-                        {row.status}
+                        {row.statusLabel}
                       </span>
                     </td>
                     <td
