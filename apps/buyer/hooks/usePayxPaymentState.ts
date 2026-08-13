@@ -5,6 +5,7 @@ import {
   fetchPayxPaymentStatus,
   PayxPaymentStatus,
 } from '../utils/payx-payment-status';
+import { payxError, payxLog } from '../utils/payx-log';
 
 /**
  * The three states the Pay button must be derived from — see §2.3 of the PayX FE
@@ -149,7 +150,7 @@ export const usePayxPaymentState = ({
             lastFullRefreshRef.current = Date.now();
             [, status] = await Promise.all([
               Promise.resolve(refetch?.()).catch((err: any) => {
-                console.error('[payx] detail refetch failed', err);
+                payxError('detail refetch failed', err);
                 return null;
               }),
               fetchPayxPaymentStatus(key, controller.signal),
@@ -255,6 +256,24 @@ export const usePayxPaymentState = ({
     if (!hasResolvedOnce) return 'UNKNOWN';
     return 'CAN_PAY';
   })();
+
+  /**
+   * The one line that answers "why is the Pay button in that state?". Logs only
+   * on a real transition, with the four inputs §2.3 derives from — so a wrong
+   * button is traceable to which input was wrong, not just to the outcome.
+   */
+  const lastLoggedPhaseRef = useRef<PayxPaymentPhase | null>(null);
+  useEffect(() => {
+    if (lastLoggedPhaseRef.current === phase) return;
+    payxLog(`phase ${lastLoggedPhaseRef.current ?? 'none'} -> ${phase}`, {
+      paymentKey,
+      linkedOrderId: linkedOrderId ?? null,
+      rfqStatus: rfqStatus ?? null,
+      isPaid: paymentStatus?.isPaid ?? null,
+      isPending: paymentStatus?.isPending ?? null,
+    });
+    lastLoggedPhaseRef.current = phase;
+  }, [phase, paymentKey, linkedOrderId, rfqStatus, paymentStatus]);
 
   // Trigger 4 (partial) — the accept is asynchronous, so a single fetch on
   // resume can land microseconds before the worker commits. Poll briefly, then

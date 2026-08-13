@@ -28,6 +28,25 @@ export const SOCKET_EVENTS = {
   USER_SUSPENDED: 'userSuspended',
   USER_UNSUSPENDED: 'userUnsuspended',
 };
+
+/**
+ * `orderPurchased` payload contract.
+ *
+ * Match on `event` + `success`, never on the outer `message` string: that text
+ * is kept unchanged only for back-compat and is not part of the contract.
+ *
+ * `paymentStage` is what makes the CRB double-fire legible — the event fires
+ * twice because there are two stages, not because it is redelivered:
+ *   INITIATED — money taken. The actionable one, and the ONLY stage carrying
+ *               `paymentId`, which is what Accept RFQ needs.
+ *   ESCROWED  — advisory settlement confirmation. No `paymentId`; accepting on
+ *               it would send `undefined`.
+ */
+export const PAYX_PURCHASE = {
+  EVENT: 'ORDER_PURCHASED',
+  STAGE_INITIATED: 'INITIATED',
+  STAGE_ESCROWED: 'ESCROWED',
+};
 export const SOCKET_MESSAGE_EVENTS = {
   // Listener
   LIST_CHAT: 'listChat',

@@ -1,4 +1,5 @@
 import Cookies from 'js-cookie';
+import { payxError, payxLog, payxWarn } from './payx-log';
 
 /**
  * `GET /wtx/payment-status?key=<rfqId || orderId>` — the PayX-side answer to
@@ -10,8 +11,29 @@ import Cookies from 'js-cookie';
  * button from session state instead of this call is what leaves a Pay button
  * over a payment that already succeeded.
  *
- * Auth is the same PayX token already used for the socket handshake
- * (`refreshAccessToken`, see utils/socket.tsx) — no new credential, no new client.
+ * ## Host — §1/§2 of the integration contract
+ *
+ * This is served by **PayX** (`wtx-ms-payx`), NOT by the WTX GraphQL host.
+ * buyer-be has no such route and never did — pointing this at the GraphQL host
+ * returns 404, every lookup degrades to "unknown", and the whole cold-start
+ * recovery this module exists for silently does nothing.
+ *
+ * The `/wtx/` prefix means "WTX-related endpoints hosted on PayX" (it sits
+ * beside `/wtx/pending-orders`), not "hosted on WTX". So the base URL is the
+ * same one the PayX socket connects to.
+ *
+ * ## Auth
+ *
+ * PayX PASETO token — the same `refreshAccessToken` used for the socket
+ * handshake (see utils/socket.tsx), not the WTX buyer token. `authorizePASETO`
+ * strips an optional `Bearer ` prefix and verifies the signature, so the bare
+ * token is accepted as-is.
+ *
+ * ## CORS
+ *
+ * PayX allowlists origins explicitly. Dev/stage/prod buyer domains are covered;
+ * running the buyer app on localhost needs `CORS_ADDITIONAL_ORIGINS` set on the
+ * PayX side — that is a PayX env change, not something this client can fix.
  */
 
 export type PayxPaymentStatus = {
@@ -48,10 +70,26 @@ export const buildPayxKey = (rfqId?: string | null, orderId?: string | null) =>
   rfqId || orderId || '';
 
 /**
+ * The PayX API origin. `NEXT_PUBLIC_PAYX_API_URL` exists only so the REST base
+ * can be split from the socket base if the two ever diverge; today they are the
+ * same host and `NEXT_PUBLIC_PAYX_SOCKET_URL` is the one actually set.
+ */
+export const resolvePayxBaseUrl = () =>
+  (
+    process?.env?.NEXT_PUBLIC_PAYX_API_URL ||
+    process?.env?.NEXT_PUBLIC_PAYX_SOCKET_URL ||
+    ''
+  ).replace(/\/+$/, '');
+
+/**
  * Returns `null` when the status could not be read (offline, 401, 5xx). A null
  * result must be treated as "unknown", never as "no payment exists" — falling
  * back to CAN PAY on a failed lookup re-opens the double-payment hole this call
  * exists to close.
+ *
+ * That fail-soft behaviour is also why a wrong base URL is so quiet: a 404 from
+ * the GraphQL host looks identical to "offline". Hence the explicit warning
+ * below rather than a silent null.
  */
 export const fetchPayxPaymentStatus = async (
   key: string,
@@ -59,28 +97,64 @@ export const fetchPayxPaymentStatus = async (
 ): Promise<PayxPaymentStatus | null> => {
   if (!key) return null;
 
-  const baseUrl = process?.env?.NEXT_PUBLIC_PAYX_SOCKET_URL || '';
-  if (!baseUrl) return null;
+  const baseUrl = resolvePayxBaseUrl();
+  if (!baseUrl) {
+    payxWarn(
+      'no PayX base URL configured — set NEXT_PUBLIC_PAYX_SOCKET_URL. ' +
+        'Without it every lookup is UNKNOWN and cold-start recovery cannot work.'
+    );
+    return null;
+  }
 
   const token = Cookies.get('refreshAccessToken');
-  if (!token) return null;
+  if (!token) {
+    payxWarn('no refreshAccessToken cookie — cannot authorise payment-status');
+    return null;
+  }
+
+  payxLog('payment-status ->', { key, baseUrl });
 
   try {
     const response = await fetch(
-      `${baseUrl.replace(/\/+$/, '')}/wtx/payment-status?key=${encodeURIComponent(key)}`,
+      `${baseUrl}/wtx/payment-status?key=${encodeURIComponent(key)}`,
       {
         method: 'GET',
+        // Bare PASETO token. `authorizePASETO` accepts it with or without the
+        // `Bearer ` prefix, so no prefix is the fewest moving parts.
         headers: { Authorization: token },
         signal,
       }
     );
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      // A 404 here almost always means the base URL is pointed at the WTX
+      // GraphQL host instead of PayX — the one misconfiguration that disables
+      // this whole module while looking like a transient failure.
+      if (response.status === 404) {
+        payxWarn(
+          `payment-status 404 from ${baseUrl} — this route is served by PayX, not by the WTX GraphQL host. Check NEXT_PUBLIC_PAYX_SOCKET_URL.`
+        );
+      } else {
+        payxWarn('payment-status failed', { key, status: response.status });
+      }
+      return null;
+    }
 
     const body = await response.json();
-    if (!body?.success || !body?.data) return null;
+    if (!body?.success || !body?.data) {
+      payxWarn('payment-status returned no data', { key, body });
+      return null;
+    }
 
     const data = body.data;
+    payxLog('payment-status <-', {
+      key: data?.key ?? key,
+      status: data?.status ?? null,
+      hasPayment: Boolean(data?.hasPayment),
+      isPending: Boolean(data?.isPending),
+      isPaid: Boolean(data?.isPaid),
+      transactionId: data?.transactionId ?? null,
+    });
     return {
       key: data?.key ?? key,
       hasPayment: Boolean(data?.hasPayment),
@@ -97,7 +171,7 @@ export const fetchPayxPaymentStatus = async (
     };
   } catch (err: any) {
     if (err?.name === 'AbortError') return null;
-    console.error('[payx-payment-status] lookup failed', err);
+    payxError('payment-status lookup failed', err);
     return null;
   }
 };

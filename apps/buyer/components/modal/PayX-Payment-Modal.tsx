@@ -4,6 +4,8 @@ import PaymentFailed from '../../assets/paymentFailed.gif';
 import { RefreshCw, X } from 'lucide-react';
 import paypaymentModal from '../../assets/paypaymentModal.png';
 import styles from './payment-animation.module.css';
+import { resolveAcceptPaymentId } from '../../utils/payx-accept';
+import { payxLog, payxWarn } from '../../utils/payx-log';
 
 export type PayxTerminalState = {
   kind: 'expired' | 'cancelled' | 'declined';
@@ -13,7 +15,12 @@ export type PayxTerminalState = {
 type PaymentModalProps = {
   onClose: () => void;
   payxResponse?: any;
-  acceptOrder?: (transactionId: string) => void;
+  /**
+   * Hands the payment-engine `paymentId` back to the caller. The caller decides
+   * what happens next — call the accept mutation itself, or hand off to the
+   * server-side accept worker. This modal does not know which is in play.
+   */
+  acceptOrder?: (paymentId: string) => void;
   setIsComponentVisible?: (visible: boolean) => void;
   animation?: boolean;
   /**
@@ -101,19 +108,26 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
         }
 
         // 🔥 Start acceptRFQHandler timer BEFORE unmount (safe).
-        // CRB has no plaidTransactionId (engine sends crbLeg1PaymentId); fall back to
-        // paymentId so the CRB rail can create the order. Fire exactly once.
-        const acceptId =
-          payxResponse?.plaidTransactionId ?? payxResponse?.paymentId;
+        // `paymentId` is the payment-engine id Accept RFQ resolves on — not the
+        // PayX transaction `_id`, and not the reference code. See §13.5.
+        const acceptId = resolveAcceptPaymentId(payxResponse);
+        if (!acceptId) {
+          // The purchase landed but carries no usable id — the accept can never
+          // fire, and without this the screen just sits there unexplained.
+          payxWarn('no paymentId on orderPurchased — accept cannot be sent', {
+            paymentId: payxResponse?.paymentId ?? null,
+            plaidTransactionId: payxResponse?.plaidTransactionId ?? null,
+            paymentStage: payxResponse?.paymentStage ?? '(absent)',
+          });
+        }
         if (acceptId && acceptOrder && !acceptFiredRef.current) {
           acceptFiredRef.current = true;
-          setTimeout(
-            () => {
-              console.log('accept called');
-              acceptOrder(acceptId);
-            },
-            animation ? 6000 : 2500
-          );
+          const delay = animation ? 6000 : 2500;
+          payxLog('accept scheduled', { paymentId: acceptId, delayMs: delay });
+          setTimeout(() => {
+            payxLog('accept firing', { paymentId: acceptId });
+            acceptOrder(acceptId);
+          }, delay);
         }
 
         onClose(); // Now unmounts safely after scheduling accept

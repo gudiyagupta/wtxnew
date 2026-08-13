@@ -57,9 +57,14 @@ import BuyerProfileModal from 'apps/buyer/components/new-rfq/BuyerProfileModal';
 // Import animations and utilities
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { PayxSocketListeners, PayxEventHandlers } from 'apps/buyer/utils/SocketData';
+import {
+  bindPayxListeners,
+  emitOrderCreate,
+  PayxEventHandlers,
+} from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
+import { payxLog } from 'apps/buyer/utils/payx-log';
 import { buildPayxKey } from 'apps/buyer/utils/payx-payment-status';
 import type { PayxTerminalState } from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -286,9 +291,21 @@ export default function QuoteDetailPage({
   // can redeliver it, so dedupe the accept per transaction. Within-session guard
   // only — never a source of truth for what the screen shows.
   const handledTransactionsRef = useRef<Set<string>>(new Set());
+  // `orderAccepted` landed — the server-side worker owns this payment's accept.
+  // Blocks the client mutation even if the build flag says otherwise, so a flag
+  // that has drifted out of sync with the backend cannot produce two accepts
+  // (and two purchase orders) for one charge.
+  const serverAcceptedRef = useRef(false);
+  // One `orderCreate` per dialog open, reset when it closes.
+  const payxEmittedRef = useRef(false);
   // Lets the socket handlers and acceptRFQHandler (both declared before the hook
   // below) call refreshPaymentState() without a forward reference.
   const payxRefreshRef = useRef<(() => Promise<void> | void) | null>(null);
+  // Same forward-reference trick: `payxHandlers` is memoised above the success
+  // renderer, so its dependency array cannot name it directly.
+  const showAcceptSuccessRef = useRef<((poId?: string | null) => void) | null>(
+    null
+  );
   const payxRefresh = useCallback(async () => {
     await payxRefreshRef.current?.();
   }, []);
@@ -674,13 +691,11 @@ export default function QuoteDetailPage({
           : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2))
     ),
     toMoneyNumber(platformfeeamount),
+    // `recipientEmail` is left to its default; `trackerCost` is the next
+    // positional argument and is dropped from the payload unless it is > 0.
+    undefined,
+    totalTrackerCost,
   );
-  /**
-   * Every terminal path ends the same way: close the waiting UI, then re-derive
-   * state from the server. The refresh is what puts the Pay button back — never a
-   * manual flag reset, because a flag does not survive a reload and the server
-   * state does.
-   */
   const handlePayxTerminal = useCallback(
     (info: { kind: PayxTerminalState['kind']; reason?: string }) => {
       setPayxTerminal({ kind: info.kind, reason: info.reason });
@@ -693,12 +708,11 @@ export default function QuoteDetailPage({
   const payxHandlers: PayxEventHandlers = useMemo(
     () => ({
       onTerminal: ({ kind, reason }) => handlePayxTerminal({ kind, reason }),
-      /**
-       * The server-side accept worker finished. Bound in phase 4 while it is still
-       * inert (the flag is off, so it never fires) — which is what makes phase 5 a
-       * pure config flip with no app release.
-       */
+      onSettled: () => {
+        payxRefreshRef.current?.();
+      },
       onAccepted: (payload: any) => {
+        serverAcceptedRef.current = true;
         if (payload?.accepted === false) {
           handlePayxTerminal({
             kind: 'declined',
@@ -706,18 +720,7 @@ export default function QuoteDetailPage({
           });
           return;
         }
-        setPAyxOpen(false);
-        setPayxTerminal(null);
-        // `poId` is normalised across all three flows in this payload — use it.
-        if (payload?.poId) setPoIdData(payload.poId);
-        payxSettledRef.current = true;
-        setShowPayButton(false);
-        setShowPaymentSection(false);
-        if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
-          setIsComponentVisible(true);
-          setCardMove(false);
-          setApiSuccess(true);
-        }
+        showAcceptSuccessRef.current?.(payload?.poId);
         payxRefreshRef.current?.();
       },
       onError: (payload: any) => {
@@ -728,34 +731,54 @@ export default function QuoteDetailPage({
     [handlePayxTerminal, sourcing]
   );
 
-  useEffect(() => {
-    if (PayxOpen && QuoteDetail) {
-      // Calculate amount based on tracker cost
-      const amount = totalTrackerCost > 0
-        ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
-        : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2);
+  const payxOrderIds = useMemo(
+    () => ({ rfqId: quoteId, orderId: quoteId }),
+    [quoteId]
+  );
 
-      // Initialize socket listeners.
-      // Charge the buyer the fee-INCLUSIVE total (base + platform fee) shown on the Pay button —
-      // `sendamount` is that value (set by PaymentSection, same value used for extraParams.sendAmount).
-      // Fall back to the base `amount` only if sendamount isn't populated yet.
-      const cleanup = PayxSocketListeners(
-        socket,
-        sourcing === 'TransxRFQ' ? rfqId : quoteId,
-        sourcing === 'TransxRFQ' ? quoteId : rfqId,
-        toMoneyNumber(sendamount || amount),
-        moment(Rfq_Quote_Detail?.createdAt)
-          .local()
-          .format('YYYY-MM-DD')
-          .toString(),
-        PayxExtraBody,
-        setPayxResponse,
-        payxHandlers
-      );
-      // Cleanup listeners on unmount or socket change
-      return cleanup;
+  const payxMatchKeys = useMemo(
+    () => ({ rfqId, orderId: quoteId }),
+    [rfqId, quoteId]
+  );
+
+  useEffect(() => {
+    return bindPayxListeners(
+      socket,
+      payxMatchKeys,
+      setPayxResponse,
+      payxHandlers
+    );
+  }, [socket, payxMatchKeys, payxHandlers]);
+
+  useEffect(() => {
+    if (!PayxOpen || !QuoteDetail) {
+      payxEmittedRef.current = false;
+      return;
     }
-  }, [socket, PayxOpen, sourcing, quoteId, rfqId, payxHandlers]);
+    if (payxEmittedRef.current) return;
+    payxEmittedRef.current = true;
+
+    // Calculate amount based on tracker cost
+    const amount = totalTrackerCost > 0
+      ? (totalTrackerCost + parseFloat(QuoteDetail?.overallPrice || '0')).toFixed(2)
+      : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2);
+
+    // Charge the buyer the fee-INCLUSIVE total (base + platform fee) shown on the Pay button —
+    // `sendamount` is that value (set by PaymentSection, same value used for extraParams.sendAmount).
+    // Fall back to the base `amount` only if sendamount isn't populated yet.
+    emitOrderCreate(socket, {
+      ...payxOrderIds,
+      amount: toMoneyNumber(sendamount || amount),
+      // Full timestamp, not a bare date. `YYYY-MM-DD` alone was being sent,
+      // which is not the datetime the contract specifies.
+      createdAt: moment(Rfq_Quote_Detail?.createdAt)
+        .local()
+        .format('YYYY-MM-DD[T]HH:mm:ss.SSSSSS')
+        .toString(),
+      extraParams: PayxExtraBody,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [PayxOpen, QuoteDetail, payxOrderIds]);
 
   const makeDirectTransferApiCall = async ({
     transactionId,
@@ -847,28 +870,66 @@ export default function QuoteDetailPage({
       setPAyxOpen(false);
       setShowPayButton(false);
       setShowPaymentSection(false);
-      if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
-        if (poId) setPoIdData(poId);
-        setShowRedirectButton(true);
-        setIsComponentVisible(true);
-        setCardMove(false);
-        setApiSuccess(true);
-      } else {
-        window.location.href = '/app/active-order';
-      }
-    },
-    [sourcing]
-  );
 
-  // Accept RFQ Handler
+      if (poId) setPoIdData(poId);
+      setShowRedirectButton(true);
+      setIsComponentVisible(true);
+      setCardMove(false);
+      setApiSuccess(true);
+    },
+    []
+  );
+  // Published for `payxHandlers.onAccepted`, which is memoised further up.
+  showAcceptSuccessRef.current = showAcceptSuccess;
+
+  /**
+   * A PayX payment completed. The client deliberately does NOT accept here.
+   *
+   * The backend performs the accept for Seller, PPD and TransX and reports it
+   * with `orderAccepted`, which `payxHandlers.onAccepted` renders. Calling the
+   * mutation as well would race that worker for a single payment, and a losing
+   * race means two purchase orders against one charge.
+   *
+   * So all this does is stop the Manual Bank Transfer poll from double-settling
+   * and re-read the server. Note the listeners are bound for the whole screen,
+   * not just the dialog, which is what lets a late `orderAccepted` still land.
+   */
+  const handlePayxPaymentComplete = (paymentId: string) => {
+    payxLog('payment complete — accept is owned by the backend worker', {
+      sourcing,
+      quoteId,
+      rfqId,
+      paymentId,
+    });
+    payxSettledRef.current = true;
+    payxRefreshRef.current?.();
+  };
+
+  /**
+   * Accept RFQ — now reached ONLY from the direct / manual bank-transfer rail
+   * (`makeDirectTransferApiCall`). That rail emits no `orderPurchased` and no
+   * `orderAccepted`, so nothing on the backend accepts it and this client still
+   * must. The PayX rail no longer calls this.
+   */
   const acceptRFQHandler = async (paymentId: any) => {
     if (!quoteId) return;
+    // The worker already accepted this payment. Sending ours too would be a
+    // second accept against a single charge.
+    if (serverAcceptedRef.current) {
+      payxLog('accept skipped — server worker already accepted', { paymentId });
+      return;
+    }
 
-    // `orderPurchased` fires twice on CRB and the room broadcast can redeliver it.
-    // Dedupe per transaction so we never send two accepts for one payment.
+    // The ESCROWED half of `orderPurchased` is filtered out at the socket layer,
+    // but a room broadcast can still redeliver INITIATED. Dedupe per payment so
+    // we never send two accepts for one payment.
     const dedupeKey = String(paymentId ?? '');
-    if (dedupeKey && handledTransactionsRef.current.has(dedupeKey)) return;
+    if (dedupeKey && handledTransactionsRef.current.has(dedupeKey)) {
+      payxLog('accept skipped — already sent for this payment', { paymentId });
+      return;
+    }
     if (dedupeKey) handledTransactionsRef.current.add(dedupeKey);
+    payxLog('-> acceptRFQ*', { sourcing, quoteId, rfqId, paymentId });
 
     // The `orderPurchased` socket flow is settling this payment; keep the PayX
     // Manual Bank Transfer poll fallback from also firing for the same order.
@@ -947,6 +1008,8 @@ export default function QuoteDetailPage({
         : sourcing === 'TransxRFQ'
           ? data?.acceptTransxRFQ?.data?.poId || data?.acceptTransxRFQ?.data?.sellerPoId
           : data?.acceptRFQPPD?.poId || data?.acceptRFQPPD?.id;
+
+      payxLog('acceptRFQ* <-', { isSuccess, message, poId: poId ?? null });
 
       // Every branch ends in refreshPaymentState(): the server, not this response,
       // decides what the user sees.
@@ -1239,15 +1302,12 @@ export default function QuoteDetailPage({
    * `GetPlatFormFee` / `FetchPaymentDetails` are deliberately not re-run — they
    * only matter at Pay time and would be wasted latency here.
    */
-  // The key the backend dedupes on, identical to the value sent in `orderCreate`.
-  // GoX/TransX swaps which id lands in which field, so build it the same way here
-  // rather than reaching for `rfqId` alone.
+  // The key the backend dedupes on. Derived from the very ids we emit, so the
+  // two cannot drift: `payment-status` would otherwise look up a key no
+  // transaction was ever stored under and report "no payment" forever.
   const payxPaymentKey = useMemo(
-    () =>
-      sourcing === 'TransxRFQ'
-        ? buildPayxKey(quoteId, rfqId)
-        : buildPayxKey(rfqId, quoteId),
-    [sourcing, quoteId, rfqId]
+    () => buildPayxKey(payxOrderIds.rfqId, payxOrderIds.orderId),
+    [payxOrderIds]
   );
 
   /**
@@ -1309,6 +1369,30 @@ export default function QuoteDetailPage({
   // Publish it for the socket handlers and acceptRFQHandler declared above.
   payxRefreshRef.current = refreshPaymentState;
 
+  /**
+   * Safety net for the waiting dialog, independent of the socket.
+   *
+   * The dialog is normally closed by `orderPurchased`. That event is a room
+   * broadcast — it can be missed, dropped, or (as with the `orderPurchased`
+   * key mismatch) filtered out — and when it is, the dialog used to sit there
+   * until the ~11-minute backstop while `payment-status` already knew the
+   * payment had settled. Two sources of truth disagreeing, with the wrong one
+   * on screen.
+   *
+   * So close on the server's answer too. Any accept scheduled by the modal was
+   * queued on a timer that outlives the unmount, so this does not cancel it.
+   */
+  useEffect(() => {
+    if (!PayxOpen) return;
+    if (payxPhase !== 'ORDER_CREATED') return;
+    payxLog('closing waiting dialog — server reports this payment settled', {
+      paymentKey: payxPaymentKey,
+    });
+    payxSettledRef.current = true;
+    setPAyxOpen(false);
+    setOptionMethod(false);
+  }, [PayxOpen, payxPhase, payxPaymentKey]);
+
   // Trigger 3 — route re-enter. A client-side navigation back onto this screen
   // remounts nothing in Next's app router if only the query string changed, so
   // hook the pathname too rather than relying on mount alone. Throttled: on a
@@ -1330,6 +1414,9 @@ export default function QuoteDetailPage({
   useEffect(() => {
     if (!PayxOpen) return;
     payxSettledRef.current = false;
+    // A new attempt has its own accept. Leaving this set from a previous attempt
+    // would block the client accept on a payment no worker ever saw.
+    serverAcceptedRef.current = false;
     // A decline from a previous attempt must not greet the next one.
     setPayxTerminal(null);
     payxBaselineStatusRef.current = currentOrderStatus;
@@ -2035,8 +2122,8 @@ export default function QuoteDetailPage({
               // whether Pay comes back.
               refreshPaymentState();
             }}
-            acceptOrder={(transactionId: string) =>
-              acceptRFQHandler(transactionId)
+            acceptOrder={(paymentId: string) =>
+              handlePayxPaymentComplete(paymentId)
             }
             setIsComponentVisible={setIsComponentVisible}
             animation={true}
