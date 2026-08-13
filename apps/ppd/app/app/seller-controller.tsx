@@ -13,17 +13,12 @@ import { BELL_ICON } from 'libs/shared/new-rfq/assets';
 import Message from './message';
 import { usePathname, useRouter } from 'next/navigation';
 import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
-import { useMessageSocketHook } from 'apps/ppd/utils/useMessageSocketHook';
-import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
+import { useMessageUnreadCount } from 'apps/ppd/utils/useMessageUnreadCount';
 import { NotificationListener } from 'apps/ppd/utils/notificationSocket';
 import { useNotificationSocketHook } from 'apps/ppd/utils/useNotificationSocketHook';
 import { resolvePpdNotificationType } from 'apps/ppd/utils/notificationType';
 // api
-import {
-  GET_MSG_UNREAD_COUNT,
-  GET_NOTIFICATIONS,
-  GET_USER_DATA,
-} from 'apps/ppd/graphql/queries';
+import { GET_NOTIFICATIONS, GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_PREFERRED_LANGUAGE } from 'apps/ppd/constants/mix_panel_constant';
@@ -56,8 +51,6 @@ const SellerController = () => {
   const client = useApolloClient();
   const [user, setUser] = useState<any>({});
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [languageOptions, setLanguageOptions] = useState<LanguageOption[]>(
     FALLBACK_LANGUAGE_OPTIONS
@@ -72,9 +65,9 @@ const SellerController = () => {
   const languageDropdownRef = useRef<HTMLDivElement | null>(null);
   const userId = Cookies.get('userId')
 
-  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
-    fetchPolicy: 'network-only',
-  });
+  // Badge value comes from the GraphQL count; the socket only triggers a refresh
+  // (the raw `unReadCount` payload is unreliable — see useMessageUnreadCount).
+  const { unreadMessageCount: unreadCount } = useMessageUnreadCount();
 
   const { data: userProfile } = useQuery(GET_USER_DATA, {
     variables: {
@@ -115,29 +108,7 @@ const SellerController = () => {
   const list = notificationData?.listNotifications?.notificationList;
 
 
-  const Messagesocket = useMessageSocketHook(); // Always call the hook
   const notificationSocket = useNotificationSocketHook();
-
-  useEffect(() => {
-    if (
-      pathname !== '/app/message' &&
-      data?.unreadCount?.total !== undefined &&
-      !socketUnreadActive
-    ) {
-      setUnreadCount(data.unreadCount.total);
-    }
-  }, [pathname, data, socketUnreadActive]);
-
-  useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
-    const handleUnreadCount = (count: number) => {
-      setUnreadCount(count);
-      setSocketUnreadActive(true); // Only set true when event is received
-    };
-
-    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
-    return cleanup;
-  }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (!notificationSocket) return;

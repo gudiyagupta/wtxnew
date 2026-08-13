@@ -410,7 +410,17 @@ const Message = () => {
       const response = await getDirectChats({ page, limit: 10, search });
       const transformedChats = (response.items || []).map(transformDirectChatData);
 
-      setDirectChats(transformedChats);
+      // The list API's `lastMessage` can lag behind a message the socket already
+      // delivered, so keep whichever preview is newer — a refresh must never revert
+      // the row to an older message.
+      setDirectChats((prev: any[]) =>
+        transformedChats.map((chat: any) => {
+          const local = prev?.find((p: any) => p?.id === chat?.id);
+          const localAt = new Date(local?.lastMessage?.createdAt || 0).getTime();
+          const apiAt = new Date(chat?.lastMessage?.createdAt || 0).getTime();
+          return localAt > apiAt ? { ...chat, lastMessage: local.lastMessage } : chat;
+        })
+      );
       setDirectChatsTotal(response.total);
       setDirectChatsCurrentPage(page - 1);
     } catch (error) {
@@ -476,8 +486,11 @@ const Message = () => {
           lastMessage: {
             content: { text: newMsg?.content?.text || '' },
             createdAt: newMsg?.createdAt,
-            sender: newMsg?.sender,
+            // The role is what the row reads for the "You:" prefix, and media is what
+            // makes an attachment-only message render as "Attachment" instead of blank.
+            sender: newMsg?.senderRole || newMsg?.sender,
             senderRole: newMsg?.senderRole,
+            media: newMsg?.media || [],
           },
           unreadCount: { ...chat.unreadCount, buyer: newUnreadCount },
         };
@@ -2135,6 +2148,11 @@ const Message = () => {
       let resynced = false;
       const resyncThread = () => {
         if (resynced) return;
+        // Never re-join a chat the user has already left: `joinGroup` is what tells the
+        // server we are viewing this thread, so a late resync (the 700ms safety net
+        // below, or a slow ack) marks later messages read and the counterparty sees
+        // blue ticks for messages we never opened.
+        if (selectedUserIdRef.current !== CreateMessageBody.chatId) return;
         resynced = true;
         if (CreateMessageBody.chatId) {
           Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {

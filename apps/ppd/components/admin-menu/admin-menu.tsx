@@ -4,16 +4,15 @@ import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
-import { GET_MSG_UNREAD_COUNT, GET_USER_DATA } from '../../graphql/queries';
+import { GET_USER_DATA } from '../../graphql/queries';
 import { GET_ORDER_LIST } from '../../graphql/queries/new-rfq';
 import { GET_COMBINED_RFQS } from '../../graphql/queries/rfq';
-import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
+import { useMessageUnreadCount } from '../../utils/useMessageUnreadCount';
 import { useNotificationSocketHook } from '../../utils/useNotificationSocketHook';
 import {
   ChangeRequestCountListener,
   OrderNotificationCountListener,
 } from '../../utils/notificationSocket';
-import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
 import SellerProfileSection from './SellerProfileSection';
 import MenuCategory from './MenuCategory';
 import MenuItem from './MenuItem';
@@ -42,11 +41,11 @@ import {
 export function AdminMenu() {
   const pathname = usePathname();
   const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
-  const [unreadCount, setUnreadCount] = useState(0);
   const [ppdId, setPpdId] = useState<string | null>(null);
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const [ongoingChangeRequestCount, setOngoingChangeRequestCount] = useState(0);
-  const Messagesocket = useMessageSocketHook();
+  // GraphQL count, refreshed on every socket unread event (see useMessageUnreadCount)
+  const { unreadMessageCount } = useMessageUnreadCount();
   const notificationSocket = useNotificationSocketHook();
 
   // Get PPD ID from cookies
@@ -66,11 +65,6 @@ export function AdminMenu() {
     variables: { getUserId: ppdId },
     skip: !ppdId,
     fetchPolicy: 'cache-and-network',
-  });
-
-  // Get unread message count
-  const { data: messageData } = useQuery(GET_MSG_UNREAD_COUNT, {
-    fetchPolicy: 'network-only',
   });
 
   // Get active order unread notification count
@@ -104,13 +98,6 @@ export function AdminMenu() {
     setOngoingChangeRequestCount(Number(count));
   }, [ongoingRfqData]);
 
-  // Update unread message count
-  useEffect(() => {
-    if (messageData?.unreadCount) {
-      setUnreadCount(messageData.unreadCount.total || 0);
-    }
-  }, [messageData]);
-
   // Update active order unread notification count
   useEffect(() => {
     if (activeOrderData?.getOrderHistory) {
@@ -137,13 +124,6 @@ export function AdminMenu() {
     return () => window.removeEventListener('activeOrderUnreadCount', handler);
   }, [isActiveOrderPage]);
 
-  // Listen for real-time message updates
-  useEffect(() => {
-    if (!Messagesocket) return;
-    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
-    return cleanup;
-  }, [Messagesocket]);
-
   // Menu items configuration
   const mainMenuItems = useMemo(() => {
     const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
@@ -152,9 +132,9 @@ export function AdminMenu() {
       { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
       // { name: 'My Catalog', href: '/app/dashboard', icon: MYSTORE_ICON },
       { name: 'Services', href: '/app/services', icon: PRODUCT_ICON },
-      { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
+      { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadMessageCount > 0 ? unreadMessageCount : null },
     ];
-  }, [unreadCount]);
+  }, [unreadMessageCount]);
 
   const rfqItems = useMemo(() => {
     const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
