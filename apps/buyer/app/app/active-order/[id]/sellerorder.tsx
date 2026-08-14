@@ -694,9 +694,10 @@ export default function SellerOrder({
             deliveryAddress={orderData.deliveryAddress?.[0] || null}
             pickupAddress={quoteData.pickUpAddress}
             pickupAddressTitle="Pickup Address"
+            hideDeliveryAddress={rfqType === 'Invited' || quoteData.isLivestockProduct}
             seller={orderData?.seller}
             buyer={orderData?.buyer}
-            farmName={orderData?.farmData?.farmName} 
+            farmName={orderData?.farmData?.farmName}
             poType={poType}
             isLivestockProduct={quoteData.isLivestockProduct}
             livestockDetails={

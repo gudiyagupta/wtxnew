@@ -94,11 +94,13 @@ interface RfqDetailsCardProps {
     __typename?: string;
   };
   sourcing?: string; // 'SellerRFQ' | 'TransxRFQ' | 'PpdrRFQ'
+  isInvited?: boolean;
 }
 
 export default function RfqDetailsCard({
   rfqDetails,
   sourcing,
+  isInvited = false,
 }: RfqDetailsCardProps) {
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const isTransxRFQ = sourcing === 'TransxRFQ';
@@ -115,6 +117,8 @@ export default function RfqDetailsCard({
   })();
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
   const isSellerRFQ = sourcing === 'SellerRFQ';
+  // Invited and Livestock RFQs never collect a delivery address at quotation time.
+  const hideAddressForRule = isInvited || isLivestockShipment;
   const pickupAddress = rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress;
   const deliveryAddress =
     rfqDetails?.deliveryAddress ||
@@ -242,7 +246,7 @@ export default function RfqDetailsCard({
 
   const getDeliveryAddress = () =>
     rfqDetails?.deliveryaddress || rfqDetails?.deliveryAddress;
-  const hasLivestockAddresses = Boolean(getPickupAddress() || getDeliveryAddress());
+  const hasLivestockAddresses = Boolean(getPickupAddress() || (!hideAddressForRule && getDeliveryAddress()));
 
   const getAddressFirmName = (address?: any) =>
     address?.firmName ||
@@ -367,7 +371,7 @@ const price =
   };
 
   const hasPickupAddress = hasAddressValue(pickupAddress);
-  const hasDeliveryAddress = hasAddressValue(deliveryAddress);
+  const hasDeliveryAddress = !hideAddressForRule && hasAddressValue(deliveryAddress);
   const showSellerAddress = isSellerRFQ && (hasPickupAddress || hasDeliveryAddress);
   const showTransxAddresses =
     isTransxRFQ && (hasPickupAddress || hasDeliveryAddress);
@@ -611,7 +615,7 @@ const price =
               </div>
             </div>
 
-            {(getPickupAddress() || getDeliveryAddress()) && (
+            {(getPickupAddress() || (!hideAddressForRule && getDeliveryAddress())) && (
               <div className={styles.livestockAddressSection}>
                 <div className={styles.livestockAddressGrid}>
                   <div className={styles.livestockAddressCard}>
@@ -651,6 +655,7 @@ const price =
                     </div>
                   </div>
 
+                  {!hideAddressForRule && (
                   <div className={styles.livestockAddressCard}>
                     <div className={styles.livestockAddressHeading}>
                       Delivery Address
@@ -687,6 +692,7 @@ const price =
                       </span>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
             )}
