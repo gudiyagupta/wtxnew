@@ -4,15 +4,34 @@ import moment from 'moment';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import ReactCardFlip from 'react-card-flip';
+import QRCode from 'react-qr-code';
+import { useQuery } from '@apollo/client';
+import { getLatestBlockchainExplorerUrl } from '@wtx/shared/ui';
 
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
 import { formattedAddress } from 'apps/buyer/utils/functions';
+import { GET_BLOCKCHAIN_LOGS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 
 const NftCardPreview = (props: any) => {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick, PoType } = props;
+
+  // DSR QR deeplinks to the public blockchain explorer, so anyone holding the
+  // QR (logged in or not) can verify the order on-chain.
+  const { data: blockchainLogsData } = useQuery(GET_BLOCKCHAIN_LOGS, {
+    variables: { orderId: order?.id },
+    skip: !order?.id,
+    fetchPolicy: 'cache-first',
+  });
+
+  const dsrExplorerUrl = getLatestBlockchainExplorerUrl(
+    blockchainLogsData?.getBlockchainLogs?.success
+      ? blockchainLogsData?.getBlockchainLogs?.data
+      : null,
+    order?.nftDetails?.nftHash
+  );
 
   // Payment type from the order response (getOrder returns it in a few shapes)
   const paymentType = (() => {
@@ -92,14 +111,42 @@ const NftCardPreview = (props: any) => {
                         </p>
                       </div>
                       <div className="col-4">
-                        <Image
-                          src={QR}
-                          height={58}
-                          width={58}
-                          alt="qr"
-                          style={{ background: '' }}
-                          onClick={handleQRClick}
-                        />
+                        {dsrExplorerUrl ? (
+                          <div
+                            onClick={handleQRClick}
+                            title="Scan to view this order on the blockchain explorer"
+                            aria-label="Scan to view this order on the blockchain explorer"
+                            style={{
+                              width: 58,
+                              height: 58,
+                              padding: 3,
+                              borderRadius: 6,
+                              background: '#ffffff',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <QRCode
+                              value={dsrExplorerUrl}
+                              level="L"
+                              bgColor="#ffffff"
+                              fgColor="#000000"
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                display: 'block',
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <Image
+                            src={QR}
+                            height={58}
+                            width={58}
+                            alt="qr"
+                            style={{ background: '' }}
+                            onClick={handleQRClick}
+                          />
+                        )}
                       </div>
                     </div>
                   </div>

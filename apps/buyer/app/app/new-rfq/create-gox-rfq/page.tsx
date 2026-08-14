@@ -1629,16 +1629,40 @@ const CreateGoxPage = () => {
       !packages[0].weight &&
       !packages[0].numberOfBoxes;
 
+    // A package the buyer typed in is wrong when its details exist nowhere in
+    // the order's unassigned packages. Picking the correct package of that type
+    // from the modal updates that entry instead of leaving a duplicate behind.
+    const replacedPackageIds = new Set<number>();
+    const takeWrongPackageId = (packageTypeName: string) => {
+      if (firstPackageIsEmpty || mismatchAvailablePackages.length === 0) {
+        return null;
+      }
+      const wrongPackage = packages.find(
+        (pkg) =>
+          !replacedPackageIds.has(pkg.id) &&
+          (pkg.packageTypeName ?? '').toLowerCase() ===
+            (packageTypeName ?? '').toLowerCase() &&
+          !mismatchAvailablePackages.some((availablePkg) =>
+            isSamePackageSpec(pkg, availablePkg)
+          )
+      );
+      if (!wrongPackage) return null;
+      replacedPackageIds.add(wrongPackage.id);
+      return wrongPackage.id;
+    };
+
     // Create new packages from the array
     const startId = firstPackageIsEmpty ? 1 : getNextPackageId(packages);
     const newPackages: Package[] = packagesData.map((pkgData, index) => {
       const matchedType = packageTypes.find(
         (t) => t.name.toLowerCase() === pkgData.packageTypeName.toLowerCase()
       );
+      const packageTypeName = matchedType?.name ?? pkgData.packageTypeName;
+      const wrongPackageId = takeWrongPackageId(packageTypeName);
       return {
-        id: startId + index,
+        id: wrongPackageId ?? startId + index,
         packageTypeId: matchedType?.id ?? '',
-        packageTypeName: matchedType?.name ?? pkgData.packageTypeName,
+        packageTypeName,
         dimensionUnit: pkgData.dimensionUnit,
         length: pkgData.length,
         width: pkgData.width,
@@ -1654,8 +1678,28 @@ const CreateGoxPage = () => {
       // Replace the empty initial package with the new packages
       setPackages(newPackages);
     } else {
-      // Append the new packages to the existing list
-      setPackages([...packages, ...newPackages]);
+      // Update the wrong entries in place and append the remaining ones
+      const replacementById = new Map(
+        newPackages
+          .filter((pkg) => replacedPackageIds.has(pkg.id))
+          .map((pkg) => [pkg.id, pkg])
+      );
+      setPackages([
+        ...packages.map((pkg) => replacementById.get(pkg.id) ?? pkg),
+        ...newPackages.filter((pkg) => !replacedPackageIds.has(pkg.id)),
+      ]);
+      // Drop the validation errors left on the entries that were just replaced
+      if (replacedPackageIds.size > 0) {
+        setPackageErrors((prev) => {
+          const updated = { ...prev };
+          packages.forEach((pkg, index) => {
+            if (replacedPackageIds.has(pkg.id)) {
+              delete updated[index];
+            }
+          });
+          return updated;
+        });
+      }
     }
     toast.success(`${packagesData.length} package(s) added from Required Packages`);
   };
@@ -1726,11 +1770,22 @@ const CreateGoxPage = () => {
     return null;
   };
 
-  const isBoxCountExceededMessage = (message?: string | null) => {
+  // The backend rejects the RFQ with a different wording for every way the
+  // entered packages can differ from the order's unassigned packages - wrong
+  // dimensions, wrong weight, wrong package type, or more boxes/bags/barrels
+  // than are left to assign. All of them belong in the Package Information
+  // Mismatch modal, so the message is matched on the package wording it carries
+  // instead of one fixed sentence. Anything else keeps its own error toast.
+  const isPackageMismatchMessage = (message?: string | null) => {
     if (!message) return false;
     const normalized = message.toLowerCase();
-    return (
-      normalized.includes('box count') && normalized.includes('remaining boxes')
+    const mentionsPackages =
+      /(package|item|box|bag|barrel|container|dimension|measurementunit|weight|quantity)/.test(
+        normalized
+      );
+    if (!mentionsPackages) return false;
+    return /(match|mismatch|available|remaining|exceed|left to assign|unassigned|not enough|insufficient|cannot find|can not find|can't find)/.test(
+      normalized
     );
   };
 
@@ -1845,11 +1900,12 @@ const CreateGoxPage = () => {
   };
 
   // Unassigned packages of the order, from the same API the Required Packages
-  // modal uses. Only fetched while the mismatch modal is open.
+  // modal uses. Kept loaded so a buyer entered package can be told apart from a
+  // wrong one, both for the mismatch modal and for the Required Packages picker.
   const {
     data: mismatchPackagesResponse,
     loading: mismatchPackagesLoading,
-  } = useOrderPackageAssignments(boxCountError ? ppdPoId : null);
+  } = useOrderPackageAssignments(ppdPoId);
 
   const mismatchAvailablePackages =
     mismatchPackagesResponse?.data?.packagesLeftToAssign ?? [];
@@ -2195,7 +2251,7 @@ const CreateGoxPage = () => {
         window.location.href = '/app/new-rfq';
       } else {
         const errorMessage = data?.createTransxRFQ?.message;
-        if (isBoxCountExceededMessage(errorMessage)) {
+        if (isPackageMismatchMessage(errorMessage)) {
           showBoxCountExceededModal();
           return;
         }
@@ -2205,7 +2261,7 @@ const CreateGoxPage = () => {
       console.error('Error creating RFQ:', error);
       const errorMessage =
         getMutationErrorMessage(error) || 'Failed to create RFQ';
-      if (isBoxCountExceededMessage(errorMessage)) {
+      if (isPackageMismatchMessage(errorMessage)) {
         showBoxCountExceededModal();
         return;
       }
