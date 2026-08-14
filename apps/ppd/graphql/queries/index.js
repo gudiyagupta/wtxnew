@@ -2035,12 +2035,17 @@ export const GET_ORDER_DOCUMENTS_LIST = gql`
   }
 `;
 // query - switch to seller profile
+// generateAuthToken is the one-time exchange code (5 min TTL, dies on first
+// use), never a JWT. userId is the id of the seller profile the code was
+// written to and has to be handed back on the seller side. platform no longer
+// changes the response but the BE still accepts it.
 export const SWITCH_TO_SELLER_ACTION = gql`
   mutation SwitchToSellerProfile {
-    switchToSellerProfile {
+    switchToSellerProfile(platform: "Web") {
       success
       message
       generateAuthToken
+      userId
     }
   }
 `;
