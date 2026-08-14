@@ -1,7 +1,6 @@
 'use client';
 // third party imports
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -44,7 +43,6 @@ import OrderStatusBanner from 'apps/seller/components/message/order-status-banne
 import GroupDetailsModal from 'apps/seller/components/message/group-details-modal';
 import GroupsSidebar from 'apps/seller/components/message/groups-sidebar';
 // api
-import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
 // css
 import './index.css';
 import Cookies from 'js-cookie';
@@ -242,22 +240,6 @@ const Message = () => {
     if (groupDetails) return { poId: groupDetails.mainPoId || selectedUser.mainPOId || '', projectTitle: groupDetails.projectTitle || selectedUser.projectTitle || '' };
     return { poId: selectedUser.mainPOId || '', projectTitle: selectedUser.projectTitle || '' };
   };
-
-  // api - mention PO
-  const { data: poData } = useQuery(MENTION_PO, {
-    variables: {
-      chatId: selectedUser?.id,
-    },
-    skip: !selectedUser?.id,
-  });
-
-  // api - mention RFQ
-  const { data: rfqdata } = useQuery(MENTION_RFQ, {
-    variables: {
-      chatId: selectedUser?.id,
-    },
-    skip: !selectedUser?.id,
-  });
 
   const fetchGroupsTabData = useCallback(async () => {
     setLoadingGroups(true);
@@ -1652,7 +1634,6 @@ const Message = () => {
                             chatContainerRef={chatContainerRef}
                             setSearchMessageList={setSearchMessageList}
                             SetStartDate={SetStartDate}
-                            rfqdata={rfqdata}
                             router={router}
                             messageLoading={messsageLoading}
                             setReplyToMessage={setReplyToMessage}
@@ -1710,7 +1691,7 @@ const Message = () => {
         {/* mention RFQ */}
         {openRFD && (
           <RFDMessageModal
-            data={rfqdata}
+            chatId={selectedUser?.id}
             setMentionedRfqList={setMentionedRfqList}
             mentionedRfqList={mentionedRfqList}
             onClose={() => setOpenRFD(false)}
@@ -1722,7 +1703,7 @@ const Message = () => {
           <OrderMessageModal
             mentionedPoList={mentionedPoList}
             setMentionedPoList={setMentionedPoList}
-            data={poData}
+            chatId={selectedUser?.id}
             onClose={() => setOpenMessageOrder(false)}
           />
         )}

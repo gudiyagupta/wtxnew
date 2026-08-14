@@ -10,7 +10,7 @@ import 'apps/buyer/components/message/chat-sidebar.css';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 
-import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries';
+import { MENTION_RFQ } from '../../../graphql/queries';
 import { BlockedUserBanner } from '@wtx/shared/ui';
 import { formatDate } from 'apps/buyer/utils/functions';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
@@ -376,12 +376,8 @@ const Message = () => {
     name: string;
     index: number;
   } | null>(null);
-  const { data: poData } = useQuery(MENTION_PO, {
-    variables: {
-      chatId: selectedUser?.id,
-    },
-    skip: !selectedUser?.id,
-  });
+  // The mention modals fetch their own paginated lists; this one stays because
+  // chat-message needs the full RFQ list to resolve quoteId on redirection.
   const { data: rfqdata } = useQuery(MENTION_RFQ, {
     variables: {
       chatId: selectedUser?.id,
@@ -2577,7 +2573,7 @@ const Message = () => {
 
         {openRFD && (
           <RFDMessageModal
-            data={rfqdata}
+            chatId={selectedUser?.id}
             setMentionedRfqList={setMentionedRfqList}
             mentionedRfqList={mentionedRfqList}
             onClose={() => setOpenRFD(false)}
@@ -2587,7 +2583,7 @@ const Message = () => {
           <OrderMessageModal
             mentionedPoList={mentionedPoList}
             setMentionedPoList={setMentionedPoList}
-            data={poData}
+            chatId={selectedUser?.id}
             onClose={() => setOpenMessageOrder(false)}
           />
         )}

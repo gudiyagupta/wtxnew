@@ -1740,23 +1740,37 @@ export const GET_MESSAGES = gql`
     }
   }
 `;
+// Paginated - consumed only by the mention (Orders) modal in the message screen.
 export const MENTION_PO = gql`
-  query MentionPO($chatId: String!) {
-    mentionPO(chatId: $chatId) {
+  query MentionPO($chatId: String!, $skip: Int, $limit: Int) {
+    mentionPO(chatId: $chatId, skip: $skip, limit: $limit) {
       items {
         id
         productImage
         productName
         quantity
         unit
-        poType
         rfqType
+        poType
+        rfqId
       }
       message
       success
+      pagination {
+        total
+        limit
+        skip
+        pages
+        lastEvaluatedKey
+        totalCount
+        hasMore
+      }
     }
   }
 `;
+// Un-paginated. chat-message.tsx still needs the whole list to resolve a mentioned
+// RFQ on redirection, so this one must stay as-is - the modal uses
+// MENTION_RFQ_LIST below instead.
 export const MENTION_RFQ = gql`
   query MentionRFQ($chatId: String!) {
     mentionRFQ(chatId: $chatId) {
@@ -1771,6 +1785,34 @@ export const MENTION_RFQ = gql`
       }
       success
       message
+    }
+  }
+`;
+// Paginated - consumed only by the mention (RFQ) modal in the message screen.
+export const MENTION_RFQ_LIST = gql`
+  query MentionRFQList($chatId: String!, $skip: Int, $limit: Int) {
+    mentionRFQ(chatId: $chatId, skip: $skip, limit: $limit) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        rfqType
+        poType
+        rfqId
+      }
+      success
+      message
+      pagination {
+        total
+        limit
+        skip
+        pages
+        lastEvaluatedKey
+        totalCount
+        hasMore
+      }
     }
   }
 `;

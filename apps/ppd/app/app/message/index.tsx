@@ -1,7 +1,6 @@
 'use client';
 import './message.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
@@ -9,7 +8,6 @@ import { useRouter } from 'next/navigation';
 import { formatDate } from 'apps/ppd/utils';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
-import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
 import { BlockedUserBanner } from '@wtx/shared/ui';
 import 'yet-another-react-lightbox/styles.css';
 import {
@@ -187,19 +185,6 @@ const Message = () => {
       ),
     [groupsTabData]
   );
-
-  const { data: poData } = useQuery(MENTION_PO, {
-    variables: {
-      chatId: selectedUser?.id,
-    },
-    skip: selectedUser === null || !selectedUser?.id,
-  });
-  const { data: rfqdata } = useQuery(MENTION_RFQ, {
-    variables: {
-      chatId: selectedUser?.id,
-    },
-    skip: selectedUser === null || !selectedUser?.id,
-  });
 
   useEffect(() => {
     if (activeTab === 'groups' && !loadingGroups) {
@@ -1436,7 +1421,6 @@ const Message = () => {
                             chatContainerRef={chatContainerRef}
                             setSearchMessageList={setSearchMessageList}
                             SetStartDate={SetStartDate}
-                            rfqdata={rfqdata}
                             router={router}
                             messageLoading={messsageLoading}
                             setReplyToMessage={setReplyToMessage}
@@ -1485,7 +1469,7 @@ const Message = () => {
 
             {openRFD && (
               <RFDMessageModal
-                data={rfqdata}
+                chatId={selectedUser?.id}
                 setMentionedRfqList={setMentionedRfqList}
                 mentionedRfqList={mentionedRfqList}
                 onClose={() => setOpenRFD(false)}
@@ -1495,7 +1479,7 @@ const Message = () => {
               <OrderMessageModal
                 mentionedPoList={mentionedPoList}
                 setMentionedPoList={setMentionedPoList}
-                data={poData}
+                chatId={selectedUser?.id}
                 onClose={() => setOpenMessageOrder(false)}
               />
             )}
