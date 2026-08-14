@@ -5,7 +5,9 @@ import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import { Store } from 'lucide-react';
 
+import styles from './switch-account.module.css';
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/seller/graphql/mutation/auth';
 import { CREATE_PUSH_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
@@ -142,26 +144,39 @@ const SwitchToSeller = () => {
       {fcmCalled && <FcmTokenComp />}
 
       <div
-        className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
-        style={{ margin: '40px 20px' }}
+        className={`${styles.card} z-index-100`}
+        role="status"
+        aria-live="polite"
       >
-        <div className="text-center p-4">
+        <div className={styles.iconWrap}>
+          {/* the rings read as "working" - a blocked account is not working on
+              anything, so the badge sits still */}
+          {!blockedMessage && (
+            <>
+              <span className={styles.pulse} aria-hidden="true" />
+              <span className={styles.pulse} aria-hidden="true" />
+              <span className={styles.pulse} aria-hidden="true" />
+            </>
+          )}
+          <span className={styles.iconBadge}>
+            <Store size={28} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+        </div>
+        <div>
           {blockedMessage ? (
             <>
-              <h2>{blockedMessage}</h2>
-              <a className="auth-footer-link" href="/login">
-                Back to Log In
-              </a>
+              <p className={styles.title}>{blockedMessage}</p>
+              <p className={styles.subtitle}>
+                <a className="auth-footer-link" href="/login">
+                  Back to Log In
+                </a>
+              </p>
             </>
           ) : (
-            <h2>
-              <span
-                className="spinner-border loader-btn"
-                role="status"
-                aria-hidden="true"
-              ></span>{' '}
-              Switching to Seller, please wait...
-            </h2>
+            <>
+              <p className={styles.title}>Switching to Seller</p>
+              <p className={styles.subtitle}>Hold tight, almost there</p>
+            </>
           )}
         </div>
       </div>
