@@ -1,5 +1,12 @@
 .page {
-  min-height: calc(100vh - 140px);
+  /* AppTopBanner is the only thing above <main> on this route and it renders
+     null off mobile, so there is no page chrome to subtract here. The project
+     has no universal border-box reset (styles/index.css only sets it per
+     class), hence the explicit box-sizing — without it the 48px of vertical
+     padding pushes the fill past the fold. */
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh; /* mobile URL bars shrink the visual viewport */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +63,7 @@
   align-items: center;
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -116,8 +123,7 @@
   justify-content: center;
 }
 
-.primaryBtn,
-.secondaryBtn {
+.primaryBtn {
   height: 44px;
   padding: 0 22px;
   border-radius: 8px;
@@ -129,9 +135,6 @@
   gap: 8px;
   text-decoration: none;
   cursor: pointer;
-}
-
-.primaryBtn {
   background: #183b59;
   color: #ffffff;
   border: 1px solid #183b59;
@@ -146,17 +149,6 @@
   background: #183b59a2;
   border-color: #183b59a2;
   cursor: not-allowed;
-}
-
-.secondaryBtn {
-  background: #ffffff;
-  color: #344054;
-  border: 1px solid #d0d5dd;
-}
-
-.secondaryBtn:hover {
-  background: #f9fafb;
-  color: #344054;
 }
 
 .spinner {
@@ -195,8 +187,7 @@
     flex-direction: column;
   }
 
-  .primaryBtn,
-  .secondaryBtn {
+  .primaryBtn {
     width: 100%;
   }
 

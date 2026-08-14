@@ -4,19 +4,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
-import { AlertTriangle, CheckCircle2, Clock, RotateCcw, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucide-react';
 // api
 import { GET_KYC_STATUS } from 'apps/seller/graphql/queries/kyc-status';
-import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 // custom
-import { handleRequestKyc } from 'apps/seller/utils/functions';
 import { buildKycView, KycTone } from 'apps/seller/utils/kyc-status';
 import styles from './kyc-status.module.css';
 
 /** Sellers onboard as businesses, so Shufti runs the KYB journey for them. */
 const VERIFICATION_LABEL = 'KYB';
+
+/** Named in the copy so the user knows which app to head back to. */
+const APP_NAME = 'Seller';
 
 /**
  * Shufti redirects the browser back here as soon as the user leaves the hosted
@@ -53,9 +54,17 @@ const KycStatusClient = () => {
 
   const kyc = data?.getSellerDetailsById?.data?.kyc;
   const view = useMemo(
-    () => buildKycView(kyc?.status, VERIFICATION_LABEL, polls >= MAX_POLLS),
+    () =>
+      buildKycView(
+        kyc?.status,
+        VERIFICATION_LABEL,
+        APP_NAME,
+        polls >= MAX_POLLS
+      ),
     [kyc?.status, polls]
   );
+
+  const isPolling = !view.isSettled && polls < MAX_POLLS;
 
   // Re-arms itself off `polls`, so each tick schedules exactly one refetch and
   // the whole loop stops the moment Shufti settles or we hit MAX_POLLS.
@@ -70,16 +79,8 @@ const KycStatusClient = () => {
     return () => clearTimeout(timer);
   }, [userId, view.isSettled, polls, refetch]);
 
-  const [requestKyc, { loading: requestingKyc }] = useMutation(REQUEST_KYC);
-
-  // Opens a fresh Shufti journey in a new tab and restarts our polling, so this
-  // page keeps working as the status screen for the retry too.
-  const startVerificationAgain = useCallback(async () => {
-    await handleRequestKyc(requestKyc);
-    setPolls(0);
-    refetch().catch(() => undefined);
-  }, [requestKyc, refetch]);
-
+  // Resetting the counter re-arms the poll loop above, so one press buys another
+  // ~40s of automatic updates rather than a single lonely request.
   const refreshNow = useCallback(() => {
     setPolls(0);
     refetch().catch(() => undefined);
@@ -138,37 +139,20 @@ const KycStatusClient = () => {
         <h1 className={styles.title}>{view.title}</h1>
         <p className={styles.message}>{view.message}</p>
 
-        <div className={styles.actions}>
-          {view.canRetry && (
+        {/* Once Shufti has decided, a refetch cannot change the answer — so the
+            only button on the page disappears with the last unsettled state. */}
+        {!view.isSettled && (
+          <div className={styles.actions}>
             <button
               type="button"
               className={styles.primaryBtn}
-              onClick={startVerificationAgain}
-              disabled={requestingKyc}
-            >
-              <RotateCcw size={16} />
-              {requestingKyc ? 'Starting...' : 'Start verification again'}
-            </button>
-          )}
-
-          <Link
-            href="/app/dashboard"
-            className={view.canRetry ? styles.secondaryBtn : styles.primaryBtn}
-          >
-            Go to dashboard
-          </Link>
-
-          {!view.isSettled && polls >= MAX_POLLS && (
-            <button
-              type="button"
-              className={styles.secondaryBtn}
               onClick={refreshNow}
               disabled={loading}
             >
               {loading ? 'Refreshing...' : 'Refresh status'}
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {reference && (
           <div className={styles.meta}>
@@ -185,11 +169,13 @@ const KycStatusClient = () => {
           </div>
         )}
 
-        {!view.isSettled && polls < MAX_POLLS && (
-          <p className={styles.pollNote}>
-            This page updates on its own — no need to reload.
-          </p>
-        )}
+        {/* Shufti opens its journey in its own tab, so this page is the last
+            thing left in that tab — there is nowhere in-app to send the user. */}
+        <p className={styles.pollNote}>
+          {isPolling
+            ? 'This page updates on its own — no need to reload.'
+            : `You can safely close this tab and carry on in the ${APP_NAME} app.`}
+        </p>
       </div>
     </div>
   );

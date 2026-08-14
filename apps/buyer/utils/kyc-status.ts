@@ -26,14 +26,12 @@ export type KycTone = 'success' | 'danger' | 'warning' | 'info';
 export type KycView = {
   outcome: KycOutcome;
   tone: KycTone;
-  /** Short badge text, e.g. "Verified". */
+  /** Short badge text in Shufti's own vocabulary, e.g. "Accepted". */
   badge: string;
   title: string;
   message: string;
   /** Shufti has reached a decision — stop polling. */
   isSettled: boolean;
-  /** Offer the "start verification again" button. */
-  canRetry: boolean;
 };
 
 /**
@@ -73,14 +71,21 @@ export const isSettledOutcome = (outcome: KycOutcome): boolean =>
   outcome === 'cancelled';
 
 /**
+ * Restarting a check belongs in the app the user came from, not on a status
+ * screen, so the copy points them back there instead of offering a retry of
+ * its own.
+ *
  * @param status  `kyc.status` straight off the user record.
  * @param label   'KYC' or 'KYB' — the check this app puts its users through.
+ * @param appName  'Buyer', 'Seller' or 'PPD' — the app this page belongs to,
+ *                 named in the copy so users know where to pick things up.
  * @param waitedOut  We stopped polling without a decision, so soften the copy
  *                   from "checking..." to "still under review".
  */
 export const buildKycView = (
   status: string | null | undefined,
   label: string,
+  appName: string,
   waitedOut: boolean
 ): KycView => {
   const outcome = resolveKycOutcome(status);
@@ -90,22 +95,20 @@ export const buildKycView = (
       return {
         outcome,
         tone: 'success',
-        badge: 'Verified',
+        badge: 'Accepted',
         title: `${label} verification successful`,
         message: `Your documents cleared our verification partner. Your account is verified and full access is unlocked.`,
         isSettled: true,
-        canRetry: false,
       };
 
     case 'declined':
       return {
         outcome,
         tone: 'danger',
-        badge: 'Declined',
+        badge: 'Rejected',
         title: `${label} verification declined`,
-        message: `Our verification partner could not approve the documents you submitted. Start a new ${label} check with clear, in-date documents, or contact support if you think this is a mistake.`,
+        message: `Our verification partner could not approve the documents you submitted. Start a new ${label} check from the ${appName} app with clear, in-date documents, or contact support if you think this is a mistake.`,
         isSettled: true,
-        canRetry: true,
       };
 
     case 'expired':
@@ -114,9 +117,8 @@ export const buildKycView = (
         tone: 'warning',
         badge: 'Expired',
         title: `${label} verification session expired`,
-        message: `The verification link timed out before it was completed. Nothing was saved — you can start a fresh ${label} check whenever you are ready.`,
+        message: `The verification link timed out before it was completed. Nothing was saved — you can start a fresh ${label} check from the ${appName} app whenever you are ready.`,
         isSettled: true,
-        canRetry: true,
       };
 
     case 'cancelled':
@@ -125,11 +127,13 @@ export const buildKycView = (
         tone: 'warning',
         badge: 'Cancelled',
         title: `${label} verification cancelled`,
-        message: `The verification was closed before it finished, so no result was recorded. You can start the ${label} check again at any time.`,
+        message: `The verification was closed before it finished, so no result was recorded. You can start the ${label} check again from the ${appName} app at any time.`,
         isSettled: true,
-        canRetry: true,
       };
 
+    // An unrecognised status before the poll window closes is far more likely to
+    // be a webhook still in flight than a real verdict, so it reads as pending
+    // and only becomes "Not confirmed" once we have genuinely given up waiting.
     case 'unknown':
       return waitedOut
         ? {
@@ -137,18 +141,16 @@ export const buildKycView = (
             tone: 'warning',
             badge: 'Not confirmed',
             title: `We could not confirm your ${label} status`,
-            message: `We did not get a verification result back for your account. Refresh this page in a few minutes, or start the ${label} check again if you never reached the end of it.`,
+            message: `We did not get a verification result back for your account. Refresh in a few minutes, or start the ${label} check again from the ${appName} app if you never reached the end of it.`,
             isSettled: false,
-            canRetry: true,
           }
         : {
             outcome,
             tone: 'info',
-            badge: 'Checking',
+            badge: 'Pending',
             title: `Checking your ${label} verification`,
             message: `We are fetching your verification result. This only takes a moment.`,
             isSettled: false,
-            canRetry: false,
           };
 
     case 'processing':
@@ -157,20 +159,18 @@ export const buildKycView = (
         ? {
             outcome: 'processing',
             tone: 'info',
-            badge: 'In review',
+            badge: 'Pending',
             title: `Your ${label} verification is still under review`,
-            message: `Our verification partner has not returned a final decision yet. This usually finishes within a few minutes — refresh this page, or carry on and we will notify you once it is done.`,
+            message: `Our verification partner has not returned a final decision yet. This usually finishes within a few minutes — refresh to check again, or carry on in the ${appName} app and we will notify you once it is done.`,
             isSettled: false,
-            canRetry: false,
           }
         : {
             outcome: 'processing',
             tone: 'info',
-            badge: 'Checking',
+            badge: 'Pending',
             title: `Checking your ${label} verification`,
             message: `We are waiting for the verification result to reach us. This only takes a moment.`,
             isSettled: false,
-            canRetry: false,
           };
   }
 };
