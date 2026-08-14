@@ -133,6 +133,10 @@ export function TradeDocumentsSection({
   /* Only render when status qualifies (skip gate when forceVisible) */
   if (!forceVisible && TRADE_DOC_PRE_ON_HOLD_STATUSES.includes(orderStatus)) return null;
 
+  /* Once no further uploads are possible (order delivered/cancelled/disputed),
+     don't show an empty section with nothing but a disabled upload button. */
+  if (documents.length === 0 && isUploadLockedStatus) return null;
+
   const handleUpload = async (payload: UploadTradeDocumentPayload) => {
     if (onUpload) await onUpload({ ...payload, orderType });
   };

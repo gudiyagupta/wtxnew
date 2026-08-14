@@ -1903,6 +1903,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 }
               : undefined
           }
+          hideDeliveryAddress={rfqType === 'Invited' || isLivestockProduct}
           hideIntegrityTrackerRow={isLivestockProduct}
           formatDate={formatDate}
           onViewProfile={() => {
@@ -1929,6 +1930,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               trackerData={quoteData.trackerData}
               pickupAddress={quoteData.pickUpAddress}
               deliveryAddress={orderData?.deliveryAddress?.[0] || null}
+              hideDeliveryAddress={rfqType === 'Invited' || isLivestockProduct}
               farmName={orderData?.farmData?.farmName}
               poType={orderData?.poType}
               seller={orderData?.seller}

@@ -190,10 +190,10 @@ export const RfqCard = ({
             <div>
               {rfq.rfqStatus === 'Ongoing_Discussion' &&
                 rfq.status === 'active' &&
-                rfq.pendingActions !== undefined &&
-                rfq.pendingActions > 0 && (
+                rfq.metrics?.quotations !== undefined &&
+                rfq.metrics.quotations > 0 && (
                   <span className={styles.notificationBadge}>
-                    {rfq?.pendingActions}
+                    {rfq.metrics.quotations}
                   </span>
                 )}
             </div>

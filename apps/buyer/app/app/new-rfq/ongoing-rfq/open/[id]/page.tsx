@@ -1714,7 +1714,7 @@ export default function QuoteDetailPage({
           }
 
 
-          <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} />
+          <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} isInvited={type === 'invited'} />
         </motion.div>
       </div >
 

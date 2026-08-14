@@ -424,6 +424,7 @@ interface RFQDetailsSectionProps {
   };
   sourcing?: string;
   className?: string;
+  isInvited?: boolean;
 }
 
 // Helper function to format pickup address as: "<addressLine1> <addressLine2 or city>"
@@ -466,6 +467,7 @@ export default function RFQDetailsSection({
   quoteData,
   sourcing,
   className = '',
+  isInvited = false,
 }: RFQDetailsSectionProps) {
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdRFQ = sourcing === 'PpdrRFQ';
@@ -555,6 +557,8 @@ export default function RFQDetailsSection({
     livestockTransportDetails,
     productSummary,
   ]);
+  // Invited and Livestock RFQs never collect a delivery address at quotation time.
+  const hideAddressForRule = isInvited || isLivestockProduct;
   const formatLivestockTransportType = (value?: string | null) => {
     const normalized = String(value || '')
       .trim()
@@ -965,7 +969,7 @@ export default function RFQDetailsSection({
                   </div>
                 )}
 
-                {isTransxRFQ && (
+                {isTransxRFQ && !hideAddressForRule && (
                   <div className={styles.detailsSubSection}>
                     <div className={styles.subSectionHeader}>
                       <div className={styles.subSectionTitle}>Delivery Location</div>

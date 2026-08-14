@@ -1339,6 +1339,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         businessAddress={businessDetails?.address?.[0]}
                         showpreferredVendorLocation={false}
                         hideIntegrityTrackerRow={isLivestockProduct}
+                        hideDeliveryAddress
+
                         onViewProfile={() => {
                           const buyerId =
                             matchedItem?.buyerId ||

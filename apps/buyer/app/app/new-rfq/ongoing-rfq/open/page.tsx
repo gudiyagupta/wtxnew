@@ -508,6 +508,7 @@ export default function OpenRfqPage() {
                   rfqDetails?.address || rfqDetails?.deliveryAddress,
               }}
               sourcing={sourcing}
+              isInvited={type === 'invited'}
             />
 
             {/* Search and Filter Toolbar */}

@@ -595,6 +595,7 @@ export default function RFQDetailPage() {
             productUnitPrice: rfqDetails?.expectedPrice != null ? Number(rfqDetails.expectedPrice) : undefined,
           }}
           sourcing={typename}
+          isInvited={type === 'invited'}
         />
 
       </motion.div>
