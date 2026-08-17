@@ -317,17 +317,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1200;
+  z-index: 1000002;
   padding: 24px;
+  overflow-y: auto;
 }
 
 .wrapper :global(.address-modal-content) {
   width: min(960px, 100%);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
   border-radius: 14px;
   background: #ffffff;
   border: 1px solid #dbe1ea;
   overflow: hidden;
 }
+
 
 .wrapper :global(.address-modal-header) {
   display: flex;
@@ -335,6 +340,7 @@
   justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 1px solid #e6e6e8;
+  flex: 0 0 auto;
 }
 
 .wrapper :global(.address-modal-title) {
@@ -358,6 +364,9 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .wrapper :global(.address-form-row) {
@@ -409,6 +418,7 @@
   gap: 10px;
   padding: 14px 20px 18px;
   border-top: 1px solid #e6e6e8;
+  flex: 0 0 auto;
 }
 
 .wrapper :global(.address-modal-cancel),

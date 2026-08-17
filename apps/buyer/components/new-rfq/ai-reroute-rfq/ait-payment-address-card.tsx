@@ -72,6 +72,7 @@ export interface AitPaymentAddressCardProps {
   showDistanceNotice?: boolean;
   showContinueButton?: boolean;
   continueLabel?: string;
+  continueDisabled?: boolean;
   distanceOverride?: DistanceOverride | null;
   onAddressSelect?: (address: RequestedDeliveryAddress | null) => void;
   onAddressSaved?: () => void;
@@ -189,6 +190,7 @@ const AitPaymentAddressCard = ({
   showDistanceNotice = true,
   showContinueButton = true,
   continueLabel,
+  continueDisabled = false,
   distanceOverride,
   onAddressSelect,
   onAddressSaved,
@@ -275,6 +277,15 @@ const AitPaymentAddressCard = ({
 
   const handleSaveAddress = async (newAddress: Omit<Address, 'id'>) => {
     const tempId = `custom-address-${Date.now()}`;
+    const latitude =
+      newAddress.latitude !== undefined && newAddress.latitude !== null
+        ? String(newAddress.latitude)
+        : null;
+    const longitude =
+      newAddress.longitude !== undefined && newAddress.longitude !== null
+        ? String(newAddress.longitude)
+        : null;
+
     const requestedDeliveryAddress = normalizeAddress({
       addressLine1: newAddress.addressLine1 || null,
       addressLine2: newAddress.addressLine2 || null,
@@ -282,8 +293,8 @@ const AitPaymentAddressCard = ({
       state: newAddress.state || null,
       country: newAddress.country || null,
       zipCode: newAddress.zipCode || null,
-      latitude: null,
-      longitude: null,
+      latitude,
+      longitude,
     });
 
     // Add to local state immediately for instant feedback
@@ -307,8 +318,8 @@ const AitPaymentAddressCard = ({
             zipCode: newAddress.zipCode || null,
             contactName: newAddress.contactName || null,
             contactPhone: newAddress.contactPhone || null,
-            latitude: null,
-            longitude: null,
+            latitude: newAddress.latitude ?? null,
+            longitude: newAddress.longitude ?? null,
           },
         },
       });
@@ -346,6 +357,7 @@ const AitPaymentAddressCard = ({
     (distanceOverride !== null && distanceOverride !== undefined) ||
     (selectedAddress?.distanceMiles !== null && selectedAddress?.distanceMiles !== undefined);
   const shouldDisableContinue =
+    continueDisabled ||
     paymentWindowExpired ||
     !selectedAddress ||
     !onContinue ||

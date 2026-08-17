@@ -18,6 +18,23 @@ export const CONFIRM_SECONDARY_ORDER = gql`
   }
 `;
 
+export const PREPARE_AIT_PURCHASE_REQUEST = gql`
+  mutation PrepareAitPurchaseRequest($input: PrepareAitPurchaseRequestInput!) {
+    prepareAitPurchaseRequest(input: $input) {
+      success
+      message
+      data {
+        requestId
+        listingId
+        intentFeeAmount
+        estimatedFreightAdjustmentMin
+        estimatedFreightAdjustmentMax
+        rerouteDistanceMiles
+      }
+    }
+  }
+`;
+
 export const SUBMIT_AIT_INTENT_FEE = gql`
   mutation SubmitAitIntentFee($input: SubmitAitIntentFeeInput!) {
     submitAitIntentFee(input: $input) {

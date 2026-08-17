@@ -26,7 +26,19 @@ const EMPTY_ADDRESS = {
   zipCode: '',
   contactName: '',
   contactPhone: '',
+  latitude: null as number | null,
+  longitude: null as number | null,
 }
+
+type EditableField = Exclude<keyof typeof EMPTY_ADDRESS, 'latitude' | 'longitude'>
+
+const LOCATION_FIELDS: readonly string[] = [
+  'addressLine1',
+  'city',
+  'state',
+  'country',
+  'zipCode',
+]
 
 const ensureSelectedOption = (options: LocationOption[], selected?: string) => {
   if (!selected) return options
@@ -69,7 +81,7 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
   loading = false,
 }) => {
   const [address, setAddress] = useState<Omit<Address, 'id'>>(EMPTY_ADDRESS)
-  const [errors, setErrors] = useState<Partial<Record<keyof typeof EMPTY_ADDRESS, string>>>({})
+  const [errors, setErrors] = useState<Partial<Record<EditableField, string>>>({})
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([])
   const [stateOptions, setStateOptions] = useState<LocationOption[]>([])
   const [cityOptions, setCityOptions] = useState<LocationOption[]>([])
@@ -152,6 +164,10 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
         const parsed = parseAddressComponents(place.address_components)
         const addressLine1 = parsed.addressLine1 || place.formatted_address || ''
 
+        const location = place.geometry?.location
+        const latitude = typeof location?.lat === 'function' ? location.lat() : null
+        const longitude = typeof location?.lng === 'function' ? location.lng() : null
+
         setAddress((prev) => ({
           ...prev,
           addressLine1,
@@ -160,6 +176,8 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
           state: parsed.state,
           country: parsed.country,
           zipCode: parsed.zipCode,
+          latitude: Number.isFinite(latitude) ? latitude : null,
+          longitude: Number.isFinite(longitude) ? longitude : null,
         }))
         setErrors({})
       })
@@ -187,8 +205,12 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
     }
   }, [isOpen])
 
-  const handleFieldChange = (field: keyof typeof EMPTY_ADDRESS, value: string) => {
-    setAddress((prev) => ({ ...prev, [field]: value }))
+  const handleFieldChange = (field: EditableField, value: string) => {
+    setAddress((prev) => ({
+      ...prev,
+      [field]: value,
+      ...(LOCATION_FIELDS.includes(field) ? { latitude: null, longitude: null } : {}),
+    }))
     if (errors[field]) {
       setErrors((prev) => { const u = { ...prev }; delete u[field]; return u })
     }
@@ -197,19 +219,32 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
   const handleCountryChange = (selected: string) => {
     setStateOptions(mapStatesByCountry(selected))
     setCityOptions([])
-    setAddress((prev) => ({ ...prev, country: selected, state: '', city: '' }))
+    setAddress((prev) => ({
+      ...prev,
+      country: selected,
+      state: '',
+      city: '',
+      latitude: null,
+      longitude: null,
+    }))
     if (errors.country) setErrors((prev) => { const u = { ...prev }; delete u.country; return u })
   }
 
   const handleStateChange = (selected: string) => {
-    setAddress((prev) => ({ ...prev, state: selected, city: '' }))
+    setAddress((prev) => ({
+      ...prev,
+      state: selected,
+      city: '',
+      latitude: null,
+      longitude: null,
+    }))
     fetchCitiesByState(address.country, selected)
     if (errors.state) setErrors((prev) => { const u = { ...prev }; delete u.state; return u })
   }
 
   const handleSave = async () => {
-    const requiredFields: (keyof typeof EMPTY_ADDRESS)[] = ['addressLine1', 'city', 'state', 'country', 'zipCode']
-    const validationErrors: Partial<Record<keyof typeof EMPTY_ADDRESS, string>> = {}
+    const requiredFields: EditableField[] = ['addressLine1', 'city', 'state', 'country', 'zipCode']
+    const validationErrors: Partial<Record<EditableField, string>> = {}
     requiredFields.forEach((field) => {
       if (!address[field]?.trim()) validationErrors[field] = 'This field is required.'
     })

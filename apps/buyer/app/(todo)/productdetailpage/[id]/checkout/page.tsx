@@ -13,7 +13,11 @@ import {
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 import { DistanceOverride } from 'apps/buyer/components/new-rfq/ai-reroute-rfq/ait-payment-address-card';
-import { CONFIRM_SECONDARY_ORDER, SUBMIT_AIT_INTENT_FEE } from 'apps/buyer/graphql/mutation/secondary-market';
+import {
+  CONFIRM_SECONDARY_ORDER,
+  PREPARE_AIT_PURCHASE_REQUEST,
+  SUBMIT_AIT_INTENT_FEE,
+} from 'apps/buyer/graphql/mutation/secondary-market';
 import CheckoutSkeleton from './checkout-skeleton';
 import { Breadcrumb } from '../../../../../components/breadcrumb';
 import { PageHeader } from '@wtx/shared/ui';
@@ -41,6 +45,13 @@ import {
   PayxEventHandlers,
 } from 'apps/buyer/utils/SocketData';
 import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
+import {
+  buildAitPaymentAmounts,
+  formatAitCurrency,
+  resolvePlatformFeePercent,
+  toAmountString,
+} from 'apps/buyer/utils/ait-payment';
+import { geocodeAddress } from 'apps/buyer/utils/geocode';
 import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
 
 type RequestedDeliveryAddress = {
@@ -65,6 +76,54 @@ type DeliveryAddressSource = {
   pincode?: string | null;
   latitude?: string | number | null;
   longitude?: string | number | null;
+};
+
+const parseFloatOrNull = (value: unknown) => {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  const parsedValue = Number(value);
+  return Number.isFinite(parsedValue) ? parsedValue : null;
+};
+
+const withOptionalString = (
+  target: Record<string, string | number>,
+  key: string,
+  value?: string | null
+) => {
+  if (typeof value === 'string' && value.trim()) {
+    target[key] = value.trim();
+  }
+};
+
+const buildRequestedDeliveryAddressPayload = (
+  source?: DeliveryAddressSource | null
+) => {
+  const payload: Record<string, string | number> = {};
+  if (!source) return payload;
+
+  const latitude = parseFloatOrNull(source.latitude);
+  const longitude = parseFloatOrNull(source.longitude);
+
+  if (latitude !== null) {
+    payload.latitude = latitude;
+  }
+  if (longitude !== null) {
+    payload.longitude = longitude;
+  }
+
+  withOptionalString(payload, 'addressLine1', source.addressLine1);
+  withOptionalString(payload, 'addressLine2', source.addressLine2);
+  withOptionalString(payload, 'city', source.city);
+  withOptionalString(payload, 'state', source.state);
+  withOptionalString(payload, 'country', source.country);
+  withOptionalString(
+    payload,
+    'zipCode',
+    source.zipCode || source.postalCode || source.pincode || null
+  );
+
+  return payload;
 };
 
 export default function CheckoutPage() {
@@ -116,6 +175,9 @@ export default function CheckoutPage() {
   const [distanceOverride, setDistanceOverride] = useState<DistanceOverride | null>(null);
   const [selectedRequestedDeliveryAddress, setSelectedRequestedDeliveryAddress] =
     useState<RequestedDeliveryAddress | null>(null);
+  const [aitRequestId, setAitRequestId] = useState<string>('');
+  const [preparingAitRequest, setPreparingAitRequest] = useState(false);
+  const addressSelectTokenRef = useRef(0);
 
   // Fetch product details
   const { data, loading, refetch: refetchListing } = useQuery(
@@ -125,24 +187,6 @@ export default function CheckoutPage() {
       skip: !id,
     }
   );
-
-  const {
-    phase: payxPhase,
-    refresh: refreshPaymentState,
-    isRefreshing: payxRefreshing,
-  } = usePayxPaymentState({
-    paymentKey: id,
-    refetchDetail: refetchListing,
-    enabled: Boolean(id),
-  });
-
-  const paymentComplete = payxPhase === 'ORDER_CREATED';
-
-  const paymentInFlight =
-    paymentComplete ||
-    payxPhase === 'PROCESSING' ||
-    payxPaymentLive ||
-    transferLoader;
 
   const SecondaryProductDetail = data?.secondaryProductDetails?.data;
   const resolvedLivestockData =
@@ -160,6 +204,26 @@ export default function CheckoutPage() {
     )
       .trim()
       .toLowerCase() === 'livestock';
+
+  const payxPaymentKey = isLivestockProduct ? aitRequestId : id;
+
+  const {
+    phase: payxPhase,
+    refresh: refreshPaymentState,
+    isRefreshing: payxRefreshing,
+  } = usePayxPaymentState({
+    paymentKey: payxPaymentKey,
+    refetchDetail: refetchListing,
+    enabled: Boolean(payxPaymentKey),
+  });
+
+  const paymentComplete = payxPhase === 'ORDER_CREATED';
+
+  const paymentInFlight =
+    paymentComplete ||
+    payxPhase === 'PROCESSING' ||
+    payxPaymentLive ||
+    transferLoader;
 
   const getUserCountry = () => {
     if (typeof window !== 'undefined') {
@@ -198,23 +262,58 @@ export default function CheckoutPage() {
   }, [previewData, previewLoading]);
 
   const handleAddressSelect = useCallback(
-    (address: RequestedDeliveryAddress | null) => {
+    async (address: RequestedDeliveryAddress | null) => {
       setSelectedRequestedDeliveryAddress(address);
-      const lat = address?.latitude != null ? Number(address.latitude) : null;
-      const lng = address?.longitude != null ? Number(address.longitude) : null;
-      if (lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
-        setDistanceOverride({ loading: true, distanceMiles: null, withinAllowedRadius: null });
-        fetchPreview({
-          variables: {
-            input: {
-              secondaryOrderId: id,
-              requestedRerouteCoordinates: { latitude: lat, longitude: lng },
-            },
-          },
-        });
-      } else {
+      setAitRequestId('');
+      setShowLivestockPaymentMode(false);
+
+      const token = ++addressSelectTokenRef.current;
+
+      if (!address) {
         setDistanceOverride(null);
+        return;
       }
+
+      setDistanceOverride({ loading: true, distanceMiles: null, withinAllowedRadius: null });
+
+      const parsedLat = address.latitude != null ? Number(address.latitude) : NaN;
+      const parsedLng = address.longitude != null ? Number(address.longitude) : NaN;
+      let lat = Number.isFinite(parsedLat) ? parsedLat : null;
+      let lng = Number.isFinite(parsedLng) ? parsedLng : null;
+
+      if (lat === null || lng === null) {
+        const resolved = await geocodeAddress(address);
+        if (token !== addressSelectTokenRef.current) return;
+
+        if (!resolved) {
+          setDistanceOverride({
+            loading: false,
+            distanceMiles: null,
+            withinAllowedRadius: null,
+          });
+          toast.error(
+            'Could not locate this address on the map, so the reroute distance cannot be checked. Please pick another address.'
+          );
+          return;
+        }
+
+        lat = resolved.latitude;
+        lng = resolved.longitude;
+        setSelectedRequestedDeliveryAddress({
+          ...address,
+          latitude: String(lat),
+          longitude: String(lng),
+        });
+      }
+
+      fetchPreview({
+        variables: {
+          input: {
+            secondaryOrderId: id,
+            requestedRerouteCoordinates: { latitude: lat, longitude: lng },
+          },
+        },
+      });
     },
     [id, fetchPreview]
   );
@@ -225,6 +324,7 @@ export default function CheckoutPage() {
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
   const [submitAitIntentFee] = useMutation(SUBMIT_AIT_INTENT_FEE);
+  const [prepareAitPurchaseRequest] = useMutation(PREPARE_AIT_PURCHASE_REQUEST);
 
   // PayX sign-in + link (used by the "link PayX" prompt on the Pay flow).
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
@@ -280,10 +380,41 @@ export default function CheckoutPage() {
     [SecondaryProductDetail?.poDetails?.poId, refreshPaymentState, router]
   );
 
+  const showIntentFeeAccepted = useCallback(
+    (message?: string | null) => {
+      purchaseSettledRef.current = true;
+      payxSettledRef.current = true;
+      toast.dismiss();
+      setDirectOpen(false);
+      setPayXOpen(false);
+      setPayxResponse([]);
+      setIsComponentVisible(false);
+      setTranferLoader(false);
+      setPayxPaymentLive(false);
+      toast.success(
+        message || 'Intent fee paid. Your reroute request is with GoX for review.'
+      );
+      refreshPaymentState();
+      setTimeout(() => {
+        router.push('/app/ait-reroute-rfq');
+      }, 1500);
+    },
+    [refreshPaymentState, router]
+  );
+
   useEffect(() => {
     if (!paymentComplete || purchaseSettledRef.current) return;
+    if (isLivestockProduct) {
+      showIntentFeeAccepted();
+      return;
+    }
     showPurchaseSuccess();
-  }, [paymentComplete, showPurchaseSuccess]);
+  }, [
+    paymentComplete,
+    isLivestockProduct,
+    showIntentFeeAccepted,
+    showPurchaseSuccess,
+  ]);
 
   const showListingLost = useCallback(
     (reason?: string | null) => {
@@ -310,6 +441,13 @@ export default function CheckoutPage() {
       refreshPaymentState();
       return;
     }
+
+    if (isLivestockProduct) {
+      setPayXOpen(false);
+      refreshPaymentState();
+      return;
+    }
+
     HandleConfirmOrder(paymentId);
   };
 
@@ -375,12 +513,12 @@ export default function CheckoutPage() {
     setShowNFTCard(false);
     setCardMove(true);
     setCountdown(0);
-    setIsComponentVisible(true);
+    setIsComponentVisible(!isLivestockProduct);
     setTranferLoader(true);
     const UserId = getUserId();
     const paymentBy = isLivestockProduct ? 'AIT_INTENT_FEE' : 'SECONDARY_ORDER';
     const paymentAmount = isLivestockProduct
-      ? Number(intentFeeAmount || 0)
+      ? intentFeeAmounts.chargeAmount
       : Number(
           SecondaryProductDetail?.fixedPriceDetails?.price ||
             SecondaryProductDetail?.listedPrice ||
@@ -393,7 +531,9 @@ export default function CheckoutPage() {
           input: {
             paymentBy,
             accountId: UserId,
-            amount: paymentAmount.toFixed(2),
+            amount: isLivestockProduct
+              ? toAmountString(paymentAmount)
+              : paymentAmount.toFixed(2),
             receipientEmail: "vani@yopmail.com",
             receipientId: SecondaryProductDetail?.createdBy,
             receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
@@ -408,54 +548,6 @@ export default function CheckoutPage() {
         const createdPaymentId = paymentData?.createPayment?.paymentId;
 
         if (isLivestockProduct) {
-          const parseFloatOrNull = (value: unknown) => {
-            if (value === undefined || value === null || value === '') {
-              return null;
-            }
-            const parsedValue = Number(value);
-            return Number.isFinite(parsedValue) ? parsedValue : null;
-          };
-
-          const withOptionalString = (
-            target: Record<string, string | number>,
-            key: string,
-            value?: string | null
-          ) => {
-            if (typeof value === 'string' && value.trim()) {
-              target[key] = value.trim();
-            }
-          };
-
-          const buildRequestedDeliveryAddressPayload = (
-            source?: DeliveryAddressSource | null
-          ) => {
-            const payload: Record<string, string | number> = {};
-            if (!source) return payload;
-
-            const latitude = parseFloatOrNull(source.latitude);
-            const longitude = parseFloatOrNull(source.longitude);
-
-            if (latitude !== null) {
-              payload.latitude = latitude;
-            }
-            if (longitude !== null) {
-              payload.longitude = longitude;
-            }
-
-            withOptionalString(payload, 'addressLine1', source.addressLine1);
-            withOptionalString(payload, 'addressLine2', source.addressLine2);
-            withOptionalString(payload, 'city', source.city);
-            withOptionalString(payload, 'state', source.state);
-            withOptionalString(payload, 'country', source.country);
-            withOptionalString(
-              payload,
-              'zipCode',
-              source.zipCode || source.postalCode || source.pincode || null
-            );
-
-            return payload;
-          };
-
           const requestedDeliveryAddressSource: DeliveryAddressSource | null =
             selectedRequestedDeliveryAddress || livestockDeliveryAddresses?.[0] || null;
           const requestedDeliveryAddressPayload = buildRequestedDeliveryAddressPayload(
@@ -579,6 +671,14 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (isLivestockProduct && !aitRequestId) {
+      toast.error(
+        'Please confirm the delivery address again before paying the intent fee.'
+      );
+      setShowLivestockPaymentMode(false);
+      return;
+    }
+
     setPayLoading(true);
     try {
       const details = await runFetchPaymentDetails();
@@ -616,6 +716,53 @@ export default function CheckoutPage() {
       }
     } finally {
       setPayLoading(false);
+    }
+  };
+
+  const handleLivestockContinue = async () => {
+    if (preparingAitRequest) return;
+
+    const requestedDeliveryAddress = buildRequestedDeliveryAddressPayload(
+      selectedRequestedDeliveryAddress
+    );
+
+    if (
+      requestedDeliveryAddress.latitude === undefined ||
+      requestedDeliveryAddress.longitude === undefined
+    ) {
+      toast.error(
+        'This address has no coordinates, so the reroute distance cannot be checked. Please pick or add another address.'
+      );
+      return;
+    }
+
+    setPreparingAitRequest(true);
+    try {
+      const { data: prepared } = await prepareAitPurchaseRequest({
+        variables: {
+          input: { listingId: id, requestedDeliveryAddress },
+        },
+      });
+
+      const response = prepared?.prepareAitPurchaseRequest;
+      const requestId = response?.data?.requestId;
+
+      if (!response?.success || !requestId) {
+        toast.error(
+          response?.message ||
+            'This reroute request could not be prepared. Please try another address.'
+        );
+        return;
+      }
+
+      setAitRequestId(String(requestId));
+      setShowLivestockPaymentMode(true);
+      refetchListing?.();
+    } catch (err: any) {
+      console.error('[AIT] prepareAitPurchaseRequest failed', err);
+      toast.error(err?.message || 'Unable to prepare the reroute request');
+    } finally {
+      setPreparingAitRequest(false);
     }
   };
 
@@ -752,26 +899,51 @@ export default function CheckoutPage() {
   const intentFeeAmount =
     SecondaryProductDetail?.aitPurchaseFlow?.intentFee?.amount ??
     (Number(shipmentValue || 0) * intentFeePercent) / 100;
+
+  const platformFeePercent = resolvePlatformFeePercent(Feedetail);
+  const intentFeeAmounts = buildAitPaymentAmounts({
+    principal: intentFeeAmount,
+    platformFeePercent,
+  });
+
   const paymentCtaAmount = isLivestockProduct
-    ? Number(intentFeeAmount || 0)
+    ? intentFeeAmounts.chargeAmount
     : Number(paymentBreakdown.total || 0);
 
-  // ---------------------------------------------------------------- PayX rail
-  const PayxExtraBody = buildPayxExtraBody(
-    PaXUserId(),
-    SecondaryProductDetail?.createdBy,
-    SecondaryProductDetail?.poDetails?.buyer?.fullName,
-    'BUYER',
-    'SECONDARY_ORDER',
-    'BUYER',
-    getUserId(),
-    sendAmount,
-    paymentCtaAmount.toFixed(2).toString(),
-    platformAmount,
-    SecondaryProductDetail?.poDetails?.buyer?.email
-  );
+  const intentFeeCarrier = SecondaryProductDetail?.poDetails?.transxOrders?.[0];
 
-  const payxKeys = useMemo(() => ({ rfqId: '', orderId: id }), [id]);
+  const PayxExtraBody = isLivestockProduct
+    ? buildPayxExtraBody(
+        PaXUserId(),
+        intentFeeCarrier?.transxId,
+        intentFeeCarrier?.transx?.businessName,
+        'TRANSX',
+        'AIT_INTENT_FEE',
+        'BUYER',
+        getUserId(),
+        toAmountString(intentFeeAmounts.chargeAmount),
+        toAmountString(intentFeeAmounts.principal),
+        toAmountString(intentFeeAmounts.platformFee),
+        intentFeeCarrier?.transx?.email
+      )
+    : buildPayxExtraBody(
+        PaXUserId(),
+        SecondaryProductDetail?.createdBy,
+        SecondaryProductDetail?.poDetails?.buyer?.fullName,
+        'BUYER',
+        'SECONDARY_ORDER',
+        'BUYER',
+        getUserId(),
+        sendAmount,
+        paymentCtaAmount.toFixed(2).toString(),
+        platformAmount,
+        SecondaryProductDetail?.poDetails?.buyer?.email
+      );
+
+  const payxKeys = useMemo(
+    () => ({ rfqId: '', orderId: payxPaymentKey }),
+    [payxPaymentKey]
+  );
 
   const payxHandlers: PayxEventHandlers = useMemo(
     () => ({
@@ -796,15 +968,26 @@ export default function CheckoutPage() {
 
         if (payload?.accepted === false) {
           const error = String(payload?.error ?? '');
-          if (/purchased\s+by\s+another/i.test(error)) {
+          if (!isLivestockProduct && /purchased\s+by\s+another/i.test(error)) {
             showListingLost(error);
             return;
           }
           setPayXOpen(false);
+          setPayxPaymentLive(false);
           setIsComponentVisible(false);
           setTranferLoader(false);
-          toast.error(error || 'The purchase could not be completed.');
+          toast.error(
+            error ||
+              (isLivestockProduct
+                ? 'The reroute request could not be created.'
+                : 'The purchase could not be completed.')
+          );
           refreshPaymentState();
+          return;
+        }
+
+        if (isLivestockProduct) {
+          showIntentFeeAccepted();
           return;
         }
 
@@ -815,7 +998,13 @@ export default function CheckoutPage() {
         if (message) toast.error(String(message));
       },
     }),
-    [showPurchaseSuccess, showListingLost, refreshPaymentState]
+    [
+      isLivestockProduct,
+      showPurchaseSuccess,
+      showIntentFeeAccepted,
+      showListingLost,
+      refreshPaymentState,
+    ]
   );
 
   useEffect(() => {
@@ -832,7 +1021,9 @@ export default function CheckoutPage() {
 
     emitOrderCreate(socket, {
       ...payxKeys,
-      amount: sendAmount || paymentCtaAmount.toFixed(2).toString(),
+      amount: isLivestockProduct
+        ? toAmountString(intentFeeAmounts.chargeAmount)
+        : sendAmount || paymentCtaAmount.toFixed(2).toString(),
       createdAt: moment(SecondaryProductDetail?.poDetails?.createdAt)
         .local()
         .format('YYYY-MM-DD[T]HH:mm:ss.SSSSSS')
@@ -850,7 +1041,7 @@ export default function CheckoutPage() {
     stopPolling: stopOrderStatusPolling,
   } = useQuery(GET_CURRENT_ORDER_STATUS_BY_ORDER_ID, {
     variables: { orderId: id },
-    skip: !id,
+    skip: !id || isLivestockProduct,
     fetchPolicy: 'network-only',
   });
   const currentOrderStatus =
@@ -859,15 +1050,17 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!PayXOpen) return;
     payxSettledRef.current = false;
+    if (isLivestockProduct) return;
     payxBaselineStatusRef.current = currentOrderStatus;
     startOrderStatusPolling?.(5000);
     return () => {
       stopOrderStatusPolling?.();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [PayXOpen]);
 
   useEffect(() => {
-    if (!PayXOpen || payxSettledRef.current) return;
+    if (!PayXOpen || isLivestockProduct || payxSettledRef.current) return;
     if (currentOrderStatus && currentOrderStatus !== payxBaselineStatusRef.current) {
       payxSettledRef.current = true;
       stopOrderStatusPolling?.();
@@ -956,10 +1149,33 @@ export default function CheckoutPage() {
       </div>
     ) : (
       <DirectPaymentSection
-        payCtaLabel={`Pay $${paymentCtaAmount.toFixed(2)}`}
+        payCtaLabel={
+          isLivestockProduct
+            ? `Pay ${formatAitCurrency(paymentCtaAmount)}`
+            : `Pay $${paymentCtaAmount.toFixed(2)}`
+        }
         country={country}
         disabled={platformFeeLoading}
         loading={payLoading || transferLoader}
+        payxBreakdown={
+          isLivestockProduct
+            ? [
+                {
+                  label: 'Intent Fee',
+                  value: formatAitCurrency(intentFeeAmounts.principal),
+                },
+                {
+                  label: `Platform Fee (${platformFeePercent}%)`,
+                  value: formatAitCurrency(intentFeeAmounts.platformFee),
+                },
+                {
+                  label: 'Total to Pay',
+                  value: formatAitCurrency(intentFeeAmounts.chargeAmount),
+                  isTotal: true,
+                },
+              ]
+            : null
+        }
         onPayClick={handlePayClick}
       />
     );
@@ -1029,13 +1245,29 @@ export default function CheckoutPage() {
             expiresInText={livestockExpiresInText}
             shipmentValueText={formatCurrency(Number(shipmentValue || 0))}
             intentFeePercentText={`${intentFeePercent}%`}
-            intentFeeText={formatCurrency(Number(intentFeeAmount || 0))}
-            totalToPayNowText={formatCurrency(Number(intentFeeAmount || 0))}
+            intentFeeText={formatAitCurrency(intentFeeAmounts.principal)}
+            platformFeePercentText={`${platformFeePercent}%`}
+            platformFeeText={
+              platformFeeLoading
+                ? 'Loading...'
+                : formatAitCurrency(intentFeeAmounts.platformFee)
+            }
+            totalToPayNowText={
+              platformFeeLoading
+                ? 'Loading...'
+                : formatAitCurrency(intentFeeAmounts.chargeAmount)
+            }
             deliveryAddresses={livestockDeliveryAddresses}
             distanceOverride={distanceOverride}
+            continueLabel={
+              preparingAitRequest
+                ? 'Checking reroute…'
+                : 'Continue to Reroute Intent Fee'
+            }
+            continueDisabled={preparingAitRequest || platformFeeLoading}
             onAddressSelect={handleAddressSelect}
             onAddressSaved={refetchMyAddresses}
-            onContinue={() => setShowLivestockPaymentMode(true)}
+            onContinue={handleLivestockContinue}
           />
 
           {showLivestockPaymentMode && (
@@ -1222,8 +1454,10 @@ export default function CheckoutPage() {
             refreshPaymentState();
           }}
           acceptOrder={(paymentId: string) => handlePayxPaymentComplete(paymentId)}
-          setIsComponentVisible={setIsComponentVisible}
-          animation={true}
+          setIsComponentVisible={
+            isLivestockProduct ? undefined : setIsComponentVisible
+          }
+          animation={!isLivestockProduct}
           onTimeout={() => {
             setPayXOpen(false);
             setPayxResponse([]);
