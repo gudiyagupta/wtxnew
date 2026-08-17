@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './new-rfq.module.css';
 import parse from 'html-react-parser';
 import AttachmentViewer from '../../components/message/attachment-viewer';
@@ -460,6 +460,56 @@ const formatAddressLines = (address?: any) => {
   if (line2) lines.push(line2);
   if (address.country) lines.push(address.country);
   return lines.length > 0 ? lines : null;
+};
+
+// Long free-text detail values (health condition, special handling) are clamped to a
+// short preview and expanded on demand so the card does not stretch endlessly.
+const ExpandableDetailValue = ({ text }: { text: string }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+  const textRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const node = textRef.current;
+    if (!node) return;
+
+    // Only measure while collapsed - once expanded the text no longer overflows,
+    // but the toggle must stay visible so it can be collapsed again.
+    if (isExpanded) return;
+
+    const checkClamped = () => {
+      setIsClamped(node.scrollHeight - node.clientHeight > 1);
+    };
+
+    checkClamped();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(checkClamped);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [text, isExpanded]);
+
+  return (
+    <span className={styles.expandableValue}>
+      <span
+        ref={textRef}
+        className={`${styles.detailValue} ${styles.expandableValueText} ${
+          isExpanded ? '' : styles.expandableValueClamped
+        }`}
+      >
+        {text}
+      </span>
+      {isClamped && (
+        <button
+          type="button"
+          className={styles.expandableValueToggle}
+          onClick={() => setIsExpanded((prev) => !prev)}
+        >
+          {isExpanded ? 'See Less' : 'See More'}
+        </button>
+      )}
+    </span>
+  );
 };
 
 export default function RFQDetailsSection({
@@ -1046,11 +1096,11 @@ export default function RFQDetailsSection({
                       {livestockConditionDeclaration?.lastVetCheckDate || productSummary?.lastVetCheckDate || productSummary?.vetCheckDate || 'N/A'}
                     </span>
                   </div>
-                  <div className={styles.detailItem}>
+                  <div className={`${styles.detailItem} ${styles.detailItemLongText}`}>
                     <span className={styles.detailLabel}>Health Condition</span>
-                    <span className={styles.detailValue}>
-                      {livestockConditionDeclaration?.healthDescription || productSummary?.healthCondition || productSummary?.healthConditionDescription || 'N/A'}
-                    </span>
+                    <ExpandableDetailValue
+                      text={livestockConditionDeclaration?.healthDescription || productSummary?.healthCondition || productSummary?.healthConditionDescription || 'N/A'}
+                    />
                   </div>
                   <div className={styles.detailItem}>
                     <span className={styles.detailLabel}>Loading Facility</span>
@@ -1065,11 +1115,9 @@ export default function RFQDetailsSection({
                     </span>
                   </div>
                   {productSummary?.specialHandlingInstructions && (
-                    <div className={styles.detailItem}>
+                    <div className={`${styles.detailItem} ${styles.detailItemLongText}`}>
                       <span className={styles.detailLabel}>Special Handling</span>
-                      <span className={styles.detailValue}>
-                        {productSummary.specialHandlingInstructions}
-                      </span>
+                      <ExpandableDetailValue text={productSummary.specialHandlingInstructions} />
                     </div>
                   )}
                 </div>

@@ -1191,6 +1191,72 @@ color:#404040
 color:#404040
 }
 
+/* Long detail values (health condition, special handling) with See More / See Less */
+.detailItemLongText {
+  align-items: flex-start;
+  column-gap: 32px;
+  padding: 8px 0;
+}
+
+.detailItemLongText .detailLabel {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  line-height: 22px;
+}
+
+.expandableValue {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.expandableValueText {
+  display: block;
+  line-height: 22px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.expandableValueClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.expandableValueToggle {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: DM Sans;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #22c55e;
+  cursor: pointer;
+}
+
+.expandableValueToggle:hover {
+  color: #16a34a;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .detailItemLongText {
+    flex-direction: column;
+    column-gap: 0;
+    row-gap: 4px;
+  }
+
+  .detailItemLongText .detailLabel {
+    white-space: normal;
+  }
+}
+
 .linkValue {
   color: #22c55e;
   cursor: pointer;
