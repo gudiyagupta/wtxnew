@@ -35,8 +35,13 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import {
+  bindPayxListeners,
+  emitOrderCreate,
+  PayxEventHandlers,
+} from 'apps/buyer/utils/SocketData';
 import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
+import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
 
 type RequestedDeliveryAddress = {
   addressLine1: string | null;
@@ -98,12 +103,13 @@ export default function CheckoutPage() {
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   const [apiSuccess, setApiSuccess] = useState(false);
-  // Payload pushed by the PayX socket events, consumed by PayXPaymentModal.
   const [payxResponse, setPayxResponse] = useState<any>([]);
-  // Guards the PayX Manual Bank Transfer auto-refresh: prevents the polling
-  // fallback from double-settling an order the socket flow already settled.
-  // Reset each time the PayX modal opens.
   const payxSettledRef = useRef(false);
+  const purchaseSettledRef = useRef(false);
+  const [listingLostError, setListingLostError] = useState<string | null>(null);
+
+  const [payxPaymentLive, setPayxPaymentLive] = useState(false);
+  const payxEmittedRef = useRef(false);
   // Order status captured when the PayX modal opens, so the poll only reacts to
   // a change rather than to whatever status was already there.
   const payxBaselineStatusRef = useRef<string | undefined>(undefined);
@@ -112,10 +118,31 @@ export default function CheckoutPage() {
     useState<RequestedDeliveryAddress | null>(null);
 
   // Fetch product details
-  const { data, loading } = useQuery(SECONDARY_PRODUCT_DETAIL, {
-    variables: { secondaryProductDetailsId: id },
-    skip: !id,
+  const { data, loading, refetch: refetchListing } = useQuery(
+    SECONDARY_PRODUCT_DETAIL,
+    {
+      variables: { secondaryProductDetailsId: id },
+      skip: !id,
+    }
+  );
+
+  const {
+    phase: payxPhase,
+    refresh: refreshPaymentState,
+    isRefreshing: payxRefreshing,
+  } = usePayxPaymentState({
+    paymentKey: id,
+    refetchDetail: refetchListing,
+    enabled: Boolean(id),
   });
+
+  const paymentComplete = payxPhase === 'ORDER_CREATED';
+
+  const paymentInFlight =
+    paymentComplete ||
+    payxPhase === 'PROCESSING' ||
+    payxPaymentLive ||
+    transferLoader;
 
   const SecondaryProductDetail = data?.secondaryProductDetails?.data;
   const resolvedLivestockData =
@@ -233,10 +260,62 @@ export default function CheckoutPage() {
     return PayxId;
   };
 
+
+  const showPurchaseSuccess = useCallback(
+    (poId?: string | null) => {
+      purchaseSettledRef.current = true;
+      payxSettledRef.current = true;
+      toast.dismiss();
+      setDirectOpen(false);
+      setPayXOpen(false);
+      setPoIdData(poId || SecondaryProductDetail?.poDetails?.poId || '');
+      setIsComponentVisible(true);
+      setCardMove(false);
+      setApiSuccess(true);
+      refreshPaymentState();
+      setTimeout(() => {
+        router.push('/app/active-order');
+      }, 1500);
+    },
+    [SecondaryProductDetail?.poDetails?.poId, refreshPaymentState, router]
+  );
+
+  useEffect(() => {
+    if (!paymentComplete || purchaseSettledRef.current) return;
+    showPurchaseSuccess();
+  }, [paymentComplete, showPurchaseSuccess]);
+
+  const showListingLost = useCallback(
+    (reason?: string | null) => {
+      purchaseSettledRef.current = true;
+      payxSettledRef.current = true;
+      toast.dismiss();
+      setPayXOpen(false);
+      setDirectOpen(false);
+      setIsComponentVisible(false);
+      setTranferLoader(false);
+      setListingLostError(
+        reason || 'This listing was already purchased by another buyer'
+      );
+      refreshPaymentState();
+    },
+    [refreshPaymentState]
+  );
+
+  const handlePayxPaymentComplete = (paymentId: string) => {
+    payxSettledRef.current = true;
+    if (purchaseSettledRef.current) {
+      setPayXOpen(false);
+      setPayxResponse([]);
+      refreshPaymentState();
+      return;
+    }
+    HandleConfirmOrder(paymentId);
+  };
+
   const HandleConfirmOrder = async (paymentId: any) => {
     const UserId = getUserId();
-    // The socket flow is settling this payment; keep the PayX Manual Bank
-    // Transfer poll fallback from also firing for the same order.
+    if (purchaseSettledRef.current) return;
     payxSettledRef.current = true;
     try {
       const { data: confirm } = await confirmOrder({
@@ -250,29 +329,38 @@ export default function CheckoutPage() {
         },
       });
 
-      if (confirm?.confirmOrder?.success) {
-        toast.dismiss();
-        setDirectOpen(false);
-        setPayXOpen(false);
-        setPoIdData(SecondaryProductDetail?.poDetails?.poId || '');
-        setIsComponentVisible(true);
-        // Hand off to the MovingCard sequence: stop the float, flip + reveal the
-        // card, then it counts down and redirects to /app/active-order itself.
-        setCardMove(false);
-        setApiSuccess(true);
-        setTimeout(() => {
-          router.push('/app/active-order');
-        }, 1500);
-      } else {
-        // Confirm failed: allow the PayX poll fallback to settle a later
-        // confirmation for this order.
-        payxSettledRef.current = false;
-        setTranferLoader(false);
-        setIsComponentVisible(false);
-        toast.error(confirm?.confirmOrder?.message);
+      const response = confirm?.confirmOrder;
+      const message = String(response?.message ?? '');
+
+      if (response?.success) {
+        showPurchaseSuccess(response?.orderId);
+        return;
       }
+
+      if (/purchased\s+by\s+another/i.test(message)) {
+        showListingLost(message);
+        return;
+      }
+
+      if (/already\s+purchased/i.test(message)) {
+        showPurchaseSuccess(response?.orderId);
+        return;
+      }
+
+      payxSettledRef.current = false;
+      setTranferLoader(false);
+      setIsComponentVisible(false);
+      toast.error(message || 'Failed to confirm order');
     } catch (err: any) {
-      console.log(err.message);
+      const errMessage = String(err?.message ?? '');
+      if (/purchased\s+by\s+another/i.test(errMessage)) {
+        showListingLost(errMessage);
+        return;
+      }
+      if (/already\s+purchased/i.test(errMessage)) {
+        showPurchaseSuccess();
+        return;
+      }
       payxSettledRef.current = false;
       setTranferLoader(false);
       setIsComponentVisible(false);
@@ -468,6 +556,29 @@ export default function CheckoutPage() {
       return;
     }
 
+    /**
+     * Never open a payment dialog over a payment the server already knows
+     * about. This is the double-payment guard: the socket events are gone if
+     * the buyer force-quit, so `payment-status` is the only thing that still
+     * knows a payment is in flight or settled.
+     *
+     * `UNKNOWN` is deliberately allowed through. It only occurs before the
+     * first lookup resolves, and blocking on it would leave the button dead on
+     * a slow network for the sake of a window the buyer is unlikely to hit.
+     */
+    if (payxPhase === 'PROCESSING') {
+      toast.error(
+        'A payment for this listing is already being processed. Give it a moment, then refresh.'
+      );
+      refreshPaymentState();
+      return;
+    }
+    if (payxPhase === 'ORDER_CREATED') {
+      toast.error('This listing has already been paid for.');
+      refreshPaymentState();
+      return;
+    }
+
     setPayLoading(true);
     try {
       const details = await runFetchPaymentDetails();
@@ -660,28 +771,76 @@ export default function CheckoutPage() {
     SecondaryProductDetail?.poDetails?.buyer?.email
   );
 
+  const payxKeys = useMemo(() => ({ rfqId: '', orderId: id }), [id]);
+
+  const payxHandlers: PayxEventHandlers = useMemo(
+    () => ({
+      onPending: () => setPayxPaymentLive(true),
+      onTerminal: ({ kind, reason }) => {
+        setPayxPaymentLive(false);
+        setPayXOpen(false);
+        setPayxResponse([]);
+        setIsComponentVisible(false);
+        setTranferLoader(false);
+        toast.error(
+          kind === 'expired'
+            ? 'The payment request expired. You can start it again.'
+            : kind === 'cancelled'
+              ? 'The payment request was cancelled.'
+              : reason || 'The payment was declined in your PayX app.'
+        );
+      },
+      onAccepted: (payload: any) => {
+        if (!payload?.secondaryOrderId) return;
+        purchaseSettledRef.current = true;
+
+        if (payload?.accepted === false) {
+          const error = String(payload?.error ?? '');
+          if (/purchased\s+by\s+another/i.test(error)) {
+            showListingLost(error);
+            return;
+          }
+          setPayXOpen(false);
+          setIsComponentVisible(false);
+          setTranferLoader(false);
+          toast.error(error || 'The purchase could not be completed.');
+          refreshPaymentState();
+          return;
+        }
+
+        showPurchaseSuccess(payload?.poId);
+      },
+      onError: (payload: any) => {
+        const message = payload?.message || payload?.error;
+        if (message) toast.error(String(message));
+      },
+    }),
+    [showPurchaseSuccess, showListingLost, refreshPaymentState]
+  );
+
   useEffect(() => {
-    if (PayXOpen && SecondaryProductDetail) {
-      // Charge the buyer the fee-INCLUSIVE total shown on the Pay button —
-      // `sendAmount` is that value. Fall back to the CTA amount if it isn't
-      // populated yet.
-      const cleanup = PayxSocketListeners(
-        socket,
-        id,
-        null,
-        sendAmount || paymentCtaAmount.toFixed(2).toString(),
-        moment(SecondaryProductDetail?.poDetails?.createdAt)
-          .local()
-          .format('YYYY-MM-DD')
-          .toString(),
-        PayxExtraBody,
-        setPayxResponse
-      );
-      // Cleanup listeners on unmount or socket change
-      return cleanup;
+    return bindPayxListeners(socket, payxKeys, setPayxResponse, payxHandlers);
+  }, [socket, payxKeys, payxHandlers]);
+
+  useEffect(() => {
+    if (!PayXOpen || !SecondaryProductDetail) {
+      payxEmittedRef.current = false;
+      return;
     }
+    if (payxEmittedRef.current) return;
+    payxEmittedRef.current = true;
+
+    emitOrderCreate(socket, {
+      ...payxKeys,
+      amount: sendAmount || paymentCtaAmount.toFixed(2).toString(),
+      createdAt: moment(SecondaryProductDetail?.poDetails?.createdAt)
+        .local()
+        .format('YYYY-MM-DD[T]HH:mm:ss.SSSSSS')
+        .toString(),
+      extraParams: PayxExtraBody,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, PayXOpen, SecondaryProductDetail, id]);
+  }, [socket, PayXOpen, SecondaryProductDetail, payxKeys]);
 
   // Current order status, used by the PayX Manual Bank Transfer fallback below.
   const {
@@ -697,14 +856,6 @@ export default function CheckoutPage() {
   const currentOrderStatus =
     orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
 
-  // PayX Manual Bank Transfer auto-refresh.
-  // With an instant PayX payment the socket event arrives quickly and drives
-  // HandleConfirmOrder. With a Manual Bank Transfer the payment is confirmed
-  // asynchronously (funds settle later), so that socket event can be delayed or
-  // never reach this client even though PayX has marked the payment successful
-  // and the order has settled server-side. Relying on the socket alone leaves
-  // the page stuck on the "Waiting for PayX app..." modal. While the PayX modal
-  // is open we poll the order status; when it changes the payment has settled.
   useEffect(() => {
     if (!PayXOpen) return;
     payxSettledRef.current = false;
@@ -713,16 +864,10 @@ export default function CheckoutPage() {
     return () => {
       stopOrderStatusPolling?.();
     };
-    // Intentionally only depends on PayXOpen: we snapshot the baseline status
-    // once, when the modal opens, and stop polling when it closes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [PayXOpen]);
 
   useEffect(() => {
     if (!PayXOpen || payxSettledRef.current) return;
-    // An order status only exists once the payment has been received
-    // server-side, so a status that appears (or changes) while we are waiting
-    // means the payment settled.
     if (currentOrderStatus && currentOrderStatus !== payxBaselineStatusRef.current) {
       payxSettledRef.current = true;
       stopOrderStatusPolling?.();
@@ -779,15 +924,45 @@ export default function CheckoutPage() {
     ? `${description.substring(0, charLimit)}...` 
     : description;
 
-  const renderPaymentModeSection = () => (
-    <DirectPaymentSection
-      payCtaLabel={`Pay $${paymentCtaAmount.toFixed(2)}`}
-      country={country}
-      disabled={platformFeeLoading}
-      loading={payLoading || transferLoader}
-      onPayClick={handlePayClick}
-    />
-  );
+  const renderPaymentModeSection = () =>
+    paymentComplete ? null : paymentInFlight ? (
+      <div
+        className="d-flex align-items-center gap-3 p-3"
+        style={{
+          border: '1px solid #d9e6ff',
+          background: '#eef5ff',
+          borderRadius: '12px',
+        }}
+      >
+        <div
+          className="spinner-border spinner-border-sm text-primary"
+          role="status"
+          aria-hidden="true"
+        />
+        <div className="text-start">
+          <div style={{ fontWeight: 500 }}>Payment in progress</div>
+          <div style={{ fontSize: '14px' }}>
+            Complete the request in your PayX app. This page updates on its own.
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline-primary btn-sm ms-auto"
+          onClick={() => refreshPaymentState()}
+          disabled={payxRefreshing}
+        >
+          {payxRefreshing ? 'Checking…' : 'Check again'}
+        </button>
+      </div>
+    ) : (
+      <DirectPaymentSection
+        payCtaLabel={`Pay $${paymentCtaAmount.toFixed(2)}`}
+        country={country}
+        disabled={platformFeeLoading}
+        loading={payLoading || transferLoader}
+        onPayClick={handlePayClick}
+      />
+    );
 
   if (loading) {
     return <CheckoutSkeleton />;
@@ -1044,11 +1219,55 @@ export default function CheckoutPage() {
           onClose={() => {
             setPayXOpen(false);
             setPayxResponse([]);
+            refreshPaymentState();
           }}
-          acceptOrder={(transactionId: string) => HandleConfirmOrder(transactionId)}
+          acceptOrder={(paymentId: string) => handlePayxPaymentComplete(paymentId)}
           setIsComponentVisible={setIsComponentVisible}
           animation={true}
+          onTimeout={() => {
+            setPayXOpen(false);
+            setPayxResponse([]);
+            refreshPaymentState();
+          }}
+          onRefreshStatus={() => refreshPaymentState()}
         />
+      )}
+
+      {listingLostError && (
+        <div className="modal show d-block" style={{ background: '#00000080' }}>
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div
+              className="modal-content text-center p-4"
+              style={{ borderRadius: '20px' }}
+            >
+              <h4 className="mb-3 fs-2">This listing was already sold</h4>
+              <p className="mb-2">
+                Another buyer completed the purchase first, so this order could
+                not be transferred to you.
+              </p>
+              <p className="mb-3">
+                Your payment was taken and a refund is being arranged. Please
+                contact support with the reference below.
+              </p>
+              {payxResponse?.paymentId && (
+                <p className="mb-3">
+                  <strong>Payment reference:</strong>{' '}
+                  <code>{payxResponse.paymentId}</code>
+                </p>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setListingLostError(null);
+                  router.push('/secondary-market');
+                }}
+              >
+                Back to marketplace
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Animation Component */}

@@ -12,6 +12,8 @@ export const CONFIRM_SECONDARY_ORDER = gql`
     confirmOrder(input: $input) {
       success
       message
+      orderId
+      secondaryOrderId
     }
   }
 `;
