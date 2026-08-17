@@ -1,0 +1,184 @@
+'use client';
+
+// third party
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import Cookies from 'js-cookie';
+import { AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucide-react';
+// api
+import { GET_KYC_STATUS } from 'apps/ppd/graphql/queries/kyc-status';
+// custom
+import { buildKycView, KycTone } from 'apps/ppd/utils/kyc-status';
+import styles from './kyc-status.module.css';
+
+/** PPDs onboard as businesses, so Shufti runs the KYB journey for them. */
+const VERIFICATION_LABEL = 'KYB';
+
+/** Named in the copy so the user knows which app to head back to. */
+const APP_NAME = 'PPD';
+
+/**
+ * Shufti redirects the browser back here as soon as the user leaves the hosted
+ * journey, but the verdict reaches us over the webhook a beat later. Poll our
+ * own API for ~40s so the common case resolves on screen, then stop chasing it
+ * and let the user refresh — an endless poll on a stuck webhook is just noise.
+ */
+const POLL_INTERVAL_MS = 4000;
+const MAX_POLLS = 10;
+
+const TONE_CLASS: Record<KycTone, string> = {
+  success: styles.success,
+  danger: styles.danger,
+  warning: styles.warning,
+  info: styles.info,
+};
+
+const KycStatusClient = () => {
+  const searchParams = useSearchParams();
+  const [userId, setUserId] = useState('');
+  const [polls, setPolls] = useState(0);
+
+  useEffect(() => {
+    setUserId(
+      Cookies.get('userId') || window.localStorage.getItem('userId') || ''
+    );
+  }, []);
+
+  const { data, loading, refetch } = useQuery(GET_KYC_STATUS, {
+    variables: { getUserId: userId },
+    skip: !userId,
+    fetchPolicy: 'network-only',
+  });
+
+  const kyc = data?.getUser?.data?.kyc;
+  const view = useMemo(
+    () =>
+      buildKycView(
+        kyc?.status,
+        VERIFICATION_LABEL,
+        APP_NAME,
+        polls >= MAX_POLLS
+      ),
+    [kyc?.status, polls]
+  );
+
+  const isPolling = !view.isSettled && polls < MAX_POLLS;
+
+  // Re-arms itself off `polls`, so each tick schedules exactly one refetch and
+  // the whole loop stops the moment Shufti settles or we hit MAX_POLLS.
+  useEffect(() => {
+    if (!userId || view.isSettled || polls >= MAX_POLLS) return undefined;
+
+    const timer = setTimeout(() => {
+      refetch().catch(() => undefined);
+      setPolls((count) => count + 1);
+    }, POLL_INTERVAL_MS);
+
+    return () => clearTimeout(timer);
+  }, [userId, view.isSettled, polls, refetch]);
+
+  // Resetting the counter re-arms the poll loop above, so one press buys another
+  // ~40s of automatic updates rather than a single lonely request.
+  const refreshNow = useCallback(() => {
+    setPolls(0);
+    refetch().catch(() => undefined);
+  }, [refetch]);
+
+  // The reference Shufti puts on the redirect. Only ever used as a fallback
+  // label for support — never to decide the outcome.
+  const reference = kyc?.reference || searchParams.get('reference') || '';
+
+  if (!userId) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.card}>
+          <div className={`${styles.iconWrap} ${styles.warning}`}>
+            <AlertTriangle size={32} />
+          </div>
+          <h1 className={styles.title}>Sign in to see your verification</h1>
+          <p className={styles.message}>
+            We could not find an active session in this browser, so we cannot
+            look up your {VERIFICATION_LABEL} result. Sign in and we will show
+            you where your verification stands.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/login" className={styles.primaryBtn}>
+              Sign in
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const showSpinner = view.outcome === 'processing' || (loading && !kyc);
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.card}>
+        <div className={`${styles.iconWrap} ${TONE_CLASS[view.tone]}`}>
+          {showSpinner ? (
+            <span className={styles.spinner} aria-hidden="true" />
+          ) : view.outcome === 'verified' ? (
+            <CheckCircle2 size={34} />
+          ) : view.outcome === 'declined' ? (
+            <XCircle size={34} />
+          ) : view.outcome === 'expired' ? (
+            <Clock size={34} />
+          ) : (
+            <AlertTriangle size={32} />
+          )}
+        </div>
+
+        <span className={`${styles.badge} ${TONE_CLASS[view.tone]}`}>
+          {view.badge}
+        </span>
+
+        <h1 className={styles.title}>{view.title}</h1>
+        <p className={styles.message}>{view.message}</p>
+
+        {/* Once Shufti has decided, a refetch cannot change the answer — so the
+            only button on the page disappears with the last unsettled state. */}
+        {!view.isSettled && (
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={refreshNow}
+              disabled={loading}
+            >
+              {loading ? 'Refreshing...' : 'Refresh status'}
+            </button>
+          </div>
+        )}
+
+        {reference && (
+          <div className={styles.meta}>
+            <div className={styles.metaRow}>
+              <span className={styles.metaLabel}>Reference</span>
+              <span className={styles.metaValue}>{reference}</span>
+            </div>
+            {kyc?.retries ? (
+              <div className={styles.metaRow}>
+                <span className={styles.metaLabel}>Attempts</span>
+                <span className={styles.metaValue}>{kyc.retries}</span>
+              </div>
+            ) : null}
+          </div>
+        )}
+
+        {/* Shufti opens its journey in its own tab, so this page is the last
+            thing left in that tab — there is nowhere in-app to send the user. */}
+        <p className={styles.pollNote}>
+          {isPolling
+            ? 'This page updates on its own — no need to reload.'
+            : `You can safely close this tab and carry on in the ${APP_NAME} app.`}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default KycStatusClient;
