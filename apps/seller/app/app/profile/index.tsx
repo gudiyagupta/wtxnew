@@ -436,6 +436,25 @@ const UserProfile = () => {
 
   // function to handle switch seller to PPD profile
   const handleSwitchToPPD = async () => {
+    // the consent modal renders its labels off ssoConsent being exactly null /
+    // true / false, so don't open it until the profile query has resolved -
+    // undefined would give it an empty title and an empty confirm button
+    if (!SellerDetail) {
+      toast.error('Please wait for your profile to load and try again');
+      return;
+    }
+
+    // switching copies this profile's details onto the PPD platform, so it
+    // needs data sharing consent first. ssoConsent is null when it was never
+    // granted and false once revoked - only true may proceed.
+    if (SellerDetail?.ssoConsent !== true) {
+      toast.error(
+        'Please grant data sharing consent to switch to your PPD profile'
+      );
+      setOpenConsenrModal(true);
+      return;
+    }
+
     const switchToSellerToast = toast.loading('switching to PPD profile...');
 
     // api call - switch to PPD
@@ -447,15 +466,27 @@ const UserProfile = () => {
       if (response?.switchToPPDProfile?.generateAuthToken) {
         const generateAuthToken =
           response?.switchToPPDProfile?.generateAuthToken;
+        // id of the PPD profile the code was written to - PPD reads its row by
+        // primary key with it instead of scanning the user table
+        const ppdUserId = response?.switchToPPDProfile?.userId;
 
-        // delete fcm token
+        // delete fcm token - FcmTokenId only exists once CreateUserDevice
+        // actually created a record, so guard it: deleteUserDeviceId is a
+        // required String! and an undefined id would reject before the request
+        // is sent, burning the code and blocking the switch.
         const id = Cookies.get('FcmTokenId');
 
-        await deleteFCMToken({
-          variables: {
-            deleteUserDeviceId: id,
-          },
-        });
+        if (id) {
+          try {
+            await deleteFCMToken({
+              variables: {
+                deleteUserDeviceId: id,
+              },
+            });
+          } catch {
+            // never block the profile switch if the device cleanup fails
+          }
+        }
 
         // clear cookies & localstorage
         window.localStorage.clear();
@@ -469,9 +500,12 @@ const UserProfile = () => {
           id: switchToSellerToast,
         });
 
-        // redirect to seller panel
+        // redirect to PPD panel, carrying the code and the target profile id
         setTimeout(() => {
-          window.location.href = `${PPD_URL}/switch-to-ppd/${generateAuthToken}`;
+          const switchUrl = `${PPD_URL}/switch-to-ppd/${encodeURIComponent(
+            generateAuthToken
+          )}${ppdUserId ? `?userId=${encodeURIComponent(ppdUserId)}` : ''}`;
+          window.location.href = switchUrl;
         }, 2000);
       } else {
         toast.error('authtoken not available');

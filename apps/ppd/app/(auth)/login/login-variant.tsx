@@ -162,6 +162,23 @@ export default function RegisterControl() {
     setLoading(false);
   };
 
+  // a profile switch that landed on an unverified account parks the email here
+  // instead of failing - resume at the OTP step rather than asking for a
+  // password the switch-created profile may never have been given.
+  // same handoff handleLoginSubmit does for isEmailVerified === false, so the
+  // OtpPage below owns sending/resending the code
+  useEffect(() => {
+    const verifyEmail = new URLSearchParams(window.location.search).get(
+      'verifyEmail'
+    );
+
+    if (!verifyEmail) return;
+    // keep the email out of history / the referrer header
+    window.history.replaceState(null, '', '/login');
+    setShowVerification(true);
+    setInitialValues({ email: verifyEmail, password: '' });
+  }, []);
+
   // Login user
   const handleLoginSubmit = async (values: any) => {
     setLoading(true);
