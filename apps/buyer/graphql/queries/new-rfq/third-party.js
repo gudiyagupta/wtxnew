@@ -832,3 +832,16 @@ export const ATTACH_FEDEX_PRE_DOCUMENT = gql`
     }
   }
 `
+export const PREPARE_SHIPMENT_BOOKING = gql`
+  mutation PrepareShipmentBooking($input: ConfirmBookingInput!) {
+    prepareShipmentBooking(input: $input) {
+      success
+      message
+      data {
+        orderId
+        shipmentTotal
+        pickupConfirmationCode
+      }
+    }
+  }
+`

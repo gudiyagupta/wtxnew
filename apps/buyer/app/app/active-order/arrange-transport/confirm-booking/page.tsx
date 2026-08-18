@@ -1,12 +1,12 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { useDispatch, useSelector } from 'react-redux';
 import moment from 'moment';
 import { CenteredLoader } from 'apps/buyer/components';
-import { THIRD_PARTY_ORDER_DETAIL, CONFIRM_BOOKING, ATTACH_FEDEX_PRE_DOCUMENT } from 'apps/buyer/graphql/queries/new-rfq/third-party';
+import { THIRD_PARTY_ORDER_DETAIL, CONFIRM_BOOKING, ATTACH_FEDEX_PRE_DOCUMENT, PREPARE_SHIPMENT_BOOKING } from 'apps/buyer/graphql/queries/new-rfq/third-party';
 import { GET_TRADE_DOCUMENTS_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { TradeDocumentsSection, TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import { Storage } from 'aws-amplify';
@@ -24,7 +24,12 @@ import { toast } from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import {
+  bindPayxListeners,
+  emitOrderCreate,
+  PayxEventHandlers,
+} from 'apps/buyer/utils/SocketData';
+import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
 import { socket } from 'apps/buyer/utils/socket';
 import { usePathname } from 'next/navigation';
 import {
@@ -104,6 +109,11 @@ export default function ConfirmBookingPage() {
   const [sendamount, setSendAmount] = useState('');
   const [platformfeeamount, setPlatformAmount] = useState('');
   const [payxResponse, setPayxResponse] = useState<any>([]);
+  // `data.orderId` from prepareShipmentBooking — the staged booking the payment
+  // is keyed on. Empty until the buyer commits to paying by PayX.
+  const [preparedOrderId, setPreparedOrderId] = useState('');
+  const [isPreparingBooking, setIsPreparingBooking] = useState(false);
+  const payxEmittedRef = useRef(false);
   const [packageOpenState, setPackageOpenState] = useState<Record<number, boolean>>({});
   const [transferLoader, setTransferLoader] = useState(false);
   const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
@@ -134,6 +144,7 @@ export default function ConfirmBookingPage() {
     data: orderData,
     loading: orderLoading,
     error: orderError,
+    refetch: refetchOrder,
   } = useQuery(THIRD_PARTY_ORDER_DETAIL, {
     variables: {
       getOrderId: poId || null,
@@ -237,6 +248,7 @@ export default function ConfirmBookingPage() {
   // Mutations
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [confirmBooking] = useMutation(CONFIRM_BOOKING);
+  const [prepareShipmentBooking] = useMutation(PREPARE_SHIPMENT_BOOKING);
   const [attachFedexPreDocMutation] = useMutation(ATTACH_FEDEX_PRE_DOCUMENT);
 
   // For FedEx orders the trade docs are stored against the child order ID (fedexChildOrderMeta[0].childOrderId),
@@ -328,6 +340,31 @@ export default function ConfirmBookingPage() {
   const totalAmount = useMemo(() => {
     return totalNetFedExCharge + platformFeeAmount;
   }, [platformFeeAmount, totalNetFedExCharge]);
+  const bookedShipmentRef = useMemo(() => {
+    const fromChild =
+      currentFedexChild?.masterTrackingNumber || currentFedexChild?.trackingNumber;
+    if (fromChild) return String(fromChild);
+    const tracked = (order?.deliveryData ?? []).find(
+      (d: any) => d?.trackingNumber || d?.masterTrackingNumber
+    );
+    if (tracked) {
+      return String(tracked.trackingNumber || tracked.masterTrackingNumber);
+    }
+    return order?.orderStatus === 'READY_FOR_PICKUP' ? 'READY_FOR_PICKUP' : '';
+  }, [currentFedexChild, order?.deliveryData, order?.orderStatus]);
+
+  const payxPaymentKey = preparedOrderId || childPoId || poId;
+
+  const {
+    phase: payxPhase,
+    refresh: refreshPaymentState,
+    isRefreshing: payxRefreshing,
+  } = usePayxPaymentState({
+    paymentKey: payxPaymentKey,
+    linkedOrderId: bookedShipmentRef,
+    refetchDetail: refetchOrder,
+    enabled: Boolean(payxPaymentKey),
+  });
 
   // Toggle package expand/collapse
   const togglePackage = useCallback((index: number) => {
@@ -582,59 +619,109 @@ export default function ConfirmBookingPage() {
     setDeliveryDataInput(deliveryData);
   }, [packagesToRender, packageDetailsData, isInternationalShipment, selectedPickupServiceType, requestedBoxCount]);
 
-  // PayX Extra Body
   const PayxExtraBody = useMemo(() => buildPayxExtraBody(
     payxUserId,
     ADMIN_RECIPIENT_ID,
     ADMIN_RECIPIENT_NAME,
-    'BUYER',
-    'SHIPMENT',
     'ADMIN',
+    'SHIPMENT',
+    'BUYER',
+    userId,
+    sendamount || totalAmount.toFixed(2),
+    totalNetFedExCharge.toFixed(2),
+    platformfeeamount || platformFeeAmount.toFixed(2),
+    ADMIN_EMAIL,
+  ), [
+    payxUserId,
     userId,
     sendamount,
-    totalAmount.toFixed(2),
+    totalAmount,
+    totalNetFedExCharge,
     platformfeeamount,
-  ), [payxUserId, userId, sendamount, totalAmount, platformfeeamount]);
-             
-  // PayX Socket Listeners
-  useEffect(() => { 
-    if (!PayxOpen || !order) return;
-    
-    const amount = parseFloat(String(order.subTotal || order.total || 0)).toFixed(2);
-    const orderDate = moment(order.createdAt).local().format('YYYY-MM-DD').toString();
-    
-    return PayxSocketListeners(
+    platformFeeAmount,
+  ]);
+
+  const payxHandlers: PayxEventHandlers = useMemo(
+    () => ({
+      onAccepted: (payload: any) => {
+        if (payload?.accepted === false) {
+          setPayxOpen(false);
+          toast.error(payload?.error || 'The booking could not be confirmed.');
+          refreshPaymentState();
+          return;
+        }
+
+        setIsBookingConfirmed(true);
+        setPayxOpen(false);
+        toast.success('Booking confirmed successfully');
+
+        dispatch({ type: RESET_BUYER_DATA });
+        dispatch({ type: RESET_PACKAGE_DETAILS_DATA });
+
+        setTimeout(() => {
+          window.location.href = '/app/active-order';
+        }, 2000);
+      },
+      // Advisory settlement confirmation with no paymentId — re-read, nothing else.
+      onSettled: () => {
+        refreshPaymentState();
+      },
+      onTerminal: ({ reason }) => {
+        setPayxOpen(false);
+        if (reason) toast.error(String(reason));
+        refreshPaymentState();
+      },
+      onError: (payload: any) => {
+        const message = payload?.message || payload?.error;
+        if (message) toast.error(String(message));
+      },
+    }),
+    [dispatch, refreshPaymentState]
+  );
+
+  useEffect(() => {
+    return bindPayxListeners(
       socket,
-      poId,
-      poId,
-      amount,
-      orderDate,
-      PayxExtraBody,
-      setPayxResponse
+      { rfqId: '', orderId: payxPaymentKey },
+      setPayxResponse,
+      payxHandlers
     );
-  }, [socket, PayxOpen, order, poId, PayxExtraBody]);
+  }, [socket, payxPaymentKey, payxHandlers]);
 
-  // Confirm Booking API Call
-  const handleConfirmBooking = useCallback(async (paymentId: string) => {
-    if (!order || isBookingSubmitting || isBookingConfirmed) return;
 
-    setIsBookingSubmitting(true);
-    const toastId = toast.loading('Confirming booking...');
+  useEffect(() => {
+    if (!PayxOpen || !preparedOrderId) {
+      payxEmittedRef.current = false;
+      return;
+    }
+    if (payxEmittedRef.current) return;
+    payxEmittedRef.current = true;
 
-    try {
-      // Build payload matching ConfirmShipment structure and user example
-      const input: any = {
-        paymentId,
-        poId: childPoId || poId,
-        pickupConfirmationCode,
-        DeliveryData: deliveryDataInput,
-        subOrderData: [],
-        total: totalAmount.toFixed(2),
-      };
+    emitOrderCreate(socket, {
+      rfqId: '',
+      orderId: preparedOrderId,
+      amount: totalAmount.toFixed(2),
+      createdAt: moment(order?.createdAt)
+        .local()
+        .format('YYYY-MM-DD[T]HH:mm:ss.SSSSSS')
+        .toString(),
+      extraParams: PayxExtraBody,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [PayxOpen, preparedOrderId]);
 
-      // Add payorData if buyerDetails exists
-      if (buyerDetails) {
-        input.payorData = {
+  const buildBookingInput = useCallback(() => {
+    const input: any = {
+      poId: childPoId || poId,
+      pickupConfirmationCode,
+      DeliveryData: deliveryDataInput,
+      subOrderData: [],
+      total: totalAmount.toFixed(2),
+    };
+
+    // Add payorData if buyerDetails exists
+    if (buyerDetails) {
+      input.payorData = {
           address: {
             addressLine1: buyerDetails.payerAddressLine1,
             addressLine2: buyerDetails.payerAddressLine2 || '',
@@ -658,11 +745,28 @@ export default function ConfirmBookingPage() {
                 },
               ]
             : [],
-        };
-      }
-      
+      };
+    }
+
+    return input;
+  }, [
+    childPoId,
+    poId,
+    pickupConfirmationCode,
+    deliveryDataInput,
+    totalAmount,
+    buyerDetails,
+  ]);
+
+  const handleConfirmBooking = useCallback(async (paymentId: string) => {
+    if (!order || isBookingSubmitting || isBookingConfirmed) return;
+
+    setIsBookingSubmitting(true);
+    const toastId = toast.loading('Confirming booking...');
+
+    try {
       const { data } = await confirmBooking({
-        variables: { input },
+        variables: { input: { ...buildBookingInput(), paymentId } },
       });
 
       const response = data?.confirmBooking;
@@ -690,7 +794,7 @@ export default function ConfirmBookingPage() {
       toast.dismiss(toastId);
       toast.error(err.message || 'Booking confirmation failed');
     }
-  }, [order, poId, childPoId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
+  }, [order, buildBookingInput, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
 
   // Direct Bank Transfer API Call
   const makeDirectTransferApiCall = useCallback(async ({
@@ -743,14 +847,67 @@ export default function ConfirmBookingPage() {
     }
   }, [order, userId, childPoId, totalAmount, createPayment, handleConfirmBooking]);
 
+  const runPrepareShipmentBooking = useCallback(async (): Promise<string> => {
+    if (!deliveryDataInput?.length) {
+      toast.error('Shipment details are not ready yet. Please try again.');
+      return '';
+    }
+    if (!pickupConfirmationCode) {
+      toast.error('Pickup confirmation is missing. Please re-schedule the pickup.');
+      return '';
+    }
+
+    const toastId = toast.loading('Preparing booking...');
+    setIsPreparingBooking(true);
+
+    try {
+      const { data } = await prepareShipmentBooking({
+        variables: { input: buildBookingInput() },
+      });
+      const response = data?.prepareShipmentBooking;
+
+      if (!response?.success) {
+        toast.error(response?.message || 'Could not prepare the booking');
+        refreshPaymentState();
+        return '';
+      }
+
+      const stagedOrderId = response?.data?.orderId;
+      if (!stagedOrderId) {
+        toast.error('Could not prepare the booking');
+        return '';
+      }
+
+      return String(stagedOrderId);
+    } catch (err: any) {
+      console.error('Error preparing shipment booking:', err);
+      toast.error(err?.message || 'Could not prepare the booking');
+      return '';
+    } finally {
+      toast.dismiss(toastId);
+      setIsPreparingBooking(false);
+    }
+  }, [
+    prepareShipmentBooking,
+    buildBookingInput,
+    refreshPaymentState,
+    deliveryDataInput,
+    pickupConfirmationCode,
+  ]);
+
   // Handle payment mode change
   const handlePaymentModeChange = useCallback((mode: 'bank' | 'payx') => {
     setSelectedPaymentMode(mode);
   }, []);
 
   // Handle pay click - opens modal based on selected payment mode
-  const handlePayClick = useCallback((paymentMode: 'bank' | 'payx') => {
-    if (transferLoader || isBookingSubmitting || isBookingConfirmed) {
+  const handlePayClick = useCallback(async (paymentMode: 'bank' | 'payx') => {
+    if (
+      transferLoader ||
+      isBookingSubmitting ||
+      isBookingConfirmed ||
+      isPreparingBooking
+    ) {
       return;
     }
 
@@ -768,10 +925,39 @@ export default function ConfirmBookingPage() {
     
     if (paymentMode === 'bank') {
       setDirectOpen(true);
-    } else {
-      setPayxOpen(true);
+      return;
     }
-  }, [transferLoader, isBookingSubmitting, isBookingConfirmed, isInternationalShipment, checkPayerData, checkAdditionalData]);
+
+    if (payxPhase === 'PROCESSING') {
+      toast.error(
+        'A payment for this shipment is already being processed. Give it a moment, then refresh.'
+      );
+      refreshPaymentState();
+      return;
+    }
+    if (payxPhase === 'ORDER_CREATED') {
+      toast.error('This shipment has already been booked.');
+      refreshPaymentState();
+      return;
+    }
+
+    const stagedOrderId = await runPrepareShipmentBooking();
+    if (!stagedOrderId) return;
+
+    setPreparedOrderId(stagedOrderId);
+    setPayxOpen(true);
+  }, [
+    transferLoader,
+    isBookingSubmitting,
+    isBookingConfirmed,
+    isPreparingBooking,
+    isInternationalShipment,
+    checkPayerData,
+    checkAdditionalData,
+    payxPhase,
+    refreshPaymentState,
+    runPrepareShipmentBooking,
+  ]);
 
   // Reset Redux data on unmount
   useEffect(() => {
@@ -1039,7 +1225,7 @@ export default function ConfirmBookingPage() {
                       noShowFee={undefined}
                       totalNetFedExCharge={totalNetFedExCharge}
                       useNetChargeAsBase={true}
-                      isPayDisabled={transferLoader || isBookingSubmitting || isBookingConfirmed}
+                      isPayDisabled={transferLoader || isBookingSubmitting || isBookingConfirmed || isPreparingBooking}
                     />
             </div>
           </div>
@@ -1050,7 +1236,17 @@ export default function ConfirmBookingPage() {
       {PayxOpen && (
         <PayXPaymentModal
           payxResponse={payxResponse}
-          onClose={() => setPayxOpen(false)}
+          onClose={() => {
+            setPayxOpen(false);
+            refreshPaymentState();
+          }}
+          acceptOrder={() => refreshPaymentState()}
+          onTimeout={() => {
+            setPayxOpen(false);
+            refreshPaymentState();
+          }}
+          onRefreshStatus={() => refreshPaymentState()}
+          isRefreshing={payxRefreshing}
         />
       )}
 

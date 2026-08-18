@@ -615,7 +615,12 @@ export default function CheckoutPage() {
   // Pre-payment readiness check for the selected rail.
   const runFetchPaymentDetails = async () => {
     const senderId = getUserId();
-    const receiverId = SecondaryProductDetail?.createdBy;
+    const intentFeeCarrierForCheck =
+      SecondaryProductDetail?.poDetails?.transxOrders?.[0];
+    const receiverId = isLivestockProduct
+      ? intentFeeCarrierForCheck?.transxId
+      : SecondaryProductDetail?.createdBy;
+    const receiverUserType = isLivestockProduct ? 'TRANSX' : 'BUYER';
     try {
       const { data: details } = await fetchPaymentDetails({
         variables: {
@@ -623,7 +628,7 @@ export default function CheckoutPage() {
             senderId,
             senderUserType: 'BUYER',
             receiverId,
-            receiverUserType: 'BUYER',
+            receiverUserType,
           },
         },
       });
