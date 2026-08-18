@@ -161,8 +161,9 @@
 /* Main Content */
 .mainContent {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
   gap: 32px;
+  align-items: start;
 }
 
 /* Left Panel */
@@ -170,6 +171,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
 .packageActions {
@@ -286,6 +288,8 @@
   align-items: center;
   padding: 6px 0;
   font-size: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .packageLabel {
@@ -300,6 +304,8 @@
   font-weight: 500;
   text-align: right;
   flex: 1;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .noPackages {
@@ -338,6 +344,9 @@
   align-items: flex-start;
   gap: 16px;
   padding: 10px 0;
+  /* A label with a 140px floor plus a long unbreakable value would otherwise set
+     the column's min-content width. Wrapping keeps the row inside the column. */
+  flex-wrap: wrap;
 }
 
 .detailLabel {
@@ -355,6 +364,7 @@
   word-break: break-word;
   text-align: right;
   flex: 1;
+  min-width: 0;
 }
 
 /* Right Panel */
@@ -362,6 +372,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
 .bankDetailsWrapper {
@@ -377,9 +388,16 @@
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
+@media (max-width: 1600px) {
   .mainContent {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .mainContent {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .rightPanel {
