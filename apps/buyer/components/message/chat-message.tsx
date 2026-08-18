@@ -115,21 +115,36 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   commonDates.forEach((date) => {
     commonMessages[date] = messagesByDate[date];
   });
+  // The new RFQ detail page keys off `typename` (vendor category) and `type`
+  // (open/invited). A mention only carries the RFQ id + rfqType, so poType is
+  // looked up from the chat's mention list.
   const handleRFqRedirection = (item: any) => {
-    const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
+    const mentionedRfq = rfqdata?.mentionRFQ?.items?.find(
       (fd: any) => fd?.id === item?.id
     );
-    if (item?.type === 'Open' || item?.type === 'Invited') {
-      if (QuoteIdData?.length !== 0)
-        router.push(
-          `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
-        );
-      else {
-        window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`;
-      }
-    } else {
-      window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`;
-    }
+    const type = `${item?.type || mentionedRfq?.rfqType || ''}`
+      .toLowerCase()
+      .includes('invite')
+      ? 'invited'
+      : 'open';
+    const typenameMap: { [key: string]: string } = {
+      Seller: 'SellerRFQ',
+      Ppd: 'PpdrRFQ',
+      Transx: 'TransxRFQ',
+      Gox: 'TransxRFQ',
+      GOX: 'TransxRFQ',
+    };
+    const typename = typenameMap[mentionedRfq?.poType] || '';
+    router.push(
+      `/app/new-rfq/detail?rfqId=${item?.id}&typename=${encodeURIComponent(
+        typename
+      )}&type=${type}`
+    );
+  };
+
+  const handlePoRedirection = (item: any) => {
+    const poType = item?.type ? `?PoType=${encodeURIComponent(item.type)}` : '';
+    router.push(`/app/active-order/${item?.id}${poType}`);
   };
 
   const openAttachmentViewer = (attachments: any[], initialIndex: number = 0) => {
@@ -484,13 +499,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               {message?.mentionedPOs?.map((item: any) => (
                                 <span
                                   key={item?.id}
-                                  onClick={() => {
-                                    window.location.href = `/app/rfq/view-details/accepted/${
-                                      item?.type === 'Seller'
-                                        ? 'seller'
-                                        : 'ppd/received'
-                                    }/${item?.id}`;
-                                  }}
+                                  onClick={() => handlePoRedirection(item)}
                                   className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                 >
                                   @PO_ID_{item?.id}{' '}

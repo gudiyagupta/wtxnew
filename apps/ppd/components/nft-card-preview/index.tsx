@@ -24,6 +24,12 @@ function NftCardPreview(props: any) {
     order?.orderStatus === 'ON_HOLD' ||
     order?.orderStatus === 'PROCESS';
 
+  const paymentType = (() => {
+    const method = order?.paymentMode || order?.paymentMethod;
+    if (!method) return 'N/A';
+    return method === 'Online' ? 'Credit/debit card' : method;
+  })();
+
   return (
     <div className="modal-wrapper">
       <div
@@ -167,7 +173,7 @@ function NftCardPreview(props: any) {
                     {/* <div>Product Id: {order?.item?.id} </div> */}
                   </div>
                   <div className="mt-3">
-                    <div>Payment Type: Wire Transfer</div>
+                    <div>Payment Type: {paymentType}</div>
                   </div>
                   <div className="mt-3">
                     <button

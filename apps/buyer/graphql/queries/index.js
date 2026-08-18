@@ -1250,7 +1250,6 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
   }
 `;
 
-
 // AKSHAY QUERIES STARTS HERE
 export const GET_PRODUCT_CATEGORY = gql`
   query GetProduct($getProductId: String!) {
@@ -3756,7 +3755,7 @@ export const SECONDARY_ORDER_DETAIL = gql`
               city
               phone
             }
-         
+
             masterTrackingNumber
             serviceType
             thirdPartyServiceType
@@ -3768,7 +3767,7 @@ export const SECONDARY_ORDER_DETAIL = gql`
             packageAllocatedBoxCount
             packageRemainingBoxCount
           }
-              livestockTransportDetails {
+          livestockTransportDetails {
             animalType
             species
             breed
@@ -5070,16 +5069,16 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
             image
           }
           furtherNegotiationPossible
-            trackerData {
-          pallets
-          boxesPerPallet
-          trackerPerPallet
-          trackerRequired
-          trackerCost
-          isPayed
-          trackerOrderStatus
-          trackingLink
-        }
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+          }
           additionalRequiredProduct {
             productId
             name
@@ -5427,9 +5426,10 @@ export const GET_MESSAGES = gql`
     }
   }
 `;
+// Paginated - consumed only by the mention (Orders) modal in the message screen.
 export const MENTION_PO = gql`
-  query MentionPO($chatId: String!) {
-    mentionPO(chatId: $chatId) {
+  query MentionPO($chatId: String!, $limit: Int, $skip: Int) {
+    mentionPO(chatId: $chatId, limit: $limit, skip: $skip) {
       items {
         id
         productImage
@@ -5442,9 +5442,19 @@ export const MENTION_PO = gql`
       }
       message
       success
+      pagination {
+        lastEvaluatedKey
+        totalCount
+        hasMore
+        skip
+        limit
+      }
     }
   }
 `;
+// Un-paginated. chat-message.tsx still needs the whole list to resolve a mentioned
+// RFQ's quoteId on redirection, so this one must stay as-is - the modal uses
+// MENTION_RFQ_LIST below instead.
 export const MENTION_RFQ = gql`
   query MentionRFQ($chatId: String!) {
     mentionRFQ(chatId: $chatId) {
@@ -5460,6 +5470,32 @@ export const MENTION_RFQ = gql`
       }
       success
       message
+    }
+  }
+`;
+// Paginated - consumed only by the mention (RFQ) modal in the message screen.
+export const MENTION_RFQ_LIST = gql`
+  query MentionRFQList($chatId: String!, $skip: Int, $limit: Int) {
+    mentionRFQ(chatId: $chatId, skip: $skip, limit: $limit) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        quoteId
+        poType
+        rfqType
+      }
+      success
+      message
+      pagination {
+        lastEvaluatedKey
+        totalCount
+        hasMore
+        skip
+        limit
+      }
     }
   }
 `;
@@ -6371,8 +6407,18 @@ export const GET_SELLER_REVIEW = gql`
 `;
 
 export const GET_PPD_REVIEW = gql`
-  query GetppdReview($revieweeId: String!, $skip: Int, $limit: Int, $filters: GetMyReviewsFiltersInput) {
-    getppdReview(revieweeId: $revieweeId, skip: $skip, limit: $limit, filters: $filters) {
+  query GetppdReview(
+    $revieweeId: String!
+    $skip: Int
+    $limit: Int
+    $filters: GetMyReviewsFiltersInput
+  ) {
+    getppdReview(
+      revieweeId: $revieweeId
+      skip: $skip
+      limit: $limit
+      filters: $filters
+    ) {
       success
       message
       items {

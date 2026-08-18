@@ -22,7 +22,6 @@ interface ChatComponentProps {
   chatContainerRef: React.RefObject<HTMLDivElement>;
   setSearchMessageList: (messages: any[]) => void;
   SetStartDate: (date: Date) => void;
-  rfqdata: any;
   searchMessageList: any;
   router: any;
   messageLoading: boolean;
@@ -47,7 +46,6 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   setSearchMessageList,
   SetStartDate,
   searchMessageList,
-  rfqdata,
   router,
   messageLoading,
   setReplyToMessage,
@@ -194,20 +192,12 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     commonMessages[date] = messagesByDate[date];
   });
   const handleRFqRedirection = (item: any) => {
-    const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
-      (fd: any) => fd?.id === item?.id
-    );
-    if (item?.type === 'Open' || item?.type === 'Invited') {
-      if (QuoteIdData?.length !== 0)
-        router.push(
-          `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
-        );
-      else {
-        window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`;
-      }
-    } else {
-      window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`;
-    }
+    router.push(`/app/onGoing-rfq-view-quote/${item?.id}`);
+  };
+
+  const handlePoRedirection = (item: any) => {
+    const poType = item?.type ? `?PoType=${encodeURIComponent(item.type)}` : '';
+    router.push(`/app/active-order/${item?.id}${poType}`);
   };
   return (
     <div className={`${getMessageClass()} pb-2`} ref={chatContainerRef}>
@@ -382,13 +372,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               {message?.mentionedPOs?.map((item: any) => (
                                 <span
                                   key={item?.id}
-                                  onClick={() => {
-                                    window.location.href = `/app/rfq/view-details/accepted/${
-                                      item?.type === 'Seller'
-                                        ? 'seller'
-                                        : 'ppd/received'
-                                    }/${item?.id}`;
-                                  }}
+                                  onClick={() => handlePoRedirection(item)}
                                   className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                 >
                                   @PO_ID_{item?.id}{' '}

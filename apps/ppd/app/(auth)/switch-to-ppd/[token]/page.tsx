@@ -5,7 +5,12 @@ import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import { Warehouse } from 'lucide-react';
+import Image from 'next/image';
+
+import switchBackground from '../../../../assets/background.jpeg';
 // custom
+import styles from './switch-account.module.css';
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/ppd/graphql/mutation/auth';
 import { CREATE_PUSH_NOTIFICATION } from 'apps/ppd/graphql/mutation/query';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
@@ -138,30 +143,57 @@ const SwitchToPPD = () => {
   }, [token]);
 
   return (
-    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
+    <div
+      className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
+      style={{ position: 'relative', backgroundImage: 'none' }}
+    >
+      {/* The backdrop is a heavy JPEG that the global stylesheet only requests
+          once layout reaches this screen - rendering it here instead preloads
+          it with the document, so the switch never shows a bare background */}
+      <Image
+        src={switchBackground}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className={styles.backdrop}
+      />
       {fcmCalled && <FcmTokenComp />}
 
       <div
-        className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
-        style={{ margin: '40px 20px' }}
+        className={`${styles.card} z-index-100`}
+        role="status"
+        aria-live="polite"
       >
-        <div className="text-center p-4">
+        <div className={styles.iconWrap}>
+          {/* the rings read as "working" - a blocked account is not working on
+              anything, so the badge sits still */}
+          {!blockedMessage && (
+            <>
+              <span className={styles.pulse} aria-hidden="true" />
+              <span className={styles.pulse} aria-hidden="true" />
+              <span className={styles.pulse} aria-hidden="true" />
+            </>
+          )}
+          <span className={styles.iconBadge}>
+            <Warehouse size={28} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+        </div>
+        <div>
           {blockedMessage ? (
             <>
-              <h2>{blockedMessage}</h2>
-              <a className="auth-footer-link" href="/login">
-                Back to Log In
-              </a>
+              <p className={styles.title}>{blockedMessage}</p>
+              <p className={styles.subtitle}>
+                <a className="auth-footer-link" href="/login">
+                  Back to Log In
+                </a>
+              </p>
             </>
           ) : (
-            <h2>
-              <span
-                className="spinner-border loader-btn"
-                role="status"
-                aria-hidden="true"
-              ></span>{' '}
-              Switching to PPD, please wait...
-            </h2>
+            <>
+              <p className={styles.title}>Switching to PPD</p>
+              <p className={styles.subtitle}>Hold tight, almost there</p>
+            </>
           )}
         </div>
       </div>
