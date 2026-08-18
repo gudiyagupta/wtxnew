@@ -453,6 +453,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(
     null
   );
+  // Transx PO id (the PO ID shown on the shipment card) used as poId for GenerateLabel
+  const [labelTransxPoId, setLabelTransxPoId] = useState<string | null>(null);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [vanished, setVanished] = useState(false);
@@ -1161,7 +1163,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   // Handler for Shipping Label - show package selection
-  const handleShippingLabel = () => {
+  const handleShippingLabel = (transxPoId?: string) => {
+    setLabelTransxPoId(transxPoId || null);
     setShowConfirmationModal(true);
   };
 
@@ -1186,7 +1189,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     try {
       const { data } = await GenerateLabel({
         variables: {
-          poId: orderData?.id,
+          poId: labelTransxPoId || orderData?.id,
           packageName: packageName || null,
         },
       });
@@ -1217,7 +1220,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Handler for confirmation modal - Download Label
   const handleConfirmationDownloadLabel = () => {
     setShowConfirmationModal(false);
-    handleShippingLabel();
+    handleShippingLabel(labelTransxPoId || undefined);
   };
 
   // Handler for Add Items button - accepts optional rfqId parameter
@@ -1678,7 +1681,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                         window.location.href = '/app/secondary-market';
                       }}
                       onStatusUpdate={() => { }}
-                      onShippingLabel={handleShippingLabel}
+                      onShippingLabel={() => handleShippingLabel(detailPoId)}
                       onAddItems={
                         showActionButtons
                           ? () => handleAddItems(transxDetail?.transxPo?.rfqId)
@@ -1755,7 +1758,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     window.location.href = '/app/secondary-market';
                   }}
                   onStatusUpdate={() => { }}
-                  onShippingLabel={handleShippingLabel}
+                  onShippingLabel={() => handleShippingLabel(detailPoId)}
                   onAddItems={
                     showActionButtons
                       ? () => handleAddItems(transxDetail?.transxPo?.rfqId)
@@ -1807,7 +1810,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             onStatusUpdate={() => {
               // Refetch order details if needed
             }}
-            onShippingLabel={handleShippingLabel}
+            onShippingLabel={() => handleShippingLabel()}
             onAddItems={
               showActionButtons
                 ? () =>

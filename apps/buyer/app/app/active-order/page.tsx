@@ -32,7 +32,6 @@ const STATUS_OPTIONS = [
   { label: 'Payment Initiated', value: 'PAYMENT_INITIATED' },
   { label: 'On Hold', value: 'ON_HOLD' },
   { label: 'Payment Failed', value: 'PAYMENT_FAILED' },
-  { label: 'Open', value: 'OPEN' },
   { label: 'Ready for Pickup (Seller)', value: 'READY_FOR_PICKUP_SELLER' },
   { label: 'Ready for Pickup (Buyer)', value: 'READY_FOR_PICKUP_BUYER' },
   { label: 'In Transit (PPD)', value: 'IN_TRANSIT_PPD' },
@@ -185,7 +184,7 @@ const ActiveOrderPage = () => {
     };
 
     if (statusFilter !== 'all') {
-      filter.orderStatus = [statusFilter];
+      filter.orderStatus = [statusFilter === 'PROCESSING' ? 'OPEN' : statusFilter];
     }
 
     if (debouncedSearch.trim()) {

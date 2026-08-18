@@ -1,7 +1,7 @@
 'use client';
 import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import parse from 'html-react-parser';
 import {
@@ -104,6 +104,56 @@ interface Rating {
   productId: string | null;
 }
 // type Attribute = { name: string | null; value: string };
+
+// Long free-text specs (health condition, special handling) are clamped to a short
+// preview and expanded on demand so the card does not stretch endlessly.
+const ExpandableSpecValue = ({ text }: { text: string }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+  const textRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const node = textRef.current;
+    if (!node) return;
+
+    // Only measure while collapsed - once expanded the text no longer overflows,
+    // but the toggle must stay visible so it can be collapsed again.
+    if (isExpanded) return;
+
+    const checkClamped = () => {
+      setIsClamped(node.scrollHeight - node.clientHeight > 1);
+    };
+
+    checkClamped();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(checkClamped);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [text, isExpanded]);
+
+  return (
+    <span className="spec-value-expandable">
+      <span
+        ref={textRef}
+        className={`spec-value spec-value-text${
+          isExpanded ? '' : ' spec-value-clamped'
+        }`}
+      >
+        {text}
+      </span>
+      {isClamped && (
+        <button
+          type="button"
+          className="spec-value-toggle"
+          onClick={() => setIsExpanded((prev) => !prev)}
+        >
+          {isExpanded ? 'See Less' : 'See More'}
+        </button>
+      )}
+    </span>
+  );
+};
 
 const ProductDetailLayout = () => {
   const router = useRouter();
@@ -247,6 +297,12 @@ const ProductDetailLayout = () => {
     holdingPenAvailable: 'Holding Pen Available',
     specialHandlingInstructions: 'Special Handling Instructions',
   };
+
+  // Spec rows whose value is a long paragraph rather than a short value.
+  const LONG_TEXT_SPEC_LABELS = new Set<string>([
+    LIVESTOCK_ATTRIBUTE_LABELS.healthConditionDescription,
+    LIVESTOCK_ATTRIBUTE_LABELS.specialHandlingInstructions,
+  ]);
 
   // customAttributes is stored as a JSON string shaped like {"livestock": {...}}
   // for Livestock products — parse it into its own readable rows instead of
@@ -734,12 +790,26 @@ const ProductDetailLayout = () => {
                       <div className="column-header">Key Specifications</div>
                       <div className="spec-list">
                         {combinedSpecEntries.length ? (
-                          combinedSpecEntries.map((attr, index) => (
-                            <div className="spec-row" key={index}>
-                              <span className="spec-label">{attr.label}</span>
-                              <span className="spec-value">{attr.value}</span>
-                            </div>
-                          ))
+                          combinedSpecEntries.map((attr, index) => {
+                            const isLongText =
+                              LONG_TEXT_SPEC_LABELS.has(String(attr.label)) &&
+                              typeof attr.value === 'string' &&
+                              attr.value !== '-';
+
+                            return (
+                              <div
+                                className={`spec-row${isLongText ? ' spec-row-long-text' : ''}`}
+                                key={index}
+                              >
+                                <span className="spec-label">{attr.label}</span>
+                                {isLongText ? (
+                                  <ExpandableSpecValue text={attr.value as string} />
+                                ) : (
+                                  <span className="spec-value">{attr.value}</span>
+                                )}
+                              </div>
+                            );
+                          })
                         ) : (
                           <p className="no-specs">No specifications available</p>
                         )}
