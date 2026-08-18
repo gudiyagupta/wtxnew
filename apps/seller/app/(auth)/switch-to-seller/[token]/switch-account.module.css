@@ -1,4 +1,12 @@
+/* Sits above the backdrop image, which is painted into the same container */
+.backdrop {
+  z-index: 0;
+  object-fit: cover;
+}
+
 .card {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 20px;

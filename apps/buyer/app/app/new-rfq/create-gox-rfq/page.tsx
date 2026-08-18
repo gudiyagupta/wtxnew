@@ -285,6 +285,18 @@ const CreateGoxPage = () => {
   const shouldLockLivestockPrefilledFields = Boolean(
     isLivestockShipmentType && selectedLivestockOrder
   );
+  // Values carried over from the seller PO stay read-only, but the PO can leave
+  // any of them empty - an unfilled field is the buyer's to complete here
+  const isLivestockFieldLocked = (
+    field: keyof LivestockOrderOption['item']
+  ) => {
+    if (!shouldLockLivestockPrefilledFields) return false;
+
+    const prefilledValue = selectedLivestockOrder?.item?.[field];
+    if (prefilledValue === null || prefilledValue === undefined) return false;
+
+    return String(prefilledValue).trim() !== '';
+  };
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -2791,7 +2803,7 @@ const CreateGoxPage = () => {
                           }
                           onBlur={() => setFieldTouched('livestockHeadcount', true)}
                           disabled={
-                            isDetailMode || shouldLockLivestockPrefilledFields
+                            isDetailMode || isLivestockFieldLocked('quantity')
                           }
                         />
                         <p className="livestock-error">
@@ -2825,7 +2837,7 @@ const CreateGoxPage = () => {
                           }
                           onBlur={() => setFieldTouched('livestockAverageWeight', true)}
                           disabled={
-                            isDetailMode || shouldLockLivestockPrefilledFields
+                            isDetailMode || isLivestockFieldLocked('weight')
                           }
                         />
                         <p className="livestock-error">
@@ -2852,7 +2864,7 @@ const CreateGoxPage = () => {
                           }
                           onBlur={() => setFieldTouched('livestockSpecies', true)}
                           disabled={
-                            isDetailMode || shouldLockLivestockPrefilledFields
+                            isDetailMode || isLivestockFieldLocked('categoryName')
                           }
                         />
                         <p className="livestock-error"></p>
@@ -2874,7 +2886,7 @@ const CreateGoxPage = () => {
                           }
                           onBlur={() => setFieldTouched('livestockBreed', true)}
                           disabled={
-                            isDetailMode || shouldLockLivestockPrefilledFields
+                            isDetailMode || isLivestockFieldLocked('subcategoryName')
                           }
                         />
                         <p className="livestock-error"></p>

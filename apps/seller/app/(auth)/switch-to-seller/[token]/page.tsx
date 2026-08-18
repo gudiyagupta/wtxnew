@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { Store } from 'lucide-react';
+import Image from 'next/image';
+
+import switchBackground from '../../../../assets/background.jpeg';
 
 import styles from './switch-account.module.css';
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/seller/graphql/mutation/auth';
@@ -140,7 +143,21 @@ const SwitchToSeller = () => {
   }, [token]);
 
   return (
-    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
+    <div
+      className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
+      style={{ position: 'relative', backgroundImage: 'none' }}
+    >
+      {/* The backdrop is a heavy JPEG that the global stylesheet only requests
+          once layout reaches this screen - rendering it here instead preloads
+          it with the document, so the switch never shows a bare background */}
+      <Image
+        src={switchBackground}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className={styles.backdrop}
+      />
       {fcmCalled && <FcmTokenComp />}
 
       <div
