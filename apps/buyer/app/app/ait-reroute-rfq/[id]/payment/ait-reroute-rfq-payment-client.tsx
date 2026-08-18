@@ -242,6 +242,15 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
   const handleContinue = useCallback(() => setShowPaymentMode(true), []);
 
+  const goToPaidDestination = useCallback(() => {
+    const orderNavId = (item?.orderId || '').trim();
+    router.push(
+      orderNavId
+        ? `/app/active-order/${orderNavId}?PoType=Seller`
+        : `/app/ait-reroute-rfq/${listingId}`
+    );
+  }, [item?.orderId, listingId, router]);
+
   const showFinalPaymentAccepted = useCallback(
     (message?: string | null) => {
       if (settledRef.current) return;
@@ -253,9 +262,9 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
       setTransferLoader(false);
       toast.success(message || 'Payment complete. The order has been transferred to you.');
       refreshPaymentState();
-      setTimeout(() => router.push(`/app/ait-reroute-rfq/${listingId}`), 1500);
+      setTimeout(goToPaidDestination, 1500);
     },
-    [listingId, refreshPaymentState, router]
+    [goToPaidDestination, refreshPaymentState]
   );
 
   const handleDirectTransfer = async (uploadData: { transactionId: string; receiptUrl: string }) => {
@@ -307,7 +316,7 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
       setTransferLoader(false);
       settledRef.current = true;
       refreshPaymentState();
-      setTimeout(() => router.push(`/app/ait-reroute-rfq/${listingId}`), 1200);
+      setTimeout(goToPaidDestination, 1200);
     } catch (err: any) {
       toast.error(err.message || 'An error occurred', { id: toastId });
       setTransferLoader(false);
@@ -725,7 +734,7 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
             allowAddAddress={false}
             autoSelectFirstAddress={false}
             showDistanceNotice
-            showContinueButton
+            showContinueButton={!paymentComplete}
             continueLabel="Continue to Payment"
             continueDisabled={platformFeeLoading}
             onAddressSelect={setSelectedAddress}
@@ -733,7 +742,7 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
           />
         </div>
 
-        {showPaymentMode && (
+        {(showPaymentMode || paymentInFlight) && (
           <div className={styles.paymentWrapper}>{renderPaymentModeSection()}</div>
         )}
       </div>
