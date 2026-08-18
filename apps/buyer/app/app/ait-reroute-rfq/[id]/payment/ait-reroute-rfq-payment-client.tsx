@@ -17,6 +17,8 @@ import UploadReceiptModal from 'apps/buyer/components/modal/upload-receipt-modal
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
 import PayXLoginModal from 'apps/buyer/components/modal/PayXLoginModal';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
 import { GET_AIT_PURCHASE_FLOW, FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 import { CREATE_DIRECT_PAYMENT, GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
@@ -181,6 +183,10 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
   const [showPaymentMode, setShowPaymentMode] = useState(false);
   const [directOpen, setDirectOpen] = useState(false);
   const [payXOpen, setPayXOpen] = useState(false);
+  // Direct: no manual bank account -> BankConfirmationModal -> BankDetailsModal.
+  const [showBankConfirmation, setShowBankConfirmation] = useState(false);
+  const [showBankDetailModal, setShowBankDetailModal] = useState(false);
+  const [countriesList, setCountriesList] = useState<any[]>([]);
   // PayX not-linked prompt (Yes/No) -> PayX login modal (mirrors the submit-quotation Pay flow).
   const [showPayxNotLinkedAlert, setShowPayxNotLinkedAlert] = useState(false);
   const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
@@ -323,8 +329,8 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
     }
   };
 
-  // Pre-payment readiness check for the PayX rail. If the buyer's PayX account
-  // is not linked, prompt them to link it (instead of leaving them stuck).
+  // Pre-payment readiness check for the selected rail. Direct and PayX both run
+  // it, so a buyer is never dropped into a payment dialog they cannot finish.
   const runFetchPaymentDetails = async () => {
     const senderId = Cookies.get('userId') || '';
     const flow = data?.getAitPurchaseFlow?.data;
@@ -349,6 +355,21 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
     }
   };
 
+  // Countries list for the bank-add modal (opened from the "add bank" prompt).
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries/states')
+      .then((response) => response.json())
+      .then((result) => {
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+          code: country.iso2,
+        }));
+        setCountriesList(mappedCountries || []);
+      })
+      .catch(() => setCountriesList([]));
+  }, []);
+
   const handlePayClick = async (paymentMode: 'bank' | 'payx') => {
     if (payLoading) return;
 
@@ -371,12 +392,25 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
     setPayLoading(true);
     try {
+      const details = await runFetchPaymentDetails();
+
       if (paymentMode === 'bank') {
+        const direct = details?.direct;
+        // No manual bank account for the buyer -> prompt to add one. Without
+        // this the buyer uploaded a receipt against an account that does not
+        // exist and the payment failed after the fact.
+        if (direct?.isSenderManual === false) {
+          setShowBankConfirmation(true);
+          return;
+        }
+        if (direct?.message) {
+          toast.error(direct.message);
+          return;
+        }
         setDirectOpen(true);
         return;
       }
 
-      const details = await runFetchPaymentDetails();
       const payx = details?.payx;
       // Buyer's PayX account is not linked -> prompt to link it.
       if (payx?.isSenderPayxLinked === false) {
@@ -751,6 +785,34 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
         <UploadReceiptModal
           onClose={() => setDirectOpen(false)}
           onSubmit={handleDirectTransfer}
+        />
+      )}
+
+      {/* Direct rail: no manual bank account -> add one */}
+      {showBankConfirmation && (
+        <BankConfirmationModal
+          content={
+            paymentDetails?.direct?.message ||
+            'Please add your bank account before making a payment.'
+          }
+          onClose={() => setShowBankConfirmation(false)}
+          onProceed={() => {
+            setShowBankConfirmation(false);
+            setShowBankDetailModal(true);
+          }}
+        />
+      )}
+      {/* Re-run the readiness check on save so the cached paymentDetails
+          snapshot picks up the newly added account. */}
+      {showBankDetailModal && (
+        <BankDetailsModal
+          onClose={() => setShowBankDetailModal(false)}
+          countriesList={countriesList}
+          isAccountAdded={paymentDetails?.direct?.isSenderManual ?? false}
+          refetchUserDetails={() => {
+            setShowBankDetailModal(false);
+            runFetchPaymentDetails();
+          }}
         />
       )}
 

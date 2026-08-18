@@ -359,6 +359,11 @@ const TrackerManagerPage = () => {
       setShowPayxLinkAlert(true);
       return;
     }
+    if (payx?.isSenderPrimaryAccount !== true) {
+      setShowDirectBankModal(false);
+      setShowBankAccountRequired(true);
+      return;
+    }
     if (payx?.message) {
       toast.error(payx.message);
       return;
