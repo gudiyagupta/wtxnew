@@ -248,7 +248,8 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
     const requiredFields: (keyof typeof EMPTY_ADDRESS)[] = ['addressLableName', 'addressLine1', 'city', 'state', 'country', 'zipCode']
     const validationErrors: Partial<Record<keyof typeof EMPTY_ADDRESS, string>> = {}
     requiredFields.forEach((field) => {
-      if (!address[field] || (typeof address[field] === 'string' && !address[field].trim())) validationErrors[field] = 'This field is required.'
+      const value = address[field]
+      if (!value || (typeof value === 'string' && !value.trim())) validationErrors[field] = 'This field is required.'
     })
     if (Object.keys(validationErrors).length) { setErrors(validationErrors); return }
 
