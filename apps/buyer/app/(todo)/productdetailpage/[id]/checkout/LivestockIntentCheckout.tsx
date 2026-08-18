@@ -29,9 +29,13 @@ type LivestockIntentCheckoutProps = {
   shipmentValueText: string;
   intentFeePercentText: string;
   intentFeeText: string;
+  platformFeePercentText: string;
+  platformFeeText: string;
   totalToPayNowText: string;
   deliveryAddresses?: DeliveryAddressInput[] | null;
   distanceOverride?: DistanceOverride | null;
+  continueLabel?: string;
+  continueDisabled?: boolean;
   onAddressSelect?: (address: RequestedDeliveryAddress | null) => void;
   onAddressSaved?: () => void;
   onContinue: () => void;
@@ -47,9 +51,13 @@ const LivestockIntentCheckout = ({
   shipmentValueText,
   intentFeePercentText,
   intentFeeText,
+  platformFeePercentText,
+  platformFeeText,
   totalToPayNowText,
   deliveryAddresses,
   distanceOverride,
+  continueLabel = 'Continue to Reroute Intent Fee',
+  continueDisabled = false,
   onAddressSelect,
   onAddressSaved,
   onContinue,
@@ -91,6 +99,10 @@ const LivestockIntentCheckout = ({
           label: `Intent Fee (${intentFeePercentText})`,
           value: intentFeeText,
         },
+        {
+          label: `Platform Fee (${platformFeePercentText})`,
+          value: platformFeeText,
+        },
       ]}
       totalLabel="Total to Pay Now"
       totalValueText={totalToPayNowText}
@@ -101,7 +113,8 @@ const LivestockIntentCheckout = ({
       autoSelectFirstAddress={false}
       showDistanceNotice
       showContinueButton
-      continueLabel="Continue to Reroute Intent Fee"
+      continueLabel={continueLabel}
+      continueDisabled={continueDisabled}
       distanceOverride={distanceOverride}
       onAddressSelect={onAddressSelect}
       onAddressSaved={onAddressSaved}

@@ -4,7 +4,7 @@
 
 /* Google Places autocomplete must always sit above modals */
 .pac-container {
-  z-index: 9999 !important;
+  z-index: 1000003 !important;
 }
 
 .PhoneInputInput {

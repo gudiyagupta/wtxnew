@@ -761,12 +761,22 @@ export const buildPayxExtraBody = (
   sendamount?:any,
   recipientAmount?:any,
   platformFee?:any,
-  recipientEmail?:string
+  recipientEmail?:string,
+  trackerCost?:any
 ) => {
+  const numericTrackerCost = Number(trackerCost);
+  const hasTrackerCost =
+    trackerCost !== null &&
+    trackerCost !== undefined &&
+    Number.isFinite(numericTrackerCost) &&
+    numericTrackerCost > 0;
+
   return {
     // ✅ Receiver details
     payXAccountId:payXAccountId,
-    recipientEmail: recipientEmail?recipientEmail:'vani@yopmail.com',
+    // Empty when unknown. This used to fall back to a hardcoded test address,
+    // which the payload contract does not allow.
+    recipientEmail: recipientEmail || '',
 
     recipientId:
      receipientId,
@@ -787,6 +797,11 @@ export const buildPayxExtraBody = (
     recipientAmount:recipientAmount ,
 
     platformFee: platformFee || 0,
+
+    // Sent only when there genuinely is a tracker cost. Null or zero is not
+    // "no tracker" to the backend — it is an invalid amount — so the key is
+    // omitted entirely rather than sent empty.
+    ...(hasTrackerCost ? { trackerCost: numericTrackerCost } : {}),
   };
 };
 

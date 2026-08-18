@@ -4,13 +4,62 @@ import PaymentFailed from '../../assets/paymentFailed.gif';
 import { RefreshCw, X } from 'lucide-react';
 import paypaymentModal from '../../assets/paypaymentModal.png';
 import styles from './payment-animation.module.css';
+import { resolveAcceptPaymentId } from '../../utils/payx-accept';
+import { payxLog, payxWarn } from '../../utils/payx-log';
+
+export type PayxTerminalState = {
+  kind: 'expired' | 'cancelled' | 'declined';
+  reason?: string;
+};
 
 type PaymentModalProps = {
   onClose: () => void;
   payxResponse?: any;
-  acceptOrder?: (transactionId: string) => void;
+  /**
+   * Hands the payment-engine `paymentId` back to the caller. The caller decides
+   * what happens next — call the accept mutation itself, or hand off to the
+   * server-side accept worker. This modal does not know which is in play.
+   */
+  acceptOrder?: (paymentId: string) => void;
   setIsComponentVisible?: (visible: boolean) => void;
   animation?: boolean;
+  /**
+   * A terminal PayX event landed for this quote (EXPIRED / cancelled / DECLINE).
+   * Without this the waiting dialog stays open forever — the buyer app used to
+   * react only to `status: 'pending'` and `orderPurchased` and dropped the rest.
+   */
+  terminal?: PayxTerminalState | null;
+  /**
+   * Backstop: fired ~11 minutes in (just past the server's 10-minute expiry) when
+   * no terminal event ever arrived. Run refreshPaymentState() and let it decide
+   * what to show — a timeout does NOT mean the payment failed; it may well have
+   * succeeded with the event lost.
+   */
+  onTimeout?: () => void;
+  /** Re-derive state from the server instead of reloading the whole page. */
+  onRefreshStatus?: () => void;
+  isRefreshing?: boolean;
+};
+
+// Just past the server's 10-minute expiry, so a real EXPIRED event wins the race.
+const TERMINAL_BACKSTOP_MS = 11 * 60 * 1000;
+
+const TERMINAL_COPY: Record<
+  PayxTerminalState['kind'],
+  { title: string; body: string }
+> = {
+  expired: {
+    title: 'Payment request expired',
+    body: 'The request timed out before it was completed in your PayX app. You can start the payment again.',
+  },
+  cancelled: {
+    title: 'Payment cancelled',
+    body: 'This payment request was cancelled. You can start the payment again.',
+  },
+  declined: {
+    title: 'Payment declined',
+    body: 'The payment was declined in your PayX app.',
+  },
 };
 
 const PaymentModal: React.FC<PaymentModalProps> = ({
@@ -19,10 +68,16 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   acceptOrder,
   setIsComponentVisible,
   animation,
+  terminal,
+  onTimeout,
+  onRefreshStatus,
+  isRefreshing,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState('');
   const [waitedTooLong, setWaitedTooLong] = useState(false);
   // 'orderPurchased' arrives twice on CRB (pay-in + escrow); accept the order only once.
+  // This is a within-session double-fire guard ONLY — never a source of truth for
+  // what the user sees. That is derived from the server (refreshPaymentState).
   const acceptFiredRef = useRef(false);
 
   // Step 1: Initialize payment status
@@ -34,6 +89,12 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
       setPaymentStatus(payxResponse?.orderStatus);
     }
   }, [payxResponse]);
+
+  // Step 1b: A terminal event supersedes whatever we were waiting on. Without
+  // this the dialog hangs on the spinner after a rejection or an expiry.
+  useEffect(() => {
+    if (terminal) setPaymentStatus(`terminal:${terminal.kind}`);
+  }, [terminal]);
 
   // Step 2: Manage payment flow
   useEffect(() => {
@@ -47,19 +108,26 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
         }
 
         // 🔥 Start acceptRFQHandler timer BEFORE unmount (safe).
-        // CRB has no plaidTransactionId (engine sends crbLeg1PaymentId); fall back to
-        // paymentId so the CRB rail can create the order. Fire exactly once.
-        const acceptId =
-          payxResponse?.plaidTransactionId ?? payxResponse?.paymentId;
+        // `paymentId` is the payment-engine id Accept RFQ resolves on — not the
+        // PayX transaction `_id`, and not the reference code. See §13.5.
+        const acceptId = resolveAcceptPaymentId(payxResponse);
+        if (!acceptId) {
+          // The purchase landed but carries no usable id — the accept can never
+          // fire, and without this the screen just sits there unexplained.
+          payxWarn('no paymentId on orderPurchased — accept cannot be sent', {
+            paymentId: payxResponse?.paymentId ?? null,
+            plaidTransactionId: payxResponse?.plaidTransactionId ?? null,
+            paymentStage: payxResponse?.paymentStage ?? '(absent)',
+          });
+        }
         if (acceptId && acceptOrder && !acceptFiredRef.current) {
           acceptFiredRef.current = true;
-          setTimeout(
-            () => {
-              console.log('accept called');
-              acceptOrder(acceptId);
-            },
-            animation ? 6000 : 2500
-          );
+          const delay = animation ? 6000 : 2500;
+          payxLog('accept scheduled', { paymentId: acceptId, delayMs: delay });
+          setTimeout(() => {
+            payxLog('accept firing', { paymentId: acceptId });
+            acceptOrder(acceptId);
+          }, delay);
         }
 
         onClose(); // Now unmounts safely after scheduling accept
@@ -90,6 +158,29 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     return () => clearTimeout(t);
   }, [paymentStatus]);
 
+  // Step 4: Hard backstop. All three terminal states arrive as socket events, and
+  // a room-broadcast event can be missed. If none has landed ~11 minutes in, stop
+  // waiting and hand control back to the caller's refreshPaymentState() — it, not
+  // this timer, decides whether the outcome was success or failure.
+  useEffect(() => {
+    if (!onTimeout) return;
+    if (terminal) return;
+    if (paymentStatus !== 'pending' && paymentStatus !== '') return;
+
+    const t = setTimeout(() => {
+      onTimeout();
+    }, TERMINAL_BACKSTOP_MS);
+    return () => clearTimeout(t);
+  }, [onTimeout, terminal, paymentStatus]);
+
+  const handleRefreshStatus = () => {
+    if (onRefreshStatus) {
+      onRefreshStatus();
+      return;
+    }
+    window.location.reload();
+  };
+
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered" role="document">
@@ -103,7 +194,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
         >
 
           {/* Loader before data arrives */}
-          {paymentStatus === '' && (
+          {!terminal && paymentStatus === '' && (
             <div
               className="d-flex justify-content-center align-items-center h-100"
               style={{ minHeight: '300px' }}
@@ -113,7 +204,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
           )}
 
           {/* Pending UI */}
-          {paymentStatus === 'pending' && (
+          {!terminal && paymentStatus === 'pending' && (
             <>
               <div
                 className="position-relative px-3 py-3"
@@ -208,7 +299,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                     <div className="d-flex gap-2">
                       <button
                         type="button"
-                        onClick={() => window.location.reload()}
+                        onClick={handleRefreshStatus}
+                        disabled={isRefreshing}
                         className="btn w-100 d-flex align-items-center justify-content-center gap-2"
                         style={{
                           background: '#173b5a',
@@ -219,7 +311,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                         }}
                       >
                         <RefreshCw size={16} />
-                        Refresh status
+                        {isRefreshing ? 'Checking…' : 'Refresh status'}
                       </button>
                       <button
                         type="button"
@@ -256,8 +348,47 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
           )} */}
 
+          {/* Terminal UI — expired / cancelled / declined.
+              Closing here re-derives state via refreshPaymentState() in the
+              parent, which is what puts the Pay button back. Never by flipping a
+              local flag: a flag does not survive a reload, the server state does. */}
+          {terminal && (
+            <div className={`d-flex flex-column align-items-center px-4 py-5 ${styles.failEnter}`}>
+              <img
+                src={PaymentFailed.src}
+                alt={TERMINAL_COPY[terminal.kind].title}
+                width="160"
+                height="100"
+                className="mb-3"
+              />
+              <h4 className="modal-title mb-2 fs-4">
+                {TERMINAL_COPY[terminal.kind].title}
+              </h4>
+              <p
+                className="text-center mb-4"
+                style={{ color: '#6b7280', fontSize: '14px' }}
+              >
+                {terminal.reason || TERMINAL_COPY[terminal.kind].body}
+              </p>
+              <button
+                type="button"
+                className="btn w-100"
+                onClick={onClose}
+                style={{
+                  background: '#173b5a',
+                  color: '#fff',
+                  borderRadius: 10,
+                  padding: '10px 12px',
+                  fontWeight: 600,
+                }}
+              >
+                Close
+              </button>
+            </div>
+          )}
+
           {/* Failed UI */}
-          {paymentStatus === 'failed' && (
+          {!terminal && paymentStatus === 'failed' && (
             <div className={`d-flex flex-column align-items-center gap-6 mt-4 ${styles.failEnter}`}>
               <img
                 src={PaymentFailed.src}

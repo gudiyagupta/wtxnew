@@ -618,3 +618,131 @@ confirmaion */
     height: 14px;
   }
 }
+
+/* ── PayX "payment in progress" card ─────────────────────────────────────────
+   Shown while a payment is taken but the order is not yet created. It replaces
+   the payment rails, so it has to read as a deliberate state rather than an
+   error or an empty gap — hence the live spinner and the info-blue tint. */
+.paymentProcessing {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background: #f7faff;
+  border: 1px solid #d9e6ff;
+  border-radius: 12px;
+  font-family: Inter, sans-serif;
+}
+
+.paymentProcessingIcon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #eef5ff;
+}
+
+/* Ring, not a full circle, so the rotation is legible at 18px. */
+.paymentProcessingSpinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #c3d9ff;
+  border-top-color: #173b5a;
+  border-radius: 50%;
+  animation: paymentProcessingSpin 0.9s linear infinite;
+}
+
+@keyframes paymentProcessingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.paymentProcessingBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.paymentProcessingTitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #101828;
+  line-height: 1.4;
+}
+
+.paymentProcessingText {
+  margin: 0;
+  font-size: 14px;
+  color: #667085;
+  line-height: 1.5;
+}
+
+/* Only rendered once the 30s poll gives up, so it must not shift the layout of
+   the normal case above it. */
+.paymentProcessingHint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #b54708;
+  line-height: 1.5;
+}
+
+.paymentProcessingActions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.paymentProcessingButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid #173b5a;
+  border-radius: 10px;
+  background: #ffffff;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #173b5a;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.paymentProcessingButton:hover:not(:disabled) {
+  background: #173b5a;
+  color: #ffffff;
+}
+
+.paymentProcessingButton:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.paymentProcessingButtonIcon {
+  flex: 0 0 auto;
+}
+
+.paymentProcessingButtonIconSpinning {
+  animation: paymentProcessingSpin 0.9s linear infinite;
+}
+
+@media (max-width: 640px) {
+  .paymentProcessing {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .paymentProcessingActions {
+    width: 100%;
+  }
+
+  .paymentProcessingButton {
+    width: 100%;
+    justify-content: center;
+  }
+}

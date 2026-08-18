@@ -13,7 +13,11 @@ import {
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 import { DistanceOverride } from 'apps/buyer/components/new-rfq/ai-reroute-rfq/ait-payment-address-card';
-import { CONFIRM_SECONDARY_ORDER, SUBMIT_AIT_INTENT_FEE } from 'apps/buyer/graphql/mutation/secondary-market';
+import {
+  CONFIRM_SECONDARY_ORDER,
+  PREPARE_AIT_PURCHASE_REQUEST,
+  SUBMIT_AIT_INTENT_FEE,
+} from 'apps/buyer/graphql/mutation/secondary-market';
 import CheckoutSkeleton from './checkout-skeleton';
 import { Breadcrumb } from '../../../../../components/breadcrumb';
 import { PageHeader } from '@wtx/shared/ui';
@@ -35,8 +39,20 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import {
+  bindPayxListeners,
+  emitOrderCreate,
+  PayxEventHandlers,
+} from 'apps/buyer/utils/SocketData';
 import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
+import {
+  buildAitPaymentAmounts,
+  formatAitCurrency,
+  resolvePlatformFeePercent,
+  toAmountString,
+} from 'apps/buyer/utils/ait-payment';
+import { geocodeAddress } from 'apps/buyer/utils/geocode';
+import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
 
 type RequestedDeliveryAddress = {
   addressLine1: string | null;
@@ -60,6 +76,54 @@ type DeliveryAddressSource = {
   pincode?: string | null;
   latitude?: string | number | null;
   longitude?: string | number | null;
+};
+
+const parseFloatOrNull = (value: unknown) => {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  const parsedValue = Number(value);
+  return Number.isFinite(parsedValue) ? parsedValue : null;
+};
+
+const withOptionalString = (
+  target: Record<string, string | number>,
+  key: string,
+  value?: string | null
+) => {
+  if (typeof value === 'string' && value.trim()) {
+    target[key] = value.trim();
+  }
+};
+
+const buildRequestedDeliveryAddressPayload = (
+  source?: DeliveryAddressSource | null
+) => {
+  const payload: Record<string, string | number> = {};
+  if (!source) return payload;
+
+  const latitude = parseFloatOrNull(source.latitude);
+  const longitude = parseFloatOrNull(source.longitude);
+
+  if (latitude !== null) {
+    payload.latitude = latitude;
+  }
+  if (longitude !== null) {
+    payload.longitude = longitude;
+  }
+
+  withOptionalString(payload, 'addressLine1', source.addressLine1);
+  withOptionalString(payload, 'addressLine2', source.addressLine2);
+  withOptionalString(payload, 'city', source.city);
+  withOptionalString(payload, 'state', source.state);
+  withOptionalString(payload, 'country', source.country);
+  withOptionalString(
+    payload,
+    'zipCode',
+    source.zipCode || source.postalCode || source.pincode || null
+  );
+
+  return payload;
 };
 
 export default function CheckoutPage() {
@@ -98,24 +162,31 @@ export default function CheckoutPage() {
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   const [apiSuccess, setApiSuccess] = useState(false);
-  // Payload pushed by the PayX socket events, consumed by PayXPaymentModal.
   const [payxResponse, setPayxResponse] = useState<any>([]);
-  // Guards the PayX Manual Bank Transfer auto-refresh: prevents the polling
-  // fallback from double-settling an order the socket flow already settled.
-  // Reset each time the PayX modal opens.
   const payxSettledRef = useRef(false);
+  const purchaseSettledRef = useRef(false);
+  const [listingLostError, setListingLostError] = useState<string | null>(null);
+
+  const [payxPaymentLive, setPayxPaymentLive] = useState(false);
+  const payxEmittedRef = useRef(false);
   // Order status captured when the PayX modal opens, so the poll only reacts to
   // a change rather than to whatever status was already there.
   const payxBaselineStatusRef = useRef<string | undefined>(undefined);
   const [distanceOverride, setDistanceOverride] = useState<DistanceOverride | null>(null);
   const [selectedRequestedDeliveryAddress, setSelectedRequestedDeliveryAddress] =
     useState<RequestedDeliveryAddress | null>(null);
+  const [aitRequestId, setAitRequestId] = useState<string>('');
+  const [preparingAitRequest, setPreparingAitRequest] = useState(false);
+  const addressSelectTokenRef = useRef(0);
 
   // Fetch product details
-  const { data, loading } = useQuery(SECONDARY_PRODUCT_DETAIL, {
-    variables: { secondaryProductDetailsId: id },
-    skip: !id,
-  });
+  const { data, loading, refetch: refetchListing } = useQuery(
+    SECONDARY_PRODUCT_DETAIL,
+    {
+      variables: { secondaryProductDetailsId: id },
+      skip: !id,
+    }
+  );
 
   const SecondaryProductDetail = data?.secondaryProductDetails?.data;
   const resolvedLivestockData =
@@ -133,6 +204,26 @@ export default function CheckoutPage() {
     )
       .trim()
       .toLowerCase() === 'livestock';
+
+  const payxPaymentKey = isLivestockProduct ? aitRequestId : id;
+
+  const {
+    phase: payxPhase,
+    refresh: refreshPaymentState,
+    isRefreshing: payxRefreshing,
+  } = usePayxPaymentState({
+    paymentKey: payxPaymentKey,
+    refetchDetail: refetchListing,
+    enabled: Boolean(payxPaymentKey),
+  });
+
+  const paymentComplete = payxPhase === 'ORDER_CREATED';
+
+  const paymentInFlight =
+    paymentComplete ||
+    payxPhase === 'PROCESSING' ||
+    payxPaymentLive ||
+    transferLoader;
 
   const getUserCountry = () => {
     if (typeof window !== 'undefined') {
@@ -171,23 +262,58 @@ export default function CheckoutPage() {
   }, [previewData, previewLoading]);
 
   const handleAddressSelect = useCallback(
-    (address: RequestedDeliveryAddress | null) => {
+    async (address: RequestedDeliveryAddress | null) => {
       setSelectedRequestedDeliveryAddress(address);
-      const lat = address?.latitude != null ? Number(address.latitude) : null;
-      const lng = address?.longitude != null ? Number(address.longitude) : null;
-      if (lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng)) {
-        setDistanceOverride({ loading: true, distanceMiles: null, withinAllowedRadius: null });
-        fetchPreview({
-          variables: {
-            input: {
-              secondaryOrderId: id,
-              requestedRerouteCoordinates: { latitude: lat, longitude: lng },
-            },
-          },
-        });
-      } else {
+      setAitRequestId('');
+      setShowLivestockPaymentMode(false);
+
+      const token = ++addressSelectTokenRef.current;
+
+      if (!address) {
         setDistanceOverride(null);
+        return;
       }
+
+      setDistanceOverride({ loading: true, distanceMiles: null, withinAllowedRadius: null });
+
+      const parsedLat = address.latitude != null ? Number(address.latitude) : NaN;
+      const parsedLng = address.longitude != null ? Number(address.longitude) : NaN;
+      let lat = Number.isFinite(parsedLat) ? parsedLat : null;
+      let lng = Number.isFinite(parsedLng) ? parsedLng : null;
+
+      if (lat === null || lng === null) {
+        const resolved = await geocodeAddress(address);
+        if (token !== addressSelectTokenRef.current) return;
+
+        if (!resolved) {
+          setDistanceOverride({
+            loading: false,
+            distanceMiles: null,
+            withinAllowedRadius: null,
+          });
+          toast.error(
+            'Could not locate this address on the map, so the reroute distance cannot be checked. Please pick another address.'
+          );
+          return;
+        }
+
+        lat = resolved.latitude;
+        lng = resolved.longitude;
+        setSelectedRequestedDeliveryAddress({
+          ...address,
+          latitude: String(lat),
+          longitude: String(lng),
+        });
+      }
+
+      fetchPreview({
+        variables: {
+          input: {
+            secondaryOrderId: id,
+            requestedRerouteCoordinates: { latitude: lat, longitude: lng },
+          },
+        },
+      });
     },
     [id, fetchPreview]
   );
@@ -198,6 +324,7 @@ export default function CheckoutPage() {
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
   const [submitAitIntentFee] = useMutation(SUBMIT_AIT_INTENT_FEE);
+  const [prepareAitPurchaseRequest] = useMutation(PREPARE_AIT_PURCHASE_REQUEST);
 
   // PayX sign-in + link (used by the "link PayX" prompt on the Pay flow).
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
@@ -233,10 +360,100 @@ export default function CheckoutPage() {
     return PayxId;
   };
 
+
+  const showPurchaseSuccess = useCallback(
+    (poId?: string | null) => {
+      purchaseSettledRef.current = true;
+      payxSettledRef.current = true;
+      toast.dismiss();
+      setDirectOpen(false);
+      setPayXOpen(false);
+      setPoIdData(poId || SecondaryProductDetail?.poDetails?.poId || '');
+      setIsComponentVisible(true);
+      setCardMove(false);
+      setApiSuccess(true);
+      refreshPaymentState();
+      setTimeout(() => {
+        router.push('/app/active-order');
+      }, 1500);
+    },
+    [SecondaryProductDetail?.poDetails?.poId, refreshPaymentState, router]
+  );
+
+  const showIntentFeeAccepted = useCallback(
+    (message?: string | null) => {
+      purchaseSettledRef.current = true;
+      payxSettledRef.current = true;
+      toast.dismiss();
+      setDirectOpen(false);
+      setPayXOpen(false);
+      setPayxResponse([]);
+      setIsComponentVisible(false);
+      setTranferLoader(false);
+      setPayxPaymentLive(false);
+      toast.success(
+        message || 'Intent fee paid. Your reroute request is with GoX for review.'
+      );
+      refreshPaymentState();
+      setTimeout(() => {
+        router.push('/app/ait-reroute-rfq');
+      }, 1500);
+    },
+    [refreshPaymentState, router]
+  );
+
+  useEffect(() => {
+    if (!paymentComplete || purchaseSettledRef.current) return;
+    if (isLivestockProduct) {
+      showIntentFeeAccepted();
+      return;
+    }
+    showPurchaseSuccess();
+  }, [
+    paymentComplete,
+    isLivestockProduct,
+    showIntentFeeAccepted,
+    showPurchaseSuccess,
+  ]);
+
+  const showListingLost = useCallback(
+    (reason?: string | null) => {
+      purchaseSettledRef.current = true;
+      payxSettledRef.current = true;
+      toast.dismiss();
+      setPayXOpen(false);
+      setDirectOpen(false);
+      setIsComponentVisible(false);
+      setTranferLoader(false);
+      setListingLostError(
+        reason || 'This listing was already purchased by another buyer'
+      );
+      refreshPaymentState();
+    },
+    [refreshPaymentState]
+  );
+
+  const handlePayxPaymentComplete = (paymentId: string) => {
+    payxSettledRef.current = true;
+    if (purchaseSettledRef.current) {
+      setPayXOpen(false);
+      setPayxResponse([]);
+      refreshPaymentState();
+      return;
+    }
+
+    if (isLivestockProduct) {
+      setPayXOpen(false);
+      refreshPaymentState();
+      return;
+    }
+
+    HandleConfirmOrder(paymentId);
+  };
+
   const HandleConfirmOrder = async (paymentId: any) => {
     const UserId = getUserId();
-    // The socket flow is settling this payment; keep the PayX Manual Bank
-    // Transfer poll fallback from also firing for the same order.
+    if (purchaseSettledRef.current) return;
     payxSettledRef.current = true;
     try {
       const { data: confirm } = await confirmOrder({
@@ -250,29 +467,38 @@ export default function CheckoutPage() {
         },
       });
 
-      if (confirm?.confirmOrder?.success) {
-        toast.dismiss();
-        setDirectOpen(false);
-        setPayXOpen(false);
-        setPoIdData(SecondaryProductDetail?.poDetails?.poId || '');
-        setIsComponentVisible(true);
-        // Hand off to the MovingCard sequence: stop the float, flip + reveal the
-        // card, then it counts down and redirects to /app/active-order itself.
-        setCardMove(false);
-        setApiSuccess(true);
-        setTimeout(() => {
-          router.push('/app/active-order');
-        }, 1500);
-      } else {
-        // Confirm failed: allow the PayX poll fallback to settle a later
-        // confirmation for this order.
-        payxSettledRef.current = false;
-        setTranferLoader(false);
-        setIsComponentVisible(false);
-        toast.error(confirm?.confirmOrder?.message);
+      const response = confirm?.confirmOrder;
+      const message = String(response?.message ?? '');
+
+      if (response?.success) {
+        showPurchaseSuccess(response?.orderId);
+        return;
       }
+
+      if (/purchased\s+by\s+another/i.test(message)) {
+        showListingLost(message);
+        return;
+      }
+
+      if (/already\s+purchased/i.test(message)) {
+        showPurchaseSuccess(response?.orderId);
+        return;
+      }
+
+      payxSettledRef.current = false;
+      setTranferLoader(false);
+      setIsComponentVisible(false);
+      toast.error(message || 'Failed to confirm order');
     } catch (err: any) {
-      console.log(err.message);
+      const errMessage = String(err?.message ?? '');
+      if (/purchased\s+by\s+another/i.test(errMessage)) {
+        showListingLost(errMessage);
+        return;
+      }
+      if (/already\s+purchased/i.test(errMessage)) {
+        showPurchaseSuccess();
+        return;
+      }
       payxSettledRef.current = false;
       setTranferLoader(false);
       setIsComponentVisible(false);
@@ -287,12 +513,12 @@ export default function CheckoutPage() {
     setShowNFTCard(false);
     setCardMove(true);
     setCountdown(0);
-    setIsComponentVisible(true);
+    setIsComponentVisible(!isLivestockProduct);
     setTranferLoader(true);
     const UserId = getUserId();
     const paymentBy = isLivestockProduct ? 'AIT_INTENT_FEE' : 'SECONDARY_ORDER';
     const paymentAmount = isLivestockProduct
-      ? Number(intentFeeAmount || 0)
+      ? intentFeeAmounts.chargeAmount
       : Number(
           SecondaryProductDetail?.fixedPriceDetails?.price ||
             SecondaryProductDetail?.listedPrice ||
@@ -305,7 +531,9 @@ export default function CheckoutPage() {
           input: {
             paymentBy,
             accountId: UserId,
-            amount: paymentAmount.toFixed(2),
+            amount: isLivestockProduct
+              ? toAmountString(paymentAmount)
+              : paymentAmount.toFixed(2),
             receipientEmail: "vani@yopmail.com",
             receipientId: SecondaryProductDetail?.createdBy,
             receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
@@ -320,54 +548,6 @@ export default function CheckoutPage() {
         const createdPaymentId = paymentData?.createPayment?.paymentId;
 
         if (isLivestockProduct) {
-          const parseFloatOrNull = (value: unknown) => {
-            if (value === undefined || value === null || value === '') {
-              return null;
-            }
-            const parsedValue = Number(value);
-            return Number.isFinite(parsedValue) ? parsedValue : null;
-          };
-
-          const withOptionalString = (
-            target: Record<string, string | number>,
-            key: string,
-            value?: string | null
-          ) => {
-            if (typeof value === 'string' && value.trim()) {
-              target[key] = value.trim();
-            }
-          };
-
-          const buildRequestedDeliveryAddressPayload = (
-            source?: DeliveryAddressSource | null
-          ) => {
-            const payload: Record<string, string | number> = {};
-            if (!source) return payload;
-
-            const latitude = parseFloatOrNull(source.latitude);
-            const longitude = parseFloatOrNull(source.longitude);
-
-            if (latitude !== null) {
-              payload.latitude = latitude;
-            }
-            if (longitude !== null) {
-              payload.longitude = longitude;
-            }
-
-            withOptionalString(payload, 'addressLine1', source.addressLine1);
-            withOptionalString(payload, 'addressLine2', source.addressLine2);
-            withOptionalString(payload, 'city', source.city);
-            withOptionalString(payload, 'state', source.state);
-            withOptionalString(payload, 'country', source.country);
-            withOptionalString(
-              payload,
-              'zipCode',
-              source.zipCode || source.postalCode || source.pincode || null
-            );
-
-            return payload;
-          };
-
           const requestedDeliveryAddressSource: DeliveryAddressSource | null =
             selectedRequestedDeliveryAddress || livestockDeliveryAddresses?.[0] || null;
           const requestedDeliveryAddressPayload = buildRequestedDeliveryAddressPayload(
@@ -468,6 +648,37 @@ export default function CheckoutPage() {
       return;
     }
 
+    /**
+     * Never open a payment dialog over a payment the server already knows
+     * about. This is the double-payment guard: the socket events are gone if
+     * the buyer force-quit, so `payment-status` is the only thing that still
+     * knows a payment is in flight or settled.
+     *
+     * `UNKNOWN` is deliberately allowed through. It only occurs before the
+     * first lookup resolves, and blocking on it would leave the button dead on
+     * a slow network for the sake of a window the buyer is unlikely to hit.
+     */
+    if (payxPhase === 'PROCESSING') {
+      toast.error(
+        'A payment for this listing is already being processed. Give it a moment, then refresh.'
+      );
+      refreshPaymentState();
+      return;
+    }
+    if (payxPhase === 'ORDER_CREATED') {
+      toast.error('This listing has already been paid for.');
+      refreshPaymentState();
+      return;
+    }
+
+    if (isLivestockProduct && !aitRequestId) {
+      toast.error(
+        'Please confirm the delivery address again before paying the intent fee.'
+      );
+      setShowLivestockPaymentMode(false);
+      return;
+    }
+
     setPayLoading(true);
     try {
       const details = await runFetchPaymentDetails();
@@ -505,6 +716,53 @@ export default function CheckoutPage() {
       }
     } finally {
       setPayLoading(false);
+    }
+  };
+
+  const handleLivestockContinue = async () => {
+    if (preparingAitRequest) return;
+
+    const requestedDeliveryAddress = buildRequestedDeliveryAddressPayload(
+      selectedRequestedDeliveryAddress
+    );
+
+    if (
+      requestedDeliveryAddress.latitude === undefined ||
+      requestedDeliveryAddress.longitude === undefined
+    ) {
+      toast.error(
+        'This address has no coordinates, so the reroute distance cannot be checked. Please pick or add another address.'
+      );
+      return;
+    }
+
+    setPreparingAitRequest(true);
+    try {
+      const { data: prepared } = await prepareAitPurchaseRequest({
+        variables: {
+          input: { listingId: id, requestedDeliveryAddress },
+        },
+      });
+
+      const response = prepared?.prepareAitPurchaseRequest;
+      const requestId = response?.data?.requestId;
+
+      if (!response?.success || !requestId) {
+        toast.error(
+          response?.message ||
+            'This reroute request could not be prepared. Please try another address.'
+        );
+        return;
+      }
+
+      setAitRequestId(String(requestId));
+      setShowLivestockPaymentMode(true);
+      refetchListing?.();
+    } catch (err: any) {
+      console.error('[AIT] prepareAitPurchaseRequest failed', err);
+      toast.error(err?.message || 'Unable to prepare the reroute request');
+    } finally {
+      setPreparingAitRequest(false);
     }
   };
 
@@ -641,47 +899,139 @@ export default function CheckoutPage() {
   const intentFeeAmount =
     SecondaryProductDetail?.aitPurchaseFlow?.intentFee?.amount ??
     (Number(shipmentValue || 0) * intentFeePercent) / 100;
+
+  const platformFeePercent = resolvePlatformFeePercent(Feedetail);
+  const intentFeeAmounts = buildAitPaymentAmounts({
+    principal: intentFeeAmount,
+    platformFeePercent,
+  });
+
   const paymentCtaAmount = isLivestockProduct
-    ? Number(intentFeeAmount || 0)
+    ? intentFeeAmounts.chargeAmount
     : Number(paymentBreakdown.total || 0);
 
-  // ---------------------------------------------------------------- PayX rail
-  const PayxExtraBody = buildPayxExtraBody(
-    PaXUserId(),
-    SecondaryProductDetail?.createdBy,
-    SecondaryProductDetail?.poDetails?.buyer?.fullName,
-    'BUYER',
-    'SECONDARY_ORDER',
-    'BUYER',
-    getUserId(),
-    sendAmount,
-    paymentCtaAmount.toFixed(2).toString(),
-    platformAmount,
-    SecondaryProductDetail?.poDetails?.buyer?.email
+  const intentFeeCarrier = SecondaryProductDetail?.poDetails?.transxOrders?.[0];
+
+  const PayxExtraBody = isLivestockProduct
+    ? buildPayxExtraBody(
+        PaXUserId(),
+        intentFeeCarrier?.transxId,
+        intentFeeCarrier?.transx?.businessName,
+        'TRANSX',
+        'AIT_INTENT_FEE',
+        'BUYER',
+        getUserId(),
+        toAmountString(intentFeeAmounts.chargeAmount),
+        toAmountString(intentFeeAmounts.principal),
+        toAmountString(intentFeeAmounts.platformFee),
+        intentFeeCarrier?.transx?.email
+      )
+    : buildPayxExtraBody(
+        PaXUserId(),
+        SecondaryProductDetail?.createdBy,
+        SecondaryProductDetail?.poDetails?.buyer?.fullName,
+        'BUYER',
+        'SECONDARY_ORDER',
+        'BUYER',
+        getUserId(),
+        sendAmount,
+        paymentCtaAmount.toFixed(2).toString(),
+        platformAmount,
+        SecondaryProductDetail?.poDetails?.buyer?.email
+      );
+
+  const payxKeys = useMemo(
+    () => ({ rfqId: '', orderId: payxPaymentKey }),
+    [payxPaymentKey]
+  );
+
+  const payxHandlers: PayxEventHandlers = useMemo(
+    () => ({
+      onPending: () => setPayxPaymentLive(true),
+      onTerminal: ({ kind, reason }) => {
+        setPayxPaymentLive(false);
+        setPayXOpen(false);
+        setPayxResponse([]);
+        setIsComponentVisible(false);
+        setTranferLoader(false);
+        toast.error(
+          kind === 'expired'
+            ? 'The payment request expired. You can start it again.'
+            : kind === 'cancelled'
+              ? 'The payment request was cancelled.'
+              : reason || 'The payment was declined in your PayX app.'
+        );
+      },
+      onAccepted: (payload: any) => {
+        if (!payload?.secondaryOrderId) return;
+        purchaseSettledRef.current = true;
+
+        if (payload?.accepted === false) {
+          const error = String(payload?.error ?? '');
+          if (!isLivestockProduct && /purchased\s+by\s+another/i.test(error)) {
+            showListingLost(error);
+            return;
+          }
+          setPayXOpen(false);
+          setPayxPaymentLive(false);
+          setIsComponentVisible(false);
+          setTranferLoader(false);
+          toast.error(
+            error ||
+              (isLivestockProduct
+                ? 'The reroute request could not be created.'
+                : 'The purchase could not be completed.')
+          );
+          refreshPaymentState();
+          return;
+        }
+
+        if (isLivestockProduct) {
+          showIntentFeeAccepted();
+          return;
+        }
+
+        showPurchaseSuccess(payload?.poId);
+      },
+      onError: (payload: any) => {
+        const message = payload?.message || payload?.error;
+        if (message) toast.error(String(message));
+      },
+    }),
+    [
+      isLivestockProduct,
+      showPurchaseSuccess,
+      showIntentFeeAccepted,
+      showListingLost,
+      refreshPaymentState,
+    ]
   );
 
   useEffect(() => {
-    if (PayXOpen && SecondaryProductDetail) {
-      // Charge the buyer the fee-INCLUSIVE total shown on the Pay button —
-      // `sendAmount` is that value. Fall back to the CTA amount if it isn't
-      // populated yet.
-      const cleanup = PayxSocketListeners(
-        socket,
-        id,
-        null,
-        sendAmount || paymentCtaAmount.toFixed(2).toString(),
-        moment(SecondaryProductDetail?.poDetails?.createdAt)
-          .local()
-          .format('YYYY-MM-DD')
-          .toString(),
-        PayxExtraBody,
-        setPayxResponse
-      );
-      // Cleanup listeners on unmount or socket change
-      return cleanup;
+    return bindPayxListeners(socket, payxKeys, setPayxResponse, payxHandlers);
+  }, [socket, payxKeys, payxHandlers]);
+
+  useEffect(() => {
+    if (!PayXOpen || !SecondaryProductDetail) {
+      payxEmittedRef.current = false;
+      return;
     }
+    if (payxEmittedRef.current) return;
+    payxEmittedRef.current = true;
+
+    emitOrderCreate(socket, {
+      ...payxKeys,
+      amount: isLivestockProduct
+        ? toAmountString(intentFeeAmounts.chargeAmount)
+        : sendAmount || paymentCtaAmount.toFixed(2).toString(),
+      createdAt: moment(SecondaryProductDetail?.poDetails?.createdAt)
+        .local()
+        .format('YYYY-MM-DD[T]HH:mm:ss.SSSSSS')
+        .toString(),
+      extraParams: PayxExtraBody,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, PayXOpen, SecondaryProductDetail, id]);
+  }, [socket, PayXOpen, SecondaryProductDetail, payxKeys]);
 
   // Current order status, used by the PayX Manual Bank Transfer fallback below.
   const {
@@ -691,38 +1041,26 @@ export default function CheckoutPage() {
     stopPolling: stopOrderStatusPolling,
   } = useQuery(GET_CURRENT_ORDER_STATUS_BY_ORDER_ID, {
     variables: { orderId: id },
-    skip: !id,
+    skip: !id || isLivestockProduct,
     fetchPolicy: 'network-only',
   });
   const currentOrderStatus =
     orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
 
-  // PayX Manual Bank Transfer auto-refresh.
-  // With an instant PayX payment the socket event arrives quickly and drives
-  // HandleConfirmOrder. With a Manual Bank Transfer the payment is confirmed
-  // asynchronously (funds settle later), so that socket event can be delayed or
-  // never reach this client even though PayX has marked the payment successful
-  // and the order has settled server-side. Relying on the socket alone leaves
-  // the page stuck on the "Waiting for PayX app..." modal. While the PayX modal
-  // is open we poll the order status; when it changes the payment has settled.
   useEffect(() => {
     if (!PayXOpen) return;
     payxSettledRef.current = false;
+    if (isLivestockProduct) return;
     payxBaselineStatusRef.current = currentOrderStatus;
     startOrderStatusPolling?.(5000);
     return () => {
       stopOrderStatusPolling?.();
     };
-    // Intentionally only depends on PayXOpen: we snapshot the baseline status
-    // once, when the modal opens, and stop polling when it closes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [PayXOpen]);
 
   useEffect(() => {
-    if (!PayXOpen || payxSettledRef.current) return;
-    // An order status only exists once the payment has been received
-    // server-side, so a status that appears (or changes) while we are waiting
-    // means the payment settled.
+    if (!PayXOpen || isLivestockProduct || payxSettledRef.current) return;
     if (currentOrderStatus && currentOrderStatus !== payxBaselineStatusRef.current) {
       payxSettledRef.current = true;
       stopOrderStatusPolling?.();
@@ -779,15 +1117,68 @@ export default function CheckoutPage() {
     ? `${description.substring(0, charLimit)}...` 
     : description;
 
-  const renderPaymentModeSection = () => (
-    <DirectPaymentSection
-      payCtaLabel={`Pay $${paymentCtaAmount.toFixed(2)}`}
-      country={country}
-      disabled={platformFeeLoading}
-      loading={payLoading || transferLoader}
-      onPayClick={handlePayClick}
-    />
-  );
+  const renderPaymentModeSection = () =>
+    paymentComplete ? null : paymentInFlight ? (
+      <div
+        className="d-flex align-items-center gap-3 p-3"
+        style={{
+          border: '1px solid #d9e6ff',
+          background: '#eef5ff',
+          borderRadius: '12px',
+        }}
+      >
+        <div
+          className="spinner-border spinner-border-sm text-primary"
+          role="status"
+          aria-hidden="true"
+        />
+        <div className="text-start">
+          <div style={{ fontWeight: 500 }}>Payment in progress</div>
+          <div style={{ fontSize: '14px' }}>
+            Complete the request in your PayX app. This page updates on its own.
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline-primary btn-sm ms-auto"
+          onClick={() => refreshPaymentState()}
+          disabled={payxRefreshing}
+        >
+          {payxRefreshing ? 'Checking…' : 'Check again'}
+        </button>
+      </div>
+    ) : (
+      <DirectPaymentSection
+        payCtaLabel={
+          isLivestockProduct
+            ? `Pay ${formatAitCurrency(paymentCtaAmount)}`
+            : `Pay $${paymentCtaAmount.toFixed(2)}`
+        }
+        country={country}
+        disabled={platformFeeLoading}
+        loading={payLoading || transferLoader}
+        payxBreakdown={
+          isLivestockProduct
+            ? [
+                {
+                  label: 'Intent Fee',
+                  value: formatAitCurrency(intentFeeAmounts.principal),
+                },
+                {
+                  label: `Platform Fee (${platformFeePercent}%)`,
+                  value: formatAitCurrency(intentFeeAmounts.platformFee),
+                },
+                {
+                  label: 'Total to Pay',
+                  value: formatAitCurrency(intentFeeAmounts.chargeAmount),
+                  isTotal: true,
+                },
+              ]
+            : null
+        }
+        onPayClick={handlePayClick}
+      />
+    );
 
   if (loading) {
     return <CheckoutSkeleton />;
@@ -854,13 +1245,29 @@ export default function CheckoutPage() {
             expiresInText={livestockExpiresInText}
             shipmentValueText={formatCurrency(Number(shipmentValue || 0))}
             intentFeePercentText={`${intentFeePercent}%`}
-            intentFeeText={formatCurrency(Number(intentFeeAmount || 0))}
-            totalToPayNowText={formatCurrency(Number(intentFeeAmount || 0))}
+            intentFeeText={formatAitCurrency(intentFeeAmounts.principal)}
+            platformFeePercentText={`${platformFeePercent}%`}
+            platformFeeText={
+              platformFeeLoading
+                ? 'Loading...'
+                : formatAitCurrency(intentFeeAmounts.platformFee)
+            }
+            totalToPayNowText={
+              platformFeeLoading
+                ? 'Loading...'
+                : formatAitCurrency(intentFeeAmounts.chargeAmount)
+            }
             deliveryAddresses={livestockDeliveryAddresses}
             distanceOverride={distanceOverride}
+            continueLabel={
+              preparingAitRequest
+                ? 'Checking reroute…'
+                : 'Continue to Reroute Intent Fee'
+            }
+            continueDisabled={preparingAitRequest || platformFeeLoading}
             onAddressSelect={handleAddressSelect}
             onAddressSaved={refetchMyAddresses}
-            onContinue={() => setShowLivestockPaymentMode(true)}
+            onContinue={handleLivestockContinue}
           />
 
           {showLivestockPaymentMode && (
@@ -1044,11 +1451,57 @@ export default function CheckoutPage() {
           onClose={() => {
             setPayXOpen(false);
             setPayxResponse([]);
+            refreshPaymentState();
           }}
-          acceptOrder={(transactionId: string) => HandleConfirmOrder(transactionId)}
-          setIsComponentVisible={setIsComponentVisible}
-          animation={true}
+          acceptOrder={(paymentId: string) => handlePayxPaymentComplete(paymentId)}
+          setIsComponentVisible={
+            isLivestockProduct ? undefined : setIsComponentVisible
+          }
+          animation={!isLivestockProduct}
+          onTimeout={() => {
+            setPayXOpen(false);
+            setPayxResponse([]);
+            refreshPaymentState();
+          }}
+          onRefreshStatus={() => refreshPaymentState()}
         />
+      )}
+
+      {listingLostError && (
+        <div className="modal show d-block" style={{ background: '#00000080' }}>
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div
+              className="modal-content text-center p-4"
+              style={{ borderRadius: '20px' }}
+            >
+              <h4 className="mb-3 fs-2">This listing was already sold</h4>
+              <p className="mb-2">
+                Another buyer completed the purchase first, so this order could
+                not be transferred to you.
+              </p>
+              <p className="mb-3">
+                Your payment was taken and a refund is being arranged. Please
+                contact support with the reference below.
+              </p>
+              {payxResponse?.paymentId && (
+                <p className="mb-3">
+                  <strong>Payment reference:</strong>{' '}
+                  <code>{payxResponse.paymentId}</code>
+                </p>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setListingLostError(null);
+                  router.push('/secondary-market');
+                }}
+              >
+                Back to marketplace
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Animation Component */}

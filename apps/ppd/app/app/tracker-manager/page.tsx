@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { pageEnterVariants, pageChildVariants, paginationVariants } from 'apps/ppd/utils/motionVariants';
@@ -41,7 +42,16 @@ import {
 } from '../../../graphql/mutation/query';
 import { GET_PLATFORM_FEE } from '../../../graphql/queries/new-rfq';
 import { useSocketHook } from '../../../utils/useSocketHook';
-import { initializeSocketListeners } from '../../../utils/socketData';
+import {
+  bindPayxTrackerListeners,
+  emitTrackerOrderCreate,
+  useTrackerPaymentState,
+  payxLog,
+} from '@wtx/payx';
+import {
+  decryptAES256CBC,
+  encryptAES256CBC,
+} from '../../../utils/socketFunctions';
 import { socket } from '../../../utils/socket';
 import { buildPayxExtraBody } from '../../../utils/socketFunctions';
 
@@ -99,6 +109,8 @@ const TrackerManagerPage = () => {
   const [platformAmount, setPlatformAmount] = useState<string>('');
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
+  // One `orderCreate` per dialog open, reset when it closes.
+  const payxEmittedRef = useRef(false);
   // Verification gate (same as /app/new-rfq): unverified PPDs are sent to the
   // profile page to finish onboarding/KYB instead of entering the buy flow.
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
@@ -610,76 +622,146 @@ const TrackerManagerPage = () => {
     [sellerId, payxTotalAmount, trackerBaseAmount, platformFeeAmountValue]
   );
 
-  useEffect(() => {
-    if (showPayxModal && payxOrderId && orderData && socket) {
-      const amount =
-        payxTotalAmount?.toFixed(2) ??
-        orderData?.totalAmount?.toFixed(2) ??
-        '0';
-      const cleanup = initializeSocketListeners(
-        socket,
-        payxOrderId,
-        '',
-        amount,
-        moment().local().format('YYYY-MM-DD'),
-        PayxExtraBody,
-        setPayxResponse
+  // seller and ppd each have their own AES helpers, so the lib takes them as
+  // arguments rather than importing one app's copy.
+  const payxCrypto = useMemo(
+    () => ({ decrypt: decryptAES256CBC, encrypt: encryptAES256CBC }),
+    []
+  );
+
+  /**
+   * The status of the order the Buy button is gated on. `orderStatus` is read
+   * case-insensitively inside the hook — both `Payment_initiated` and
+   * `Payment_Initiated` are genuinely written by different services.
+   */
+  const activeOrderStatus = useMemo(
+    () =>
+      trackerOrders?.find((order: any) => order?._id === activeOrderId)
+        ?.orderStatus ?? null,
+    [trackerOrders, activeOrderId]
+  );
+
+  const {
+    phase: trackerPhase,
+    refresh: refreshTrackerPaymentState,
+    isRefreshing: trackerRefreshing,
+    pollExhausted: trackerPollExhausted,
+  } = useTrackerPaymentState({
+    activeOrderId,
+    activeOrderStatus,
+    refetchOrders: refetchTrackerOrders,
+    enabled: Boolean(sellerId),
+  });
+
+  /**
+   * Every terminal path ends the same way: close the waiting UI, then re-derive
+   * state from the server. Never reset a local flag instead — a flag does not
+   * survive a reload and the server state does.
+   */
+  const handlePayxTerminal = useCallback(
+    (info: { kind: string; reason?: string }) => {
+      payxLog(`terminal: ${info.kind}`, { reason: info.reason ?? null });
+      setShowPayxModal(false);
+      setPayxResponse(null);
+      refreshTrackerPaymentState();
+      toast.error(
+        info.kind === 'expired'
+          ? 'The payment request expired. You can start it again.'
+          : info.kind === 'cancelled'
+            ? 'The payment request was cancelled.'
+            : info.reason || 'The payment was declined in your PayX app.'
       );
-      return cleanup;
-    }
+    },
+    [refreshTrackerPaymentState]
+  );
+
+  /**
+   * Listeners live for the whole screen, NOT for the payment dialog.
+   *
+   * A terminal event can arrive after the dialog closes, and binding to the
+   * dialog means the events most likely to be late are listened for the
+   * shortest time. Binding is also side-effect free — only the emit below
+   * starts a payment.
+   */
+  useEffect(() => {
+    if (!socket) return;
+    return bindPayxTrackerListeners(socket, payxOrderId, payxCrypto, {
+      onPending: (data: any) => setPayxResponse(data),
+      onPurchased: (data: any) => {
+        setPayxResponse(data);
+        // The backend advances the tracker order on CRB settlement, so there is
+        // nothing to call here — just re-read the server.
+        refreshTrackerPaymentState();
+      },
+      onSettled: () => refreshTrackerPaymentState(),
+      onTerminal: ({ kind, reason }) => handlePayxTerminal({ kind, reason }),
+      onError: (payload: any) => {
+        const message = payload?.message || payload?.error;
+        if (message) toast.error(String(message));
+      },
+    });
   }, [
     socket,
-    showPayxModal,
     payxOrderId,
-    orderData,
-    payxTotalAmount,
-    PayxExtraBody,
+    payxCrypto,
+    refreshTrackerPaymentState,
+    handlePayxTerminal,
   ]);
 
-  const handlePayxPaymentComplete = async (plaidTransactionId: string) => {
-    if (!payxOrderId || !orderData || !plaidTransactionId) return;
-
-    const toastId = toast.loading('Processing payment...');
-    try {
-      const { data } = await createPayment({
-        variables: {
-          input: {
-            accountId: sellerId,
-            amount: orderData.totalAmount.toFixed(2),
-            receipientEmail: 'vani@yopmail.com',
-            receipientName: 'WTX ADMIN',
-            receipientType: 'ADMIN',
-            receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
-            image: '',
-            // For CRB the engine has no plaidTransactionId — the modal passes
-            // crbLeg1PaymentId/paymentId here, and paymentFlow marks the rail so
-            // ppd-be records it as CRB instead of the legacy MANUAL default.
-            referenceId: plaidTransactionId,
-            paymentBy: 'TRACKER',
-            paymentFlow: 'CRB',
-            orderId: payxOrderId,
-          },
-        },
-      });
-
-      if (data?.createPayment?.success) {
-        toast.success(data?.createPayment?.message);
-        setShowPayxModal(false);
-        setPayxOrderId(null);
-        setPayxResponse(null);
-        setOrderData(null);
-        setActiveOrderId(payxOrderId);
-        refetch();
-        refetchTrackerOrders();
-      } else {
-        toast.error(data?.createPayment?.message);
-      }
-      toast.dismiss(toastId);
-    } catch (err: any) {
-      console.error(err.message);
-      toast.error(err.message || 'Payment failed');
-      toast.dismiss(toastId);
+  /**
+   * Emitting is what starts a payment, so it stays gated on the dialog opening.
+   * Guarded per open: the server de-duplicates with find-or-create, but a repeat
+   * emit on an unrelated re-render is still noise worth avoiding.
+   */
+  useEffect(() => {
+    if (!showPayxModal || !payxOrderId || !orderData || !socket) {
+      payxEmittedRef.current = false;
+      return;
     }
+    if (payxEmittedRef.current) return;
+    payxEmittedRef.current = true;
+
+    const amount =
+      payxTotalAmount?.toFixed(2) ?? orderData?.totalAmount?.toFixed(2) ?? '0';
+
+    emitTrackerOrderCreate(
+      socket,
+      payxCrypto,
+      {
+        orderId: payxOrderId,
+        amount,
+        // ISO-8601 **UTC**, millisecond precision, `Z` suffix — e.g.
+        // `2026-08-13T11:42:12.250Z`. Not the microsecond, local-time form the
+        // RFQ payload uses; the tracker contract is explicitly different.
+        createdAt: moment().toISOString(),
+        extraParams: PayxExtraBody,
+      },
+      uuidv4()
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, showPayxModal, payxOrderId, orderData]);
+
+  /**
+   * A PayX payment completed. The client deliberately does NOT call
+   * `createPayment` here.
+   *
+   * On the PayX/CRB rail the backend advances the tracker order to
+   * `Not_yet_shipped` on settlement, and sends the notification and email.
+   * Calling `createPayment` as well would duplicate what the backend already
+   * did. It is still required on the direct-bank rail, where nothing else
+   * records the payment — see `makeDirectTransferApiCall`.
+   */
+  const handlePayxPaymentComplete = (paymentId: string) => {
+    payxLog('payment complete — the backend advances the tracker order', {
+      orderId: payxOrderId,
+      paymentId,
+    });
+    setShowPayxModal(false);
+    setPayxResponse(null);
+    setOrderData(null);
+    if (payxOrderId) setActiveOrderId(payxOrderId);
+    refetch();
+    refreshTrackerPaymentState();
   };
 
   // Get all tracker orders from API (excluding delivered orders)

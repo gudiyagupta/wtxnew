@@ -8,12 +8,19 @@ import { BANK_ICON } from 'apps/buyer/assets';
 import { GET_ADMIN_BANK_DETAIL } from 'apps/buyer/graphql/queries/direct-bank';
 import styles from './DirectPaymentSection.module.css';
 
+export type PayxBreakdownRow = {
+  label: string;
+  value: string;
+  isTotal?: boolean;
+};
+
 interface DirectPaymentSectionProps {
   payCtaLabel: string;
   country?: string | null;
   disabled?: boolean;
   /** Shows an in-button spinner while a pay action is in flight. */
   loading?: boolean;
+  payxBreakdown?: PayxBreakdownRow[] | null;
   onPayClick: (paymentMode: 'bank' | 'payx') => void;
 }
 
@@ -22,6 +29,7 @@ const DirectPaymentSection = ({
   country,
   disabled,
   loading = false,
+  payxBreakdown,
   onPayClick,
 }: DirectPaymentSectionProps) => {
   const [paymentMode, setPaymentMode] = useState<'bank' | 'payx'>('bank');
@@ -74,6 +82,27 @@ const DirectPaymentSection = ({
           <span>PayX</span>
         </label>
       </div>
+
+      {paymentMode === 'payx' && !!payxBreakdown?.length && (
+        <>
+          <hr className={styles.divider} />
+          <div className={styles.payxBreakdown}>
+            {payxBreakdown.map((row) =>
+              row.isTotal ? (
+                <div key={row.label} className={styles.payxTotal}>
+                  <span>{row.label}</span>
+                  <span>{row.value}</span>
+                </div>
+              ) : (
+                <div key={row.label} className={styles.payxRow}>
+                  <span className={styles.payxRowLabel}>{row.label}</span>
+                  <span>{row.value}</span>
+                </div>
+              )
+            )}
+          </div>
+        </>
+      )}
 
       {paymentMode === 'bank' && adminBankDetails && (
         <>

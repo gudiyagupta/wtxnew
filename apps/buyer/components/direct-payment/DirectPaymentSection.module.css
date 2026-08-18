@@ -78,6 +78,35 @@
   margin: 0 0 16px;
 }
 
+.payxBreakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #393939;
+  line-height: 1.7;
+}
+
+.payxRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.payxRowLabel {
+  color: #667085;
+}
+
+.payxTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  font-weight: 600;
+  color: #101828;
+}
+
 .payButton {
   width: 100%;
   padding: 14px 24px;

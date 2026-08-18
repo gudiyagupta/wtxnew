@@ -293,8 +293,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
         ? [
             { label: 'Active', tone: 'Success' },
             { label: formatLabel('IN_TRANSIT') },
-            { label: `${views} Viewed` },
-            { label: `${quotations} New Quotations` },
             { label: 'AIT Enabled' },
           ]
         : undefined,

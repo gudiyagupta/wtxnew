@@ -1,8 +1,9 @@
 'use client';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
-import { useState, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
+import moment from 'moment';
 import toast from 'react-hot-toast';
 import { PayxBankAccountRequiredModal } from '@wtx/shared/ui';
 import { CenteredLoader } from 'apps/buyer/components';
@@ -20,6 +21,22 @@ import { GET_AIT_PURCHASE_FLOW, FETCH_PAYMENT_DETAILS } from 'apps/buyer/graphql
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 import { CREATE_DIRECT_PAYMENT, GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { COMPLETE_AIT_PURCHASE_PAYMENT } from 'apps/buyer/graphql/mutation/secondary-market';
+import { socket } from 'apps/buyer/utils/socket';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import {
+  bindPayxListeners,
+  emitOrderCreate,
+  PayxEventHandlers,
+} from 'apps/buyer/utils/SocketData';
+import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
+import {
+  buildAitPaymentAmounts,
+  formatAitCurrency,
+  resolveAitFinalAmounts,
+  resolvePlatformFeePercent,
+  toAmountString,
+} from 'apps/buyer/utils/ait-payment';
+import { usePayxPaymentState } from 'apps/buyer/hooks/usePayxPaymentState';
 import styles from './page.module.css';
 
 interface Address {
@@ -43,6 +60,7 @@ interface AitPurchaseFlowData {
   headcount?: number | null;
   buyerId?: string | null;
   buyerName?: string | null;
+  requestedAt?: string | null;
   requestedDeliveryAddress?: Address | null;
   originalDeliveryAddress?: Address | null;
   rerouteDistanceMiles?: number | null;
@@ -57,11 +75,16 @@ interface AitPurchaseFlowData {
   } | null;
   intentFee?: {
     amount?: number | null;
+    status?: string | null;
+    paidAt?: string | null;
   } | null;
   finalPayment?: {
     status?: string | null;
     dueAt?: string | null;
+    paidAt?: string | null;
     amount?: number | null;
+    grossAmount?: number | null;
+    intentFeeApplied?: number | null;
   } | null;
   buyer1Details?: {
     id?: string | null;
@@ -153,6 +176,8 @@ const getUserCountry = (): string | null => {
 
 const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientProps) => {
   const router = useRouter();
+  const pathName = usePathname();
+  useSocketHook(pathName);
   const [showPaymentMode, setShowPaymentMode] = useState(false);
   const [directOpen, setDirectOpen] = useState(false);
   const [payXOpen, setPayXOpen] = useState(false);
@@ -161,9 +186,16 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
   const [showBankAccountRequired, setShowBankAccountRequired] = useState(false);
   const [showPayxLoginModal, setShowPayxLoginModal] = useState(false);
   const [payxLoginLoading, setPayxLoginLoading] = useState(false);
+  const [payLoading, setPayLoading] = useState(false);
+  const [transferLoader, setTransferLoader] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState<any>(null);
   const [, setSelectedAddress] = useState<RequestedDeliveryAddress | null>(null);
   const [, setTick] = useState(0);
+
+  const [payxResponse, setPayxResponse] = useState<any>([]);
+  const [payxPaymentLive, setPayxPaymentLive] = useState(false);
+  const payxEmittedRef = useRef(false);
+  const settledRef = useRef(false);
 
   const { data, loading, error, refetch } = useQuery<GetAitPurchaseFlowResponse>(GET_AIT_PURCHASE_FLOW, {
     variables: { listingId },
@@ -185,6 +217,18 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
   const { data: platformFeeData, loading: platformFeeLoading } = useQuery(GET_PLATFORM_FEE);
 
+  const item = data?.getAitPurchaseFlow?.data;
+
+  const {
+    phase: payxPhase,
+    refresh: refreshPaymentState,
+    isRefreshing: payxRefreshing,
+  } = usePayxPaymentState({
+    paymentKey: listingId,
+    refetchDetail: refetch,
+    enabled: Boolean(listingId),
+  });
+
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(id);
@@ -198,22 +242,47 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
   const handleContinue = useCallback(() => setShowPaymentMode(true), []);
 
+  const goToPaidDestination = useCallback(() => {
+    const orderNavId = (item?.orderId || '').trim();
+    router.push(
+      orderNavId
+        ? `/app/active-order/${orderNavId}?PoType=Seller`
+        : `/app/ait-reroute-rfq/${listingId}`
+    );
+  }, [item?.orderId, listingId, router]);
+
+  const showFinalPaymentAccepted = useCallback(
+    (message?: string | null) => {
+      if (settledRef.current) return;
+      settledRef.current = true;
+      toast.dismiss();
+      setPayXOpen(false);
+      setPayxResponse([]);
+      setPayxPaymentLive(false);
+      setTransferLoader(false);
+      toast.success(message || 'Payment complete. The order has been transferred to you.');
+      refreshPaymentState();
+      setTimeout(goToPaidDestination, 1500);
+    },
+    [goToPaidDestination, refreshPaymentState]
+  );
+
   const handleDirectTransfer = async (uploadData: { transactionId: string; receiptUrl: string }) => {
     const toastId = toast.loading('Processing payment...');
     const userId = Cookies.get('userId') || '';
-    const paymentAmount = Number(item?.finalPayment?.amount || 0);
     const buyer1 = item?.buyer1Details;
     const recipientId = buyer1?.id || item?.buyerId || userId;
     const recipientName = buyer1?.fullName || buyer1?.businessName || item?.buyerName || '';
     const recipientEmail = 'vani@yopmail.com';
 
+    setTransferLoader(true);
     try {
       const { data: paymentData } = await createPayment({
         variables: {
           input: {
             paymentBy: 'AIT_FINAL_PAYMENT',
             accountId: userId,
-            amount: paymentAmount.toFixed(2),
+            amount: toAmountString(paymentAmounts.chargeAmount),
             receipientType: 'BUYER',
             receipientEmail: recipientEmail,
             receipientName: recipientName,
@@ -226,6 +295,7 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
       if (!paymentData?.createPayment?.success) {
         toast.error(paymentData?.createPayment?.message || 'Payment submission failed', { id: toastId });
+        setTransferLoader(false);
         return;
       }
 
@@ -237,14 +307,19 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
       if (!finalResponse?.completeAitPurchasePayment?.success) {
         toast.error(finalResponse?.completeAitPurchasePayment?.message || 'Failed to complete payment', { id: toastId });
+        setTransferLoader(false);
         return;
       }
 
       toast.success(finalResponse?.completeAitPurchasePayment?.message || 'Payment completed successfully', { id: toastId });
       setDirectOpen(false);
-      setTimeout(() => router.push(`/app/ait-reroute-rfq/${listingId}`), 1200);
+      setTransferLoader(false);
+      settledRef.current = true;
+      refreshPaymentState();
+      setTimeout(goToPaidDestination, 1200);
     } catch (err: any) {
       toast.error(err.message || 'An error occurred', { id: toastId });
+      setTransferLoader(false);
     }
   };
 
@@ -274,26 +349,54 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
     }
   };
 
-  // PayX selected on the payment-mode section: gate on the readiness check.
-  const handlePayxReadinessCheck = async () => {
-    const details = await runFetchPaymentDetails();
-    const payx = details?.payx;
-    // Buyer's PayX account is not linked -> prompt to link it.
-    if (payx?.isSenderPayxLinked === false) {
-      setShowPayxNotLinkedAlert(true);
+  const handlePayClick = async (paymentMode: 'bank' | 'payx') => {
+    if (payLoading) return;
+
+    if (payxPhase === 'PROCESSING') {
+      toast.error(
+        'A payment for this request is already being processed. Give it a moment, then refresh.'
+      );
+      refreshPaymentState();
       return;
     }
-    // Linked, but no primary bank account on the sender side -> show the
-    // how-to-add-a-bank-account steps instead of a toast.
-    if (payx?.isSenderPrimaryAccount !== true) {
-      setShowBankAccountRequired(true);
+    if (payxPhase === 'ORDER_CREATED' || finalPaymentSettled) {
+      toast.error('This payment has already been completed.');
+      refreshPaymentState();
       return;
     }
-    if (payx?.message) {
-      toast.error(payx.message);
+    if (paymentWindow.isExpired) {
+      toast.error('The payment window for this request has expired.');
       return;
     }
-    setPayXOpen(true);
+
+    setPayLoading(true);
+    try {
+      if (paymentMode === 'bank') {
+        setDirectOpen(true);
+        return;
+      }
+
+      const details = await runFetchPaymentDetails();
+      const payx = details?.payx;
+      // Buyer's PayX account is not linked -> prompt to link it.
+      if (payx?.isSenderPayxLinked === false) {
+        setShowPayxNotLinkedAlert(true);
+        return;
+      }
+      // Linked, but no primary bank account on the sender side -> show the
+      // how-to-add-a-bank-account steps instead of a toast.
+      if (payx?.isSenderPrimaryAccount !== true) {
+        setShowBankAccountRequired(true);
+        return;
+      }
+      if (payx?.message) {
+        toast.error(payx.message);
+        return;
+      }
+      setPayXOpen(true);
+    } finally {
+      setPayLoading(false);
+    }
   };
 
   // Sign in to PayX and link the account (used from the "link PayX" prompt).
@@ -349,8 +452,116 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
     }
   };
 
+  const currency = item?.freightAdjustment?.currency || 'USD';
+
+  const finalAmounts = resolveAitFinalAmounts(item?.finalPayment, item?.intentFee);
+  const platformFeePercent = resolvePlatformFeePercent(
+    platformFeeData?.getPlatFormFee?.data
+  );
+  const paymentAmounts = buildAitPaymentAmounts({
+    principal: finalAmounts.netOwed,
+    feeBase: item?.shipmentValue,
+    platformFeePercent,
+  });
+
+  const finalPaymentSettled =
+    Boolean(item?.finalPayment?.paidAt) ||
+    String(item?.finalPayment?.status ?? '').trim().toUpperCase() === 'PAID';
+
+  const paymentComplete = payxPhase === 'ORDER_CREATED' || finalPaymentSettled;
+  const paymentInFlight =
+    paymentComplete ||
+    payxPhase === 'PROCESSING' ||
+    payxPaymentLive ||
+    transferLoader;
+
+  const paymentWindow = formatPaymentWindow(item?.finalPayment?.dueAt);
+
+  const PayxExtraBody = buildPayxExtraBody(
+    Cookies.get('PayxId') || '',
+    item?.buyer1Details?.id || item?.buyerId,
+    item?.buyer1Details?.fullName ||
+      item?.buyer1Details?.businessName ||
+      item?.buyerName ||
+      '',
+    'BUYER',
+    'AIT_FINAL_PAYMENT',
+    'BUYER',
+    Cookies.get('userId') || '',
+    toAmountString(paymentAmounts.chargeAmount),
+    toAmountString(paymentAmounts.principal),
+    toAmountString(paymentAmounts.platformFee),
+    item?.buyer1Details?.email || ''
+  );
+
+  const payxKeys = useMemo(
+    () => ({ rfqId: '', orderId: listingId }),
+    [listingId]
+  );
+
+  const payxHandlers: PayxEventHandlers = useMemo(
+    () => ({
+      onPending: () => setPayxPaymentLive(true),
+      onTerminal: ({ kind, reason }) => {
+        setPayxPaymentLive(false);
+        setPayXOpen(false);
+        setPayxResponse([]);
+        setTransferLoader(false);
+        toast.error(
+          kind === 'expired'
+            ? 'The payment request expired. You can start it again.'
+            : kind === 'cancelled'
+              ? 'The payment request was cancelled.'
+              : reason || 'The payment was declined in your PayX app.'
+        );
+        refreshPaymentState();
+      },
+      onAccepted: (payload: any) => {
+        if (payload?.accepted === false) {
+          setPayXOpen(false);
+          setPayxPaymentLive(false);
+          setTransferLoader(false);
+          toast.error(
+            String(payload?.error ?? '') || 'The purchase could not be completed.'
+          );
+          refreshPaymentState();
+          return;
+        }
+        showFinalPaymentAccepted();
+      },
+      onError: (payload: any) => {
+        const message = payload?.message || payload?.error;
+        if (message) toast.error(String(message));
+      },
+    }),
+    [refreshPaymentState, showFinalPaymentAccepted]
+  );
+
+  useEffect(() => {
+    return bindPayxListeners(socket, payxKeys, setPayxResponse, payxHandlers);
+  }, [socket, payxKeys, payxHandlers]);
+
+  useEffect(() => {
+    if (!payXOpen || !item) {
+      payxEmittedRef.current = false;
+      return;
+    }
+    if (payxEmittedRef.current) return;
+    payxEmittedRef.current = true;
+
+    emitOrderCreate(socket, {
+      ...payxKeys,
+      amount: toAmountString(paymentAmounts.chargeAmount),
+      createdAt: moment(item?.requestedAt)
+        .local()
+        .format('YYYY-MM-DD[T]HH:mm:ss.SSSSSS')
+        .toString(),
+      extraParams: PayxExtraBody,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, payXOpen, item, payxKeys]);
+
   const response = data?.getAitPurchaseFlow;
-  const item = response?.data;
 
   if (loading && !item) {
     return (
@@ -370,14 +581,9 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
     );
   }
 
-  const currency = item.freightAdjustment?.currency || 'USD';
-
-  // Find Platform Fee percentage from the fees array
-  const platformFeeDataArray = platformFeeData?.getPlatFormFee?.data || [];
-  const platformFeeItem = platformFeeDataArray.find((fee: { feeType: string; feeValue: number }) => fee.feeType === 'Platform Fee');
-  const platformFeePercent = platformFeeItem?.feeValue ?? 0;
-  const calculatedPlatformFee = platformFeeLoading ? null : (item.shipmentValue ?? 0) * (platformFeePercent / 100);
-  const platformFeeText = platformFeeLoading ? 'Loading...' : ((calculatedPlatformFee ?? 0) > 0 ? formatCurrency(calculatedPlatformFee ?? 0, currency) : FALLBACK_VALUE);
+  const platformFeeText = platformFeeLoading
+    ? 'Loading...'
+    : formatAitCurrency(paymentAmounts.platformFee, currency);
 
   const breakdownRows: AitPaymentBreakdownRow[] = [
     { label: 'Shipment Value', value: formatCurrency(item.shipmentValue, currency) },
@@ -389,7 +595,11 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
       ),
     },
     { label: `Platform Fee (${platformFeePercent}%)`, value: platformFeeText },
-    { label: 'Intent Fee Paid (Credited)', value: formatCreditCurrency(item.intentFee?.amount, currency), tone: 'credit' },
+    {
+      label: 'Intent Fee Paid (Credited)',
+      value: `-${formatAitCurrency(Math.abs(finalAmounts.intentFeeCredited), currency)}`,
+      tone: 'credit',
+    },
   ];
 
   const headcountText =
@@ -412,8 +622,81 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
     });
   }
 
-  const totalAmount = Number(item.finalPayment?.amount || 0);
-  const paymentWindow = formatPaymentWindow(item.finalPayment?.dueAt);
+  const totalToPayText = platformFeeLoading
+    ? 'Loading...'
+    : formatAitCurrency(paymentAmounts.chargeAmount, currency);
+
+  const renderPaymentModeSection = () =>
+    paymentComplete ? (
+      <div
+        className="d-flex align-items-center gap-3 p-3"
+        style={{
+          border: '1px solid #cdebd6',
+          background: '#eefaf1',
+          borderRadius: '12px',
+        }}
+      >
+        <div className="text-start">
+          <div style={{ fontWeight: 500 }}>Payment complete</div>
+          <div style={{ fontSize: '14px' }}>
+            This reroute request has been paid for. The order transfer is being
+            finalised.
+          </div>
+        </div>
+      </div>
+    ) : paymentInFlight ? (
+      <div
+        className="d-flex align-items-center gap-3 p-3"
+        style={{
+          border: '1px solid #d9e6ff',
+          background: '#eef5ff',
+          borderRadius: '12px',
+        }}
+      >
+        <div
+          className="spinner-border spinner-border-sm text-primary"
+          role="status"
+          aria-hidden="true"
+        />
+        <div className="text-start">
+          <div style={{ fontWeight: 500 }}>Payment in progress</div>
+          <div style={{ fontSize: '14px' }}>
+            Complete the request in your PayX app. This page updates on its own.
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline-primary btn-sm ms-auto"
+          onClick={() => refreshPaymentState()}
+          disabled={payxRefreshing}
+        >
+          {payxRefreshing ? 'Checking…' : 'Check again'}
+        </button>
+      </div>
+    ) : (
+      <DirectPaymentSection
+        payCtaLabel={`Pay ${formatAitCurrency(paymentAmounts.chargeAmount, currency)}`}
+        country={getUserCountry()}
+        disabled={platformFeeLoading || paymentWindow.isExpired}
+        loading={payLoading || transferLoader}
+        payxBreakdown={[
+          {
+            label: 'Amount Due (Intent Fee Credited)',
+            value: formatAitCurrency(paymentAmounts.principal, currency),
+          },
+          {
+            label: `Platform Fee (${platformFeePercent}%)`,
+            value: formatAitCurrency(paymentAmounts.platformFee, currency),
+          },
+          {
+            label: 'Total to Pay',
+            value: formatAitCurrency(paymentAmounts.chargeAmount, currency),
+            isTotal: true,
+          },
+        ]}
+        onPayClick={handlePayClick}
+      />
+    );
 
   return (
     <section className={styles.container}>
@@ -443,7 +726,7 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
             paymentWindowExpired={paymentWindow.isExpired}
             breakdownTitle="Final Payment Breakdown"
             breakdownRows={breakdownRows}
-            totalValueText={formatCurrency(item.finalPayment?.amount, currency)}
+            totalValueText={totalToPayText}
             totalLabel="Total to Pay Now"
             deliveryAddresses={deliveryAddresses}
             defaultDistanceMiles={item.rerouteDistanceMiles ?? null}
@@ -451,30 +734,16 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
             allowAddAddress={false}
             autoSelectFirstAddress={false}
             showDistanceNotice
-            showContinueButton
+            showContinueButton={!paymentComplete}
             continueLabel="Continue to Payment"
+            continueDisabled={platformFeeLoading}
             onAddressSelect={setSelectedAddress}
             onContinue={handleContinue}
           />
         </div>
 
-        {showPaymentMode && (
-          <div className={styles.paymentWrapper}>
-            <DirectPaymentSection
-              payCtaLabel={`Pay ${formatCurrency(totalAmount)}`}
-              country={getUserCountry()}
-              onPayClick={(paymentMode) => {
-                if (paymentMode === 'bank') {
-                  setDirectOpen(true);
-                } else {
-                  // PayX - gate on the readiness check: if the buyer's PayX
-                  // account isn't linked, prompt to link it instead of opening
-                  // the PayX modal.
-                  handlePayxReadinessCheck();
-                }
-              }}
-            />
-          </div>
+        {(showPaymentMode || paymentInFlight) && (
+          <div className={styles.paymentWrapper}>{renderPaymentModeSection()}</div>
         )}
       </div>
 
@@ -517,11 +786,23 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
       {payXOpen && (
         <PayXPaymentModal
-          onClose={() => setPayXOpen(false)}
-          acceptOrder={(transactionId: string) => {
+          payxResponse={payxResponse}
+          onClose={() => {
             setPayXOpen(false);
-            toast.success('Payment initiated via PayX');
+            setPayxResponse([]);
+            refreshPaymentState();
           }}
+          acceptOrder={() => {
+            setPayXOpen(false);
+            refreshPaymentState();
+          }}
+          onTimeout={() => {
+            setPayXOpen(false);
+            setPayxResponse([]);
+            refreshPaymentState();
+          }}
+          onRefreshStatus={() => refreshPaymentState()}
+          isRefreshing={payxRefreshing}
         />
       )}
     </section>
