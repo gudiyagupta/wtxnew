@@ -88,6 +88,9 @@ export interface RFQDetailsCardProps {
   // Delivery address for the RFQ's own "Delivery Address" section — kept separate
   // from businessAddress, which drives the header's buyer-card address.
   deliveryAddressData?: BusinessAddress;
+  // Suppresses only the "Delivery Address" section — the buyer-card address
+  // driven by businessAddress is unaffected.
+  hideDeliveryAddress?: boolean;
   onViewProfile?: () => void;
   formatDate?: (dateValue: any, format?: string) => string;
   className?: string;
@@ -199,6 +202,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   businessDetails,
   businessAddress,
   deliveryAddressData,
+  hideDeliveryAddress = false,
   onViewProfile,
   formatDate = defaultFormatDate,
   className = '',
@@ -571,7 +575,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           )}
 
           {/* Delivery Address */}
-          {deliveryAddress && (
+          {!hideDeliveryAddress && deliveryAddress && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>
                 Delivery Address

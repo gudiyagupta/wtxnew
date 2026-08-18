@@ -10,10 +10,14 @@ import 'apps/buyer/components/message/chat-sidebar.css';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 
-import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries';
+import { MENTION_RFQ } from '../../../graphql/queries';
 import { BlockedUserBanner } from '@wtx/shared/ui';
 import { formatDate } from 'apps/buyer/utils/functions';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
+import {
+  useMessageUnreadCount,
+  useUnreadCountSignal,
+} from 'apps/buyer/utils/useMessageUnreadCount';
 import { Messagesocket } from 'apps/buyer/utils/messageSocket';
 import { MessageSocketListener } from 'apps/buyer/utils/SocketData';
 import ChatSidebar from 'apps/buyer/components/message/chat-sidebar';
@@ -87,6 +91,28 @@ const Message = () => {
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
   const [isCreatingChat, setIsCreatingChat] = useState(false);
+
+  // "Messages" heading badge. Uses the server's own unread total (the same number the
+  // left-nav badge shows) instead of summing `directChats`: that sum only ever covered
+  // the current page of 10 chats and drifted from the server as local counts were
+  // patched, which is how the heading ended up on 3 while the API said 2.
+  const { unreadMessageCount } = useMessageUnreadCount();
+
+  // Groups tab badge: sum the groups' own unread counts. It used to sum `chatList`,
+  // which holds direct chats, so the Groups heading was showing direct-chat unreads.
+  const groupsUnread = useMemo(
+    () =>
+      groupsTabData.reduce(
+        (total: number, po: any) =>
+          total +
+          (po?.groups?.reduce(
+            (sum: number, group: any) => sum + (group?.unreadCount || 0),
+            0
+          ) || 0),
+        0
+      ),
+    [groupsTabData]
+  );
 
   // Get group chats from API data only (no dummy fallback)
   const getGroupChatsFromAPI = () => {
@@ -350,12 +376,8 @@ const Message = () => {
     name: string;
     index: number;
   } | null>(null);
-  const { data: poData } = useQuery(MENTION_PO, {
-    variables: {
-      chatId: selectedUser?.id,
-    },
-    skip: !selectedUser?.id,
-  });
+  // The mention modals fetch their own paginated lists; this one stays because
+  // chat-message needs the full RFQ list to resolve quoteId on redirection.
   const { data: rfqdata } = useQuery(MENTION_RFQ, {
     variables: {
       chatId: selectedUser?.id,
@@ -376,21 +398,35 @@ const Message = () => {
     }
   }, []);
 
-  const fetchDirectChatsFromAPI = useCallback(async (page = 1, search = '') => {
-    setDirectChatsLoading(true);
+  // `silent` skips the skeleton — used by the background refresh below, which runs on
+  // every unread change and would otherwise flash the whole list on each message.
+  const fetchDirectChatsFromAPI = useCallback(async (page = 1, search = '', silent = false) => {
+    if (!silent) setDirectChatsLoading(true);
     try {
       const response = await getDirectChats({ page, limit: 10, search });
       const transformedChats = (response.items || []).map(transformDirectChatData);
 
-      setDirectChats(transformedChats);
+      // The list API's `lastMessage` can lag behind a message the socket already
+      // delivered, so keep whichever preview is newer — a refresh must never revert
+      // the row to an older message.
+      setDirectChats((prev: any[]) =>
+        transformedChats.map((chat: any) => {
+          const local = prev?.find((p: any) => p?.id === chat?.id);
+          const localAt = new Date(local?.lastMessage?.createdAt || 0).getTime();
+          const apiAt = new Date(chat?.lastMessage?.createdAt || 0).getTime();
+          return localAt > apiAt ? { ...chat, lastMessage: local.lastMessage } : chat;
+        })
+      );
       setDirectChatsTotal(response.total);
       setDirectChatsCurrentPage(page - 1);
     } catch (error) {
       console.error('Failed to fetch direct chats:', error);
-      setDirectChats([]);
-      setDirectChatsTotal(0);
+      if (!silent) {
+        setDirectChats([]);
+        setDirectChatsTotal(0);
+      }
     } finally {
-      setDirectChatsLoading(false);
+      if (!silent) setDirectChatsLoading(false);
     }
   }, []);
 
@@ -399,6 +435,11 @@ const Message = () => {
     setloading(true);
     Messagesocket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
   }, []);
+
+  useUnreadCountSignal(() => {
+    if (selectedUser || isCreatingChat || activeTab !== 'direct') return;
+    fetchDirectChatsFromAPI(directChatsCurrentPage + 1, searchChat, true);
+  });
 
   // Listen for newMessage to update directChats state (prioritize socket over API)
   useEffect(() => {
@@ -425,15 +466,27 @@ const Message = () => {
         const chat = prevChats[existingChatIndex];
         const isCurrentChat = selectedUser?.id === newMsg?.chatId;
         const isMuted = chat?.muted?.buyer || false;
-        const newUnreadCount = isCurrentChat || isMuted ? 0 : (chat.unreadCount?.buyer || 0) + 1;
+        // `newMessage` also fires for the buyer's own outgoing message. Sending must not
+        // change how many unread messages we have, so keep the count as it is.
+        const isOwnMessage =
+          newMsg?.sender === 'buyer' || newMsg?.senderRole === 'buyer';
+        const currentUnreadCount = chat.unreadCount?.buyer || 0;
+        const newUnreadCount = isOwnMessage
+          ? currentUnreadCount
+          : isCurrentChat || isMuted
+          ? 0
+          : currentUnreadCount + 1;
 
         const updatedChat = {
           ...chat,
           lastMessage: {
             content: { text: newMsg?.content?.text || '' },
             createdAt: newMsg?.createdAt,
-            sender: newMsg?.sender,
+            // The role is what the row reads for the "You:" prefix, and media is what
+            // makes an attachment-only message render as "Attachment" instead of blank.
+            sender: newMsg?.senderRole || newMsg?.sender,
             senderRole: newMsg?.senderRole,
+            media: newMsg?.media || [],
           },
           unreadCount: { ...chat.unreadCount, buyer: newUnreadCount },
         };
@@ -1455,8 +1508,8 @@ const Message = () => {
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
-      setChatList((prev: any[]) =>
-        prev.map((chat) =>
+      const clearBuyerUnread = (chats: any[]) =>
+        chats.map((chat) =>
           chat.id === Id
             ? {
                 ...chat,
@@ -1466,8 +1519,9 @@ const Message = () => {
                 },
               }
             : chat
-        )
-      );
+        );
+      setChatList((prev: any[]) => clearBuyerUnread(prev));
+      setDirectChats((prev: any[]) => clearBuyerUnread(prev));
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
@@ -2090,6 +2144,11 @@ const Message = () => {
       let resynced = false;
       const resyncThread = () => {
         if (resynced) return;
+        // Never re-join a chat the user has already left: `joinGroup` is what tells the
+        // server we are viewing this thread, so a late resync (the 700ms safety net
+        // below, or a slow ack) marks later messages read and the counterparty sees
+        // blue ticks for messages we never opened.
+        if (selectedUserIdRef.current !== CreateMessageBody.chatId) return;
         resynced = true;
         if (CreateMessageBody.chatId) {
           Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
@@ -2334,7 +2393,8 @@ const Message = () => {
                             onDirectSearch={(query) => {
                               fetchDirectChatsFromAPI(1, query);
                             }}
-                            directChatsUnread={directChats.reduce((total, chat) => total + (chat.unreadCount?.buyer || 0), 0)}
+                            directChatsUnread={unreadMessageCount}
+                            groupsUnread={groupsUnread}
                           />
                           {/* Chat side bar */}
                           {activeTab === 'direct' ? (
@@ -2513,7 +2573,7 @@ const Message = () => {
 
         {openRFD && (
           <RFDMessageModal
-            data={rfqdata}
+            chatId={selectedUser?.id}
             setMentionedRfqList={setMentionedRfqList}
             mentionedRfqList={mentionedRfqList}
             onClose={() => setOpenRFD(false)}
@@ -2523,7 +2583,7 @@ const Message = () => {
           <OrderMessageModal
             mentionedPoList={mentionedPoList}
             setMentionedPoList={setMentionedPoList}
-            data={poData}
+            chatId={selectedUser?.id}
             onClose={() => setOpenMessageOrder(false)}
           />
         )}

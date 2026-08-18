@@ -3,12 +3,10 @@ import Image from 'next/image';
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
-import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
 import { GET_PROFILE_INFO } from '../../graphql/queries';
 import { GET_BUYER_NOTIFICATION_COUNTS } from '../../graphql/queries/notification-counts';
-import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
+import { useMessageUnreadCount } from '../../utils/useMessageUnreadCount';
 import { useNotificationSocketHook } from '../../utils/useNotificationSocketHook';
-import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
 import {
   QuoteCountListener,
   OrderNotificationCountListener,
@@ -25,11 +23,11 @@ import './admin.css';
 import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, LISTED_ORDER_ICON, MANAGE_RFQ_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
-  const [unreadCount, setUnreadCount] = useState(0);
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
-  const Messagesocket = useMessageSocketHook();
+  // GraphQL count, refreshed on every socket unread event (see useMessageUnreadCount)
+  const { unreadMessageCount } = useMessageUnreadCount();
   const notificationSocket = useNotificationSocketHook();
 
   //Get seller ID from cookies
@@ -51,11 +49,6 @@ export function AdminMenu() {
     fetchPolicy: 'cache-and-network',
   });
 
-  // Get unread message count
-  const { data: messageData } = useQuery(GET_MSG_UNREAD_COUNT, {
-    fetchPolicy: 'network-only',
-  });
-
   // Get sidebar notification counts (Manage RFQs / Active Orders badges)
   const { data: notificationCountsData, refetch: refetchNotificationCounts } = useQuery(
     GET_BUYER_NOTIFICATION_COUNTS,
@@ -69,20 +62,6 @@ export function AdminMenu() {
       fetchPolicy: 'network-only',
     }
   );
-
-  // Update unread message count
-  useEffect(() => {
-    if (messageData?.unreadCount) {
-      setUnreadCount(messageData.unreadCount.total || 0);
-    }
-  }, [messageData]);
-
-  // Listen for real-time message updates
-  useEffect(() => {
-    if (!Messagesocket) return;
-    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
-    return cleanup;
-  }, [Messagesocket]);
 
   // Update Manage RFQs / Active Orders sidebar badge counts
   useEffect(() => {
@@ -131,9 +110,9 @@ export function AdminMenu() {
     return [
       { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
       { name: 'Manage RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: MANAGE_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
-      { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
+      { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadMessageCount > 0 ? unreadMessageCount : null },
     ];
-  }, [unreadCount, newRfqCount]);
+  }, [unreadMessageCount, newRfqCount]);
 
   const rfqItems = useMemo(() => {
     return [

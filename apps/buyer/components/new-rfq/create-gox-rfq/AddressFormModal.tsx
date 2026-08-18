@@ -18,6 +18,7 @@ interface AddressFormModalProps {
 }
 
 const EMPTY_ADDRESS = {
+  addressLableName: '',
   addressLine1: '',
   addressLine2: '',
   city: '',
@@ -28,6 +29,7 @@ const EMPTY_ADDRESS = {
   contactPhone: '',
   latitude: null as number | null,
   longitude: null as number | null,
+  email: '',
 }
 
 type EditableField = Exclude<keyof typeof EMPTY_ADDRESS, 'latitude' | 'longitude'>
@@ -243,10 +245,10 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
   }
 
   const handleSave = async () => {
-    const requiredFields: EditableField[] = ['addressLine1', 'city', 'state', 'country', 'zipCode']
-    const validationErrors: Partial<Record<EditableField, string>> = {}
+    const requiredFields: (keyof typeof EMPTY_ADDRESS)[] = ['addressLableName', 'addressLine1', 'city', 'state', 'country', 'zipCode']
+    const validationErrors: Partial<Record<keyof typeof EMPTY_ADDRESS, string>> = {}
     requiredFields.forEach((field) => {
-      if (!address[field]?.trim()) validationErrors[field] = 'This field is required.'
+      if (!address[field] || (typeof address[field] === 'string' && !address[field].trim())) validationErrors[field] = 'This field is required.'
     })
     if (Object.keys(validationErrors).length) { setErrors(validationErrors); return }
 
@@ -271,6 +273,23 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
         </div>
 
         <div className='address-modal-body'>
+          <div className='address-form-row'>
+            <div className='address-form-field'>
+              <label className='address-form-label' htmlFor='addressLableName'>
+                Label Name <span className='required'>*</span>
+              </label>
+              <input
+                id='addressLableName'
+                type='text'
+                className='address-form-input'
+                value={address.addressLableName}
+                onChange={(e) => handleFieldChange('addressLableName', e.target.value)}
+                placeholder='e.g. Home, Office'
+              />
+              {errors.addressLableName && <p className='address-form-error'>{errors.addressLableName}</p>}
+            </div>
+          </div>
+
           <div className='address-form-row'>
             <div className='address-form-field'>
               <label className='address-form-label' htmlFor='addressLine1'>
@@ -396,6 +415,21 @@ const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 className='address-form-input'
                 value={address.contactPhone}
                 onChange={(e) => handleFieldChange('contactPhone', e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className='address-form-row'>
+            <div className='address-form-field'>
+              <label className='address-form-label' htmlFor='email'>
+                Email
+              </label>
+              <input
+                id='email'
+                type='email'
+                className='address-form-input'
+                value={address.email}
+                onChange={(e) => handleFieldChange('email', e.target.value)}
               />
             </div>
           </div>

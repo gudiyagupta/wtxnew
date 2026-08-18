@@ -146,12 +146,17 @@ export const MARK_AS_READ_CHAT = gql`
 `;
 
 // api - switch to PPD profile
+// generateAuthToken is the one-time exchange code (5 min TTL, dies on first
+// use), never a JWT. userId is the id of the PPD profile the code was written
+// to and has to be handed back on the PPD side. platform no longer changes the
+// response but the BE still accepts it.
 export const SWITCH_TO_PPD_ACTION = gql`
   mutation SwitchToPPDProfile {
-    switchToPPDProfile {
+    switchToPPDProfile(platform: "Web") {
       success
       message
       generateAuthToken
+      userId
     }
   }
 `;

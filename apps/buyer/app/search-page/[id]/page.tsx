@@ -31,6 +31,13 @@ import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useDispatch } from 'react-redux';
 import FiltersSection, { FilterValues } from './FiltersSection';
 import {
+  getSearchStateKey,
+  readSearchPageScroll,
+  readSearchPageState,
+  saveSearchPageScroll,
+  saveSearchPageState,
+} from './searchStateStorage';
+import {
   searchBarVariants,
   filterDrawerVariants,
   filterOverlayVariants,
@@ -172,9 +179,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [aiSearchKeyword, setAiSearchKeyword] = useState<string | null>(null);
   const [isAiEnabled, setIsAiEnabled] = useState(false);
   const [isAiThinking, setIsAiThinking] = useState(false);
-  const [intentInitialized, setIntentInitialized] = useState(
-    () => searchParams.get('ai') !== '1'
-  );
+  // Gates the first fetch until the mount effect below has restored any persisted
+  // filters / AI intent, so the initial search runs with them already applied.
+  const [intentInitialized, setIntentInitialized] = useState(false);
   const [aiThinkingPhase, setAiThinkingPhase] = useState(0);
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
@@ -182,6 +189,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
   const latestSearchRequestRef = useRef(0);
+  // Set when a restored snapshot already carries its result page, so the debounced search
+  // below stands down once instead of re-running (and rebuilding) the query.
+  const skipNextFetchRef = useRef(false);
+  const [restoredScrollTop, setRestoredScrollTop] = useState<{
+    content: number;
+    window: number;
+  } | null>(null);
 
   const gridRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLElement>(null);
@@ -298,6 +312,10 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   useEffect(() => {
     if (isAiThinking || !intentInitialized) return;
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      return;
+    }
     const delayDebounce = setTimeout(() => {
       fetchProducts();
     }, 300);
@@ -465,16 +483,127 @@ const SearchPage = ({ params }: SearchPageProps) => {
     };
   }, [showMobileFilters]);
 
-  // Arriving from the home-page hero search (?ai=1): run the SAME streaming smart search as the
+  // Restore the search state this term was left in (browser Back from a product detail page
+  // remounts this route, which would otherwise drop every applied filter), otherwise:
+  // arriving from the home-page hero search (?ai=1) runs the SAME streaming smart search as the
   // in-page search box so the Deep Search animation (phases 1→4) plays here, then results load.
   // handleAiSearch manages thinking state, filter mapping, and graceful fallback on failure.
   useEffect(() => {
-    if (searchParams.get('ai') === '1') {
+    const searchKey = getSearchStateKey(decodedId);
+    const restored = readSearchPageState<ProductCardItem>(searchKey);
+    if (restored) {
+      setSearchValue(restored.searchValue);
+      setAppliedFilters(restored.appliedFilters);
+      setAiIntent(restored.aiIntent);
+      setAiSearchKeyword(restored.aiSearchKeyword);
+      setCursor(restored.cursor);
+      setDirection(restored.direction);
+      setPageNumber(restored.pageNumber);
+      setPageInfo(restored.pageInfo);
+      setSpellCorrection(restored.spellCorrection);
+      setShowSpellCorrection(restored.showSpellCorrection);
+      if (restored.results) {
+        // The exact page the buyer left — shown as-is, no query is re-run or re-derived.
+        skipNextFetchRef.current = true;
+        setProductListData(restored.results);
+        setTotalResults(restored.totalResults);
+        setZeroResultMode(restored.zeroResultMode);
+        setLoading(false);
+        setInitialLoad(false);
+        const scroll = readSearchPageScroll(searchKey);
+        if (scroll) {
+          setRestoredScrollTop({
+            content: scroll.contentScrollTop,
+            window: scroll.windowScrollY,
+          });
+        }
+      }
+    } else if (searchParams.get('ai') === '1') {
       handleAiSearch(decodedId);
     }
     setIntentInitialized(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Put the buyer back where they were in the list once the restored cards are painted.
+  useEffect(() => {
+    if (!restoredScrollTop) return;
+    const frame = requestAnimationFrame(() => {
+      if (contentRef.current) contentRef.current.scrollTop = restoredScrollTop.content;
+      if (restoredScrollTop.window) window.scrollTo(0, restoredScrollTop.window);
+      setRestoredScrollTop(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [restoredScrollTop]);
+
+  // Track the scroll offset under its own key so leaving the page never has to wait for a
+  // scroll event — the latest position is always already stored.
+  useEffect(() => {
+    const searchKey = getSearchStateKey(decodedId);
+    let frame = 0;
+    const record = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        saveSearchPageScroll({
+          searchKey,
+          contentScrollTop: contentRef.current?.scrollTop ?? 0,
+          windowScrollY: window.scrollY,
+        });
+      });
+    };
+    const content = contentRef.current;
+    content?.addEventListener('scroll', record, { passive: true });
+    window.addEventListener('scroll', record, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      content?.removeEventListener('scroll', record);
+      window.removeEventListener('scroll', record);
+    };
+  }, [decodedId]);
+
+  // Persist the current search state so it survives a product-detail round trip.
+  // Skipped while the AI stream is in flight — filters are cleared at that point and
+  // saving the intermediate empty state would defeat the restore above.
+  useEffect(() => {
+    if (!intentInitialized || isAiThinking) return;
+    saveSearchPageState<ProductCardItem>({
+      searchKey: getSearchStateKey(decodedId),
+      searchValue,
+      appliedFilters,
+      aiIntent,
+      aiSearchKeyword,
+      // Mid-search the cached page belongs to the previous cursor, so it is dropped and
+      // the restore re-runs the query rather than showing a mismatched page.
+      results: loading ? null : productListData,
+      totalResults,
+      pageInfo,
+      cursor,
+      direction,
+      pageNumber,
+      zeroResultMode,
+      spellCorrection,
+      showSpellCorrection,
+    });
+  }, [
+    intentInitialized,
+    isAiThinking,
+    decodedId,
+    searchValue,
+    appliedFilters,
+    aiIntent,
+    aiSearchKeyword,
+    loading,
+    productListData,
+    totalResults,
+    pageInfo,
+    cursor,
+    direction,
+    pageNumber,
+    zeroResultMode,
+    spellCorrection,
+    showSpellCorrection,
+  ]);
 
   const handleSpellCorrectionSearch = async (correction: string) => {
     setLoading(true);

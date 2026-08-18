@@ -424,6 +424,62 @@
   font-weight: 600;
   font-size: 14px;
 }
+/* Long spec values (health condition, special handling) with See More / See Less */
+.spec-row.spec-row-long-text {
+  align-items: flex-start;
+  column-gap: 32px;
+  padding-bottom: 12px;
+}
+.spec-row.spec-row-long-text .spec-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  line-height: 21px;
+}
+.spec-value-expandable {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+.spec-value-text {
+  display: block;
+  line-height: 21px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.spec-value-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spec-value-toggle {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #22c55e;
+  cursor: pointer;
+}
+.spec-value-toggle:hover {
+  color: #16a34a;
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .spec-row.spec-row-long-text {
+    flex-direction: column;
+    column-gap: 0;
+    row-gap: 4px;
+  }
+  .spec-row.spec-row-long-text .spec-label {
+    white-space: normal;
+  }
+}
 .no-specs {
   color: #94a3b8;
   font-size: 14px;

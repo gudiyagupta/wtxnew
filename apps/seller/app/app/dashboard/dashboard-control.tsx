@@ -398,6 +398,18 @@ const DashboardControl = () => {
     return `Accepted ${diffDays} days ago`;
   };
 
+  // Alert types arrive as raw enums (OUT_OF_STOCK); render them as words so the
+  // cell reads like the other status chips ("Ready For Pickup").
+  const getStockStatusLabel = (alertType: string) => {
+    if (!alertType) return '';
+    return alertType
+      .toLowerCase()
+      .split('_')
+      .filter(Boolean)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
   const getStockStatusColor = (alertType: string) => {
     switch (alertType) {
       case 'IN_STOCK': return 'bg-light-success';
@@ -726,10 +738,10 @@ const DashboardControl = () => {
                         <td>{alert.minOrderQuantity} {formatUnit(alert.unitType)}</td>
                         <td>${alert.price}/{formatUnit(alert.unitType)}</td>
                         <td>
-                          <span className={`badge ${stockStatusColor} text-dark-primary`}>{alert.alertType}</span>
+                          <span className={`badge ${stockStatusColor} text-dark-primary`}>{getStockStatusLabel(alert.alertType)}</span>
                         </td>
                         <td>
-                          <button className="btn btn-sm" onClick={() => handleUpdateStock(alert)} type="button">
+                          <button className="btn btn-sm stock-overview__update-btn" onClick={() => handleUpdateStock(alert)} type="button">
                             Update Stock
                           </button>
                         </td>

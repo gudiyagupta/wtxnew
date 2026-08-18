@@ -310,6 +310,7 @@ const AitPaymentAddressCard = ({
       const { data } = await addMyAddress({
         variables: {
           input: {
+            addressLableName: newAddress.addressLableName || null,
             addressLine1: newAddress.addressLine1 || null,
             addressLine2: newAddress.addressLine2 || null,
             city: newAddress.city || null,
@@ -320,6 +321,7 @@ const AitPaymentAddressCard = ({
             contactPhone: newAddress.contactPhone || null,
             latitude: newAddress.latitude ?? null,
             longitude: newAddress.longitude ?? null,
+            email: newAddress.email || null,
           },
         },
       });

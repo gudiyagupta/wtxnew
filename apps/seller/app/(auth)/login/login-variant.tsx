@@ -157,6 +157,20 @@ export default function RegisterControl() {
     setLoading(false);
   };
 
+  // a profile switch that landed on an unverified account parks the email here
+  // instead of failing - resume at the OTP step rather than asking for a
+  // password the switch-created profile may never have been given
+  useEffect(() => {
+    const verifyEmail = new URLSearchParams(window.location.search).get(
+      'verifyEmail'
+    );
+
+    if (!verifyEmail) return;
+    // keep the email out of history / the referrer header
+    window.history.replaceState(null, '', '/login');
+    showOtpModal({ email: verifyEmail, password: '' });
+  }, []);
+
   // function to handle login
   const handleLoginSubmit = async (values: any) => {
     setLoading(true);

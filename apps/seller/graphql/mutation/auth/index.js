@@ -131,7 +131,10 @@ export const SOCIAL_SIGNIN_USER = gql`
   }
 `;
 
-// api to authenticate switch to seller from ppd
+// api - redeem the one-time switch code for a seller session.
+// the operation name has to stay GenerateAuthToken: the auth guard whitelists
+// this call by operation name, so renaming it makes the request fail for a
+// missing auth token - which is the token this call exists to obtain.
 export const GENERATE_AUTHTOKEN_ACTION = gql`
   mutation GenerateAuthToken($input: generateAuthTokenInput!) {
     generateAuthToken(input: $input) {

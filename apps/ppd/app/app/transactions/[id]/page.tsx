@@ -21,6 +21,7 @@ import {
 } from 'apps/ppd/graphql/queries';
 import { Messagesocket } from 'apps/ppd/utils/messageSocket';
 import { SOCKET_MESSAGE_EVENTS } from 'apps/ppd/constants/socket_constant';
+import BuyerProfileModal from 'apps/ppd/components/new-rfq-quote/components/BuyerProfileModal';
 import Cookies from 'js-cookie';
 import styles from './transaction-detail.module.css';
 import {
@@ -45,6 +46,8 @@ type Props = {
 export default function PPDTransactionDetailPage({ params }: Props) {
   const router = useRouter();
   const [downloadingIndex, setDownloadingIndex] = useState(-1);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileBuyerId, setProfileBuyerId] = useState<string>('');
 
   const ppdID = Cookies.get('userId') || '';
 
@@ -208,7 +211,17 @@ export default function PPDTransactionDetailPage({ params }: Props) {
   };
 
   const handleViewProfile = () => {
-    toast.error('Vendor profile is not available');
+    // Same id resolution as handleMessageVendor — on a ppd order the
+    // counterpart is always the buyer.
+    const buyerId = orderHistory?.buyerId ?? orderHistory?.buyer?.id;
+
+    if (!buyerId) {
+      toast.error('Vendor profile is not available');
+      return;
+    }
+
+    setProfileBuyerId(buyerId);
+    setIsProfileModalOpen(true);
   };
 
   // ============================================================================
@@ -303,6 +316,16 @@ export default function PPDTransactionDetailPage({ params }: Props) {
           downloadingIndex={downloadingIndex}
         />
       </div>
+
+      {/* Buyer Profile Modal */}
+      {isProfileModalOpen && profileBuyerId && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={() => setIsProfileModalOpen(false)}
+          buyerId={profileBuyerId}
+          userType="buyer"
+        />
+      )}
     </>
   );
 }

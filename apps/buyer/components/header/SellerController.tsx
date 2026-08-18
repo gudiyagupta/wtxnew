@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 
 import {
-  GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
   GET_PROFILE_INFO,
   LOGOUTFCMTOEKN,
@@ -14,8 +13,7 @@ import {
 import messageIcon from '../../assets/Message.png';
 import toast from 'react-hot-toast';
 import SearchProduct from '../search-producet/search-product-variant';
-import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
-import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { useMessageUnreadCount } from 'apps/buyer/utils/useMessageUnreadCount';
 import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
 import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -32,41 +30,16 @@ const SellerController = () => {
   const pathname = usePathname();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
-  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
     { fetchPolicy: 'cache-first' }
   );
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
-    fetchPolicy: 'network-only',
-  });
-  // Call useMessageSocketHook only when pathname is NOT "/message"
-  const Messagesocket = useMessageSocketHook(); // Always call the hook
+  // Badge value comes from the GraphQL count; the socket only triggers a refresh
+  // (the raw `unReadCount` payload is unreliable — see useMessageUnreadCount).
+  const { unreadMessageCount: unreadCount } = useMessageUnreadCount();
   const notificationSocket = useNotificationSocketHook();
-
-  useEffect(() => {
-    if (
-      pathname !== '/app/message' &&
-      data?.unreadCount?.total !== undefined &&
-      !socketUnreadActive
-    ) {
-      setUnreadCount(data.unreadCount.total);
-    }
-  }, [pathname, data, socketUnreadActive]);
-
-  useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
-    const handleUnreadCount = (count: number) => {
-      setUnreadCount(count);
-      setSocketUnreadActive(true); // Only set true when event is received
-    };
-
-    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
-    return cleanup;
-  }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (notificationData && notificationData?.listNotifications) {

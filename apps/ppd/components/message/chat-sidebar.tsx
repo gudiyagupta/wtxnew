@@ -13,6 +13,7 @@ interface ChatUser {
     createdAt?: string;
     content?: { text?: string };
     sender?: string;
+    media?: unknown[];
   };
   muted?: {
     buyer?: boolean;
@@ -82,12 +83,16 @@ const ChatSidebar: React.FC<ChatListProps> = ({
       {mainChatList.map((user, index) => {
         const { id, receiverUser, lastMessage, muted, unreadCount, isBlockedByMe, isBlockedByOther } = user;
         const { image, fullName, isOnline } = receiverUser || {};
-        const { createdAt, content, sender } = lastMessage || {};
+        const { createdAt, content, sender, media } = lastMessage || {};
         const lastMessageText = content?.text
           ? content?.text?.length > 35
             ? content?.text?.slice(0, 35) + '...'
             : content?.text
           : '';
+        // An attachment-only message carries no text, so the row read as
+        // "No messages yet" even though a file had just arrived.
+        const attachmentCount = Array.isArray(media) ? media.length : 0;
+        const hasAttachmentOnly = !lastMessageText && attachmentCount > 0;
         const formattedTime: string = createdAt
           ? formatmesssageDate(createdAt)
           : '';
@@ -140,7 +145,11 @@ const ChatSidebar: React.FC<ChatListProps> = ({
                   <span className="chat-time">{formattedTime}</span>
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
-                  <p className="chat-last-message mb-0" style={(isBlockedByMe || isBlockedByOther) ? { color: '#dc3545' } : undefined}>
+                  {/* translate="no": Google Translate rewrites text nodes into <font>
+                      wrappers and the DOM guard then skips React's removal of the old
+                      node, which leaves the previous preview next to the new one when a
+                      message arrives live. */}
+                  <p className="chat-last-message mb-0" translate="no" style={(isBlockedByMe || isBlockedByOther) ? { color: '#dc3545' } : undefined}>
                     {isBlockedByMe ? (
                       'You blocked this user'
                     ) : isBlockedByOther ? (
@@ -151,7 +160,16 @@ const ChatSidebar: React.FC<ChatListProps> = ({
                     ) : (
                       <>
                         {sender === 'ppd' && 'You: '}
-                        {lastMessageText || 'No messages yet'}
+                        {hasAttachmentOnly ? (
+                          <>
+                            <i className="bi bi-paperclip me-1"></i>
+                            {attachmentCount > 1
+                              ? `${attachmentCount} Attachments`
+                              : 'Attachment'}
+                          </>
+                        ) : (
+                          lastMessageText || 'No messages yet'
+                        )}
                       </>
                     )}
                   </p>

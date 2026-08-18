@@ -11,9 +11,10 @@ export const VERIFY_SOCIAL_LOGIN = gql`
   }
 `;
 //  Seller message
+// Paginated - consumed only by the mention (Orders) modal in the message screen.
 export const MENTION_PO = gql`
-  query MentionPO($chatId: String!) {
-    mentionPO(chatId: $chatId) {
+  query MentionPO($chatId: String!, $skip: Int, $limit: Int) {
+    mentionPO(chatId: $chatId, skip: $skip, limit: $limit) {
       items {
         id
         productImage
@@ -26,9 +27,18 @@ export const MENTION_PO = gql`
       }
       success
       message
+      pagination {
+        totalCount
+        skip
+        limit
+        hasMore
+      }
     }
   }
 `;
+// Un-paginated. chat-message.tsx still needs the whole list to resolve a mentioned
+// RFQ on redirection, so this one must stay as-is - the modal uses
+// MENTION_RFQ_LIST below instead.
 export const MENTION_RFQ = gql`
   query MentionRFQ($chatId: String!) {
     mentionRFQ(chatId: $chatId) {
@@ -43,6 +53,31 @@ export const MENTION_RFQ = gql`
       }
       success
       message
+    }
+  }
+`;
+// Paginated - consumed only by the mention (RFQ) modal in the message screen.
+export const MENTION_RFQ_LIST = gql`
+  query MentionRFQList($chatId: String!, $skip: Int, $limit: Int) {
+    mentionRFQ(chatId: $chatId, skip: $skip, limit: $limit) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        rfqType
+        rfqId
+        poType
+      }
+      success
+      message
+      pagination {
+        totalCount
+        skip
+        limit
+        hasMore
+      }
     }
   }
 `;
@@ -195,126 +230,132 @@ export const GENERATE_SELLER_DATA_CSV = gql`
 
 // storefront
 export const GET_PRODUCT_LIST_STOREFRONT = gql`
-query GetProductListStoreFront($input: StoreFrontListInput) {
-  getProductListStoreFront(input: $input) {
-    success
-    message
-    data {
-      id
-      sellerId
-      active
-      name
-      image
-      description
-      unitType
-      stock
-      unitPrice
-      createdAt
-      updatedAt
-      discountedPrice
-      rating
-      averageRating
-      totalRatingCount
-      isFeatureProductInStoreFront
-      productCategoryId
-      productSubCategoryId
-      productCategoryName
-      productSubCategoryName
-      minQuantity
+  query GetProductListStoreFront($input: StoreFrontListInput) {
+    getProductListStoreFront(input: $input) {
+      success
+      message
+      data {
+        id
+        sellerId
+        active
+        name
+        image
+        description
+        unitType
+        stock
+        unitPrice
+        createdAt
+        updatedAt
+        discountedPrice
+        rating
+        averageRating
+        totalRatingCount
+        isFeatureProductInStoreFront
+        productCategoryId
+        productSubCategoryId
+        productCategoryName
+        productSubCategoryName
+        minQuantity
+      }
     }
   }
-}`;
+`;
 
 export const GET_STOREFRONT_THEME_BY_SELLER_ID = gql`
   query GetStoreFrontThemeBySellerId($sellerId: String) {
-  getStoreFrontThemeBySellerId(sellerId: $sellerId) {
-    success
-    message
-    data {
-      aboutUs
-      media {
-        id
-        name
-        type
-        url
-      }
-      colorTheme
-      layout
-      userId
-      isStoreFrontEnabled
-    }
-  }
-}
-`
-
-// public api -- 
-
-export const GET_STORE_FRONT_THEME = gql`
-query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
-  getStoreFrontTheme(input: $input) {
-    success
-    message
-    data {
-      user
-      theme {
-        _id
-        userId
-        colorTheme
-        layout
+    getStoreFrontThemeBySellerId(sellerId: $sellerId) {
+      success
+      message
+      data {
         aboutUs
         media {
           id
-          url
           name
           type
+          url
         }
+        colorTheme
+        layout
+        userId
+        isStoreFrontEnabled
       }
-      farms
     }
   }
-}
-`
+`;
+
+// public api --
+
+export const GET_STORE_FRONT_THEME = gql`
+  query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
+    getStoreFrontTheme(input: $input) {
+      success
+      message
+      data {
+        user
+        theme {
+          _id
+          userId
+          colorTheme
+          layout
+          aboutUs
+          media {
+            id
+            url
+            name
+            type
+          }
+        }
+        farms
+      }
+    }
+  }
+`;
 
 export const GET_SELLER_PRODUCT_OF_STOREFRONT = gql`
-   query GetSellerProductOfStoreFront($input: GetSellerProductOfStoreFrontInput!) {
-  getSellerProductOfStoreFront(input: $input) {
-    success
-    message
-    data {
-      id
-      sellerId
-      active
-      name
-      image
-      description
-      unitType
-      stock
-      unitPrice
-      createdAt
-      updatedAt
-      discountedPrice
-      rating
-      averageRating
-      totalRatingCount
-      isFeatureProductInStoreFront
-      productCategoryId
-      productSubCategoryId
-      productCategoryName
-      productSubCategoryName
-      minQuantity
+  query GetSellerProductOfStoreFront(
+    $input: GetSellerProductOfStoreFrontInput!
+  ) {
+    getSellerProductOfStoreFront(input: $input) {
+      success
+      message
+      data {
+        id
+        sellerId
+        active
+        name
+        image
+        description
+        unitType
+        stock
+        unitPrice
+        createdAt
+        updatedAt
+        discountedPrice
+        rating
+        averageRating
+        totalRatingCount
+        isFeatureProductInStoreFront
+        productCategoryId
+        productSubCategoryId
+        productCategoryName
+        productSubCategoryName
+        minQuantity
+      }
     }
   }
-}
-`
+`;
 export const CHECK_PRODUCT_STOCK = gql`
- query CheckProductStock($productId: String!, $newQuoteQuantity: Int!) {
-  checkProductStock(productId: $productId, newQuoteQuantity: $newQuoteQuantity) {
-    success
-    message
-    warning
+  query CheckProductStock($productId: String!, $newQuoteQuantity: Int!) {
+    checkProductStock(
+      productId: $productId
+      newQuoteQuantity: $newQuoteQuantity
+    ) {
+      success
+      message
+      warning
+    }
   }
-}
-`
+`;
 
 export const GET_PACKAGE_TYPES = gql`
   query GetPackageTypes {
@@ -336,4 +377,4 @@ export const GET_PACKAGE_TYPES = gql`
       }
     }
   }
-`
+`;

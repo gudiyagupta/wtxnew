@@ -327,6 +327,52 @@
   background-color: white !important;
 }
 
+/* The action read as plain text and didn't look clickable. Solid navy fill,
+   matching the app's primary action buttons (shared documents-section
+   .downloadButton / farm-verification submit): #0f172a → #1e293b on hover.
+   Scoped under the table so it outranks Bootstrap's .btn/.btn-sm defaults. */
+.stock-overview__table .stock-overview__update-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 9px 16px;
+  min-height: 38px;
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #0f172a;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.stock-overview__table .stock-overview__update-btn:hover {
+  background: #1e293b;
+  border-color: #1e293b;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15);
+}
+
+.stock-overview__table .stock-overview__update-btn:focus-visible {
+  outline: 2px solid rgba(15, 23, 42, 0.35);
+  outline-offset: 2px;
+}
+
+/* Stays compact once the table starts scrolling on narrow screens. */
+@media (max-width: 576px) {
+  .stock-overview__table .stock-overview__update-btn {
+    padding: 7px 12px;
+    min-height: 34px;
+    font-size: 0.8125rem;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────────
    STAGE 5: AMBIENT MOTION — subtle background breathing & gradient drift
 ───────────────────────────────────────────────────────────────────────────── */

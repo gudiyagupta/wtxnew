@@ -263,6 +263,25 @@ const ProfileControl = () => {
   }, []);
 
   const handleSwitchToSellerProfile = async () => {
+    // the consent modal renders its labels off ssoConsent being exactly null /
+    // true / false, so don't open it until the profile query has resolved -
+    // undefined would give it an empty title and an empty confirm button
+    if (!userDetail) {
+      toast.error('Please wait for your profile to load and try again');
+      return;
+    }
+
+    // switching copies this profile's details onto the seller platform, so it
+    // needs data sharing consent first. ssoConsent is null when it was never
+    // granted and false once revoked - only true may proceed.
+    if (userDetail?.ssoConsent !== true) {
+      toast.error(
+        'Please grant data sharing consent to switch to your Seller profile'
+      );
+      setOpenConsenrModal(true);
+      return;
+    }
+
     const switchToSellerToast = toast.loading('switching to seller profile...');
 
     const { data: response } = await switchToSellerAction();
@@ -271,6 +290,9 @@ const ProfileControl = () => {
       if (response?.switchToSellerProfile?.generateAuthToken) {
         const generateAuthToken =
           response?.switchToSellerProfile?.generateAuthToken;
+        // id of the seller profile the code was written to - seller reads its
+        // row by primary key with it instead of scanning the user table
+        const sellerUserId = response?.switchToSellerProfile?.userId;
         // FcmTokenId only exists once CreateUserDevice actually created a record,
         // so guard it: deleteUserDeviceId is a required String! and an undefined
         // id would reject before the request is sent, blocking the switch.
@@ -296,8 +318,12 @@ const ProfileControl = () => {
           id: switchToSellerToast,
         });
 
+        // redirect to seller panel, carrying the code and the target profile id
         setTimeout(() => {
-          window.location.href = `${SELLER_URL}/switch-to-seller/${generateAuthToken}`;
+          const switchUrl = `${SELLER_URL}/switch-to-seller/${encodeURIComponent(
+            generateAuthToken
+          )}${sellerUserId ? `?userId=${encodeURIComponent(sellerUserId)}` : ''}`;
+          window.location.href = switchUrl;
         }, 2000);
       } else {
         toast.error('authtoken not available');

@@ -5,15 +5,35 @@ import { useState } from 'react';
 import { formatUnit } from '@wtx/helper';
 import ReactCardFlip from 'react-card-flip';
 import { useRouter } from 'next/navigation';
+import QRCode from 'react-qr-code';
+import { useQuery } from '@apollo/client';
+import { getLatestBlockchainExplorerUrl } from '@wtx/shared/ui';
 
 import QR from '../../../assets/qr.png';
 import Logo from '../../../assets/wtx-logo.png';
 import { formatDate, formattedAddress } from 'apps/seller/utils/functions';
+import { GET_BLOCKCHAIN_LOGS } from 'apps/seller/graphql/queries/order';
 
 const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick } = props;
   const router = useRouter();
+
+  // DSR QR deeplinks to the public blockchain explorer, so anyone holding the
+  // QR (logged in or not) can verify the order on-chain.
+  const { data: blockchainLogsData } = useQuery(GET_BLOCKCHAIN_LOGS, {
+    variables: { orderId: order?.id },
+    skip: !order?.id,
+    fetchPolicy: 'cache-first',
+  });
+
+  const dsrExplorerUrl = getLatestBlockchainExplorerUrl(
+    blockchainLogsData?.getBlockchainLogs?.success
+      ? blockchainLogsData?.getBlockchainLogs?.data
+      : null,
+    order?.nftDetails?.nftHash
+  );
+
   const isDisabled =
     order?.orderStatus === 'OPEN' ||
     order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
@@ -21,6 +41,12 @@ const NftCardPreview = (props: any) => {
     order?.orderStatus === 'PAYMENT_FAILED' ||
     order?.orderStatus === 'ON_HOLD' ||
     order?.orderStatus === 'PROCESS';
+
+  const paymentType = (() => {
+    const method = order?.paymentMode || order?.paymentMethod;
+    if (!method) return 'N/A';
+    return method === 'Online' ? 'Credit/debit card' : method;
+  })();
 
   return (
     <div className="modal-wrapper">
@@ -78,14 +104,42 @@ const NftCardPreview = (props: any) => {
                         </p>
                       </div>
                       <div className="col-4">
-                        <Image
-                          src={QR}
-                          height={58}
-                          width={58}
-                          alt="qr"
-                          style={{ background: '' }}
-                          onClick={handleQRClick}
-                        />
+                        {dsrExplorerUrl ? (
+                          <div
+                            onClick={handleQRClick}
+                            title="Scan to view this order on the blockchain explorer"
+                            aria-label="Scan to view this order on the blockchain explorer"
+                            style={{
+                              width: 58,
+                              height: 58,
+                              padding: 3,
+                              borderRadius: 6,
+                              background: '#ffffff',
+                              boxSizing: 'border-box',
+                            }}
+                          >
+                            <QRCode
+                              value={dsrExplorerUrl}
+                              level="L"
+                              bgColor="#ffffff"
+                              fgColor="#000000"
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                display: 'block',
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <Image
+                            src={QR}
+                            height={58}
+                            width={58}
+                            alt="qr"
+                            style={{ background: '' }}
+                            onClick={handleQRClick}
+                          />
+                        )}
                       </div>
                     </div>
                   </div>
@@ -145,7 +199,7 @@ const NftCardPreview = (props: any) => {
                     <div>Product Id: {order?.item?.id} </div>
                   </div>
                   <div className="mt-3">
-                    <div>Payment Type: Wire Transfer </div>
+                    <div>Payment Type: {paymentType} </div>
                   </div>
 
                   <div className="mt-3">

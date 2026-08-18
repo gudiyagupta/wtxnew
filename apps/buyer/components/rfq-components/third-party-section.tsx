@@ -147,6 +147,10 @@ export const ThirdPartySection = ({
   const hasExistingThirdPartyTransport =
     (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
     (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
+  const hasTransxRfq =
+    Array.isArray(orderData?.transxRfqDetails) &&
+    orderData.transxRfqDetails.length > 0;
+  if (isLivestockOrder && hasTransxRfq) return null;
 
   const handleThirdPartyClick = () => {
     setShowIoTModal(true);

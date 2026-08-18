@@ -1055,6 +1055,7 @@ export default function GoxOrder({
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
             deliveryAddress={orderData?.deliveryAddress?.[0]}
+            hideDeliveryAddress={rfqType === 'Invited' || quoteData.isLivestockProduct}
             transx={orderData?.transx}
             buyer={orderData?.buyer}
             isLivestockProduct={quoteData.isLivestockProduct}

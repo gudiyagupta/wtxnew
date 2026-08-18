@@ -1035,11 +1035,11 @@ export default function TrackOrderPage() {
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: '#555', fontSize: 12 }}
-                    interval={0}
+                    interval='preserveStartEnd'
                     padding={{ left: 0, right: 0 }}
                     tickMargin={8}
                     height={30}
-                    minTickGap={0}
+                    minTickGap={24}
                   />
                   <YAxis
                     domain={[
