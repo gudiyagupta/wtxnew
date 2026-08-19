@@ -21,6 +21,7 @@ import items from '../../data/admin_menu';
 import applePlayImage from '../../assets/appleplay.png';
 import googlePlayImage from '../../assets/googleplay.png';
 import './admin.css';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 import {
   ACTIVE_ORDER_ICON,
   AWARDED_ICON,
@@ -242,7 +243,7 @@ export function AdminMenu() {
             <a
               className="app-store-badge app-store-badge-ios"
               target="_blank"
-              href="https://testflight.apple.com/join/Lqom7mZE"
+              href={APP_STORE_URL}
               rel="noopener noreferrer"
             >
               <Image
@@ -256,7 +257,7 @@ export function AdminMenu() {
             <a
               className="app-store-badge app-store-badge-android"
               target="_blank"
-              href="https://appdistribution.firebase.google.com/pub/i/4f8391a88051acde"
+              href={PLAY_STORE_URL}
               rel="noopener noreferrer"
             >
               <Image

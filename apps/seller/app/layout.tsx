@@ -334,6 +334,9 @@ export default function RootLayout({
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
   const isStorefront = pathname?.startsWith('/seller-storefront');
+  // Redirect landing pages render standalone — no promo banners, no help
+  // widgets — so the verification verdict is the only thing on screen.
+  const isStandaloneRoute = pathname?.startsWith('/kyc-status');
 
   const pathNameArray = [
     '/',
@@ -480,7 +483,7 @@ export default function RootLayout({
         <ApolloProvider client={client}>
           <HelpProvider appType="SELLER" platform="WEB_APP">
             {/* Mobile-only app banner at the very top for all routes */}
-            {!pathname.includes('/app') && !pathname.includes('/seller-storefront') && (<AppTopBanner brand="seller" />)}
+            {!pathname.includes('/app') && !pathname.includes('/seller-storefront') && !isStandaloneRoute && (<AppTopBanner brand="seller" />)}
             <ClientHeader />
             {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
               <div className="mobile-warning">
@@ -491,14 +494,18 @@ export default function RootLayout({
               children
             )} */}
             {children}
-            {width < 600 && !pathname.includes('/seller-storefront') && <AppEngagementModal cooldownHours={5 / 60} />}
+            {width < 600 && !pathname.includes('/seller-storefront') && !isStandaloneRoute && <AppEngagementModal cooldownHours={5 / 60} />}
             {/* <Toaster />
             )} */}
             <Toaster containerStyle={{ zIndex: 9999999999 }} />
 
             {/* Help System Components */}
-            <HelpModal />
-            <DraggableHelpButton />
+            {!isStandaloneRoute && (
+              <>
+                <HelpModal />
+                <DraggableHelpButton />
+              </>
+            )}
           </HelpProvider>
         </ApolloProvider>
       </body>

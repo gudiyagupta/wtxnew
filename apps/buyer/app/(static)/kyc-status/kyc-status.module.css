@@ -1,6 +1,6 @@
 .page {
-  /* AppTopBanner is the only thing above <main> on this route and it renders
-     null off mobile, so there is no page chrome to subtract here. The project
+  /* The root layout renders this route standalone — no header, footer, banner
+     or help widgets — so there is no page chrome to subtract here. The project
      has no universal border-box reset (styles/index.css only sets it per
      class), hence the explicit box-sizing — without it the 48px of vertical
      padding pushes the fill past the fold. */

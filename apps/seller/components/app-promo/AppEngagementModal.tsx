@@ -1,5 +1,7 @@
 'use client';
-import { canShowAfterCooldown, detectDevice, getCooldownRemainingMs, isOpenConfigAvailable, markDismissedNow, openAppOrStore } from 'apps/seller/utils/appPromotion';
+import { canShowAfterCooldown, detectDevice, getCooldownRemainingMs, markDismissedNow } from 'apps/seller/utils/appPromotion';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
+import { FaAndroid, FaApple } from 'react-icons/fa';
 import { useEffect, useRef, useState } from 'react';
 
 
@@ -11,7 +13,6 @@ type Props = {
 export default function AppEngagementModal({ cooldownHours = 5 / 60 }: Props) {
   const [shouldAsk, setShouldAsk] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [forceComingSoon, setForceComingSoon] = useState(false);
   const timeSpentRef = useRef(0);
   const intervalIdRef = useRef<number | null>(null);
   const rearmTimeoutRef = useRef<number | null>(null);
@@ -77,31 +78,14 @@ export default function AppEngagementModal({ cooldownHours = 5 / 60 }: Props) {
     };
   }, [shouldAsk]);
 
-  // Global listener: allow AppTopBanner (and others) to show Coming Soon anytime
-  useEffect(() => {
-    const onComingSoon = () => {
-      const device = detectDevice();
-      if (!isOpenConfigAvailable(device.os)) {
-        setForceComingSoon(true);
-        setVisible(true);
-      }
-    };
-    window.addEventListener('wtx:showComingSoon', onComingSoon as EventListener);
-    return () => {
-      window.removeEventListener('wtx:showComingSoon', onComingSoon as EventListener);
-    };
-  }, []);
-
   const showModal = () => {
     // Do not show if not eligible right now or already visible
     if (!shouldAsk || visible) return;
-    setForceComingSoon(false);
     setVisible(true);
   };
 
   const handleClose = () => {
     setVisible(false);
-    setForceComingSoon(false);
     markDismissedNow();
     // Disable triggers now and re-arm after cooldown ends
     setShouldAsk(false);
@@ -114,22 +98,7 @@ export default function AppEngagementModal({ cooldownHours = 5 / 60 }: Props) {
     }
   };
 
-  const handleOpen = () => {
-    const device = detectDevice();
-    if (!isOpenConfigAvailable(device.os)) {
-      // Show Coming Soon inside engagement modal if no URLs/config are present
-      setForceComingSoon(true);
-      if (!visible) setVisible(true);
-      return;
-    }
-    openAppOrStore(device.os);
-  };
-
   if (!visible) return null;
-
-  const device = detectDevice();
-  // Show Open App UI by default; only switch to Coming Soon after explicit click or event
-  const canOpenApp = !forceComingSoon;
 
   return (
     <div
@@ -165,46 +134,39 @@ export default function AppEngagementModal({ cooldownHours = 5 / 60 }: Props) {
           </button>
         </div>
         <div className="text-center">
-          {canOpenApp ? (
-            <>
-              <img
-                src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
-                alt="WorldTradeX"
-                style={{ width: 120 }}
-              />
-              <h5 className="mt-3">Use our app for a smoother, faster experience</h5>
-              <p className="text-muted" style={{ fontSize: 14 }}>
-                Fast, convenient, and designed for you - open our app now.
-              </p>
-              <button className="btn btn-dark w-100" onClick={handleOpen}>
-                Open App
-              </button>
-              <p className="text-muted mt-3 mb-0" style={{ fontSize: 12 }}>
-                Available on iOS and Android
-              </p>
-            </>
-          ) : (
-            <>
-              <div className="d-flex justify-content-center">
-                <div
-                  className="d-inline-flex align-items-center justify-content-center"
-                  style={{ width: 56, height: 56, borderRadius: 28, background: '#E7F0FF' }}
-                >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="9" stroke="#0d6efd" strokeWidth="2" />
-                    <path d="M12 7v5l3 2" stroke="#0d6efd" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                </div>
-              </div>
-              <h5 className="mt-3">Coming Soon</h5>
-              <p className="text-muted" style={{ fontSize: 14 }}>
-                Our mobile app is currently in development. We'll notify you when it's ready!
-              </p>
-              <button className="btn btn-dark w-100" onClick={handleClose}>
-                Got it
-              </button>
-            </>
-          )}
+          <img
+            src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+            alt="WorldTradeX"
+            style={{ width: 120 }}
+          />
+          <h5 className="mt-3">Use our app for a smoother, faster experience</h5>
+          <p className="text-muted" style={{ fontSize: 14 }}>
+            Fast, convenient, and designed for you - open our app now.
+          </p>
+          {/* One button per platform. Both are real links opened in a new tab,
+              so the store never replaces the page the user was on. */}
+          <div className="d-flex gap-2">
+            <a
+              href={PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-dark w-50 d-inline-flex align-items-center justify-content-center gap-2"
+              onClick={handleClose}
+            >
+              <FaAndroid size={16} aria-hidden="true" />
+              Android
+            </a>
+            <a
+              href={APP_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-dark w-50 d-inline-flex align-items-center justify-content-center gap-2"
+              onClick={handleClose}
+            >
+              <FaApple size={16} aria-hidden="true" />
+              iOS
+            </a>
+          </div>
         </div>
       </div>
       <style>{`

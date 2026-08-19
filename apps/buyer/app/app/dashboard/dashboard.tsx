@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { GET_PROFILE_INFO, GET_DASHBOARD_DATA,BROWSING_HISTORY } from '../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_DASHBOARD_VIEW } from 'apps/buyer/constants/mix_panel_constant';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 import { formatDecimalPrice, getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
 import { ACKNOWLEDGE_PAYX_POPUP } from '../../../graphql/mutation/payx';
@@ -715,6 +716,8 @@ const Dashboard = () => {
       <PayxAccountCreatedModal
         open={showPayxCreatedModal}
         onClose={() => setShowPayxCreatedModal(false)}
+        androidUrl={PLAY_STORE_URL}
+        iosUrl={APP_STORE_URL}
       />
     {/* KYC modal - shown when KYC not completed */}
     <KycStartModal

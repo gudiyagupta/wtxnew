@@ -241,8 +241,16 @@ export default function RootLayout({
   const currentSegment = pathname?.split('/')?.[1] || '';
   const isAuthRoute = authSegments.has(currentSegment);
   // Public static pages that must open directly without the platform password.
-  const publicStaticRoutes = ['/privacy-policy', '/terms'];
+  // /kyc-status is Shufti's redirect target, so it has to render for whichever
+  // browser the hosted journey hands the user back in.
+  const publicStaticRoutes = ['/privacy-policy', '/terms', '/kyc-status'];
   const isPublicStaticRoute = publicStaticRoutes.some((route) =>
+    pathname?.startsWith(route)
+  );
+  // Redirect landing pages render standalone: no header, footer, search bar or
+  // help widgets, so the verification verdict is the only thing on screen.
+  const standaloneRoutes = ['/kyc-status'];
+  const isStandaloneRoute = standaloneRoutes.some((route) =>
     pathname?.startsWith(route)
   );
   // Every route skips the artificial full-page spinner delay so the whole-page
@@ -500,10 +508,12 @@ export default function RootLayout({
                         </div>
                       ) : (
                         <>
-                          {!hide && !isAuthRoute && <Header />}
+                          {!hide && !isAuthRoute && !isStandaloneRoute && (
+                            <Header />
+                          )}
                           <main
                             className={
-                              isAuthRoute
+                              isAuthRoute || isStandaloneRoute
                                 ? ''
                                 : pathname.includes('/app')
                                 ? 'mt-18 mt-sm-12'
@@ -517,21 +527,28 @@ export default function RootLayout({
                             {children}
                           </main>
                           {/* App engagement modal - mobile web only */}
-                          {width < 600 && !isAuthRoute && (
+                          {width < 600 && !isAuthRoute && !isStandaloneRoute && (
                             <AppEngagementModal cooldownHours={5 / 60} />
                           )}
                           <Toaster containerStyle={{ zIndex: 9999999999 }} />
                           {!pathname.includes('/app') &&
                             !hide &&
-                            !isAuthRoute && <Footer />}
-                          {!pathname.includes('/ai') && pathname !== '/' && (
-                            <div className="ai-search-bar">
-                              {!hide && <SearchBar />}
-                            </div>
-                          )}
+                            !isAuthRoute &&
+                            !isStandaloneRoute && <Footer />}
+                          {!pathname.includes('/ai') &&
+                            pathname !== '/' &&
+                            !isStandaloneRoute && (
+                              <div className="ai-search-bar">
+                                {!hide && <SearchBar />}
+                              </div>
+                            )}
 
-                          <HelpModal />
-                          <DraggableHelpButton />
+                          {!isStandaloneRoute && (
+                            <>
+                              <HelpModal />
+                              <DraggableHelpButton />
+                            </>
+                          )}
                         </>
                       )}
                     </>
