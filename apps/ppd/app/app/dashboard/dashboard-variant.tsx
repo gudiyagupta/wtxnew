@@ -35,6 +35,7 @@ import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import KycCompleteModal from 'apps/ppd/components/modal/KycCompleteModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 
 // Order Received date filter — ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, CUSTOM.
 const DASHBOARD_DATE_PRESETS: DashboardDateFilterPreset[] = [
@@ -634,6 +635,8 @@ const Dashboard = () => {
         <PayxAccountCreatedModal
           open={showPayxCreatedModal}
           onClose={() => setShowPayxCreatedModal(false)}
+          androidUrl={PLAY_STORE_URL}
+          iosUrl={APP_STORE_URL}
         />
       </div>
     </>

@@ -33,6 +33,7 @@ import './dashboard-control.css';
 import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
 import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 
 // Total Orders date filter — values accepted by DashboardIntervalEnum on
 // GetDashboardDataBySellerId (ALL_TIME, WEEK, MONTH, LAST_6_MONTHS, CUSTOM).
@@ -804,6 +805,8 @@ const DashboardControl = () => {
       <PayxAccountCreatedModal
         open={showPayxCreatedModal}
         onClose={() => setShowPayxCreatedModal(false)}
+        androidUrl={PLAY_STORE_URL}
+        iosUrl={APP_STORE_URL}
       />
 
       <UpdateStockModal

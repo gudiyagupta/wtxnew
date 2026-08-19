@@ -20,6 +20,7 @@ import items from '../../data/admin_menu';
 import applePlayImage from '../../assets/rfq/appleplay.png';
 import googlePlayImage from '../../assets/rfq/googleplay.png';
 import './admin.css';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, LISTED_ORDER_ICON, MANAGE_RFQ_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
@@ -219,7 +220,7 @@ export function AdminMenu() {
             <a
               className="app-store-badge app-store-badge-ios"
               target="_blank"
-              href="https://testflight.apple.com/join/Lqom7mZE"
+              href={APP_STORE_URL}
               rel="noopener noreferrer"
             >
               <Image
@@ -233,7 +234,7 @@ export function AdminMenu() {
             <a
               className="app-store-badge app-store-badge-android"
               target="_blank"
-              href="https://appdistribution.firebase.google.com/pub/i/4f8391a88051acde"
+              href={PLAY_STORE_URL}
               rel="noopener noreferrer"
             >
               <Image

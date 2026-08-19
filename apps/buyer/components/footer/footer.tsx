@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Cookies from 'js-cookie';
 import footer from '../../data/footer.json';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 
 const BUYER_BASE = process.env.NEXT_PUBLIC_BASE_URL_BUYER ?? '';
 const GOX_BASE = process.env.NEXT_PUBLIC_BASE_URL_TRANSX ?? '';
@@ -161,7 +162,7 @@ function Footer() {
             <div className="footer-app-section">
               <div className="app-badge mb-3">
                 <a
-                  href="https://apps.apple.com/bj/developer/apple/id284417353?mt=12"
+                  href={APP_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="app-store-link"
@@ -175,7 +176,7 @@ function Footer() {
               </div>
               <div className="app-badge">
                 <a
-                  href="https://play.google.com/store/games?hl=en_IN&pli=1"
+                  href={PLAY_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="google-play-link"

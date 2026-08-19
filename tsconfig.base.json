@@ -19,6 +19,7 @@
       "@wtx/admin-layout": ["libs/admin-layout/src/index.ts"],
       "@wtx/admin-layout/server": ["libs/admin-layout/src/server.ts"],
       "@wtx/helper": ["libs/helper/src/index.ts"],
+      "@wtx/helper/app-store": ["libs/helper/src/lib/app-store.ts"],
       "@wtx/payx": ["libs/payx/src/index.ts"],
       "@wtx/shared/ui": ["libs/shared/ui/src/index.ts"]
     }

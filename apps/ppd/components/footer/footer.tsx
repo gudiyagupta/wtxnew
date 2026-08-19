@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import footer from '../../data/footer.json';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@wtx/helper/app-store';
 
 function Footer() {
   return (
@@ -78,17 +79,27 @@ function Footer() {
             <div className="col-lg-6 mt-4 mt-md-0 ">
               <ul className="list-inline mb-0 text-center">
                 <li className="list-inline-item me-sm-4 me-1 mb-2">
-                  <a href="https://testflight.apple.com/join/Lqom7mZE">
+                  <a
+                    href={APP_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <img
                       src="https://cdn.worldtradex.com/img/appstore-btn.svg"
+                      alt="Download on the App Store"
                       style={{ width: 140 }}
                     />
                   </a>
                 </li>
                 <li className="list-inline-item">
-                  <a href="https://appdistribution.firebase.dev/i/4f8391a88051acde">
+                  <a
+                    href={PLAY_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <img
                       src="https://cdn.worldtradex.com/img/googleplay-btn.svg"
+                      alt="Get it on Google Play"
                       style={{ width: 140 }}
                     />
                   </a>
