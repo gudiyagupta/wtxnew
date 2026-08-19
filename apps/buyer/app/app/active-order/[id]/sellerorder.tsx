@@ -723,6 +723,7 @@ export default function SellerOrder({
       {showNft && (
         <NftCardPreview
           order={orderData}
+          PoType={poType}
           onClose={() => setShowNft(false)}
           handleQRClick={(e: any) => {
             e.preventDefault();

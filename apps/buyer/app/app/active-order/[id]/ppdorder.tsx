@@ -753,6 +753,8 @@ export default function PpdOrder({
       {showNft && (
         <NftCardPreview
           order={orderData}
+          connectedOrdersData={connectedOrdersData}
+          PoType={poType}
           onClose={() => setShowNft(false)}
           handleQRClick={(e: any) => {
             e.preventDefault();

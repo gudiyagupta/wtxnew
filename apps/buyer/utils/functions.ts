@@ -86,11 +86,20 @@ export const formattedAddress = (addressVal: any): string => {
     addressVal?.country,
   ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
+  // The order APIs spell the postal code `pincode`/`postalCode`, so those have
+  // to be read here too or an order address prints without its ZIP. Only the
+  // first value that exists is used, and the ' - ' separator is dropped entirely
+  // when none does, instead of leaving the address ending in a dangling separator.
+  const postalCodes = [
+    addressVal?.zipCode,
+    addressVal?.pinCode,
+    addressVal?.pincode,
+    addressVal?.postalCode,
+  ];
 
   const formattedAddr = addr.filter(Boolean).join(', ');
 
-  const formattedPostal = postalCodes.filter(Boolean);
+  const formattedPostal = postalCodes.find(Boolean);
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 };

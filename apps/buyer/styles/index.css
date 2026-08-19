@@ -65,6 +65,11 @@
   margin-top: 6px;
   font-size: 0.6rem;
   color: black;
+  background: #909090;
+  padding: 6px 8px;
+  border-radius: 15px;
+  border: 2px solid black;
+  max-width: 360px;
 }
 
 /* Circular Gradient Background */

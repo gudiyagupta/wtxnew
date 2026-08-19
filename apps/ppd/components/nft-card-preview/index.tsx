@@ -19,7 +19,15 @@ import { GET_BLOCKCHAIN_LOGS } from 'apps/ppd/graphql/queries/new-rfq';
 function NftCardPreview(props: any) {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose, show, handleQRClick } = props;
+  const { order, onClose, show } = props;
+
+  // The DSR QR is scan-only reference art: clicking it must not navigate or open
+  // anything. Swallowing the event also keeps a tap on it from flipping the card,
+  // which is how it behaved before the click action was removed.
+  const stopQrClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   // DSR QR deeplinks to the public blockchain explorer, so anyone holding the
   // QR (logged in or not) can verify the order on-chain.
@@ -108,7 +116,7 @@ function NftCardPreview(props: any) {
                       <div className="col-4">
                         {dsrExplorerUrl ? (
                           <div
-                            onClick={handleQRClick}
+                            onClick={stopQrClick}
                             title="Scan to view this order on the blockchain explorer"
                             aria-label="Scan to view this order on the blockchain explorer"
                             style={{
@@ -139,7 +147,7 @@ function NftCardPreview(props: any) {
                             width={58}
                             alt="qr"
                             style={{ background: '' }}
-                            onClick={handleQRClick}
+                            onClick={stopQrClick}
                           />
                         )}
                       </div>
@@ -185,7 +193,7 @@ function NftCardPreview(props: any) {
             >
               <div className="inner-nft-card">
                 <div
-                  className="sub-inner-nft-card-1 d-flex  flex-column p-4"
+                  className="sub-inner-nft-card-1 nft-card-back-fit d-flex  flex-column p-4"
                   style={{ height: '100%' }}
                 >
                   <div>
@@ -231,7 +239,7 @@ function NftCardPreview(props: any) {
                       disabled={isDisabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        window.location.href = `/app/track-order?id=${order?.id}`;
+                        window.location.href = `/app/active-order/track-order?id=${order?.id}`;
                       }}
                     >
                       View Live Location
@@ -246,7 +254,7 @@ function NftCardPreview(props: any) {
                         disabled={isDisabled}
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.location.href = `/app/track-order?id=${order?.id}`;
+                          window.location.href = `/app/active-order/track-order?id=${order?.id}`;
                         }}
                       >
                         View Integrity Tracker record
@@ -261,7 +269,7 @@ function NftCardPreview(props: any) {
                     Live location
                     {order?.integrityTracker ? ' and tracker details' : ''} will
                     be available once the order status is updated to{' '}
-                    <strong> In_Transit</strong>.
+                    <strong> In Transit</strong>.
                   </span>
                 </>
               )}

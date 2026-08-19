@@ -473,11 +473,24 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [uploadTradeDocMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
 
-  const tradeDocPoId =
-    orderData?.ppdPo?.poId ||
-    orderData?.sellerPo?.poId ||
+  // Trade docs live against the transx (GoX / third-party) leg whenever the
+  // order has one, so prefer that PO id here; only orders without a transx
+  // leg fall back to the main order PO id.
+  const tradeDocTransxPoId =
+    (Array.isArray(orderData?.transxOrderDetails)
+      ? orderData.transxOrderDetails[0]?.id ||
+        orderData.transxOrderDetails[0]?.transxPo?.ppdPOId ||
+        orderData.transxOrderDetails[0]?.transxPo?.bstPOId
+      : null) ||
     orderData?.transxPo?.poId ||
     orderData?.transxPo?.ppdPOId ||
+    orderData?.transxPo?.bstPOId ||
+    null;
+
+  const tradeDocPoId =
+    tradeDocTransxPoId ||
+    orderData?.ppdPo?.poId ||
+    orderData?.sellerPo?.poId ||
     orderData?.mainOrderId ||
     orderData?.id;
 

@@ -1,11 +1,12 @@
 .nft-card {
+  word-break: break-word;
   width: 340px;
-  height: 521px;
+  height: 520px;
   border-radius: 24px;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
   /* opacity: 0px; */
-  border: 2px solid linear-gradient(207.44deg, #00ff00 1.94%, #ffe400 99.05%) !important;
+  /* border: 2px solid linear-gradient(207.44deg, #00ff00 1.94%, #ffe400 99.05%) !important; */
   position: relative;
   background: url('../../assets/nft-front.png');
   display: flex;
@@ -51,6 +52,35 @@
   justify-content: center;
 }
 
+/* DSR back face: the card is a fixed 340x520 art board and the details on it
+   grew (party details on top of both addresses), so the face is laid out to fit
+   everything on the board rather than scroll — a compact type scale, tighter
+   section gaps, and a smaller step for long machine ids, matching the reviewed
+   card. */
+.nft-card-back-fit {
+  overflow: hidden;
+  padding: 1rem !important;
+  font-size: 12px;
+  line-height: 1.3;
+  /* The card art is dark, so the values have to carry the same white the
+     section headings already use instead of inheriting the page text colour. */
+  color: #ffffff;
+}
+
+.nft-card-back-fit .nft-subtitle {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.nft-card-back-fit .mt-3 {
+  margin-top: 0.5rem !important;
+}
+
+.nft-card-back-fit .nft-card-back-id {
+  font-size: 10px;
+  word-break: break-all;
+}
+
 .nft-title {
   font-family: Lalezar;
   font-size: 30px;
@@ -77,7 +107,7 @@
 
 .nft-subtitle-1 {
   font-family: Lalezar;
-  font-size: 20px;
+  font-size: 15px;
   margin: 0;
   text-align: left !important;
   font-weight: 400;
@@ -108,7 +138,7 @@
   margin-right: 5px;
 }
 .animate-button {
-  width: 100%;
+  width: 230px;
   padding: 7px 10px !important;
   color: white;
   background-color: transparent;
