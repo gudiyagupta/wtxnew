@@ -2960,6 +2960,7 @@ export const GET_TRADE_DOCUMENTS_LIST = gql`
       notes
       uploadedBy
       uploadedByUserId
+      uploadedByName
       isVisibleToDriver
       fedexPreDocId
       fedexPostDocId

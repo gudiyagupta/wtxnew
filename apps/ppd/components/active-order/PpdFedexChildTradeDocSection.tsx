@@ -27,6 +27,12 @@ function formatUploadedByRole(role: string): string {
   return map[(role ?? '').toLowerCase()] ?? role ?? '';
 }
 
+function formatUploadedByName(doc: any): string {
+  const businessName = (doc?.uploadedByBusinessName ?? '').trim();
+  const name = (doc?.uploadedByName ?? '').trim();
+  return businessName || name;
+}
+
 interface Props {
   childOrderId: string;
   orderStatus: string;
@@ -47,8 +53,8 @@ export function PpdFedexChildTradeDocSection({ childOrderId, orderStatus, tracki
       id: doc.id,
       name: doc.document?.name ?? 'Unknown',
       documentType: normalizeDocType(doc.documentType ?? ''),
-      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
-      uploadedByRole: '',
+      uploadedBy: formatUploadedByName(doc) || formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: formatUploadedByName(doc) ? formatUploadedByRole(doc.uploadedBy ?? '') : '',
       uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
       url: doc.document?.url ?? '',
     })

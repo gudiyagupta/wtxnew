@@ -137,8 +137,8 @@ function SubOrderTradeDocuments({
       id: doc.id,
       name: doc.document?.name ?? 'Unknown',
       documentType: normalizeDocType(doc.documentType ?? ''),
-      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
-      uploadedByRole: '',
+      uploadedBy: formatUploadedByName(doc) || formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: formatUploadedByName(doc) ? formatUploadedByRole(doc.uploadedBy ?? '') : '',
       uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
       url: doc.document?.url ?? '',
     })
@@ -210,6 +210,10 @@ function formatTradeDocDate(iso: string): string {
 function formatUploadedByRole(role: string): string {
   const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
   return map[(role ?? '').toLowerCase()] ?? role ?? '';
+}
+
+function formatUploadedByName(doc: any): string {
+  return (doc?.uploadedByName ?? '').trim();
 }
 
 const resolveCurrentOwnerLabel = (value?: string | null) => {
