@@ -31,6 +31,10 @@ function formatUploadedByRole(role: string): string {
   return map[(role ?? '').toLowerCase()] ?? role ?? '';
 }
 
+function formatUploadedByName(doc: any): string {
+  return (doc?.uploadedByName ?? '').trim();
+}
+
 interface FedexChildTradeDocSectionProps {
   childOrderId: string;
   orderStatus: string;
@@ -59,8 +63,8 @@ export function FedexChildTradeDocSection({
       id: doc.id,
       name: doc.document?.name ?? 'Unknown',
       documentType: normalizeDocType(doc.documentType ?? ''),
-      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
-      uploadedByRole: '',
+      uploadedBy: formatUploadedByName(doc) || formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: formatUploadedByName(doc) ? formatUploadedByRole(doc.uploadedBy ?? '') : '',
       uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
       url: doc.document?.url ?? '',
     })

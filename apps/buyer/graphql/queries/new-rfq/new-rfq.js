@@ -1615,6 +1615,7 @@ export const GET_ORDER_DETAIL = gql`
         assignedVehicleNo
         assignedVehicleType
         transxImage
+        ppdImage
         averageRating
         attachments {
           url
@@ -1752,6 +1753,16 @@ export const GET_ORDER_DETAIL = gql`
           email
           phone
           kyc
+          address {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            phone
+            email
+          }
         }
         transportedBy
         orderStatus
@@ -2949,6 +2960,7 @@ export const GET_TRADE_DOCUMENTS_LIST = gql`
       notes
       uploadedBy
       uploadedByUserId
+      uploadedByName
       isVisibleToDriver
       fedexPreDocId
       fedexPostDocId

@@ -16,7 +16,15 @@ import { GET_BLOCKCHAIN_LOGS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
 const NftCardPreview = (props: any) => {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose, handleQRClick, PoType } = props;
+  const { order, onClose, PoType, connectedOrdersData } = props;
+
+  // The DSR QR is scan-only reference art: clicking it must not navigate or open
+  // anything. Swallowing the event also keeps a tap on it from flipping the card,
+  // which is how it behaved before the click action was removed.
+  const stopQrClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   // DSR QR deeplinks to the public blockchain explorer, so anyone holding the
   // QR (logged in or not) can verify the order on-chain.
@@ -38,6 +46,81 @@ const NftCardPreview = (props: any) => {
     const method = order?.paymentMode;
     if (!method) return 'N/A';
     return method === 'Online' ? 'Credit/debit card' : method;
+  })();
+
+  // A PPD purchase order is a service, not a stocked product: the image the
+  // buyer picked lives on the accepted quote (ppdImage), while product orders
+  // keep theirs on the item. Fall back to the item image so neither flow loses
+  // the tile it renders today.
+  const cardImage =
+    (PoType === 'Ppd' && order?.ppdImage) || order?.item?.image || '';
+
+  const isPpdPo = PoType === 'Ppd';
+  const isSellerPo = PoType === 'Seller';
+
+  // pickupDate is only stamped once the order is actually picked up, so an empty
+  // value used to render moment's "Invalid date". Stay null until the API sends
+  // a real timestamp — the row itself is left out for as long as that is the case.
+  const pickupDateLabel = (() => {
+    const pickedUpAt = moment(order?.pickupDate);
+    return order?.pickupDate && pickedUpAt.isValid()
+      ? pickedUpAt.local().format('MM/DD/YYYY HH:mm').toString()
+      : null;
+  })();
+
+  const firstOf = (value: any) => (Array.isArray(value) ? value?.[0] : value);
+
+  // The PPD is the party fulfilling a PPD purchase order, so its registered
+  // details belong on that card. `pickupAddress` is the same "Material Delivery
+  // & Pickup Address" the order detail page already labels as the PPD's, so it
+  // stands in when the PPD profile has no address of its own.
+  const ppdAddress = (() => {
+    const source =
+      (order?.ppd?.address?.addressLine1 && order?.ppd?.address) ||
+      firstOf(order?.pickupAddress);
+    return source?.addressLine1 ? formattedAddress(source) : '-';
+  })();
+
+  // The seller fulfils a seller PO, so its registered contact details belong on
+  // that card. The pickup address is the seller's own collection point and is
+  // only printed when the order actually carries one.
+  const sellerPickupAddress = (() => {
+    const source = firstOf(order?.pickupAddress);
+    return source?.addressLine1 ? formattedAddress(source) : '';
+  })();
+
+  // A PPD order has no delivery leg of its own: the buyer's destination only
+  // exists once a GoX order is attached to it, so the label stays hidden until
+  // then and reads the address off that GoX shipment.
+  const goxOrders = [
+    ...(Array.isArray(order?.transxOrderDetails)
+      ? order.transxOrderDetails
+      : []),
+    ...(Array.isArray(order?.transxOrders) ? order.transxOrders : []),
+    // The order payload can lag behind the connect action, so the connected
+    // orders response is read as well — the same fallback the PPD status
+    // tracker uses to spot an attached GoX order.
+    ...(Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : []),
+  ].filter(Boolean);
+
+  const goxDeliveryAddress = goxOrders
+    .map((goxOrder: any) => firstOf(goxOrder?.deliveryAddress))
+    .find((address: any) => address?.addressLine1);
+
+  const deliveryAddress = (() => {
+    if (!isPpdPo) {
+      return order?.deliveryAddress?.[0]?.addressLine1
+        ? order?.deliveryAddress?.[0]
+        : null;
+    }
+
+    if (goxOrders.length === 0) return null;
+
+    if (goxDeliveryAddress) return goxDeliveryAddress;
+
+    return order?.buyer?.address?.addressLine1 ? order?.buyer?.address : null;
   })();
 
   const isDisabled =
@@ -91,7 +174,12 @@ const NftCardPreview = (props: any) => {
                     alt="logo"
                     style={{ background: '' }}
                   />
-                  <p className="nft-title">{order?.item?.name}</p>
+                  <p
+                    className="nft-title nft-title-truncate"
+                    title={order?.item?.name || ''}
+                  >
+                    {order?.item?.name}
+                  </p>
                   <p className="nft-subtitle">PO ID: {order?.id}</p>
                   <div className="container mt-2">
                     <div className="row">
@@ -104,7 +192,7 @@ const NftCardPreview = (props: any) => {
                           {PoType === 'Seller'
                             ? order?.seller?.businessName || 'N/A'
                             : PoType === 'Ppd'
-                            ? order?.ppd?.businessName
+                            ? order?.ppd?.businessName || 'N/A'
                             : PoType === 'Transx'
                             ? order?.transx?.businessName
                             : 'Buyer'}
@@ -113,7 +201,7 @@ const NftCardPreview = (props: any) => {
                       <div className="col-4">
                         {dsrExplorerUrl ? (
                           <div
-                            onClick={handleQRClick}
+                            onClick={stopQrClick}
                             title="Scan to view this order on the blockchain explorer"
                             aria-label="Scan to view this order on the blockchain explorer"
                             style={{
@@ -144,7 +232,7 @@ const NftCardPreview = (props: any) => {
                             width={58}
                             alt="qr"
                             style={{ background: '' }}
-                            onClick={handleQRClick}
+                            onClick={stopQrClick}
                           />
                         )}
                       </div>
@@ -153,10 +241,10 @@ const NftCardPreview = (props: any) => {
                 </div>
                 <div className="sub-inner-nft-card-2">
                   {/* product image */}
-                  {order?.item?.image && (
+                  {cardImage && (
                     <div className="nft-product-card">
                       <img
-                        src={order?.item?.image}
+                        src={cardImage}
                         alt="product-img"
                         className="nft-product-image"
                       />
@@ -188,7 +276,7 @@ const NftCardPreview = (props: any) => {
             >
               <div className="inner-nft-card">
                 <div
-                  className="sub-inner-nft-card-1 d-flex  flex-column p-4"
+                  className="sub-inner-nft-card-1 nft-card-back-fit d-flex  flex-column p-4"
                   style={{ height: '100%' }}
                 >
                   <div>
@@ -200,27 +288,51 @@ const NftCardPreview = (props: any) => {
                         .format('MM/DD/YYYY HH:mm')
                         .toString()}
                     </div>
-                    <div>
-                      Pick Up Date:{' '}
-                      {moment(order?.pickupDate)
-                        .local()
-                        .format('MM/DD/YYYY HH:mm')
-                        .toString()}{' '}
-                    </div>
+                    {pickupDateLabel && (
+                      <div>Pick Up Date: {pickupDateLabel} </div>
+                    )}
                   </div>
-                  {order?.deliveryAddress?.[0]?.addressLine1 && (
+                  {isSellerPo && (
+                    <div className="mt-3">
+                      <div className="nft-subtitle"> Seller Details</div>
+                      <div>Name: {order?.seller?.businessName || '-'}</div>
+                      <div>Email ID: {order?.seller?.email || '-'}</div>
+                      <div>Phone Number: {order?.seller?.phone || '-'}</div>
+                      {sellerPickupAddress && (
+                        <div>Pickup Address: {sellerPickupAddress}</div>
+                      )}
+                    </div>
+                  )}
+                  {deliveryAddress && (
                     <div className="mt-3">
                       <div className="nft-subtitle"> Delivery Address</div>
-                      <div>{formattedAddress(order?.deliveryAddress?.[0])}</div>
+                      <div>{formattedAddress(deliveryAddress)}</div>
                     </div>
                   )}
                   <div className="mt-3">
                     <div className="nft-subtitle"> Order Details</div>
                     <div>Product Name: {order?.item?.name} </div>
                     {order?.item?.id && (
-                      <div>Product Id: {order?.item?.id} </div>
+                      <div className="nft-card-back-id">
+                        Product Id: {order?.item?.id}{' '}
+                      </div>
                     )}
                   </div>
+                  {isPpdPo && (
+                    <div className="mt-3">
+                      <div className="nft-subtitle"> PPD Details</div>
+                      <div>PPD Company: {order?.ppd?.businessName || '-'}</div>
+                      <div>
+                        Email:{' '}
+                        {order?.ppd?.email || order?.ppd?.address?.email || '-'}
+                      </div>
+                      <div>
+                        Phone:{' '}
+                        {order?.ppd?.phone || order?.ppd?.address?.phone || '-'}
+                      </div>
+                      <div>Address: {ppdAddress}</div>
+                    </div>
+                  )}
                   <div className="mt-3">
                     <div>Payment Type: {paymentType} </div>
                   </div>
@@ -232,7 +344,7 @@ const NftCardPreview = (props: any) => {
                       disabled={isDisabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        window.location.href = `/app/orders/track-order/${order?.id}`;
+                        window.location.href = `/app/active-order/track-order?id=${order?.id}`;
                       }}
                     >
                       View Live Location
@@ -247,7 +359,7 @@ const NftCardPreview = (props: any) => {
                         disabled={isDisabled}
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.location.href = `/app/orders/track-order/${order?.id}`;
+                          window.location.href = `/app/active-order/track-order?id=${order?.id}`;
                         }}
                       >
                         View Integrity Tracker record
@@ -262,7 +374,7 @@ const NftCardPreview = (props: any) => {
                     Live location
                     {order?.integrityTracker ? ' and tracker details' : ''} will
                     be available once the order status is updated to{' '}
-                    <strong> In_Transit</strong>.
+                    <strong> In Transit</strong>.
                   </span>
                 </>
               )}

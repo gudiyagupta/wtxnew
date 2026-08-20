@@ -1438,6 +1438,8 @@ export const GET_TRADE_DOCUMENTS = gql`
         notes
         uploadedBy
         uploadedByUserId
+        uploadedByName
+        uploadedByBusinessName
         isVisibleToDriver
         thirdPartyShipmentId
         trackingNumber

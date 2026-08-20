@@ -16,8 +16,16 @@ import { GET_BLOCKCHAIN_LOGS } from 'apps/seller/graphql/queries/order';
 
 const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose, handleQRClick } = props;
+  const { order, onClose } = props;
   const router = useRouter();
+
+  // The DSR QR is scan-only reference art: clicking it must not navigate or open
+  // anything. Swallowing the event also keeps a tap on it from flipping the card,
+  // which is how it behaved before the click action was removed.
+  const stopQrClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   // DSR QR deeplinks to the public blockchain explorer, so anyone holding the
   // QR (logged in or not) can verify the order on-chain.
@@ -46,6 +54,16 @@ const NftCardPreview = (props: any) => {
     const method = order?.paymentMode || order?.paymentMethod;
     if (!method) return 'N/A';
     return method === 'Online' ? 'Credit/debit card' : method;
+  })();
+
+  // The seller fulfils this PO, so its registered contact details belong on the
+  // card. The pickup address is the seller's own collection point and is only
+  // printed when the order actually carries one.
+  const sellerPickupAddress = (() => {
+    const source = Array.isArray(order?.pickupAddress)
+      ? order?.pickupAddress?.[0]
+      : order?.pickupAddress;
+    return source?.addressLine1 ? formattedAddress(source) : '';
   })();
 
   return (
@@ -106,7 +124,7 @@ const NftCardPreview = (props: any) => {
                       <div className="col-4">
                         {dsrExplorerUrl ? (
                           <div
-                            onClick={handleQRClick}
+                            onClick={stopQrClick}
                             title="Scan to view this order on the blockchain explorer"
                             aria-label="Scan to view this order on the blockchain explorer"
                             style={{
@@ -137,7 +155,7 @@ const NftCardPreview = (props: any) => {
                             width={58}
                             alt="qr"
                             style={{ background: '' }}
-                            onClick={handleQRClick}
+                            onClick={stopQrClick}
                           />
                         )}
                       </div>
@@ -181,7 +199,7 @@ const NftCardPreview = (props: any) => {
             >
               <div className="inner-nft-card">
                 <div
-                  className="sub-inner-nft-card-1 d-flex  flex-column p-4"
+                  className="sub-inner-nft-card-1 nft-card-back-fit d-flex  flex-column p-4"
                   style={{ height: '100%' }}
                 >
                   <div>
@@ -189,6 +207,17 @@ const NftCardPreview = (props: any) => {
                     <div>Order Date: {formatDate(order?.createdAt)}</div>
                     <div>Pick Up Date: {formatDate(order?.pickupDate)} </div>
                   </div>
+                  {order?.seller && (
+                    <div className="mt-3">
+                      <div className="nft-subtitle"> Seller Details</div>
+                      <div>Name: {order?.seller?.businessName || '-'}</div>
+                      <div>Email ID: {order?.seller?.email || '-'}</div>
+                      <div>Phone Number: {order?.seller?.phone || '-'}</div>
+                      {sellerPickupAddress && (
+                        <div>Pickup Address: {sellerPickupAddress}</div>
+                      )}
+                    </div>
+                  )}
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
                     <div>{formattedAddress(order?.deliveryAddress?.[0])}</div>
@@ -196,7 +225,9 @@ const NftCardPreview = (props: any) => {
                   <div className="mt-3">
                     <div className="nft-subtitle"> Order Details</div>
                     <div>Product Name: {order?.item?.name} </div>
-                    <div>Product Id: {order?.item?.id} </div>
+                    <div className="nft-card-back-id">
+                      Product Id: {order?.item?.id}{' '}
+                    </div>
                   </div>
                   <div className="mt-3">
                     <div>Payment Type: {paymentType} </div>
@@ -210,7 +241,7 @@ const NftCardPreview = (props: any) => {
                       disabled={isDisabled}
                       onClick={(e) => {
                         e.stopPropagation();
-                        window.location.href = `/app/order/track-order/${order?.id}`;
+                        window.location.href = `/app/active-order/track-order?id=${order?.id}`;
                       }}
                     >
                       View Live Location
@@ -226,7 +257,7 @@ const NftCardPreview = (props: any) => {
                         disabled={isDisabled}
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.location.href = `/app/order/track-order/${order?.id}`;
+                          window.location.href = `/app/active-order/track-order?id=${order?.id}`;
                         }}
                       >
                         View Integrity Tracker record
@@ -241,7 +272,7 @@ const NftCardPreview = (props: any) => {
                     Live location
                     {order?.integrityTracker ? ' and tracker details' : ''} will
                     be available once the order status is updated to{' '}
-                    <strong> In_Transit</strong>.
+                    <strong> In Transit</strong>.
                   </span>
                 </>
               )}

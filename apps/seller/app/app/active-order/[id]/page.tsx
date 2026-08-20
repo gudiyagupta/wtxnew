@@ -339,6 +339,10 @@ function formatUploadedByRole(role: string): string {
   return map[(role ?? '').toLowerCase()] ?? role ?? '';
 }
 
+function formatUploadedByName(doc: any): string {
+  return (doc?.uploadedByName ?? '').trim();
+}
+
 function SubOrderTradeDocuments({
   orderId,
   orderStatus,
@@ -372,8 +376,8 @@ function SubOrderTradeDocuments({
       id: doc.id,
       name: doc.document?.name ?? 'Unknown',
       documentType: normalizeDocType(doc.documentType ?? ''),
-      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
-      uploadedByRole: '',
+      uploadedBy: formatUploadedByName(doc) || formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: formatUploadedByName(doc) ? formatUploadedByRole(doc.uploadedBy ?? '') : '',
       uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
       url: doc.document?.url ?? '',
     })
@@ -491,11 +495,24 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.fedexChildOrderMeta[0]?.childOrderId
       : null;
 
-  const tradeDocPoId =
-    fedexChildOrderId ||
-    orderData?.sellerPo?.poId ||
+  // Trade docs live against the transx (GoX / third-party) leg whenever the
+  // order has one, so prefer that PO id here; only orders without a transx
+  // leg fall back to the main order PO id.
+  const tradeDocTransxPoId =
+    (Array.isArray(orderData?.transxOrderDetails)
+      ? orderData.transxOrderDetails[0]?.id ||
+        orderData.transxOrderDetails[0]?.transxPo?.ppdPOId ||
+        orderData.transxOrderDetails[0]?.transxPo?.bstPOId
+      : null) ||
     orderData?.transxPo?.poId ||
     orderData?.transxPo?.ppdPOId ||
+    orderData?.transxPo?.bstPOId ||
+    null;
+
+  const tradeDocPoId =
+    fedexChildOrderId ||
+    tradeDocTransxPoId ||
+    orderData?.sellerPo?.poId ||
     orderData?.ppdPo?.poId ||
     orderData?.mainOrderId ||
     orderData?.id;
@@ -515,8 +532,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     id: doc.id,
     name: doc.document?.name ?? 'Unknown',
     documentType: normalizeDocType(doc.documentType ?? ''),
-    uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
-    uploadedByRole: '',
+    uploadedBy: formatUploadedByName(doc) || formatUploadedByRole(doc.uploadedBy ?? ''),
+    uploadedByRole: formatUploadedByName(doc) ? formatUploadedByRole(doc.uploadedBy ?? '') : '',
     uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
     url: doc.document?.url ?? '',
   }));

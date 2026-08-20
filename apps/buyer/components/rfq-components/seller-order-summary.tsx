@@ -918,7 +918,22 @@ export default function SellerOrderSummary({
   const quotationId = formatQuoteId(
     orderData.sellerPo?.quoteId || orderData.transxPo?.quoteId || quoteData?.id
   );
+  // A transport (transx) card renders one entry of getOrder -> transxOrderDetails.
+  // That entry's own `id` is its PO ID; `mainOrderId` on it points back at the parent
+  // order, so falling through the generic chain below showed the parent PO instead.
+  // Summary cards (which render the main/seller/ppd order itself) keep the old chain.
+  const transxOrderDetailPoId =
+    !summaryOnly &&
+    orderData?.id &&
+    orderData?.mainOrderId &&
+    mainOrderData?.id &&
+    String(orderData.mainOrderId).trim() === String(mainOrderData.id).trim() &&
+    String(orderData.id).trim() !== String(mainOrderData.id).trim()
+      ? String(orderData.id).trim()
+      : '';
+
   const poIdFormatted = formatPoId(
+    transxOrderDetailPoId ||
     matchedPackageDetail?.transxOrderId ||
     orderData?.transxOrderId ||
     orderData?.transxPo?.transxOrderId ||
