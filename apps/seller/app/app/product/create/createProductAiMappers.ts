@@ -31,7 +31,8 @@ export const mapAiDataToFormData = ({
   return {
     ...currentFormData,
     selectedProductType:
-      res?.product_type === productTypeOptions[1].value
+      String(res?.product_type).toLowerCase() ===
+      String(productTypeOptions[1].value).toLowerCase()
         ? productTypeOptions[1].value
         : productTypeOptions[0].value,
     livestockHeadcount: res?.livestock_headcount || '',

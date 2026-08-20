@@ -225,6 +225,10 @@ export default function RegisterControl() {
         // register device for push - runs after the tokens are stored and never
         // gates the redirects below
         await registerUserDeviceOnAuth(createPushNotification);
+        if (data?.ppdSignin?.deleteRequest) {
+          window.location.href = '/account-reactivate';
+          return;
+        }
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href = '/app/dashboard';
         } else {
