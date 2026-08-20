@@ -6,6 +6,7 @@ import {
   GDPR_REACTIVATE_USER,
   GDPR_REQUEST_DETAIL,
 } from 'apps/buyer/graphql/queries/gdpr';
+import Cookies from 'js-cookie';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -14,7 +15,7 @@ const AccountReactivation: React.FC = () => {
   const [buyerId, setBuyerId] = useState('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
 
     setBuyerId(userID);
   };
