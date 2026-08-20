@@ -842,9 +842,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
       .toUpperCase().includes('FEDEX') ||
     (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
-  // FedEx orders: show trade docs only when international
+  // FedEx orders: show trade docs only when international, or when documents
+  // already exist — the isInternational flag isn't set until the shipment
+  // label is created, which can lag behind an already-uploaded document.
   // Normal orders: show trade docs for all (domestic + international)
-  const showTradeDocsSection = isFedexOrder ? !!orderData?.isInternational : true;
+  const showTradeDocsSection = isFedexOrder
+    ? !!orderData?.isInternational || tradeDocuments.length > 0
+    : true;
   const resolvedOrderType = isFedexOrder ? ORDER_TYPE.THIRD_PARTY : ORDER_TYPE.GOX;
 
   const fedexTranxOrders: any[] = Array.isArray(orderData?.fedexTranxOrder)

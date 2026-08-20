@@ -838,9 +838,25 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
       .toUpperCase().includes('FEDEX') ||
     (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
-  // FedEx orders: show trade docs only when international
+  // orderData?.isInternational is only set once the shipment label is
+  // created, which lags behind when the seller can start uploading trade
+  // docs (e.g. during Processing). Fall back to comparing pickup/delivery
+  // country — same signal ShipmentBadge already uses — so the section isn't
+  // hidden just because the backend flag hasn't caught up yet.
+  const deliveryAddressForIntlCheck = Array.isArray(orderData?.deliveryAddress)
+    ? orderData?.deliveryAddress?.[0]
+    : orderData?.deliveryAddress;
+  const isInternationalByAddress = !!(
+    orderData?.pickupAddress?.country &&
+    deliveryAddressForIntlCheck?.country &&
+    orderData.pickupAddress.country !== deliveryAddressForIntlCheck.country
+  );
+  // FedEx orders: show trade docs when international (by flag or address),
+  // or when documents already exist.
   // Normal orders: show trade docs for all (domestic + international)
-  const showTradeDocsSection = isFedexOrder ? !!orderData?.isInternational : true;
+  const showTradeDocsSection = isFedexOrder
+    ? !!orderData?.isInternational || isInternationalByAddress || tradeDocuments.length > 0
+    : true;
   const resolvedOrderType = isFedexOrder ? 'thirdParty' : 'gox';
 
   // Determine which orderId and orderStatus to use for CheckOrderStatus
