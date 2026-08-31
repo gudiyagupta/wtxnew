@@ -47,6 +47,7 @@ const FinalDate = moment(Number(GdprDetail?.createdAt)).isValid()
           },
         },
       });
+      
       if (data?.cancelGDPRDeleteRequest?.success) {
         toast.success(data.cancelGDPRDeleteRequest.message);
         setIsLoading(false)
